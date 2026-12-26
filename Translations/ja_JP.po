@@ -4035,6 +4035,38 @@ msgstr "スプライト"
 msgid "Sprite Frame"
 msgstr "スプライトフレーム"
 
+#. Shown when opening a file of EDGE3.
+msgid "This is not an EDGE3 project file."
+msgstr "EDGE3のプロジェクトファイルではありません。"
+
+#. Shown when opening a file of EDGE3.
+msgid "This version of the EDGE3 file format is not supported."
+msgstr "このバージョンのEDGE3ファイル形式には対応していません。"
+
+#. Shown when opening a file of EDGE3.
+msgid "The file is damaged."
+msgstr "ファイルが壊れています。"
+
+#. Shown when opening a file of EDGE3.
+msgid "The file does not contain any images."
+msgstr "ファイルに画像がありません。"
+
+#. Shown when opening a file of EDGE3.
+msgid "The color with the index 255 is not supported, and was replaced by 254."
+msgstr "インデックス255の色には対応していないため、254に置き換えました。"
+
+#. Shown when opening a file of EDGE3.
+msgid "Frames that are excluded from the animation will be played."
+msgstr "アニメーションから除外されたフレームも再生されます。"
+
+#. Shown when opening a file of EDGE3.
+msgid "The play order and repetitions of the tags of images are not supported."
+msgstr "画像のタグの再生順と繰り返しには対応していません。"
+
+#. Shown when opening a file of EDGE3.
+msgid "Some sprite parts refer to images that do not exist, and were left out."
+msgstr "存在しない画像を参照しているスプライトパーツを省きました。"
+
 #. Used when exporting sprite clips.
 msgid "Export sprite clips"
 msgstr "スプライトクリップを書き出す"
