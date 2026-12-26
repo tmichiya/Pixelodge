@@ -10,11 +10,6 @@ func _draw() -> void:
 	var positions := get_tile_positions()
 	var tilemode_opacity := Global.tilemode_opacity
 
-	if Global.mirror_view:
-		var position_tmp := Vector2(Global.current_project.size.x, 0)
-		var scale_tmp := Vector2(-1, 1)
-		draw_set_transform(position_tmp, 0, scale_tmp)
-
 	var modulate_color := Color(
 		tilemode_opacity, tilemode_opacity, tilemode_opacity, tilemode_opacity
 	)  # premultiply alpha blending is applied

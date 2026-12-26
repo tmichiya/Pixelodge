@@ -411,6 +411,22 @@ msgid "Mirror View"
 msgstr ""
 
 #. Found under the View menu.
+msgid "Flip View Vertically"
+msgstr ""
+
+#. Found under the View menu.
+msgid "Rotate View Clockwise"
+msgstr ""
+
+#. Found under the View menu.
+msgid "Rotate View Counterclockwise"
+msgstr ""
+
+#. Found under the View menu.
+msgid "Reset View Rotation and Flips"
+msgstr ""
+
+#. Found under the View menu.
 msgid "Show Grid"
 msgstr ""
 

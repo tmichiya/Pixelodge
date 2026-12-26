@@ -424,6 +424,22 @@ msgid "Mirror View"
 msgstr "ミラービュー"
 
 #. Found under the View menu.
+msgid "Flip View Vertically"
+msgstr "ビューを上下反転"
+
+#. Found under the View menu.
+msgid "Rotate View Clockwise"
+msgstr "ビューを右に90度回転"
+
+#. Found under the View menu.
+msgid "Rotate View Counterclockwise"
+msgstr "ビューを左に90度回転"
+
+#. Found under the View menu.
+msgid "Reset View Rotation and Flips"
+msgstr "ビューの回転と反転を戻す"
+
+#. Found under the View menu.
 msgid "Show Grid"
 msgstr "グリッドを表示"
 

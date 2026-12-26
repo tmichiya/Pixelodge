@@ -46,8 +46,6 @@ func _input(event: InputEvent) -> void:
 func _prepare_cel_rect() -> void:
 	var project := Global.current_project
 	var pos := canvas.current_pixel.floor()
-	if Global.mirror_view:
-		pos.x = project.size.x - pos.x - 1
 	var cel := project.get_current_cel()
 	var image := cel.get_image()
 	rect_bounds = cel.get_cel_rect()
@@ -116,8 +114,6 @@ func _draw_move_measurement() -> void:
 	# Draw boundary
 	var boundary := Rect2i(rect_bounds)
 	boundary.position += canvas.move_preview_location
-	if Global.mirror_view:
-		boundary.position.x = p_size.x - boundary.size.x - boundary.position.x
 	draw_rect(boundary, line_color, false, apparent_width)
 	# calculate lines
 	var top := Vector2(boundary.get_center().x, boundary.position.y)
@@ -169,11 +165,10 @@ func _draw_move_measurement() -> void:
 			var offset := (point_b - point_a).normalized() * (boundary.size / 2.0)
 			draw_dashed_line(point_a + offset, point_b + offset, dashed_color, apparent_width)
 		draw_line(line[0], line[1], line_color, apparent_width)
-		var canvas_zoom := get_viewport().canvas_transform.get_scale()
-		var canvas_rotation := -get_viewport().canvas_transform.get_rotation()
 		var string_vec := line[0] + (line[1] - line[0]) / 2.0
-		var string_pos := (string_vec * canvas_zoom).rotated(-canvas_rotation)
 		var string := text_server.format_number(str(line[0].distance_to(line[1]), "px"))
-		draw_set_transform(Vector2.ZERO, canvas_rotation, Vector2.ONE / canvas_zoom)
-		draw_string(font, string_pos, string)
+		draw_set_transform_matrix(
+			Global.camera.get_upright_transform(string_vec, Vector2.ONE / Global.camera.zoom)
+		)
+		draw_string(font, Vector2.ZERO, string)
 		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)

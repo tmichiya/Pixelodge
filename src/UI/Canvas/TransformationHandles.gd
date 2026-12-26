@@ -124,8 +124,6 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		_move_with_arrow_keys(event)
 	var mouse_pos := get_local_mouse_position()
-	if Global.mirror_view:
-		mouse_pos.x = Global.current_project.size.x - mouse_pos.x
 	var hovered_handle := _get_hovered_handle(mouse_pos)
 	if is_instance_valid(hovered_handle):
 		if hovered_handle.type == TransformHandle.Type.PIVOT:
@@ -136,9 +134,10 @@ func _input(event: InputEvent) -> void:
 			var cursor_shape := Input.CURSOR_POINTING_HAND
 			var local_direction := hovered_handle.get_direction().normalized()
 			var global_direction := preview_transform.basis_xform(local_direction.normalized())
-			var angle := global_direction.angle()
 			if hovered_handle.type == TransformHandle.Type.SKEW:
-				angle += PI / 2
+				global_direction = global_direction.rotated(PI / 2)
+			# Take the rotation and the flipping of the view into account.
+			var angle := get_viewport().canvas_transform.basis_xform(global_direction).angle()
 			cursor_shape = angle_to_cursor(angle)
 			Input.set_default_cursor_shape(cursor_shape)
 	else:
@@ -168,18 +167,12 @@ func _draw() -> void:
 	if not is_instance_valid(transformed_selection_map):
 		return
 	var zoom_value := Vector2.ONE / Global.camera.zoom * 10
-	var position_tmp := position
 	var position_top_left := position + get_transform_top_left()
-	var scale_tmp := scale
-	if Global.mirror_view:
-		position_tmp.x = Global.current_project.size.x - position_tmp.x
-		position_top_left.x = Global.current_project.size.x - position_top_left.x
-		scale_tmp.x = -1
 	if is_instance_valid(transformed_image) and not transformed_image.is_empty():
-		draw_set_transform(position_top_left, rotation, scale_tmp)
+		draw_set_transform(position_top_left, rotation, scale)
 		var preview_color := Color(1, 1, 1, Global.transformation_preview_alpha)
 		draw_texture(image_texture, Vector2.ZERO, preview_color)
-	draw_set_transform(position_tmp, rotation, scale_tmp)
+	draw_set_transform(position, rotation, scale)
 	if not Tools.selection_tool_has_selection():
 		return
 	# Draw handles
@@ -223,7 +216,9 @@ func _move_with_arrow_keys(event: InputEvent) -> void:
 		if Input.is_key_pressed(KEY_CTRL):
 			step = Global.grids[0].grid_size
 		var input := Input.get_vector(&"ui_left", &"ui_right", &"ui_up", &"ui_down")
-		var final_input := input.rotated(snappedf(Global.camera.camera_angle, PI / 2))
+		var final_input: Vector2 = (
+			input.rotated(snappedf(Global.camera.camera_angle, PI / 2)) * Global.camera.flip
+		)
 		# These checks are needed to fix a bug where the selection got stuck
 		# to the canvas boundaries when they were 1px away from them
 		if is_zero_approx(absf(final_input.x)):
@@ -606,26 +601,18 @@ func angle_to_cursor(angle: float) -> Input.CursorShape:
 	if deg >= 337.5 or deg < 22.5:
 		return Input.CURSOR_HSIZE  # Right
 	if deg < 67.5:
-		if Global.mirror_view:
-			return Input.CURSOR_BDIAGSIZE
 		return Input.CURSOR_FDIAGSIZE  # Bottom-right
 	if deg < 112.5:
 		return Input.CURSOR_VSIZE  # Down
 	if deg < 157.5:
-		if Global.mirror_view:
-			return Input.CURSOR_FDIAGSIZE
 		return Input.CURSOR_BDIAGSIZE  # Bottom-left
 	if deg < 202.5:
 		return Input.CURSOR_HSIZE  # Left
 	if deg < 247.5:
-		if Global.mirror_view:
-			return Input.CURSOR_BDIAGSIZE
 		return Input.CURSOR_FDIAGSIZE  # Top-left
 	if deg < 292.5:
 		return Input.CURSOR_VSIZE  # Up
 	if deg < 337.5:
-		if Global.mirror_view:
-			return Input.CURSOR_FDIAGSIZE
 		return Input.CURSOR_BDIAGSIZE  # Top-right
 
 	return Input.CURSOR_ARROW

@@ -164,8 +164,6 @@ func _input(event: InputEvent) -> void:
 
 func cursor_move(pos: Vector2i) -> void:
 	super.cursor_move(pos)
-	if Global.mirror_view:
-		pos.x = Global.current_project.size.x - pos.x - 1
 	if _drawing:
 		if Input.is_action_pressed("shape_displace"):
 			get_viewport().set_input_as_handled()
@@ -260,8 +258,6 @@ func draw_preview() -> void:
 
 	for points: Array[Vector2i] in _iso_box_outline(box_points).values():
 		for i in points.size():
-			if Global.mirror_view:  # This fixes previewing in mirror mode
-				points[i].x = image.get_width() - points[i].x - 1
 			if Rect2i(Vector2i.ZERO, image.get_size()).has_point(points[i]):
 				image.set_pixelv(points[i], Color.WHITE)
 		# Handle mirroring
@@ -283,8 +279,8 @@ func _preview_updater(point_a: Vector2, point_b: Vector2, str_value: String) -> 
 	measurements.draw_line(point_a, point_a + offset, line_color)
 	measurements.draw_line(point_b, point_b + offset, line_color)
 	var pos := point_a + (point_b - point_a) / 2
-	measurements.draw_set_transform(
-		pos + offset * 5, Global.camera.rotation, Vector2.ONE / Global.camera.zoom
+	measurements.draw_set_transform_matrix(
+		Global.camera.get_upright_transform(pos + offset * 5, Vector2.ONE / Global.camera.zoom)
 	)
 	measurements.draw_string(font, Vector2i.ZERO, str_value)
 	Global.canvas.measurements.draw.disconnect(_preview_updater)

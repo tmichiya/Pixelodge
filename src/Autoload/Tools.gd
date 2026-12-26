@@ -904,8 +904,6 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 			return  # The drag moves the canvas instead.
 
 	var draw_pos := position
-	if Global.mirror_view:
-		draw_pos.x = Global.current_project.size.x - position.x - 1
 	if Input.is_action_pressed(&"change_layer_automatically", true):
 		if event.is_action(&"activate_left_tool"):
 			if _slots[MOUSE_BUTTON_LEFT].tool_node is not BaseSelectionTool:

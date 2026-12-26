@@ -4,6 +4,7 @@ extends Node2D
 signal zoom_changed
 signal rotation_changed
 signal offset_changed
+signal flip_changed
 
 enum Cameras { MAIN, SECOND, SMALL }
 
@@ -34,6 +35,14 @@ var offset := Vector2.ZERO:
 		Global.current_project.cameras_offset[index] = offset
 		offset_changed.emit()
 		_update_viewport_transform()
+## Is -1 on the axes that the view is flipped. This only affects how the canvas is displayed
+## by this camera, the image itself does not change.
+var flip := Vector2.ONE:
+	set(value):
+		flip = value
+		Global.current_project.cameras_flip[index] = flip
+		_update_viewport_transform()
+		flip_changed.emit()
 var camera_screen_center := Vector2.ZERO
 var zoom_in_max := Vector2(500, 500)
 var zoom_out_max := Vector2(0.01, 0.01)
@@ -98,13 +107,13 @@ func _input(event: InputEvent) -> void:
 		zoom_camera(zoom_strength, event.position)
 	elif event is InputEventPanGesture and Global.move_canvas_with_swipe:
 		# Pan gesture on touchscreens
-		offset = offset + event.delta.rotated(camera_angle) * 2.0 / zoom
+		offset = offset + screen_to_canvas_direction(event.delta) * 2.0 / zoom
 	elif event is InputEventMouseMotion:
 		var move_with_touch := (
 			event.device == InputEvent.DEVICE_ID_EMULATION and not Global.draw_with_finger
 		)
 		if drag or move_with_touch:
-			offset = offset - event.relative.rotated(camera_angle) / zoom
+			offset = offset - screen_to_canvas_direction(event.relative) / zoom
 			update_transparent_checker_offset()
 	else:
 		var dir := Input.get_vector(&"camera_left", &"camera_right", &"camera_up", &"camera_down")
@@ -114,7 +123,7 @@ func _input(event: InputEvent) -> void:
 			and not Tools.selection_tool_has_selection()
 			and not root.is_writing_text
 		):
-			offset = offset + (dir.rotated(camera_angle) / zoom) * CAMERA_SPEED_RATE
+			offset = offset + (screen_to_canvas_direction(dir) / zoom) * CAMERA_SPEED_RATE
 
 
 ## Returns [code]true[/code] if a drag with the left mouse button should move the canvas,
@@ -131,6 +140,42 @@ func rotate_camera(dir: float) -> void:
 	camera_angle += PI / 180 * dir
 
 
+## Rotates the view by 90 degrees, after snapping it to the nearest right angle.
+func rotate_right_angle(clockwise: bool) -> void:
+	var steps := roundf(camera_angle / RIGHT_ANGLE)
+	camera_angle = (steps + (-1.0 if clockwise else 1.0)) * RIGHT_ANGLE
+
+
+## Flips what is displayed on the screen horizontally, around the center of the view.
+func toggle_horizontal_flip() -> void:
+	flip.x = -flip.x
+
+
+## Flips what is displayed on the screen vertically, around the center of the view.
+func toggle_vertical_flip() -> void:
+	flip.y = -flip.y
+
+
+func reset_view_transform() -> void:
+	flip = Vector2.ONE
+	camera_angle = 0.0
+
+
+## Converts a direction on the screen to a direction on the canvas, without applying the zoom.
+func screen_to_canvas_direction(direction: Vector2) -> Vector2:
+	return direction.rotated(camera_angle) * flip
+
+
+## Returns a transform for drawing on the canvas at [param pos],
+## so that the result is neither rotated nor flipped on the screen.
+func get_upright_transform(pos: Vector2, draw_scale: Vector2) -> Transform2D:
+	return Transform2D(
+		screen_to_canvas_direction(Vector2.RIGHT) * draw_scale.x,
+		screen_to_canvas_direction(Vector2.DOWN) * draw_scale.y,
+		pos
+	)
+
+
 func zoom_camera(dir: float, event_pos := mouse_pos) -> void:
 	var viewport_size := viewport_container.size
 	if Global.smooth_zoom:
@@ -145,7 +190,7 @@ func zoom_camera(dir: float, event_pos := mouse_pos) -> void:
 			var new_offset := (
 				offset
 				+ (
-					(-0.5 * viewport_size + event_pos).rotated(camera_angle)
+					screen_to_canvas_direction(-0.5 * viewport_size + event_pos)
 					* (Vector2.ONE / zoom - Vector2.ONE / new_zoom)
 				)
 			)
@@ -171,7 +216,7 @@ func zoom_camera(dir: float, event_pos := mouse_pos) -> void:
 		offset = (
 			offset
 			+ (
-				(-0.5 * viewport_size + event_pos).rotated(camera_angle)
+				screen_to_canvas_direction(-0.5 * viewport_size + event_pos)
 				* (Vector2.ONE / prev_zoom - Vector2.ONE / zoom)
 			)
 		)
@@ -227,8 +272,8 @@ func _update_viewport_transform() -> void:
 	var zoom_scale := Vector2.ONE / zoom
 	var viewport_size := get_viewport_rect().size
 	var half_size := viewport_size * 0.5
-	var screen_offset := -(half_size * zoom_scale).rotated(camera_angle) + offset
-	var xform := Transform2D(camera_angle, zoom_scale, 0, screen_offset)
+	var xform := get_upright_transform(offset, zoom_scale)
+	xform.origin -= xform.basis_xform(half_size)
 	camera_screen_center = xform * half_size
 	viewport.canvas_transform = xform.affine_inverse()
 
@@ -282,7 +327,7 @@ func _handle_wheel(event: InputEventMouseButton) -> bool:
 		direction = Vector2(direction.y, 0.0)
 	# The factor is 0 on systems that do not support it, and can be tiny on slow turns.
 	var factor := clampf(event.factor, 0.5, 4.0) if event.factor > 0.0 else 1.0
-	offset += direction.rotated(camera_angle) * WHEEL_SCROLL_STEP * factor / zoom
+	offset += screen_to_canvas_direction(direction) * WHEEL_SCROLL_STEP * factor / zoom
 	update_transparent_checker_offset()
 	return true
 
@@ -333,7 +378,7 @@ func _rotation_slider_value_changed(value: float) -> void:
 	var angle := deg_to_rad(-value)
 	var difference := angle - camera_angle
 	var canvas_center: Vector2 = Global.current_project.size / 2
-	offset = (offset - canvas_center).rotated(difference) + canvas_center
+	offset = ((offset - canvas_center) * flip).rotated(difference) * flip + canvas_center
 	camera_angle = angle
 
 
@@ -341,9 +386,10 @@ func _project_switched() -> void:
 	offset = Global.current_project.cameras_offset[index]
 	camera_angle = Global.current_project.cameras_rotation[index]
 	zoom = Global.current_project.cameras_zoom[index]
+	flip = Global.current_project.cameras_flip[index]
 
 
 func _rotate_camera_around_point(degrees: float, point: Vector2) -> void:
 	var angle := deg_to_rad(degrees)
-	offset = (offset - point).rotated(angle) + point
+	offset = ((offset - point) * flip).rotated(angle) * flip + point
 	camera_angle = camera_angle + angle

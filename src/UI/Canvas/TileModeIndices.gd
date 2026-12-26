@@ -15,7 +15,6 @@ func _draw() -> void:
 		var tile_size := tilemap_cel.get_tile_size()
 		var min_axis := mini(tilemap_cel.get_tile_size().x, tilemap_cel.get_tile_size().y)
 		var scale_factor := min_axis / 32.0
-		draw_set_transform(position, rotation, Vector2(scale_factor, scale_factor))
 		var font := Themes.get_font()
 		for cell_coords: Vector2i in tilemap_cel.cells:
 			var cell := tilemap_cel.get_cell_at(cell_coords)
@@ -23,12 +22,15 @@ func _draw() -> void:
 				continue
 			var text := cell.to_string()
 			var pos := tilemap_cel.get_pixel_coords(cell_coords) + tilemap_cel.offset
-			if Global.mirror_view:
-				pos.x = Global.current_project.size.x - pos.x - tilemap_cel.get_tile_size().x
-			pos.y += tile_size.y - font.get_ascent(FONT_SIZE * 0.5) * scale_factor
+			# Keep the text readable if the view is flipped
+			var half_size := Vector2(tile_size) / 2.0
+			var center := Vector2(pos) + half_size
+			draw_set_transform(center, rotation, Global.camera.flip * scale_factor)
+			var text_pos := -half_size
+			text_pos.y += tile_size.y - font.get_ascent(FONT_SIZE * 0.5) * scale_factor
 			draw_string(
 				font,
-				pos / scale_factor,
+				text_pos / scale_factor,
 				text,
 				HORIZONTAL_ALIGNMENT_CENTER,
 				tile_size.x / scale_factor,
