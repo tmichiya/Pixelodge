@@ -148,7 +148,7 @@ func add_frame() -> void:
 			if not clip.frames.is_empty():
 				frame.duration = clip.frames[clip.current_frame].duration
 				index = clip.current_frame + 1
-			clip.frames.insert(index, frame)
+			clip.insert_frame(index, frame)
 			clip.select_cell(index, clip.current_layer)
 	)
 
@@ -166,7 +166,7 @@ func duplicate_frames() -> void:
 			var copies: Array[int] = []
 			for i in indices.size():
 				var index: int = indices[i] + i
-				clip.frames.insert(index + 1, clip.frames[index].duplicate())
+				clip.insert_frame(index + 1, clip.frames[index].duplicate())
 				copies.append(index + 1)
 			clip.selected_frames = copies
 			clip.current_frame = copies[-1]
@@ -180,9 +180,11 @@ func remove_frames() -> void:
 	edit(
 		"Remove frames",
 		func():
-			var removed := clip.selected_frames.map(func(i: int): return clip.frames[i])
-			for frame in removed:
-				clip.frames.erase(frame)
+			var indices := clip.selected_frames.duplicate()
+			indices.sort()
+			indices.reverse()
+			for index: int in indices:
+				clip.remove_frame(index)
 			clip.current_frame = clip.selected_frames.min()
 			clip.selected_frames = [clip.current_frame]
 	)
@@ -208,10 +210,24 @@ func move_frames(to: int, copy := false) -> void:
 					clip.frames.erase(frame)
 			clip.selected_frames = []
 			for i in moved.size():
-				clip.frames.insert(target + i, moved[i])
+				if copy:
+					clip.insert_frame(target + i, moved[i])
+				else:
+					clip.frames.insert(target + i, moved[i])  # The tags stay where they are.
 				clip.selected_frames.append(target + i)
 			clip.current_frame = target
 	)
+
+
+## Adds a tag for the selected frames.
+func add_tag(tag: SpriteTag) -> void:
+	var clip := get_current()
+	edit("Add tag", func(): clip.tags.append(tag))
+
+
+func remove_tag(tag: SpriteTag) -> void:
+	var clip := get_current()
+	edit("Remove tag", func(): clip.tags.erase(tag))
 
 
 ## Adds a layer or a group above the current layer.
@@ -430,7 +446,7 @@ func paste_parts(mode: PasteMode) -> void:
 				if mode != PasteMode.REPLACE or first_frame == clip.frames.size():
 					var frame := SpriteClipFrame.new()
 					frame.duration = duration
-					clip.frames.insert(first_frame + i, frame)
+					clip.insert_frame(first_frame + i, frame)
 			var layers: Array[int] = []
 			for i in _clipboard[0].size():
 				layers.append(clip.current_layer + i)

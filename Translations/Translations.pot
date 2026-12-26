@@ -3948,6 +3948,74 @@ msgid "Sprite Frame"
 msgstr ""
 
 #. Found in the panels for sprite animation.
+msgid "Add tag"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Remove tag"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Tag %s"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "0 repeats the tag endlessly if the animation starts inside of it"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Onion skinning"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Show the previous frame"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Show the next frame"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Show both frames"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Loop"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "In front of the current frame"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Previous frame in red, next frame in blue"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Add tag"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Add tag"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Remove tag"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Remove tag"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change tag properties"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change tag properties"
+msgstr ""
+
+#. Found in the panels for sprite animation.
 msgid "The distance from the pivot"
 msgstr ""
 

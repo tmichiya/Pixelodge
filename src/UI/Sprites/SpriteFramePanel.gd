@@ -2,6 +2,10 @@ class_name SpriteFramePanel
 extends ScrollContainer
 ## Shows and plays the current [SpriteClip].
 
+enum OnionOption { PREVIOUS, NEXT, BOTH, LOOP, IN_FRONT, TINT, OPACITY }
+
+const ONION_OPACITIES: PackedInt32Array = [30, 50, 70]
+const ONION_ICON := preload("res://assets/graphics/timeline/onion_skinning.png")
 const PLAY_ICON := preload("res://assets/graphics/timeline/play.png")
 const PAUSE_ICON := preload("res://assets/graphics/timeline/pause.png")
 const NEXT_ICON := preload("res://assets/graphics/timeline/next_frame.png")
@@ -12,6 +16,8 @@ var part_toolbar := PartToolbar.new()
 var play_button: Button
 var play_options := MenuButton.new()
 var speed_slider := ValueSlider.new()
+var onion_button: Button
+var onion_options := MenuButton.new()
 var zoom_label := Label.new()
 var frame_label := Label.new()
 
@@ -54,15 +60,24 @@ func _ready() -> void:
 	fit_button.tooltip_text = "Fit the clip to the panel"
 	fit_button.pressed.connect(view.fit)
 	buttons.add_child(fit_button)
+	onion_button = _create_icon_button(
+		ONION_ICON,
+		"Onion skinning",
+		func(): _set_onion_property(&"enabled", not _sprites.get_current().onion_skin.enabled)
+	)
+	onion_button.toggle_mode = true
+	buttons.add_child(onion_button)
+	_setup_onion_options()
+	buttons.add_child(onion_options)
 	zoom_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	buttons.add_child(zoom_label)
 	frame_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	buttons.add_child(frame_label)
 
-	container.add_child(part_toolbar)
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.zoom_changed.connect(func(): zoom_label.text = "%s%%" % (view.zoom * 100))
 	container.add_child(view)
+	container.add_child(part_toolbar)
 	visibility_changed.connect(_on_visibility_changed)
 	Global.project_switched.connect(_on_project_switched)
 	if is_instance_valid(Global.current_project):
@@ -89,7 +104,7 @@ func is_playing() -> bool:
 ## Plays from the current frame, or from the beginning if [param once] is [code]true[/code].
 func play(once := false) -> void:
 	var clip := _sprites.get_current()
-	var playback := clip.get_playback(not once)
+	var playback := clip.get_playback(false) if once else clip.get_loop_at(clip.current_frame)
 	if playback.is_empty():
 		return
 	_plays_once = once
@@ -122,6 +137,7 @@ func update_view() -> void:
 	)
 	if is_playing() and _playback[_playback_position] != clip.current_frame:
 		stop()  # Another frame or clip has been selected.
+	onion_button.set_pressed_no_signal(clip.onion_skin.enabled)
 	view.queue_redraw()
 	part_toolbar.refresh()
 
@@ -133,6 +149,46 @@ func _create_icon_button(icon: Texture2D, tooltip: String, action: Callable) -> 
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.pressed.connect(action)
 	return button
+
+
+func _setup_onion_options() -> void:
+	onion_options.text = "▼"
+	onion_options.flat = false
+	onion_options.tooltip_text = "Options"
+	var popup := onion_options.get_popup()
+	popup.add_radio_check_item("Show the previous frame", OnionOption.PREVIOUS)
+	popup.add_radio_check_item("Show the next frame", OnionOption.NEXT)
+	popup.add_radio_check_item("Show both frames", OnionOption.BOTH)
+	popup.add_separator()
+	popup.add_check_item("Loop", OnionOption.LOOP)
+	popup.add_check_item("In front of the current frame", OnionOption.IN_FRONT)
+	popup.add_check_item("Previous frame in red, next frame in blue", OnionOption.TINT)
+	popup.add_separator("Opacity")
+	for opacity in ONION_OPACITIES:
+		popup.add_radio_check_item("%s%%" % opacity, OnionOption.OPACITY + opacity)
+	popup.about_to_popup.connect(_update_onion_options)
+	popup.id_pressed.connect(_on_onion_options_id_pressed)
+
+
+func _update_onion_options() -> void:
+	var popup := onion_options.get_popup()
+	var onion_skin := _sprites.get_current().onion_skin
+	for i in 3:
+		popup.set_item_checked(popup.get_item_index(i), onion_skin.direction == i)
+	popup.set_item_checked(popup.get_item_index(OnionOption.LOOP), onion_skin.loops)
+	popup.set_item_checked(popup.get_item_index(OnionOption.IN_FRONT), onion_skin.is_in_front)
+	popup.set_item_checked(popup.get_item_index(OnionOption.TINT), onion_skin.is_tinted)
+	for opacity in ONION_OPACITIES:
+		popup.set_item_checked(
+			popup.get_item_index(OnionOption.OPACITY + opacity),
+			roundi(onion_skin.opacity * 100) == opacity
+		)
+
+
+## This only changes how the clip is shown, so it can't be undone.
+func _set_onion_property(property: StringName, value: Variant) -> void:
+	_sprites.get_current().onion_skin.set(property, value)
+	_sprites.changed.emit()
 
 
 func _toggle_play() -> void:
@@ -158,6 +214,22 @@ func _show_playback_frame() -> void:
 		return
 	_time_left = clip.get_frame_duration(frame_index, Global.current_project.fps)
 	_sprites.select_cell(frame_index, clip.current_layer)
+
+
+func _on_onion_options_id_pressed(id: int) -> void:
+	var onion_skin := _sprites.get_current().onion_skin
+	if id <= OnionOption.BOTH:
+		_set_onion_property(&"direction", id)
+	elif id == OnionOption.LOOP:
+		_set_onion_property(&"loops", not onion_skin.loops)
+	elif id == OnionOption.IN_FRONT:
+		_set_onion_property(&"is_in_front", not onion_skin.is_in_front)
+	elif id == OnionOption.TINT:
+		_set_onion_property(&"is_tinted", not onion_skin.is_tinted)
+	else:
+		_set_onion_property(&"opacity", (id - OnionOption.OPACITY) / 100.0)
+	if not onion_skin.enabled:
+		_set_onion_property(&"enabled", true)
 
 
 func _on_project_switched() -> void:

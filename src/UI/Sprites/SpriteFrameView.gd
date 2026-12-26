@@ -41,9 +41,13 @@ func _draw() -> void:
 	var area := Rect2(origin, clip.size * zoom)
 	_draw_checker(area)
 	if not clip.frames.is_empty():
+		if clip.onion_skin.enabled and not clip.onion_skin.is_in_front:
+			_draw_onion_skin(clip, area)
 		draw_texture_rect(
 			_sprites.renderer.get_frame_texture(clip, clip.current_frame), area, false
 		)
+		if clip.onion_skin.enabled and clip.onion_skin.is_in_front:
+			_draw_onion_skin(clip, area)
 	draw_rect(area.grow(1), Color(get_theme_color(&"font_color", &"Label"), 0.4), false)
 	for layer_index in clip.selected_layers:
 		var part := clip.get_part(clip.current_frame, clip.layers[layer_index])
@@ -268,6 +272,29 @@ func _handle_wheel(event: InputEventMouseButton) -> bool:
 		origin += movement * 40
 		queue_redraw()
 	return true
+
+
+func _draw_onion_skin(clip: SpriteClip, area: Rect2) -> void:
+	var onion_skin := clip.onion_skin
+	for direction: int in [-1, 1]:
+		var is_shown := (
+			onion_skin.direction == SpriteOnionSkin.Direction.BOTH
+			or (onion_skin.direction == SpriteOnionSkin.Direction.PREVIOUS) == (direction == -1)
+		)
+		var frame_index := clip.get_adjacent_frame(clip.current_frame, direction, onion_skin.loops)
+		if not is_shown or frame_index == -1:
+			continue
+		var color := Color.WHITE
+		if onion_skin.is_tinted:
+			color = (
+				Global.onion_skinning_past_color
+				if direction == -1
+				else Global.onion_skinning_future_color
+			)
+		color.a = onion_skin.opacity
+		draw_texture_rect(
+			_sprites.renderer.get_frame_texture(clip, frame_index), area, false, color
+		)
 
 
 func _draw_checker(area: Rect2) -> void:
