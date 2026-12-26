@@ -285,6 +285,8 @@ func create_frame_tag_list() -> void:
 	# Repopulate list with current tag list
 	for item in Global.current_project.animation_tags:
 		frames_option_button.add_item(item.name)
+	for motion in Global.current_project.get_motions():
+		frames_option_button.add_item(tr("Motion: %s") % motion.name)
 
 
 func create_layer_list() -> void:

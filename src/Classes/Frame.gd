@@ -5,6 +5,8 @@ extends RefCounted
 
 var cels: Array[BaseCel]  ## The array containing all of the frame's [BaseCel]s. One for each layer.
 var duration := 1.0  ## The duration multiplier. This allows for individual frame timing.
+## The [Motion] that this frame belongs to. Set by the [Project], if it is [code]null[/code].
+var motion: Motion
 var user_data := ""  ## User defined data, set in the frame properties.
 
 
@@ -14,11 +16,15 @@ func _init(_cels: Array[BaseCel] = [], _duration := 1.0) -> void:
 
 
 func get_duration_in_seconds(fps: float) -> float:
-	return duration * (1.0 / fps)
+	return duration * _get_motion_duration_scale() * (1.0 / fps)
 
 
 func set_duration_in_seconds(seconds: float, fps: float) -> void:
-	duration = seconds * fps
+	duration = seconds * fps / _get_motion_duration_scale()
+
+
+func _get_motion_duration_scale() -> float:
+	return motion.duration_scale if is_instance_valid(motion) else 1.0
 
 
 func position_in_seconds(project: Project, start_from := 0) -> float:

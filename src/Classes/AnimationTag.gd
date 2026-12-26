@@ -81,7 +81,8 @@ func frames_array() -> Array:
 
 func get_position() -> Vector2:
 	var tag_base_size: int = Global.animation_timeline.cel_size + CEL_SEPARATION
-	return Vector2((from - 1) * tag_base_size + 1, 1)
+	var first_frame := Global.current_project.get_motion_range().x
+	return Vector2((from - 1 - first_frame) * tag_base_size + 1, 1)
 
 
 func get_minimum_size() -> int:

@@ -25,6 +25,7 @@ var first_frame := 0
 ## Keeps track of the frame idx that is "supposed" to be currently shown frame in the animation.
 var animation_canon_frame: int = 0
 var last_frame := 0
+var motion_bar := MotionBar.new()
 var is_mouse_hover := false
 var cel_size := 36:
 	set = _cel_size_changed
@@ -39,6 +40,8 @@ var future_above_canvas := true
 var global_layer_visibility := true
 var global_layer_lock := false
 var global_layer_expand := true
+var _shown_motion: Motion
+var _motion_update_queued := false
 
 @onready var animation_timer: Timer = $AnimationTimer
 @onready var tag_spacer: Control = %TagSpacer
@@ -81,6 +84,9 @@ var global_layer_expand := true
 
 
 func _ready() -> void:
+	var timeline_container := $TimelineContainer
+	timeline_container.add_child(motion_bar)
+	timeline_container.move_child(motion_bar, 0)
 	var layer_properties_dialog := Global.control.find_child("LayerProperties")
 	layer_properties_dialog.layer_property_changed.connect(_update_layer_settings_ui)
 	layer_container.custom_minimum_size.x = layer_settings_container.size.x + 12
@@ -222,8 +228,8 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"go_to_next_frame_with_same_tag"):
 		Global.transform_content_confirmed.emit()
 		project.selected_cels.clear()
-		var from := 0
-		var to := project.frames.size() - 1
+		var from := project.get_motion_range().x
+		var to := project.get_motion_range().y
 		for tag in project.animation_tags:
 			if project.current_frame + 1 >= tag.from && project.current_frame + 1 <= tag.to:
 				from = tag.from - 1
@@ -235,8 +241,8 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"go_to_previous_frame_with_same_tag"):
 		Global.transform_content_confirmed.emit()
 		project.selected_cels.clear()
-		var from := 0
-		var to := project.frames.size() - 1
+		var from := project.get_motion_range().x
+		var to := project.get_motion_range().y
 		for tag in project.animation_tags:
 			if project.current_frame + 1 >= tag.from && project.current_frame + 1 <= tag.to:
 				from = tag.from - 1
@@ -479,7 +485,8 @@ func _on_DeleteFrame_pressed() -> void:
 
 func delete_frames(indices: PackedInt32Array = []) -> void:
 	var project := Global.current_project
-	if project.frames.size() == 1:
+	var motion_range := project.get_motion_range()
+	if motion_range.x == motion_range.y:
 		return
 
 	if indices.size() == 0:
@@ -489,10 +496,10 @@ func delete_frames(indices: PackedInt32Array = []) -> void:
 				indices.append(f)
 		indices.sort()
 
-	if indices.size() == project.frames.size():
-		indices.remove_at(indices.size() - 1)  # Ensure the project has at least 1 frame
+	if indices.size() == motion_range.y - motion_range.x + 1:
+		indices.remove_at(indices.size() - 1)  # Ensure the motion has at least 1 frame
 
-	var current_frame := mini(project.current_frame, project.frames.size() - indices.size() - 1)
+	var current_frame := mini(project.current_frame, motion_range.y - indices.size())
 	var frames: Array[Frame] = []
 	var frame_correction := 0  # Only needed for tag adjustment
 
@@ -652,13 +659,13 @@ func copy_frames(
 
 
 func _on_MoveLeft_pressed() -> void:
-	if Global.current_project.current_frame == 0:
+	if Global.current_project.current_frame == Global.current_project.get_motion_range().x:
 		return
 	move_frames(Global.current_project.current_frame, -1)
 
 
 func _on_MoveRight_pressed() -> void:
-	if Global.current_project.current_frame == Global.current_project.frames.size() - 1:
+	if Global.current_project.current_frame == Global.current_project.get_motion_range().y:
 		return
 	move_frames(Global.current_project.current_frame, 1)
 
@@ -677,9 +684,10 @@ func move_frames(frame: int, rate: int) -> void:
 	if not frame in frame_indices:
 		frame_indices = [frame]
 		moved_frame_indices = [frame + rate]
+	var motion_range := project.get_motion_range()
 	for moved_index in moved_frame_indices:
 		# Don't allow frames to be moved if they are out of bounds
-		if moved_index < 0 or moved_index >= project.frames.size():
+		if moved_index < motion_range.x or moved_index > motion_range.y:
 			return
 
 	# Code to RECALCULATE tags due to frame movement
@@ -825,7 +833,7 @@ func _on_AnimationTimer_timeout() -> void:
 			)
 			animation_timer.start()  # Change the frame, change the wait time and start a cycle
 		else:
-			match animation_loop:
+			match _get_loop_type():
 				LoopType.NO:
 					play_forward.button_pressed = false
 					play_backwards.button_pressed = false
@@ -854,7 +862,7 @@ func _on_AnimationTimer_timeout() -> void:
 			)
 			animation_timer.start()
 		else:
-			match animation_loop:
+			match _get_loop_type():
 				LoopType.NO:
 					play_backwards.button_pressed = false
 					play_forward.button_pressed = false
@@ -877,13 +885,15 @@ func _on_AnimationTimer_timeout() -> void:
 
 
 func calculate_start_end(project: Project) -> void:
-	first_frame = 0
-	last_frame = project.frames.size() - 1
-	if Global.play_only_tags:
-		for tag in project.animation_tags:
-			if project.current_frame + 1 >= tag.from && project.current_frame + 1 <= tag.to:
-				first_frame = tag.from - 1
-				last_frame = mini(project.frames.size() - 1, tag.to - 1)
+	first_frame = project.get_playback_range().x
+	last_frame = project.get_playback_range().y
+
+
+## The play order of the current motion can also make the animation go back and forth.
+func _get_loop_type() -> LoopType:
+	if Global.current_project.get_current_motion().is_ping_pong():
+		return LoopType.PINGPONG
+	return animation_loop
 
 
 func play_animation(play: bool, forward_dir: bool) -> void:
@@ -914,7 +924,7 @@ func play_animation(play: bool, forward_dir: bool) -> void:
 		animation_canon_frame = project.current_frame
 		animation_timer.wait_time = frame.get_duration_in_seconds(project.fps)
 		animation_timer.start()
-		animation_forward = forward_dir
+		animation_forward = forward_dir != project.get_current_motion().starts_backwards()
 		animation_started.emit(forward_dir)
 	else:
 		animation_timer.stop()
@@ -927,32 +937,32 @@ func _on_NextFrame_pressed() -> void:
 	Global.transform_content_confirmed.emit()
 	var project := Global.current_project
 	project.selected_cels.clear()
-	if project.current_frame < project.frames.size() - 1:
+	if project.current_frame < project.get_motion_range().y:
 		project.change_cel(project.current_frame + 1, -1)
 	else:
-		project.change_cel(0, -1)
+		project.change_cel(project.get_motion_range().x, -1)
 
 
 func _on_PreviousFrame_pressed() -> void:
 	Global.transform_content_confirmed.emit()
 	var project := Global.current_project
 	project.selected_cels.clear()
-	if project.current_frame > 0:
+	if project.current_frame > project.get_motion_range().x:
 		project.change_cel(project.current_frame - 1, -1)
 	else:
-		project.change_cel(project.frames.size() - 1, -1)
+		project.change_cel(project.get_motion_range().y, -1)
 
 
 func _on_LastFrame_pressed() -> void:
 	Global.transform_content_confirmed.emit()
 	Global.current_project.selected_cels.clear()
-	Global.current_project.change_cel(Global.current_project.frames.size() - 1, -1)
+	Global.current_project.change_cel(Global.current_project.get_motion_range().y, -1)
 
 
 func _on_FirstFrame_pressed() -> void:
 	Global.transform_content_confirmed.emit()
 	Global.current_project.selected_cels.clear()
-	Global.current_project.change_cel(0, -1)
+	Global.current_project.change_cel(Global.current_project.get_motion_range().x, -1)
 
 
 func _on_FPSValue_value_changed(value: float) -> void:
@@ -1459,6 +1469,10 @@ func _cel_switched() -> void:
 			if frame_index < cel_hbox.get_child_count():
 				var cel_button: BaseButton = cel_hbox.get_child(frame_index)
 				cel_button.button_pressed = true  # Press selected cel buttons
+	if _shown_motion != Global.current_project.get_current_motion():
+		_shown_motion = Global.current_project.get_current_motion()
+		_on_animation_tags_changed()
+		update_motion_ui()
 	_toggle_frame_buttons()
 	_toggle_layer_buttons()
 	_fill_blend_modes_option_button()
@@ -1509,11 +1523,13 @@ func _update_frame_ui() -> void:
 	var project := Global.current_project
 	for f in project.frames.size():  # Update the frames and frame buttons
 		frame_hbox.get_child(f).frame = f
-		frame_hbox.get_child(f).text = str(f + 1)
+		frame_hbox.get_child(f).update_text()
 
 	for l in project.layers.size():  # Update the cel buttons
 		update_cel_button_ui(l)
 	set_timeline_first_and_last_frames()
+	_on_animation_tags_changed()
+	queue_motion_update()
 
 
 func update_cel_button_ui(layer_index: int) -> void:
@@ -1536,7 +1552,10 @@ func _on_animation_tags_changed() -> void:
 	for child in tag_container.get_children():
 		child.queue_free()
 
+	var motion_range := project.get_motion_range()
 	for tag in project.animation_tags:
+		if tag.to - 1 < motion_range.x or tag.from - 1 > motion_range.y:
+			continue  # It belongs to another motion.
 		var tag_c := ANIMATION_TAG_TSCN.instantiate()
 		tag_c.tag = tag
 		tag_container.add_child(tag_c)
@@ -1550,21 +1569,15 @@ func _on_animation_tags_changed() -> void:
 ## otherwise, this code is useless in this context, since these values are being set
 ## when the play buttons get pressed anyway
 func set_timeline_first_and_last_frames() -> void:
-	var project := Global.current_project
-	first_frame = 0
-	last_frame = project.frames.size() - 1
-	if Global.play_only_tags:
-		for tag in project.animation_tags:
-			if project.current_frame + 1 >= tag.from && project.current_frame + 1 <= tag.to:
-				first_frame = tag.from - 1
-				last_frame = mini(project.frames.size() - 1, tag.to - 1)
+	calculate_start_end(Global.current_project)
 
 
 func _toggle_frame_buttons() -> void:
 	var project := Global.current_project
-	Global.disable_button(delete_frame, project.frames.size() == 1)
-	Global.disable_button(move_frame_left, project.current_frame == 0)
-	Global.disable_button(move_frame_right, project.current_frame == project.frames.size() - 1)
+	var motion_range := project.get_motion_range()
+	Global.disable_button(delete_frame, motion_range.x == motion_range.y)
+	Global.disable_button(move_frame_left, project.current_frame == motion_range.x)
+	Global.disable_button(move_frame_right, project.current_frame == motion_range.y)
 
 
 func _toggle_layer_buttons() -> void:
@@ -1623,6 +1636,9 @@ func project_changed() -> void:
 		button.frame = f
 		frame_hbox.add_child(button)
 
+	_shown_motion = project.get_current_motion()
+	update_motion_ui()
+
 	# Press selected cel/frame/layer buttons
 	for cel_index in project.selected_cels:
 		var frame: int = cel_index[0]
@@ -1652,6 +1668,29 @@ func project_changed() -> void:
 	timeline_scroll.ensure_control_visible.call_deferred(layer_vbox.get_child(layer_index))
 
 
+## Shows the frames of the current motion and hides the rest.
+func update_motion_ui() -> void:
+	var project := Global.current_project
+	var motion_range := project.get_motion_range()
+	motion_bar.update_tabs()
+	for f in frame_hbox.get_child_count():
+		frame_hbox.get_child(f).visible = f >= motion_range.x and f <= motion_range.y
+		frame_hbox.get_child(f).update_text()
+	for cel_hbox in cel_vbox.get_children():
+		for f in cel_hbox.get_child_count():
+			cel_hbox.get_child(f).visible = f >= motion_range.x and f <= motion_range.y
+
+
+## Calls [method update_motion_ui] once at the end of the frame, after all buttons were created.
+func queue_motion_update() -> void:
+	if _motion_update_queued:
+		return
+	_motion_update_queued = true
+	await get_tree().process_frame
+	_motion_update_queued = false
+	update_motion_ui()
+
+
 func project_frame_added(frame: int) -> void:
 	var project := Global.current_project
 	var button := FRAME_BUTTON_TSCN.instantiate() as Button
@@ -1667,7 +1706,8 @@ func project_frame_added(frame: int) -> void:
 		cel_hbox.move_child(cel_button, frame)
 		layer -= 1
 	await get_tree().process_frame
-	frame_scroll_container.ensure_control_visible(button)
+	if is_instance_valid(button):  # It may have been removed by an undo in the meantime.
+		frame_scroll_container.ensure_control_visible(button)
 
 
 func project_frame_removed(frame: int) -> void:
@@ -1721,6 +1761,7 @@ func project_layer_added(layer_index: int) -> void:
 	layer_vbox.move_child(layer_button, count - 1 - layer_index)
 	cel_vbox.add_child(cel_hbox)
 	cel_vbox.move_child(cel_hbox, count - 1 - layer_index)
+	queue_motion_update()
 	for ancestor in layer.get_ancestors():
 		ancestor.expanded = true
 	update_layer_expanded_status.call_deferred()
@@ -1747,6 +1788,7 @@ func project_cel_added(frame: int, layer: int) -> void:
 	cel_button.layer = layer
 	cel_hbox.add_child(cel_button)
 	cel_hbox.move_child(cel_button, frame)
+	queue_motion_update()
 
 
 func project_cel_removed(frame: int, layer: int) -> void:

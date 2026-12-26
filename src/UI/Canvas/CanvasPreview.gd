@@ -91,15 +91,10 @@ func _on_AnimationTimer_timeout() -> void:
 	match mode:
 		Mode.TIMELINE:
 			var project := Global.current_project
-			var first_frame := 0
-			var last_frame := project.frames.size() - 1
-
-			if Global.play_only_tags:
-				for tag in project.animation_tags:
-					if project.current_frame + 1 >= tag.from && project.current_frame + 1 <= tag.to:
-						first_frame = tag.from - 1
-						last_frame = mini(project.frames.size() - 1, tag.to - 1)
-
+			var first_frame := project.get_playback_range().x
+			var last_frame := project.get_playback_range().y
+			if frame_index < first_frame:
+				frame_index = first_frame - 1
 			if frame_index < last_frame:
 				frame_index += 1
 			else:

@@ -84,7 +84,8 @@ func _on_resize_from_gui_input(event: InputEvent) -> void:
 		if is_dragging == Drag.FROM:
 			var dragged_offset := snappedi(event.global_position.x, cel_size)
 			var diff := roundi(float(dragged_offset - dragged_initial) / cel_size)
-			dragging_tag.from = clampi(tag.from + diff, 1, tag.to)
+			var first := Global.current_project.get_motion_range().x + 1
+			dragging_tag.from = clampi(tag.from + diff, first, tag.to)
 			update_position_and_size(dragging_tag)
 
 
@@ -103,5 +104,6 @@ func _on_resize_to_gui_input(event: InputEvent) -> void:
 		if is_dragging == Drag.TO:
 			var dragged_offset := snappedi(event.global_position.x, cel_size)
 			var diff := roundi(float(dragged_offset - dragged_initial) / cel_size)
-			dragging_tag.to = clampi(tag.to + diff, tag.from, Global.current_project.frames.size())
+			var last := Global.current_project.get_motion_range().y + 1
+			dragging_tag.to = clampi(tag.to + diff, tag.from, last)
 			update_position_and_size(dragging_tag)

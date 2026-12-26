@@ -3971,6 +3971,98 @@ msgstr "セカンドキャンバス"
 msgid "Animation Timeline"
 msgstr "アニメーションタイムライン"
 
+#. The name of a new motion. %s is replaced with a number.
+msgid "Motion %s"
+msgstr "モーション %s"
+
+#. Found in the menu of the motion tabs, above the timeline. A motion is a named animation of a project, such as Idle or Walk.
+msgid "Add a new motion"
+msgstr "新しいモーションを追加"
+
+#. Found in the menu of the motion tabs, above the timeline. A motion is a named animation of a project, such as Idle or Walk.
+msgid "Duplicate motion"
+msgstr "モーションを複製"
+
+#. Found in the menu of the motion tabs, above the timeline. A motion is a named animation of a project, such as Idle or Walk.
+msgid "Remove motion"
+msgstr "モーションを削除"
+
+#. Found in the menu of the motion tabs, above the timeline. A motion is a named animation of a project, such as Idle or Walk.
+msgid "Move motion left"
+msgstr "モーションを左へ移動"
+
+#. Found in the menu of the motion tabs, above the timeline. A motion is a named animation of a project, such as Idle or Walk.
+msgid "Move motion right"
+msgstr "モーションを右へ移動"
+
+#. Found in the menu of the motion tabs, above the timeline. A motion is a named animation of a project, such as Idle or Walk.
+msgid "Motion properties"
+msgstr "モーションのプロパティ"
+
+#. Shown when an action is redone.
+msgid "Redo: Change motion properties"
+msgstr "やり直す: モーションのプロパティを変更"
+
+#. Shown when an action is undone.
+msgid "Undo: Change motion properties"
+msgstr "元に戻す: モーションのプロパティを変更"
+
+#. Shown when an action is redone.
+msgid "Redo: Move motion"
+msgstr "やり直す: モーションを移動"
+
+#. Shown when an action is undone.
+msgid "Undo: Move motion"
+msgstr "元に戻す: モーションを移動"
+
+#. Shown when an action is redone.
+msgid "Redo: Remove motion"
+msgstr "やり直す: モーションを削除"
+
+#. Shown when an action is undone.
+msgid "Undo: Remove motion"
+msgstr "元に戻す: モーションを削除"
+
+#. Shown when an action is redone.
+msgid "Redo: Duplicate motion"
+msgstr "やり直す: モーションを複製"
+
+#. Shown when an action is undone.
+msgid "Undo: Duplicate motion"
+msgstr "元に戻す: モーションを複製"
+
+#. Shown when an action is redone.
+msgid "Redo: Add motion"
+msgstr "やり直す: モーションを追加"
+
+#. Shown when an action is undone.
+msgid "Undo: Add motion"
+msgstr "元に戻す: モーションを追加"
+
+#. Found in the motion properties. Multiplies the duration of all frames of the motion.
+msgid "Duration:"
+msgstr "表示時間:"
+
+#. Found in the motion properties.
+msgid "Play order:"
+msgstr "再生順序:"
+
+#. One of the play orders of a motion.
+msgid "Ping-Pong, backwards first"
+msgstr "逆方向から往復"
+
+#. Found in the export dialog, in the list of frames to export.
+msgid "Motion: %s"
+msgstr "モーション: %s"
+
+#. A shortcut.
+msgid "Go To Next Motion"
+msgstr "次のモーションへ"
+
+#. A shortcut.
+msgid "Go To Previous Motion"
+msgstr "前のモーションへ"
+
 msgid "Canvas Preview"
 msgstr "キャンバスプレビュー"
 

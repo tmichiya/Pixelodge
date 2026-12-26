@@ -21,10 +21,11 @@ func _draw() -> void:
 	var color := blue_red_color if Global.onion_skinning_blue_red else Color.WHITE
 	draw_set_transform(position, rotation, scale)
 
+	var motion_range := project.get_motion_range()
 	for i in range(1, rate + 1):
 		var change := project.current_frame
 		change += i if type == FUTURE else -i
-		if change == clampi(change, 0, project.frames.size() - 1):
+		if change == clampi(change, motion_range.x, motion_range.y):
 			var layer_i := 0
 			for cel in project.frames[change].cels:
 				var layer := project.layers[layer_i]
