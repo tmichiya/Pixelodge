@@ -939,6 +939,14 @@ msgstr ""
 msgid "Restricts the value to be an integer multiple of 100%"
 msgstr ""
 
+#. Found in the preferences, under Canvas.
+msgid "Scroll with the mouse wheel"
+msgstr ""
+
+#. Found in the preferences, under Canvas. Tooltip of the "Scroll with the mouse wheel" preference.
+msgid "The mouse wheel scrolls vertically, Shift + wheel scrolls horizontally and Ctrl + wheel zooms. Holding Space and dragging with the left mouse button moves the canvas. If this is disabled, the wheel zooms and holding Space is enough to move the canvas."
+msgstr ""
+
 msgid "Tablet pressure sensitivity:"
 msgstr ""
 

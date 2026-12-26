@@ -64,8 +64,6 @@ var handles: Array[TransformHandle] = [
 ]
 var drag_start: Vector2
 var start_transform := Transform2D()
-## The state from before a drag started. Used to restore it, if the drag gets canceled.
-var _pre_drag_state := {}
 
 ## The transformation's pivot. By default it is set to the center of the image.
 var pivot := Vector2.ZERO:
@@ -74,6 +72,9 @@ var pivot := Vector2.ZERO:
 		if is_instance_valid(transformed_selection_map):
 			var image_size := transformed_selection_map.get_size() as Vector2
 			handles[0].pos = pivot / image_size
+
+## The state from before a drag started. Used to restore it, if the drag gets canceled.
+var _pre_drag_state := {}
 
 @onready var selection_node := get_parent() as SelectionNode
 @onready var canvas := get_parent().get_parent() as Canvas
@@ -144,6 +145,8 @@ func _input(event: InputEvent) -> void:
 		_set_default_cursor()
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
+			if CanvasCamera.is_pan_key_pressed():
+				return
 			_handle_mouse_press(mouse_pos, hovered_handle)
 		else:
 			active_handle = null

@@ -232,6 +232,9 @@ var open_last_project := false
 var quit_confirmation := false
 ## Found in Preferences. Refers to the ffmpeg location path.
 var ffmpeg_path := ""
+## Found in Preferences. If [code]true[/code], the mouse wheel scrolls the canvas, and only zooms
+## while Ctrl is held. The shortcut that pans the canvas also needs a drag with the left button.
+var edge3_canvas_scroll := true
 ## Found in Preferences. If [code]true[/code], the zoom is smooth.
 var smooth_zoom := true
 ## Found in Preferences. If [code]true[/code], the zoom is restricted to integral multiples of 100%.

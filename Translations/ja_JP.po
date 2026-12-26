@@ -955,6 +955,14 @@ msgstr "整数ズーム"
 msgid "Restricts the value to be an integer multiple of 100%"
 msgstr "100%の整数の倍数に制限する"
 
+#. Found in the preferences, under Canvas.
+msgid "Scroll with the mouse wheel"
+msgstr "マウスホイールでスクロール"
+
+#. Found in the preferences, under Canvas. Tooltip of the "Scroll with the mouse wheel" preference.
+msgid "The mouse wheel scrolls vertically, Shift + wheel scrolls horizontally and Ctrl + wheel zooms. Holding Space and dragging with the left mouse button moves the canvas. If this is disabled, the wheel zooms and holding Space is enough to move the canvas."
+msgstr "ホイールで縦、Shift+ホイールで横にスクロールし、Ctrl+ホイールで拡大縮小します。Spaceを押しながら左ドラッグするとキャンバスが動きます。無効にすると、ホイールは拡大縮小になり、Spaceを押すだけでキャンバスが動きます。"
+
 msgid "Tablet pressure sensitivity:"
 msgstr "タブレットの圧力感度:"
 

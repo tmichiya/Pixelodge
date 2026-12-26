@@ -20,11 +20,6 @@ var active_multi_state_tools := 0:
 		active_multi_state_tools = clamp(value, 0, 2)
 var active_button := -1
 var edge3_pen := Edge3PenInput.new()
-## The button that started the current drag. Pressing the opposite button cancels the drag.
-var _drag_button := -1
-## [code]true[/code] after a drag has been canceled with the opposite mouse button.
-## New drags are ignored until all of the buttons have been released.
-var _ignore_until_release := false
 var picking_color_for := MOUSE_BUTTON_LEFT
 var horizontal_mirror := false
 var vertical_mirror := false
@@ -285,6 +280,11 @@ Press %s to edit the last added basis""",
 	)
 }
 
+## The button that started the current drag. Pressing the opposite button cancels the drag.
+var _drag_button := -1
+## [code]true[/code] after a drag has been canceled with the opposite mouse button.
+## New drags are ignored until all of the buttons have been released.
+var _ignore_until_release := false
 var _tool_button_scene := preload("res://src/UI/ToolsPanel/ToolButton.tscn")
 var _slots: Dictionary[MouseButton, Slot] = {}
 var _panels: Dictionary[MouseButton, Control] = {}
@@ -900,6 +900,8 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 			return
 		if not _is_dragging():
 			_drag_button = button
+		if button == MOUSE_BUTTON_LEFT and CanvasCamera.is_pan_key_pressed():
+			return  # The drag moves the canvas instead.
 
 	var draw_pos := position
 	if Global.mirror_view:

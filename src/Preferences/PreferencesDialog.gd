@@ -177,6 +177,9 @@ var preferences: Array[Preference] = [
 	Preference.new("default_width", "Image/ImageOptions/ImageDefaultWidth", "value", 64),
 	Preference.new("default_height", "Image/ImageOptions/ImageDefaultHeight", "value", 64),
 	Preference.new("default_fill_color", "Image/ImageOptions/DefaultFillColor", "color", Color(0)),
+	Preference.new(
+		"edge3_canvas_scroll", "Canvas/ZoomOptions/Edge3ScrollCheckBox", "button_pressed", true
+	),
 	Preference.new("smooth_zoom", "Canvas/ZoomOptions/SmoothZoom", "button_pressed", true),
 	Preference.new("integer_zoom", "Canvas/ZoomOptions/IntegerZoom", "button_pressed", false),
 	Preference.new("snapping_distance", "Canvas/SnappingOptions/DistanceValue", "value", 32.0),
