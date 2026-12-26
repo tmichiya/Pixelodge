@@ -70,6 +70,9 @@ func draw_move(pos: Vector2i) -> void:
 			_start = _original_pos - (_dest - _original_pos)
 		else:
 			_start = _original_pos
+		var corners := Tools.edit_unit.expand(_start, _dest, true)
+		_start = corners[0]
+		_dest = corners[1]
 		cursor_text = d.text
 		_offset = pos
 

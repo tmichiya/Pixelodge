@@ -145,8 +145,9 @@ func _snap_position(pos: Vector2) -> Vector2:
 		if not Global.current_project.has_selection:
 			var move_offset: Vector2 = _start_pos - (_start_pos / grid_size) * grid_size
 			pos += move_offset
+		return pos
 
-	return pos
+	return Tools.edit_unit.snap_distance(_start_pos, pos)
 
 
 func _commit_undo(action: String) -> void:

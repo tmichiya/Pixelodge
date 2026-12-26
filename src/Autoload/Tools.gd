@@ -28,6 +28,7 @@ var diagonal_x_minus_y_mirror := false
 var pixel_perfect := false
 var alpha_locked := false
 var hidden_area_lock := HiddenAreaLock.new()
+var edit_unit := EditUnit.new()
 var prev_tool_names: Dictionary[int, String] = {
 	MOUSE_BUTTON_LEFT: "",
 	MOUSE_BUTTON_RIGHT: "",
@@ -485,6 +486,7 @@ func _ready() -> void:
 	)
 	pixel_perfect = Global.config_cache.get_value("tools", "pixel_perfect", false)
 	alpha_locked = Global.config_cache.get_value("tools", "alpha_locked", false)
+	edit_unit.load_config()
 	hidden_area_lock.enabled = Global.config_cache.get_value("tools", "hidden_area_lock", false)
 
 	# Await is necessary for the color picker nodes to update their color values
@@ -1012,6 +1014,9 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 		"⛶ %s×%s" % [project.size.x, project.size.y],
 		"✛ %s, %s" % [position.x, position.y],
 	]
+	var block_index := edit_unit.get_block_index(position)
+	if block_index >= 0:
+		parts.append("▦ %s" % block_index)
 	for mouse_button: MouseButton in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		var cursor_text: String = _slots[mouse_button].tool_node.cursor_text
 		if not cursor_text.is_empty():

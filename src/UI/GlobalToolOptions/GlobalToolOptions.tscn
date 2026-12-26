@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://wo0hqxkst808"]
 
+[ext_resource type="Texture2D" path="res://assets/graphics/misc/edit_unit_1_off.png" id="21_unit"]
 [ext_resource type="Texture2D" path="res://assets/graphics/misc/hidden_area_lock_off.png" id="20_hidden"]
 [ext_resource type="Texture2D" uid="uid://cjrokejjsp5dm" path="res://assets/graphics/misc/horizontal_mirror_off.png" id="1"]
 [ext_resource type="Texture2D" uid="uid://hiduvaa73fr6" path="res://assets/graphics/misc/vertical_mirror_off.png" id="2"]
@@ -15,6 +16,12 @@
 [ext_resource type="Script" uid="uid://c8iilx5w0hjf3" path="res://src/UI/GlobalToolOptions/DynamicsPanel.gd" id="7_iqcw1"]
 [ext_resource type="PackedScene" uid="uid://bmsc0s03pwji4" path="res://src/UI/Nodes/MaxMinEdit.tscn" id="8"]
 [ext_resource type="PackedScene" uid="uid://yjhp0ssng2mp" path="res://src/UI/Nodes/Sliders/ValueSlider.tscn" id="14_d1yms"]
+
+[sub_resource type="InputEventAction" id="InputEventAction_unit"]
+action = &"edit_unit"
+
+[sub_resource type="Shortcut" id="Shortcut_unit"]
+events = [SubResource("InputEventAction_unit")]
 
 [sub_resource type="InputEventAction" id="InputEventAction_hidden"]
 action = &"hidden_area_lock"
@@ -263,6 +270,59 @@ offset_top = -10.0
 offset_right = 11.0
 offset_bottom = 10.0
 texture = ExtResource("20_hidden")
+
+[node name="EditUnit" type="Button" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=911700001]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Edit unit
+Makes shapes, lines and selections use blocks of a certain size"
+mouse_default_cursor_shape = 2
+toggle_mode = true
+shortcut = SubResource("Shortcut_unit")
+
+[node name="TextureRect" type="TextureRect" parent="ScrollContainer/CenterContainer/GridContainer/EditUnit" unique_id=911700002]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -10.0
+offset_right = 11.0
+offset_bottom = 10.0
+texture = ExtResource("21_unit")
+
+[node name="EditUnitOptions" type="MenuButton" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=911700003]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+flat = false
+item_count = 3
+popup/item_0/text = "Use edit unit 1"
+popup/item_0/checkable = 1
+popup/item_0/id = 1
+popup/item_1/text = "Use edit unit 2"
+popup/item_1/checkable = 1
+popup/item_1/id = 2
+popup/item_2/text = "Edit unit settings"
+popup/item_2/id = 3
+
+[node name="TextureRect" type="TextureRect" parent="ScrollContainer/CenterContainer/GridContainer/EditUnitOptions" unique_id=911700004]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_faalk")
+stretch_mode = 3
 
 [node name="Dynamics" type="Button" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=2033294383 groups=["UIButtons"]]
 unique_name_in_owner = true
@@ -589,6 +649,7 @@ suffix = "Pixels per sec"
 [connection signal="toggled" from="ScrollContainer/CenterContainer/GridContainer/PixelPerfect" to="." method="_on_PixelPerfect_toggled"]
 [connection signal="toggled" from="ScrollContainer/CenterContainer/GridContainer/AlphaLock" to="." method="_on_alpha_lock_toggled"]
 [connection signal="toggled" from="ScrollContainer/CenterContainer/GridContainer/HiddenAreaLock" to="." method="_on_hidden_area_lock_toggled"]
+[connection signal="pressed" from="ScrollContainer/CenterContainer/GridContainer/EditUnit" to="." method="_on_edit_unit_pressed"]
 [connection signal="pressed" from="ScrollContainer/CenterContainer/GridContainer/Dynamics" to="." method="_on_Dynamics_pressed"]
 [connection signal="toggled" from="DynamicsPanel/VBoxContainer/StabilizerContainer/EnableStabilizer" to="DynamicsPanel" method="_on_enable_stabilizer_toggled"]
 [connection signal="value_changed" from="DynamicsPanel/VBoxContainer/StabilizerContainer/StabilizerValue" to="DynamicsPanel" method="_on_stabilizer_value_value_changed"]

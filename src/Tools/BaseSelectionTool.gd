@@ -168,6 +168,7 @@ func draw_move(pos: Vector2i) -> void:
 		)
 		pos += grid_offset
 
+	pos = Tools.edit_unit.snap_distance(_start_pos, pos)
 	transformation_handles.move_transform(pos - _offset)
 	_offset = pos
 	_set_cursor_text(select_rect)
