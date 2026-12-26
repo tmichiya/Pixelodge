@@ -2425,6 +2425,22 @@ msgstr "アルファをロック"
 msgid "Fill inside"
 msgstr "中を塗りつぶす"
 
+#. Found in the tool options of the Spline Tool.
+msgid "Removes the pixels at the corners of the curve, to make it look smoother"
+msgstr "曲線の角にある点を取り除いて、なめらかに見せます"
+
+#. Found in the tool options of the Spline Tool.
+msgid "Remove corners"
+msgstr "角を取り除く"
+
+#. The tooltip of the Spline Tool.
+msgid "Spline Tool\n\nDraws a smooth curve through the points you click\nDouble-click to finish drawing the curve\nPress the other mouse button to remove the last added point"
+msgstr "スプライン曲線\n\nクリックした点を通る、なめらかな曲線を描きます\nダブルクリックで確定します\n反対のマウスボタンで、最後に追加した点を取り消します"
+
+#. The name of a tool.
+msgid "Spline Tool"
+msgstr "スプライン曲線"
+
 #. Found in the tool options of the Spray tool.
 msgid "How many of the pixels inside of the brush get drawn"
 msgstr "ペン先の範囲のうち、どれだけの点を描くか"

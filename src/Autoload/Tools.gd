@@ -219,6 +219,21 @@ Press %s to remove the last added point""",
 			["activate_left_tool", "activate_right_tool", "change_tool_mode"]
 		)
 	),
+	"SplineTool":
+	(
+		Tool
+		. new(
+			"SplineTool",
+			"Spline Tool",
+			"spline",
+			"res://src/Tools/DesignTools/SplineTool.tscn",
+			[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
+			"""Draws a smooth curve through the points you click
+Double-click to finish drawing the curve
+Press the other mouse button to remove the last added point""",
+			[]
+		)
+	),
 	"RectangleTool":
 	(
 		Tool
@@ -910,6 +925,12 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 			return
 		if not _is_dragging():
 			_drag_button = button
+			var other_button := (
+				MOUSE_BUTTON_RIGHT if button == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_LEFT
+			)
+			if _slots[other_button].tool_node.handle_opposite_click():
+				ignore_until_release()
+				return
 		if button == MOUSE_BUTTON_LEFT and CanvasCamera.is_pan_key_pressed():
 			return  # The drag moves the canvas instead.
 

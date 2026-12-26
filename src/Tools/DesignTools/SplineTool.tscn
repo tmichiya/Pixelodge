@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://c4splinetool1"]
+
+[ext_resource type="PackedScene" uid="uid://ckfvd8gf3oy4r" path="res://src/Tools/DesignTools/CurveTool.tscn" id="1"]
+[ext_resource type="Script" path="res://src/Tools/DesignTools/SplineTool.gd" id="2"]
+
+[node name="ToolOptions" unique_id=911400001 instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="BezierOptions" parent="." index="6"]
+visible = false
+
+[node name="RemoveCorners" type="CheckBox" parent="." index="8" unique_id=911400002]
+layout_mode = 2
+tooltip_text = "Removes the pixels at the corners of the curve, to make it look smoother"
+mouse_default_cursor_shape = 2
+text = "Remove corners"
+
+[connection signal="toggled" from="RemoveCorners" to="." method="_on_remove_corners_toggled"]
