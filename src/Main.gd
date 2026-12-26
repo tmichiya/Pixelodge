@@ -337,6 +337,19 @@ func _handle_layout_files() -> void:
 			new_layout.layout_reset_path = layout.resource_path
 			ResourceSaver.save(new_layout, Global.LAYOUT_DIR.path_join(file_name))
 		files = dir.get_files()
+		Global.config_cache.set_value("window", "layout", files.find("EDGE3.tres"))
+	elif not Global.config_cache.get_value("window", "has_edge3_layout", false):
+		# The other layouts have been created by a version that did not have this one yet.
+		if not "EDGE3.tres" in files:
+			var new_layout: DockableLayout = Global.default_layouts[2].clone()
+			new_layout.layout_reset_path = Global.default_layouts[2].resource_path
+			ResourceSaver.save(new_layout, Global.LAYOUT_DIR.path_join("EDGE3.tres"))
+			files = dir.get_files()
+			# Keep using the same layout as before.
+			var selected: int = Global.config_cache.get_value("window", "layout", 0)
+			if selected >= files.find("EDGE3.tres"):
+				Global.config_cache.set_value("window", "layout", selected + 1)
+	Global.config_cache.set_value("window", "has_edge3_layout", true)
 	for file in files:
 		var layout := ResourceLoader.load(Global.LAYOUT_DIR.path_join(file))
 		if layout is DockableLayout:

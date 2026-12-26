@@ -4035,6 +4035,14 @@ msgstr "スプライト"
 msgid "Sprite Frame"
 msgstr "スプライトフレーム"
 
+#. The name of a theme.
+msgid "EDGE3 Dark"
+msgstr "EDGE3風(ダーク)"
+
+#. The name of a theme.
+msgid "EDGE3 Classic"
+msgstr "EDGE3風(クラシック)"
+
 #. Used when saving a file of EDGE3.
 msgid "Export as EDGE3 project..."
 msgstr "EDGE3プロジェクトとして書き出す..."

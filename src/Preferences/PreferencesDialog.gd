@@ -73,7 +73,9 @@ var preferences: Array[Preference] = [
 			OS.has_feature("mobile"),
 		)
 	),
-	Preference.new("theme_preset_index", "%ThemePresetOptionButton", "selected", 0),
+	Preference.new(
+		"theme_preset_index", "%ThemePresetOptionButton", "selected", Themes.DEFAULT_THEME_INDEX
+	),
 	pref_theme_base_color,
 	pref_theme_accent_color,
 	pref_theme_color_contrast,

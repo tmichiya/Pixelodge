@@ -219,6 +219,7 @@ var current_project_index := 0:
 var default_layouts: Array[DockableLayout] = [
 	preload("res://assets/layouts/Default.tres"),
 	preload("res://assets/layouts/Tallscreen.tres"),
+	preload("res://assets/layouts/EDGE3.tres"),
 ]
 var layouts: Array[DockableLayout] = []
 var loaded_fonts: Array[Font] = [
@@ -331,7 +332,7 @@ var single_window_mode := true:
 		single_window_mode = value
 		_save_to_override_file()
 ## Found in Preferences. The index of the current theme preset.
-var theme_preset_index := 0:
+var theme_preset_index := Themes.DEFAULT_THEME_INDEX:
 	set(value):
 		theme_preset_index = value
 		if pixelorama_has_loaded:
