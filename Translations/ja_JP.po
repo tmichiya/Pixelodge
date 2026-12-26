@@ -4035,6 +4035,30 @@ msgstr "スプライト"
 msgid "Sprite Frame"
 msgstr "スプライトフレーム"
 
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Customize toolbars"
+msgstr "ツールバーのカスタマイズ"
+
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Main toolbar"
+msgstr "メインツールバー"
+
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Separator"
+msgstr "区切り線"
+
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Up"
+msgstr "上へ"
+
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Down"
+msgstr "下へ"
+
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Search"
+msgstr "検索"
+
 #. The name of a theme.
 msgid "EDGE3 Dark"
 msgstr "EDGE3風(ダーク)"

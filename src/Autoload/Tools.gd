@@ -457,6 +457,7 @@ func _ready() -> void:
 		var quick_tool_shortcut := "quick_%s_tool" % tool_shortcut
 		if InputMap.has_action(quick_tool_shortcut):
 			Keychain.actions[quick_tool_shortcut] = Keychain.InputAction.new("", "Quick tools")
+	_sort_tool_buttons(Global.config_cache.get_value("toolbars", "tools", PackedStringArray()))
 
 	_slots[MOUSE_BUTTON_LEFT] = Slot.new("Left tool")
 	_slots[MOUSE_BUTTON_RIGHT] = Slot.new("Right tool")
@@ -565,6 +566,36 @@ func add_tool_button(t: Tool, insert_pos := -1) -> void:
 		insert_pos = mini(insert_pos, _tool_buttons.get_child_count() - 1)
 		_tool_buttons.move_child(tool_button, insert_pos)
 	tool_button.pressed.connect(_tool_buttons._on_tool_pressed.bind(tool_button))
+
+
+## Returns the names of all tools in the order in which their buttons are shown.
+func get_tool_order() -> PackedStringArray:
+	var order := PackedStringArray()
+	for button in _tool_buttons.get_children():
+		if button.name in tools:
+			order.append(button.name)
+	return order
+
+
+## Only shows the tools in [param shown_tools], in this order.
+func customize_tools(shown_tools: PackedStringArray) -> void:
+	for tool_name in tools:
+		if tools[tool_name].is_hidden == (tool_name in shown_tools):
+			tools[tool_name].set_hidden_status(not tools[tool_name].is_hidden)
+	_sort_tool_buttons(shown_tools)
+	Global.config_cache.set_value("toolbars", "tools", get_tool_order())
+	Global.config_cache.save(Global.CONFIG_PATH)
+	var project := Global.current_project
+	show_relevant_tools(project.layers[project.current_layer].get_layer_type())
+
+
+## Moves the buttons of the tools in [param order] to the start. Other tools come after them.
+func _sort_tool_buttons(order: PackedStringArray) -> void:
+	var index := 0
+	for tool_name in order:
+		if tool_name in tools:
+			_tool_buttons.move_child(tools[tool_name].button_node, index)
+			index += 1
 
 
 func remove_tool(t: Tool) -> void:
