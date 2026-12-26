@@ -351,6 +351,9 @@ func _on_PaletteGrid_swatch_dropped(s_index: int, t_index: int) -> void:
 
 func _on_PaletteGrid_swatch_pressed(mouse_button: int, index: int) -> void:
 	# NOTE: here index is relative to palette, not the grid
+	if mouse_button == MOUSE_BUTTON_MIDDLE:
+		toggle_transparent_index(index)
+		return
 	# Gets previously selected color index
 	var old_index := Palettes.current_palette_get_selected_color_index(mouse_button)
 	var is_empty_swatch = Palettes.current_palette.get_color(index) == null
@@ -364,6 +367,30 @@ func _on_PaletteGrid_swatch_pressed(mouse_button: int, index: int) -> void:
 	# Gets previously selected color index
 	Palettes.current_palette_select_color(mouse_button, index)
 	palette_grid.select_swatch(mouse_button, index, old_index)
+
+
+## Makes [param index] the one that is shown as transparent, or if it already is,
+## makes it visible again. Only works in indexed mode.
+func toggle_transparent_index(index: int) -> void:
+	var palette := Palettes.current_palette
+	if not Global.current_project.is_indexed() or palette.get_color(index) == null:
+		return
+	var old_index := palette.transparent_index
+	var new_index := -1 if index == old_index else index
+	var undo_redo := Global.current_project.undo_redo
+	# Localize global palettes if possible
+	if palette.is_project_palette or Global.global_palettes_readonly:
+		undo_redo.create_action("Change transparent index")
+		palette = undo_redo_get_or_create_local_version(palette, undo_redo)
+		undo_redo.add_do_method(palette.set_transparent_index.bind(new_index))
+		undo_redo.add_undo_method(palette.set_transparent_index.bind(old_index))
+		undo_redo.add_do_method(redraw_current_palette)
+		undo_redo.add_undo_method(redraw_current_palette)
+		commit_undo()
+	else:  # Triggers when global palettes are writable
+		palette.set_transparent_index(new_index)
+		Palettes.save_palette()
+		redraw_current_palette()
 
 
 func _on_ColorPicker_color_changed(color: Color) -> void:

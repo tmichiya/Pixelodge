@@ -12,7 +12,7 @@ void blit() {
 		COLOR0.r = 0.0;
 	}
 	else {
-		int color_index = find_index(color, textureSize(palette_texture, 0).x, palette_texture);
+		int color_index = find_opaque_index(color, textureSize(palette_texture, 0).x, palette_texture);
 		COLOR0.r = float(color_index + 1) / 255.0;
 	}
 }

@@ -37,6 +37,8 @@ var color_mode: int = Image.FORMAT_RGBA8:
 			color_mode = value
 			for cel in get_all_pixel_cels():
 				cel.set_indexed_mode(is_indexed())
+			if self == Global.current_project:
+				Global.project_color_mode_changed.emit()
 		Global.canvas.color_index.queue_redraw()
 var fill_color := Color(0)
 var has_changed := false:

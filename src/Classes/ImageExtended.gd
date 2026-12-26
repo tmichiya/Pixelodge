@@ -102,11 +102,21 @@ func update_palette() -> void:
 		palette[i] = Color(current_palette.colors[i].color.to_html())
 
 
+## Returns the colors of [member current_palette] as an image for the shaders,
+## with the transparent index being fully transparent.
+func _get_palette_image() -> Image:
+	var palette_image := current_palette.convert_to_image(false)
+	var transparent_index := current_palette.transparent_index
+	if transparent_index >= 0 and transparent_index < palette_image.get_width():
+		palette_image.set_pixel(transparent_index, 0, TRANSPARENT)
+	return palette_image
+
+
 ## Displays the actual RGBA values of each pixel in the image from indexed mode.
 func convert_indexed_to_rgb() -> void:
 	if not is_indexed or not is_instance_valid(current_palette):
 		return
-	var palette_image := current_palette.convert_to_image(false)
+	var palette_image := _get_palette_image()
 	var palette_texture := ImageTexture.create_from_image(palette_image)
 	var shader_image_effect := ShaderImageEffect.new()
 	var indices_texture := ImageTexture.create_from_image(indices_image)
@@ -120,7 +130,7 @@ func convert_indexed_to_rgb() -> void:
 func convert_rgb_to_indexed() -> void:
 	if not is_indexed or not is_instance_valid(current_palette):
 		return
-	var palette_image := current_palette.convert_to_image(false)
+	var palette_image := _get_palette_image()
 	var palette_texture := ImageTexture.create_from_image(palette_image)
 	var params := {
 		"palette_texture": palette_texture, "rgb_texture": ImageTexture.create_from_image(self)
@@ -158,7 +168,13 @@ func set_pixelv_custom(point: Vector2i, color: Color, index_image_only := false)
 	if is_indexed:
 		var color_to_fill := TRANSPARENT
 		var color_index := 0
+		var transparent_index := -1
+		if is_instance_valid(current_palette):
+			transparent_index = current_palette.transparent_index
 		if not color.is_equal_approx(TRANSPARENT):
+			# The palette only has 8 bits per channel, so make sure exact matches are found.
+			if not palette.has(color):
+				color = Color.hex(color.to_rgba32())
 			if palette.has(color):
 				color_index = palette.find(color)
 				# If the color selected in the palette is the same then it should take prioity.
@@ -169,10 +185,11 @@ func set_pixelv_custom(point: Vector2i, color: Color, index_image_only := false)
 					if palette[selected_index].is_equal_approx(color):
 						color_index = selected_index
 			else:  # Find the most similar color
-				var smaller_distance := color_distance(color, palette[0])
+				var smaller_distance := INF
 				for i in palette.size():
 					var swatch := palette[i]
-					if is_zero_approx(swatch.a):  # Skip transparent colors
+					if is_zero_approx(swatch.a) or i == transparent_index:
+						# Skip transparent colors
 						continue
 					var dist := color_distance(color, swatch)
 					if dist < smaller_distance:
@@ -180,7 +197,8 @@ func set_pixelv_custom(point: Vector2i, color: Color, index_image_only := false)
 						color_index = i
 			if not indices_image.get_pixelv(point).r8 == color_index + 1:
 				indices_image.set_pixelv(point, Color((color_index + 1) / 255.0, 0, 0, 0))
-			color_to_fill = palette[color_index]
+			if color_index != transparent_index:
+				color_to_fill = palette[color_index]
 			new_color = color_to_fill
 		else:
 			indices_image.set_pixelv(point, TRANSPARENT)

@@ -16,6 +16,8 @@ signal project_about_to_switch  ## Emitted before a project is about to be switc
 signal project_switched  ## Emitted whenever you switch to some other project tab.
 signal cel_switched  ## Emitted whenever you select a different cel.
 @warning_ignore("unused_signal")
+## Emitted when the color mode of the current project changes.
+signal project_color_mode_changed
 signal project_data_changed(project: Project)  ## Emitted when project data is modified.
 ## Emitted when we are about to confirm a transformation.
 signal transform_content_confirmed(project: Project, should_emit_signal: bool)
