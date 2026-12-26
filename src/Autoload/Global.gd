@@ -1051,6 +1051,7 @@ func _initialize_keychain() -> void:
 		&"split_view_right": Keychain.InputAction.new("", "Window menu", true),
 		&"split_view_down": Keychain.InputAction.new("", "Window menu", true),
 		&"next_view": Keychain.InputAction.new("", "Window menu", true),
+		&"open_view_window": Keychain.InputAction.new("", "Window menu", true),
 		&"close_view": Keychain.InputAction.new("", "Window menu", true),
 		&"show_grid": Keychain.InputAction.new("", "View menu", true),
 		&"show_pixel_grid": Keychain.InputAction.new("", "View menu", true),

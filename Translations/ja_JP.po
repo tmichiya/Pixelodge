@@ -4047,6 +4047,10 @@ msgstr "次のビュー"
 msgid "Close view"
 msgstr "ビューを閉じる"
 
+#. Shows the canvas in a separate window, that can be moved to another monitor.
+msgid "Open view in a new window"
+msgstr "ビューを新しいウィンドウで開く"
+
 #. Found in the panel that lists the image assets.
 msgid "Please Confirm"
 msgstr "確認"

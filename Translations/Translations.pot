@@ -3959,6 +3959,10 @@ msgstr ""
 msgid "Close view"
 msgstr ""
 
+#. Shows the canvas in a separate window, that can be moved to another monitor.
+msgid "Open view in a new window"
+msgstr ""
+
 #. Found in the panel that lists the image assets.
 msgid "Please Confirm"
 msgstr ""
