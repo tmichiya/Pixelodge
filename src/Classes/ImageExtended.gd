@@ -207,6 +207,20 @@ func set_pixelv_custom(point: Vector2i, color: Color, index_image_only := false)
 		set_pixelv(point, new_color)
 
 
+## Returns the palette index of a pixel in indexed mode, or -1 if nothing has been drawn there.
+func get_palette_index(point: Vector2i) -> int:
+	return indices_image.get_pixelv(point).r8 - 1
+
+
+## Directly changes the palette index of a pixel in indexed mode. -1 clears the pixel.
+func set_palette_index(point: Vector2i, index: int) -> void:
+	indices_image.set_pixelv(point, Color((index + 1) / 255.0, 0, 0, 0))
+	if index < 0 or index >= palette.size() or index == current_palette.transparent_index:
+		set_pixelv(point, TRANSPARENT)
+	else:
+		set_pixelv(point, palette[index])
+
+
 ## Finds the distance between colors [param c1] and [param c2].
 func color_distance(c1: Color, c2: Color) -> float:
 	var v1 := Vector4(c1.r, c1.g, c1.b, c1.a)

@@ -25,6 +25,8 @@ var _line_state := LineState.NONE
 ## macOS turns Ctrl + left click into a right click. This is [code]true[/code] while
 ## such a click is held, so that it can be handled as a left click.
 var _ctrl_click_held := false
+## [code]true[/code] while the right button is drawing with the opposite pen effect.
+var _drawing_opposite := false
 
 
 func is_active() -> bool:
@@ -66,6 +68,12 @@ func get_event_button(event: InputEvent) -> int:
 ## Handles a press or a release of a tool button.
 ## Returns [code]true[/code] if the event has been consumed.
 func handle_button(button: int, pressed: bool, pos: Vector2i) -> bool:
+	if _drawing_opposite:
+		if button == MOUSE_BUTTON_RIGHT and not pressed:
+			_drawing_opposite = false
+			_get_left_tool().draw_end(pos)
+			Tools.active_button = -1
+		return true
 	if _right_state != RightState.NONE:
 		if button == MOUSE_BUTTON_RIGHT and not pressed:
 			_release_right()
@@ -91,6 +99,13 @@ func handle_button(button: int, pressed: bool, pos: Vector2i) -> bool:
 	if not pressed or Tools.active_button != -1 or not is_active():
 		return false
 	if button == MOUSE_BUTTON_RIGHT:
+		if _get_left_tool().use_opposite_effect():
+			_drawing_opposite = true
+			Tools.active_button = MOUSE_BUTTON_LEFT
+			_get_left_tool().draw_start(pos)
+			return true
+		if _get_left_tool().switch_to_opposite_effect():
+			return true
 		_right_state = RightState.PRESSED
 		_right_start = Global.canvas.current_pixel
 		_right_end = _right_start
@@ -115,6 +130,7 @@ func handle_motion() -> void:
 
 
 func cancel() -> void:
+	_drawing_opposite = false
 	_right_state = RightState.NONE
 	_line_state = LineState.NONE
 	if is_filling():
