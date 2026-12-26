@@ -29,6 +29,8 @@ var name := "":
 var size: Vector2i:
 	set = _size_changed
 var undo_redo := UndoRedo.new()
+## Increases every time something is changed, undone or redone.
+var content_version := 0
 var tiles: Tiles
 var can_undo := true
 var color_mode: int = Image.FORMAT_RGBA8:
@@ -154,6 +156,7 @@ func _init(
 	if add_tab:
 		Global.tabs.add_tab(name)
 	undo_redo.max_steps = Global.max_undo_steps
+	undo_redo.version_changed.connect(_on_undo_redo_version_changed)
 
 	x_symmetry_point = size.x - 1
 	y_symmetry_point = size.y - 1
@@ -227,6 +230,12 @@ func commit_redo() -> void:
 	Global.control.redone = true
 	undo_redo.redo()
 	Global.control.redone = false
+
+
+func _on_undo_redo_version_changed() -> void:
+	content_version += 1
+	if is_instance_valid(file):
+		file.sprites.was_edited_last = false
 
 
 func new_empty_frame() -> Frame:
@@ -908,6 +917,7 @@ func is_empty() -> bool:
 		and layers[0] is PixelLayer
 		and frames[0].cels[0].image.is_invisible()
 		and animation_tags.size() == 0
+		and file.sprites.is_empty()
 	)
 
 

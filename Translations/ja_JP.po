@@ -4027,6 +4027,390 @@ msgstr "この画像アセットを削除しますか?この操作は元に戻�
 msgid "Label color"
 msgstr "ラベル色"
 
+#. Found in the panels for sprite animation.
+msgid "Sprite Clips"
+msgstr "スプライト"
+
+#. Found in the panels for sprite animation.
+msgid "Sprite Frame"
+msgstr "スプライトフレーム"
+
+#. Found in the panels for sprite animation.
+msgid "Clip %s"
+msgstr "クリップ %s"
+
+#. Found in the panels for sprite animation.
+msgid "Parts %s"
+msgstr "パーツ %s"
+
+#. Found in the panels for sprite animation.
+msgid "Group %s"
+msgstr "グループ %s"
+
+#. Found in the panels for sprite animation.
+msgid "Register parts"
+msgstr "パーツ登録"
+
+#. Found in the panels for sprite animation.
+msgid "Choose the areas of the canvas that become sprite parts"
+msgstr "キャンバス上でパーツにする範囲を選びます"
+
+#. Found in the panels for sprite animation.
+msgid "+ Layer"
+msgstr "+ レイヤー"
+
+#. Found in the panels for sprite animation.
+msgid "+ Group"
+msgstr "+ グループ"
+
+#. Found in the panels for sprite animation.
+msgid "+ Frame"
+msgstr "+ フレーム"
+
+#. Found in the panels for sprite animation.
+msgid "Add clip"
+msgstr "クリップを追加"
+
+#. Found in the panels for sprite animation.
+msgid "Duplicate clip"
+msgstr "クリップを複製"
+
+#. Found in the panels for sprite animation.
+msgid "Remove clip"
+msgstr "クリップを削除"
+
+#. Found in the panels for sprite animation.
+msgid "Move clip left"
+msgstr "クリップを左へ移動"
+
+#. Found in the panels for sprite animation.
+msgid "Move clip right"
+msgstr "クリップを右へ移動"
+
+#. Found in the panels for sprite animation.
+msgid "Clip properties"
+msgstr "クリップのプロパティ"
+
+#. Found in the panels for sprite animation.
+msgid "Add layer"
+msgstr "レイヤーを追加"
+
+#. Found in the panels for sprite animation.
+msgid "Add group"
+msgstr "グループを追加"
+
+#. Found in the panels for sprite animation.
+msgid "Duplicate layers"
+msgstr "レイヤーを複製"
+
+#. Found in the panels for sprite animation.
+msgid "Remove layers"
+msgstr "レイヤーを削除"
+
+#. Found in the panels for sprite animation.
+msgid "Show layer"
+msgstr "レイヤーを表示"
+
+#. Found in the panels for sprite animation.
+msgid "Empty cells show the previous part"
+msgstr "空セルでは直近のパーツを引き継ぐ"
+
+#. Found in the panels for sprite animation.
+msgid "Add frame"
+msgstr "フレームを追加"
+
+#. Found in the panels for sprite animation.
+msgid "Duplicate frames"
+msgstr "フレームを複製"
+
+#. Found in the panels for sprite animation.
+msgid "Remove frames"
+msgstr "フレームを削除"
+
+#. Found in the panels for sprite animation.
+msgid "Change the duration"
+msgstr "表示時間を変更"
+
+#. Found in the panels for sprite animation.
+msgid "Include in the animation"
+msgstr "アニメーションに含める"
+
+#. Found in the panels for sprite animation.
+msgid "Copy parts"
+msgstr "パーツをコピー"
+
+#. Found in the panels for sprite animation.
+msgid "Paste parts"
+msgstr "パーツを貼り付け"
+
+#. Found in the panels for sprite animation.
+msgid "Insert parts as new frames"
+msgstr "パーツを挿入貼り付け"
+
+#. Found in the panels for sprite animation.
+msgid "Paste parts at the end"
+msgstr "パーツを末尾に貼り付け"
+
+#. Found in the panels for sprite animation.
+msgid "Remove parts"
+msgstr "パーツを削除"
+
+#. Found in the panels for sprite animation.
+msgid "Register the next areas…"
+msgstr "右側を連続取り込み…"
+
+#. Found in the panels for sprite animation.
+msgid "Register the next frames…"
+msgstr "後続フレームを連続取り込み…"
+
+#. Found in the panels for sprite animation.
+msgid "Same size as the first part"
+msgstr "最初のパーツサイズに合わせる"
+
+#. Found in the panels for sprite animation.
+msgid "Drag every time"
+msgstr "毎回指定する"
+
+#. Found in the panels for sprite animation.
+msgid "Same size as the clip"
+msgstr "クリップのキャンバスサイズに合わせる"
+
+#. Found in the panels for sprite animation.
+msgid "Fixed size…"
+msgstr "固定サイズ…"
+
+#. Found in the panels for sprite animation.
+msgid "Layer order"
+msgstr "登録レイヤー順"
+
+#. Found in the panels for sprite animation.
+msgid "Top to bottom"
+msgstr "上から下"
+
+#. Found in the panels for sprite animation.
+msgid "Bottom to top"
+msgstr "下から上"
+
+#. Found in the panels for sprite animation.
+msgid "Only the current layer"
+msgstr "固定(選択中のレイヤー)"
+
+#. Found in the panels for sprite animation.
+msgid "Pivot:"
+msgstr "基準点:"
+
+#. Found in the panels for sprite animation.
+msgid "Top left"
+msgstr "左上"
+
+#. Found in the panels for sprite animation.
+msgid "Bottom center"
+msgstr "下中央"
+
+#. Found in the panels for sprite animation.
+msgid "Size of the parts"
+msgstr "パーツのサイズ"
+
+#. Found in the panels for sprite animation.
+msgid "Number of parts:"
+msgstr "パーツの数:"
+
+#. Found in the panels for sprite animation.
+msgid "Previous frame"
+msgstr "前のフレーム"
+
+#. Found in the panels for sprite animation.
+msgid "Next frame"
+msgstr "次のフレーム"
+
+#. Found in the panels for sprite animation.
+msgid "Play the sprite clip"
+msgstr "スプライトを再生"
+
+#. Found in the panels for sprite animation.
+msgid "Play once from the beginning"
+msgstr "先頭から一回再生"
+
+#. Found in the panels for sprite animation.
+msgid "Speed:"
+msgstr "速度:"
+
+#. Found in the panels for sprite animation.
+msgid "Fit"
+msgstr "全体表示"
+
+#. Found in the panels for sprite animation.
+msgid "Fit the clip to the panel"
+msgstr "クリップ全体をパネルに合わせて表示"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Add clip"
+msgstr "元に戻す: クリップを追加"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Add clip"
+msgstr "やり直し: クリップを追加"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Duplicate clip"
+msgstr "元に戻す: クリップを複製"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Duplicate clip"
+msgstr "やり直し: クリップを複製"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Remove clip"
+msgstr "元に戻す: クリップを削除"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Remove clip"
+msgstr "やり直し: クリップを削除"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Move clip"
+msgstr "元に戻す: クリップを移動"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Move clip"
+msgstr "やり直し: クリップを移動"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change clip properties"
+msgstr "元に戻す: クリップの設定変更"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change clip properties"
+msgstr "やり直し: クリップの設定変更"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Add frame"
+msgstr "元に戻す: フレームを追加"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Add frame"
+msgstr "やり直し: フレームを追加"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Duplicate frames"
+msgstr "元に戻す: フレームを複製"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Duplicate frames"
+msgstr "やり直し: フレームを複製"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Remove frames"
+msgstr "元に戻す: フレームを削除"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Remove frames"
+msgstr "やり直し: フレームを削除"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Move frames"
+msgstr "元に戻す: フレームを移動"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Move frames"
+msgstr "やり直し: フレームを移動"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change frame properties"
+msgstr "元に戻す: フレームの設定変更"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change frame properties"
+msgstr "やり直し: フレームの設定変更"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Add layer"
+msgstr "元に戻す: レイヤーを追加"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Add layer"
+msgstr "やり直し: レイヤーを追加"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Add group"
+msgstr "元に戻す: グループを追加"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Add group"
+msgstr "やり直し: グループを追加"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Duplicate layers"
+msgstr "元に戻す: レイヤーを複製"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Duplicate layers"
+msgstr "やり直し: レイヤーを複製"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Remove layers"
+msgstr "元に戻す: レイヤーを削除"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Remove layers"
+msgstr "やり直し: レイヤーを削除"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Move layers"
+msgstr "元に戻す: レイヤーを移動"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Move layers"
+msgstr "やり直し: レイヤーを移動"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change layer properties"
+msgstr "元に戻す: レイヤーの設定変更"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change layer properties"
+msgstr "やり直し: レイヤーの設定変更"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Remove parts"
+msgstr "元に戻す: パーツを削除"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Remove parts"
+msgstr "やり直し: パーツを削除"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Move parts"
+msgstr "元に戻す: パーツを移動"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Move parts"
+msgstr "やり直し: パーツを移動"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Duplicate parts"
+msgstr "元に戻す: パーツを複製"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Duplicate parts"
+msgstr "やり直し: パーツを複製"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Paste parts"
+msgstr "元に戻す: パーツを貼り付け"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Paste parts"
+msgstr "やり直し: パーツを貼り付け"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Register part"
+msgstr "元に戻す: パーツを登録"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Register part"
+msgstr "やり直し: パーツを登録"
+
 #. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
 msgid "Views"
 msgstr "ビュー"

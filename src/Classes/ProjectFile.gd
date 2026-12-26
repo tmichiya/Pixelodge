@@ -10,6 +10,12 @@ extends RefCounted
 signal assets_changed
 
 var assets: Array[Project] = []
+## Created when needed, since every new project has its own file until it is added to another.
+var sprites: SpriteClips:
+	get:
+		if sprites == null:
+			sprites = SpriteClips.new(self)
+		return sprites
 
 
 func _init(first_asset: Project) -> void:
@@ -119,6 +125,27 @@ func remove() -> void:
 	for asset: Project in assets.duplicate():
 		asset.remove()
 	assets.clear()
+	sprites.remove()
+
+
+## Undoes the last change of the sprite clips or of the active asset.
+## Their histories are separate, so the one that was changed last gets used first.
+func undo() -> void:
+	var project := get_active_asset()
+	if sprites.undo_redo.has_undo() and project.can_undo:
+		if sprites.was_edited_last or not project.undo_redo.has_undo():
+			sprites.undo()
+			return
+	project.commit_undo()
+
+
+func redo() -> void:
+	var project := get_active_asset()
+	if sprites.undo_redo.has_redo() and project.can_undo:
+		if sprites.was_edited_last or not project.undo_redo.has_redo():
+			sprites.redo()
+			return
+	project.commit_redo()
 
 
 ## Changes to the list of assets are not part of an undo history.

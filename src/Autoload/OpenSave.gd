@@ -332,6 +332,7 @@ func open_pxo_file(path: String, is_backup := false, replace_empty := true) -> v
 		new_project.deserialize(result, zip_reader)
 		_read_project_data(zip_reader, new_project, result)
 		_read_assets(zip_reader, new_project, result)
+		new_project.file.sprites.deserialize(result.get("sprites", {}))
 		saved_asset_index = result.get("current_asset", 0)
 		zip_reader.close()
 	if new_project.export_profile.directory_path.is_empty():
@@ -545,6 +546,8 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 		)
 	serialized_data["assets"] = asset_data
 	serialized_data["current_asset"] = assets.find(project)
+	if not project.file.sprites.is_empty():
+		serialized_data["sprites"] = project.file.sprites.serialize()
 	var to_save := JSON.stringify(serialized_data)
 	if not to_save:
 		Global.popup_error(tr("File failed to save. Converting dictionary to JSON failed."))

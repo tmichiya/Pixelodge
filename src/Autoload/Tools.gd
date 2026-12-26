@@ -29,6 +29,7 @@ var pixel_perfect := false
 var alpha_locked := false
 var hidden_area_lock := HiddenAreaLock.new()
 var edit_unit := EditUnit.new()
+var part_registration: PartRegistration
 var prev_tool_names: Dictionary[int, String] = {
 	MOUSE_BUTTON_LEFT: "",
 	MOUSE_BUTTON_RIGHT: "",
@@ -931,6 +932,9 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 	# or if we switched from a finger to a pen.
 	if event is InputEventGesture or (event is InputEventMouseButton and event.canceled):
 		cancel_active_tool()
+
+	if is_instance_valid(part_registration) and part_registration.handle_input(position, event):
+		return
 
 	var button := edge3_pen.get_event_button(event)
 	var is_pressed := event.is_pressed()
