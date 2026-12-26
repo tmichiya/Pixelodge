@@ -80,6 +80,7 @@ var about_dialog := Dialog.new("res://src/UI/Dialogs/AboutDialog.tscn")
 var backup_dialog := Dialog.new("res://src/UI/Dialogs/BackupRestoreDialog.tscn")
 
 var _sprite_export_dialog: SpriteExportDialog
+var _edg3_dialog: FileDialog
 
 @onready var main: Control = $"../.."
 @onready var main_ui: DockableContainer = main.find_child("DockableContainer")
@@ -272,6 +273,7 @@ func _setup_file_menu() -> void:
 		"Export...": ["export_file", EXPORT_ICON],
 		"Export as...": ["export_file_as"],
 		"Export sprite clips": [""],
+		"Export as EDGE3 project...": [""],
 		"SEPARATOR_2": [""],
 		"Quit": ["quit", CLOSE_ICON],
 	}
@@ -283,6 +285,8 @@ func _setup_file_menu() -> void:
 			SpriteExportDialog.fill_menu(export_sprites_submenu)
 			export_sprites_submenu.id_pressed.connect(show_sprite_export_dialog)
 			file_menu.add_submenu_node_item(item, export_sprites_submenu, i)
+		elif item == "Export as EDGE3 project...":
+			file_menu.add_item(item, i)
 		else:
 			var action: String = file_menu_items[item][0]
 			var icon: Texture2D = null
@@ -297,6 +301,7 @@ func _setup_file_menu() -> void:
 		file_menu.set_item_disabled(Global.FileMenu.OPEN_LAST_PROJECT, true)
 		file_menu.set_item_disabled(Global.FileMenu.RECENT, true)
 		file_menu.set_item_disabled(Global.FileMenu.EXPORT_SPRITES, true)
+		file_menu.set_item_disabled(Global.FileMenu.EXPORT_EDG3, true)
 
 
 func _setup_recent_projects_submenu(item: String) -> void:
@@ -805,6 +810,8 @@ func file_menu_id_pressed(id: int) -> void:
 			_export_file()
 		Global.FileMenu.EXPORT_AS:
 			_popup_dialog(Global.export_dialog)
+		Global.FileMenu.EXPORT_EDG3:
+			_show_edg3_dialog()
 		Global.FileMenu.QUIT:
 			main.show_quit_dialog()
 		_:
@@ -816,6 +823,25 @@ func show_sprite_export_dialog(type: SpriteExportDialog.ExportType) -> void:
 		_sprite_export_dialog = SpriteExportDialog.new()
 		add_child(_sprite_export_dialog)
 	_sprite_export_dialog.open(Global.current_project.file.sprites, type)
+
+
+func _show_edg3_dialog() -> void:
+	if not is_instance_valid(_edg3_dialog):
+		_edg3_dialog = FileDialog.new()
+		_edg3_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+		_edg3_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		_edg3_dialog.filters = ["*.edg3 ; EDGE3 Project"]
+		_edg3_dialog.file_selected.connect(
+			func(path: String): Edge3Writer.save_edg3_file(Global.current_project.file, path)
+		)
+		_edg3_dialog.visibility_changed.connect(
+			func(): Global.dialog_open(_edg3_dialog.visible, true)
+		)
+		add_child(_edg3_dialog)
+	_edg3_dialog.use_native_dialog = Global.use_native_file_dialogs
+	_edg3_dialog.current_dir = Global.current_project.export_profile.directory_path
+	_edg3_dialog.current_file = Global.current_project.name.validate_filename() + ".edg3"
+	_edg3_dialog.popup_centered_clamped(Vector2i(800, 500))
 
 
 func _open_project_file() -> void:

@@ -3947,6 +3947,30 @@ msgstr ""
 msgid "Sprite Frame"
 msgstr ""
 
+#. Used when saving a file of EDGE3.
+msgid "Export as EDGE3 project..."
+msgstr ""
+
+#. Used when saving a file of EDGE3.
+msgid "The images in indexed mode were converted, because not all images use it."
+msgstr ""
+
+#. Used when saving a file of EDGE3.
+msgid "Blend modes that EDGE3 does not have were replaced by the normal one."
+msgstr ""
+
+#. Used when saving a file of EDGE3.
+msgid "All palettes now have the transparent index of the first one."
+msgstr ""
+
+#. Used when saving a file of EDGE3.
+msgid "Layers that are neither pixel layers nor groups were left out."
+msgstr ""
+
+#. Used when saving a file of EDGE3.
+msgid "Layer effects were left out."
+msgstr ""
+
 #. Shown when opening a file of EDGE3.
 msgid "This is not an EDGE3 project file."
 msgstr ""

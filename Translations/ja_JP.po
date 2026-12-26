@@ -4035,6 +4035,30 @@ msgstr "スプライト"
 msgid "Sprite Frame"
 msgstr "スプライトフレーム"
 
+#. Used when saving a file of EDGE3.
+msgid "Export as EDGE3 project..."
+msgstr "EDGE3プロジェクトとして書き出す..."
+
+#. Used when saving a file of EDGE3.
+msgid "The images in indexed mode were converted, because not all images use it."
+msgstr "インデックスモードではない画像があるため、すべての画像をRGBAに変換しました。"
+
+#. Used when saving a file of EDGE3.
+msgid "Blend modes that EDGE3 does not have were replaced by the normal one."
+msgstr "EDGE3にないブレンドモードは標準に置き換えました。"
+
+#. Used when saving a file of EDGE3.
+msgid "All palettes now have the transparent index of the first one."
+msgstr "透明インデックスは、すべてのパレットで最初のパレットのものになります。"
+
+#. Used when saving a file of EDGE3.
+msgid "Layers that are neither pixel layers nor groups were left out."
+msgstr "ピクセルレイヤーとグループ以外のレイヤーを省きました。"
+
+#. Used when saving a file of EDGE3.
+msgid "Layer effects were left out."
+msgstr "レイヤーエフェクトを省きました。"
+
 #. Shown when opening a file of EDGE3.
 msgid "This is not an EDGE3 project file."
 msgstr "EDGE3のプロジェクトファイルではありません。"
