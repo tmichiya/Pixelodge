@@ -45,6 +45,8 @@ var has_changed := false:
 	set(value):
 		has_changed = value
 		var tab_index := Global.projects.find(self)
+		if tab_index == -1:
+			return
 		if value:
 			Global.project_data_changed.emit(self)
 			Global.tabs.set_tab_title(tab_index, name + "(*)")
@@ -75,6 +77,14 @@ var animation_tags: Array[AnimationTag] = []:
 		tags_changed.emit()
 var guides: Array[Guide] = []
 var brushes: Array[Image] = []
+## The file that this project is saved in, together with its other image assets.
+var file := ProjectFile.new(self)
+var asset_name := ""  ## The name of the project as an image asset of its [member file].
+var label_color := Color.TRANSPARENT  ## The color of the image asset in the list of assets.
+## The folder inside of the pxo file that contains the data of the project.
+## It is empty for the first image asset, so that other versions can open that one.
+var folder_in_file := ""
+## The project palettes. All image assets of a file share this dictionary.
 var palettes: Dictionary[String, Palette] = {}
 ## Name of selected palette (for "project" palettes only)
 var project_current_palette_name: String = ""
@@ -132,13 +142,17 @@ var backup_path := ""
 var export_profile := Export.ExportProfile.new()
 
 
-func _init(_frames: Array[Frame] = [], _name := tr("untitled"), _size := Vector2i(64, 64)) -> void:
+func _init(
+	_frames: Array[Frame] = [], _name := tr("untitled"), _size := Vector2i(64, 64), add_tab := true
+) -> void:
 	frames = _frames
 	name = _name
 	size = _size
 	tiles = Tiles.new(size)
 	selection_map.copy_from(Image.create(size.x, size.y, false, Image.FORMAT_LA8))
-	Global.tabs.add_tab(name)
+	asset_name = file.get_unused_name()
+	if add_tab:
+		Global.tabs.add_tab(name)
 	undo_redo.max_steps = Global.max_undo_steps
 
 	x_symmetry_point = size.x - 1
@@ -194,6 +208,7 @@ func remove() -> void:
 	# Prevents memory leak (due to the layers' project reference stopping ref counting from freeing)
 	layers.clear()
 	Global.projects.erase(self)
+	file.assets.erase(self)
 	removed.emit()
 
 
@@ -431,7 +446,7 @@ func deserialize(dict: Dictionary, zip_reader: ZIPReader = null, file: FileAcces
 				Global.LayerTypes.THREE_D:
 					var layer := Layer3D.new(self, "", true)
 					layers.append(layer)
-					var scene_path_zip := "scene/%s" % layers_3d_count
+					var scene_path_zip := folder_in_file + "scene/%s" % layers_3d_count
 					if not zip_reader.file_exists(scene_path_zip):
 						layer.generate_nodes(size)
 						layers_3d_count += 1
@@ -463,7 +478,7 @@ func deserialize(dict: Dictionary, zip_reader: ZIPReader = null, file: FileAcces
 					layers.append(LayerTileMap.new(self, null))
 				Global.LayerTypes.AUDIO:
 					var layer := AudioLayer.new(self)
-					var audio_path := "audio/%s" % audio_layers
+					var audio_path := folder_in_file + "audio/%s" % audio_layers
 					if zip_reader.file_exists(audio_path):
 						var audio_data := zip_reader.read_file(audio_path)
 						var stream: AudioStream
@@ -696,12 +711,13 @@ func _load_image_from_pxo(
 	var image: Image
 	var indices_data := PackedByteArray()
 	if is_instance_valid(zip_reader):  # For pxo files saved in 1.0+
-		var path := "image_data/frames/%s/layer_%s" % [frame_i + 1, cel_i + 1]
+		var frame_path := folder_in_file + "image_data/frames/%s/" % (frame_i + 1)
+		var path := frame_path + "layer_%s" % (cel_i + 1)
 		var image_data := zip_reader.read_file(path)
 		image = Image.create_from_data(
 			image_size.x, image_size.y, false, get_image_format(), image_data
 		)
-		var indices_path := "image_data/frames/%s/indices_layer_%s" % [frame_i + 1, cel_i + 1]
+		var indices_path := frame_path + "indices_layer_%s" % (cel_i + 1)
 		if zip_reader.file_exists(indices_path):
 			indices_data = zip_reader.read_file(indices_path)
 	elif is_instance_valid(file):  # For pxo files saved in 0.x
@@ -835,6 +851,19 @@ func select_frame_palette() -> void:
 			Palettes.current_palette_select_color(button, selected_colors[button])
 
 
+## Returns [code]true[/code] if another image asset of the file shows its indices with
+## [param palette].
+func is_palette_used_by_other_assets(palette: Palette) -> bool:
+	return file.assets.any(
+		func(asset: Project):
+			if asset == self or not asset.is_indexed():
+				return false
+			if not asset.per_frame_palette:
+				return true
+			return asset.frames.any(func(frame: Frame): return frame.palette == palette)
+	)
+
+
 ## Returns [code]true[/code] if there are linked cels in both a frame with [param palette]
 ## and a frame with another palette.
 func shares_images_with_other_palettes(palette: Palette) -> bool:
@@ -873,7 +902,8 @@ func change_cel(new_frame: int, new_layer := -1) -> void:
 
 func is_empty() -> bool:
 	return (
-		frames.size() == 1
+		file.assets.size() == 1
+		and frames.size() == 1
 		and layers.size() == 1
 		and layers[0] is PixelLayer
 		and frames[0].cels[0].image.is_invisible()

@@ -70,7 +70,7 @@ func _disable_tabs(should_disable: bool) -> void:
 
 func delete_tab(tab: int) -> void:
 	remove_tab(tab)
-	Global.projects[tab].remove()
+	Global.projects[tab].file.remove()
 	if Global.current_project_index == tab:
 		if tab > 0:
 			Global.current_project_index -= 1

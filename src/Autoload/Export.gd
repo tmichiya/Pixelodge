@@ -1098,7 +1098,9 @@ func _blend_layers(
 			var err := zip_reader.open(project.save_path)
 			if err == OK:
 				var frame_index := project.frames.find(frame) + 1
-				var image_path := "image_data/final_images/%s" % frame_index
+				var image_path := (
+					project.folder_in_file + "image_data/final_images/%s" % frame_index
+				)
 				if zip_reader.file_exists(image_path):
 					# "Include blended" must be toggled on when saving the pxo file
 					# in order for this to work.

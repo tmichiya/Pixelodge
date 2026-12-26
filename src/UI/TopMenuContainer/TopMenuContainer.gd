@@ -1049,6 +1049,7 @@ func set_layout(id: int) -> void:
 	selected_layout = id
 	var layout := Global.layouts[id]
 	_add_missing_panel(layout, "Magnifier", "Canvas Preview")
+	_add_missing_panel(layout, "Assets", "Canvas Preview")
 	main_ui.layout = layout
 	var layout_name := layout.resource_path.get_basename().get_file()
 	layouts_submenu.set_item_text(layouts_submenu.item_count - 2, tr("Delete %s") % layout_name)
