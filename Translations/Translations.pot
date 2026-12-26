@@ -3782,6 +3782,10 @@ msgstr ""
 msgid "Canvas Preview"
 msgstr ""
 
+#. Name of a panel that enlarges the surroundings of the mouse cursor.
+msgid "Magnifier"
+msgstr ""
+
 msgid "Color Pickers"
 msgstr ""
 
