@@ -3403,6 +3403,14 @@ right_spline_tool={
 "deadzone": 0.5,
 "events": []
 }
+left_blur_tool={
+"deadzone": 0.5,
+"events": []
+}
+right_blur_tool={
+"deadzone": 0.5,
+"events": []
+}
 left_curve_tool={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,

@@ -2425,6 +2425,22 @@ msgstr "アルファをロック"
 msgid "Fill inside"
 msgstr "中を塗りつぶす"
 
+#. Found in the tool options of the Blur tool.
+msgid "How strong the blur is. Bigger values mix colors from further away"
+msgstr "ぼかしの強さです。大きくするほど、遠くの色まで混ざります"
+
+#. Found in the tool options of the Blur tool.
+msgid "Blur amount:"
+msgstr "ぼかし量:"
+
+#. The tooltip of the Blur tool.
+msgid "Blur Tool\n\nBlurs the pixels under the brush"
+msgstr "ぼかしツール\n\nなぞった部分をぼかします"
+
+#. The name of a tool.
+msgid "Blur Tool"
+msgstr "ぼかしツール"
+
 #. Found in the tool options of the Spline Tool.
 msgid "Removes the pixels at the corners of the curve, to make it look smoother"
 msgstr "曲線の角にある点を取り除いて、なめらかに見せます"
