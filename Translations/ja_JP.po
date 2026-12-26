@@ -1964,6 +1964,30 @@ msgstr "最近の色"
 msgid "Left tool"
 msgstr "左のツール"
 
+#. Found in the menu that appears when right clicking the right color.
+msgid "Show where the right color is used"
+msgstr "右の色の使用箇所を確認"
+
+#. Found in the menu that appears when right clicking the left color.
+msgid "Show where the left color is used"
+msgstr "左の色の使用箇所を確認"
+
+#. An error message.
+msgid "This color is not used in the visible layers of this frame."
+msgstr "この色は、このフレームの表示中のレイヤーでは使われていません。"
+
+#. Text of the Color Usage dialog.
+msgid "The pixels that use this color are blinking on the canvas."
+msgstr "この色を使っている場所が、キャンバス上で点滅しています。"
+
+#. Button of the Color Usage dialog. Selects the pixels that use the color.
+msgid "Select area"
+msgstr "領域を選択"
+
+#. Title of a dialog that shows where a color is used.
+msgid "Color Usage"
+msgstr "色の使用箇所"
+
 msgid "Right tool"
 msgstr "右のツール"
 

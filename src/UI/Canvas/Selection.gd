@@ -690,6 +690,20 @@ func select_cel_pixels(layer: BaseLayer, frame: Frame) -> void:
 	commit_undo("Select", undo_data_tmp)
 
 
+## Replaces the selection with the pixels of [param image] that are not transparent.
+## [param image] must have the size of the project.
+func select_visible_pixels(image: Image) -> void:
+	transform_content_confirm()
+	var project := Global.current_project
+	var undo_data_tmp := get_undo_data(false)
+	var selection_format := project.selection_map.get_format()
+	project.selection_map.copy_from(image)
+	project.selection_map.convert(selection_format)
+	project.selection_map_changed()
+	project.selection_offset = Vector2.ZERO
+	commit_undo("Select", undo_data_tmp)
+
+
 func _project_switched() -> void:
 	marching_ants_outline.offset = Global.current_project.selection_offset
 	_update_marching_ants()
