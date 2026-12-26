@@ -4001,7 +4001,7 @@ msgstr "モーションのプロパティ"
 
 #. Shown when an action is redone.
 msgid "Redo: Change motion properties"
-msgstr "やり直す: モーションのプロパティを変更"
+msgstr "やり直し: モーションのプロパティを変更"
 
 #. Shown when an action is undone.
 msgid "Undo: Change motion properties"
@@ -4009,7 +4009,7 @@ msgstr "元に戻す: モーションのプロパティを変更"
 
 #. Shown when an action is redone.
 msgid "Redo: Move motion"
-msgstr "やり直す: モーションを移動"
+msgstr "やり直し: モーションを移動"
 
 #. Shown when an action is undone.
 msgid "Undo: Move motion"
@@ -4017,7 +4017,7 @@ msgstr "元に戻す: モーションを移動"
 
 #. Shown when an action is redone.
 msgid "Redo: Remove motion"
-msgstr "やり直す: モーションを削除"
+msgstr "やり直し: モーションを削除"
 
 #. Shown when an action is undone.
 msgid "Undo: Remove motion"
@@ -4025,7 +4025,7 @@ msgstr "元に戻す: モーションを削除"
 
 #. Shown when an action is redone.
 msgid "Redo: Duplicate motion"
-msgstr "やり直す: モーションを複製"
+msgstr "やり直し: モーションを複製"
 
 #. Shown when an action is undone.
 msgid "Undo: Duplicate motion"
@@ -4033,7 +4033,7 @@ msgstr "元に戻す: モーションを複製"
 
 #. Shown when an action is redone.
 msgid "Redo: Add motion"
-msgstr "やり直す: モーションを追加"
+msgstr "やり直し: モーションを追加"
 
 #. Shown when an action is undone.
 msgid "Undo: Add motion"
