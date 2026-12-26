@@ -3774,6 +3774,46 @@ msgstr ""
 msgid "Sort by alpha"
 msgstr ""
 
+#. A submenu of the palette panel's menu.
+msgid "Clean Up Colors"
+msgstr ""
+
+#. An option of the Clean Up Colors menu, in the palette panel.
+msgid "Merge duplicate colors"
+msgstr ""
+
+#. An option of the Clean Up Colors menu, in the palette panel.
+msgid "Clear unused colors"
+msgstr ""
+
+#. An option of the Clean Up Colors menu, in the palette panel.
+msgid "Remove unused colors and compact"
+msgstr ""
+
+#. An option of the Clean Up Colors menu, in the palette panel.
+msgid "Remove unused colors and reduce size"
+msgstr ""
+
+#. A submenu of the palette panel's menu.
+msgid "Select Colors"
+msgstr ""
+
+#. An option of the Select Colors menu, in the palette panel.
+msgid "Select used colors"
+msgstr ""
+
+#. An option of the Select Colors menu, in the palette panel.
+msgid "Select unused colors"
+msgstr ""
+
+#. An option of the Select Colors menu, in the palette panel.
+msgid "Select duplicate colors"
+msgstr ""
+
+#. An option of the Select Colors menu, in the palette panel.
+msgid "Clear color selection"
+msgstr ""
+
 msgid "Palette with the same name and path already exists!"
 msgstr ""
 

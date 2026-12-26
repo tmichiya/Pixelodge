@@ -3861,6 +3861,46 @@ msgstr "青でソート"
 msgid "Sort by alpha"
 msgstr "アルファでソート"
 
+#. A submenu of the palette panel's menu.
+msgid "Clean Up Colors"
+msgstr "色の整理"
+
+#. An option of the Clean Up Colors menu, in the palette panel.
+msgid "Merge duplicate colors"
+msgstr "重複色を統合"
+
+#. An option of the Clean Up Colors menu, in the palette panel.
+msgid "Clear unused colors"
+msgstr "未使用色をクリア"
+
+#. An option of the Clean Up Colors menu, in the palette panel.
+msgid "Remove unused colors and compact"
+msgstr "未使用色を削除して詰める"
+
+#. An option of the Clean Up Colors menu, in the palette panel.
+msgid "Remove unused colors and reduce size"
+msgstr "未使用色を削除して減色"
+
+#. A submenu of the palette panel's menu.
+msgid "Select Colors"
+msgstr "色の選択"
+
+#. An option of the Select Colors menu, in the palette panel.
+msgid "Select used colors"
+msgstr "使用色を選択"
+
+#. An option of the Select Colors menu, in the palette panel.
+msgid "Select unused colors"
+msgstr "未使用色を選択"
+
+#. An option of the Select Colors menu, in the palette panel.
+msgid "Select duplicate colors"
+msgstr "重複色を選択"
+
+#. An option of the Select Colors menu, in the palette panel.
+msgid "Clear color selection"
+msgstr "色の選択を解除"
+
 msgid "Palette with the same name and path already exists!"
 msgstr "同じ名前とパスを持つパレットが既に存在します！"
 

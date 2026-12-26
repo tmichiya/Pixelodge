@@ -10,6 +10,8 @@ var palettes_id_name := {}
 var edited_swatch_index := -1
 var edited_swatch_color := Color.TRANSPARENT
 var sort_submenu := PopupMenu.new()
+var cleanup_submenu := PopupMenu.new()
+var select_submenu := PopupMenu.new()
 
 var create_palette_dialog: ConfirmationDialog:
 	get:
@@ -59,6 +61,7 @@ func _ready() -> void:
 	sort_submenu.add_item("Sort by alpha", Palettes.SortOptions.ALPHA)
 	sort_button_popup.add_child(sort_submenu)
 	sort_button_popup.add_submenu_node_item("Palette Sort", sort_submenu)
+	_setup_cleanup_menus()
 	lock_grid.button_pressed = Global.config_cache.get_value(
 		"palettes", "palette_locked", palette_grid.grid_locked
 	)
@@ -84,6 +87,31 @@ func _ready() -> void:
 	# Hide presets from color picker
 	hidden_color_picker.get_picker().presets_visible = false
 	hidden_color_picker.get_picker().visibility_changed.connect(_on_colorpicker_visibility_changed)
+
+
+func _setup_cleanup_menus() -> void:
+	cleanup_submenu.add_item("Merge duplicate colors", PaletteColorTools.Cleanup.MERGE_DUPLICATES)
+	cleanup_submenu.add_item("Clear unused colors", PaletteColorTools.Cleanup.CLEAR_UNUSED)
+	cleanup_submenu.add_item("Remove unused colors and compact", PaletteColorTools.Cleanup.COMPACT)
+	cleanup_submenu.add_item(
+		"Remove unused colors and reduce size", PaletteColorTools.Cleanup.REDUCE
+	)
+	cleanup_submenu.id_pressed.connect(clean_up_palette)
+	sort_button_popup.add_child(cleanup_submenu)
+	sort_button_popup.add_submenu_node_item("Clean Up Colors", cleanup_submenu)
+	select_submenu.add_item("Select used colors")
+	select_submenu.add_item("Select unused colors")
+	select_submenu.add_item("Select duplicate colors")
+	select_submenu.add_item("Clear color selection")
+	select_submenu.id_pressed.connect(_on_select_submenu_id_pressed)
+	sort_button_popup.add_child(select_submenu)
+	sort_button_popup.add_submenu_node_item("Select Colors", select_submenu)
+	sort_button_popup.about_to_popup.connect(
+		func():
+			cleanup_submenu.set_item_disabled(
+				PaletteColorTools.Cleanup.REDUCE, not Global.current_project.is_indexed()
+			)
+	)
 
 
 ## returns same palette back if it's local, otherwise attempt to make local copy
@@ -256,6 +284,74 @@ func sort_pressed(id: Palettes.SortOptions) -> void:
 		redraw_current_palette()
 
 
+## Merges or removes colors of the current palette. In indexed mode, the images are updated too.
+func clean_up_palette(mode: PaletteColorTools.Cleanup) -> void:
+	var palette := Palettes.current_palette
+	if not is_instance_valid(palette):
+		return
+	var project := Global.current_project
+	if mode == PaletteColorTools.Cleanup.REDUCE and not project.is_indexed():
+		return
+	var result := PaletteColorTools.calculate(mode, project, palette)
+	replace_palette_contents("Clean up palette", result)
+
+
+## Replaces the contents of the current palette, and changes the indices of the images accordingly.
+func replace_palette_contents(action_name: String, result: PaletteColorTools.Result) -> void:
+	var project := Global.current_project
+	var palette := Palettes.current_palette
+	var undo_redo := project.undo_redo
+	var old_colors := palette.get_color_data()
+	palette_grid.selected_indices = []
+	undo_redo.create_action(action_name)
+	# Images of this project depend on the palette in indexed mode,
+	# so do not change a palette that other projects may be using.
+	if Global.global_palettes_readonly or project.is_indexed():
+		palette = undo_redo_get_or_create_local_version(palette, undo_redo)
+	undo_redo.add_do_method(
+		palette.replace_contents.bind(
+			result.colors, result.width, result.height, result.transparent_index
+		)
+	)
+	undo_redo.add_undo_method(
+		palette.replace_contents.bind(
+			old_colors, palette.width, palette.height, palette.transparent_index
+		)
+	)
+	if not palette.is_project_palette:
+		undo_redo.add_do_method(Palettes.save_palette.bind(palette))
+		undo_redo.add_undo_method(Palettes.save_palette.bind(palette))
+	if project.is_indexed():
+		undo_redo.add_do_method(PaletteColorTools.remap_images.bind(project, result.index_map))
+		undo_redo.add_undo_method(
+			PaletteColorTools.restore_image_indices.bind(
+				project, PaletteColorTools.save_image_indices(project)
+			)
+		)
+	undo_redo.add_do_method(redraw_current_palette)
+	undo_redo.add_undo_method(redraw_current_palette)
+	commit_undo()
+
+
+func _on_select_submenu_id_pressed(id: int) -> void:
+	var palette := Palettes.current_palette
+	if not is_instance_valid(palette):
+		return
+	match id:
+		0:
+			palette_grid.selected_indices = PaletteColorTools.find_used_indices(
+				Global.current_project, palette
+			)
+		1:
+			palette_grid.selected_indices = PaletteColorTools.find_unused_indices(
+				Global.current_project, palette
+			)
+		2:
+			palette_grid.selected_indices = PaletteColorTools.find_duplicate_indices(palette)
+		3:
+			palette_grid.selected_indices = []
+
+
 func _on_lock_grid_toggled(toggled_on: bool) -> void:
 	palette_grid.grid_locked = toggled_on
 	var texture_button: TextureRect = lock_grid.get_node("TextureRect")
@@ -356,6 +452,10 @@ func _on_PaletteGrid_swatch_pressed(mouse_button: int, index: int) -> void:
 		return
 	# Gets previously selected color index
 	var old_index := Palettes.current_palette_get_selected_color_index(mouse_button)
+	if Input.is_key_pressed(KEY_SHIFT) and old_index != -1:  # Select many colors
+		palette_grid.select_range(old_index, index)
+		return
+	palette_grid.selected_indices = []
 	var is_empty_swatch = Palettes.current_palette.get_color(index) == null
 	if is_empty_swatch:  # Add colors with Left/Right Click
 		var new_color := Tools.get_assigned_color(mouse_button)
