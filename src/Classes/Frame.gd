@@ -7,6 +7,8 @@ var cels: Array[BaseCel]  ## The array containing all of the frame's [BaseCel]s.
 var duration := 1.0  ## The duration multiplier. This allows for individual frame timing.
 ## The [Motion] that this frame belongs to. Set by the [Project], if it is [code]null[/code].
 var motion: Motion
+## The palette of the frame, only if [member Project.per_frame_palette] is enabled.
+var palette: Palette
 var user_data := ""  ## User defined data, set in the frame properties.
 
 

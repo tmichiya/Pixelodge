@@ -588,6 +588,7 @@ func copy_frames(
 		copied_frames.append(new_frame)
 
 		new_frame.duration = src_frame.duration
+		new_frame.palette = src_frame.palette
 		for l in range(project.layers.size()):
 			if [f, l] in project.selected_cels:
 				last_focus_cels.append([copied_indices[indices.find(f)], l])

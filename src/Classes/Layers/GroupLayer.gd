@@ -18,6 +18,8 @@ func blend_children(frame: Frame, animate_params := true, apply_effects := true)
 	var image := ImageExtended.create_custom(
 		project.size.x, project.size.y, false, project.get_image_format(), project.is_indexed()
 	)
+	if project.uses_frame_palettes():
+		image.set_frame_palette(frame.palette)
 	var children := get_children(false)
 	if children.size() <= 0:
 		return image

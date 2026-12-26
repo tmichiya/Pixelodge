@@ -32,7 +32,7 @@ static func find_used_indices(project: Project, palette: Palette) -> PackedInt32
 	if project.is_indexed():
 		var stored_indices := PackedByteArray()
 		stored_indices.resize(256)
-		for image in get_images(project):
+		for image in get_images(project, palette):
 			for stored_index in image.indices_image.get_data():
 				stored_indices[stored_index] = 1
 		for i in palette.colors:
@@ -40,7 +40,7 @@ static func find_used_indices(project: Project, palette: Palette) -> PackedInt32
 				used[i] = true
 	else:
 		var used_colors: Dictionary[int, bool] = {}
-		for image in get_images(project):
+		for image in get_images(project, palette):
 			var rgba_image: Image = image
 			if image.get_format() != Image.FORMAT_RGBA8:
 				rgba_image = Image.new()
@@ -134,24 +134,29 @@ static func calculate(mode: Cleanup, project: Project, palette: Palette) -> Resu
 
 
 ## Returns every image of the project once, since linked cels share theirs.
-static func get_images(project: Project) -> Array[ImageExtended]:
+## If the frames have their own palettes, only returns those that use [param palette].
+static func get_images(project: Project, palette: Palette = null) -> Array[ImageExtended]:
 	var images: Dictionary[ImageExtended, bool] = {}
 	for cel in project.get_all_pixel_cels():
-		images[cel.get_image()] = true
+		var has_other_palette := project.uses_frame_palettes() and cel.frame_palette != null
+		if palette == null or not has_other_palette or cel.frame_palette == palette:
+			images[cel.get_image()] = true
 	return images.keys()
 
 
 ## Changes the indices of every image of the project.
-static func remap_images(project: Project, index_map: PackedInt32Array) -> void:
-	for image in get_images(project):
+static func remap_images(project: Project, palette: Palette, index_map: PackedInt32Array) -> void:
+	for image in get_images(project, palette):
 		image.remap_palette_indices(index_map)
 	_update_canvas(project)
 
 
 ## Returns the indices of every image of the project, for [method restore_image_indices].
-static func save_image_indices(project: Project) -> Dictionary[ImageExtended, PackedByteArray]:
+static func save_image_indices(
+	project: Project, palette: Palette
+) -> Dictionary[ImageExtended, PackedByteArray]:
 	var saved_indices: Dictionary[ImageExtended, PackedByteArray] = {}
-	for image in get_images(project):
+	for image in get_images(project, palette):
 		saved_indices[image] = image.indices_image.get_data().compress(FileAccess.COMPRESSION_ZSTD)
 	return saved_indices
 

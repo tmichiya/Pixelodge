@@ -108,6 +108,12 @@ func get_image() -> Image:
 	return null
 
 
+## Returns the texture of the cel with the colors that it has in its own frame.
+## Linked cels share [member image_texture], even if their frames have different palettes.
+func get_frame_texture() -> Texture2D:
+	return image_texture
+
+
 ## Returns a copy of the cel.
 func duplicate_cel() -> BaseCel:
 	var new_cel := get_script().new() as BaseCel

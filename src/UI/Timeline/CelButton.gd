@@ -108,7 +108,7 @@ func button_setup() -> void:
 	var base_layer := Global.current_project.layers[layer]
 	tooltip_text = tr("Frame: %s, Layer: %s") % [frame + 1, base_layer.name]
 	if cel is not AudioCel:
-		cel_texture.texture = cel.image_texture
+		cel_texture.texture = cel.get_frame_texture()
 	if is_instance_valid(linked_rect):
 		linked_rect.visible = cel.link_set != null
 		if cel.link_set != null:

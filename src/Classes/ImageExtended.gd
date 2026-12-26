@@ -16,6 +16,9 @@ const INDEXED_TO_RGB := preload("res://src/Shaders/IndexedToRGB.gdshader")
 var is_indexed := false
 ## The [Palette] the image is currently using for indexed mode.
 var current_palette := Palettes.current_palette
+## If set, the image always uses this palette, instead of the one that is selected.
+## See [member Project.per_frame_palette].
+var frame_palette: Palette
 ## An [Image] that contains the index of each pixel of the main image for indexed mode.
 ## The indices are stored in the red channel of this image, by diving each index by 255.
 ## This means that there can be a maximum index size of 255. 0 means that the pixel is transparent.
@@ -74,15 +77,47 @@ func copy_from_custom(image: Image, indexed := is_indexed) -> void:
 
 ## Selects a new palette to use in indexed mode.
 func select_palette(_name: String, convert_to_rgb := true) -> void:
-	current_palette = Palettes.current_palette
+	var new_palette := Palettes.current_palette
+	if is_instance_valid(frame_palette):
+		if not _name.is_empty() and new_palette != frame_palette:
+			return  # The user selected a palette that this image does not use.
+		new_palette = frame_palette
+	if is_instance_valid(current_palette) and current_palette != new_palette:
+		for callable: Callable in [update_palette, convert_indexed_to_rgb]:
+			if current_palette.data_changed.is_connected(callable):
+				current_palette.data_changed.disconnect(callable)
+	var old_palette := current_palette
+	var old_colors := palette.duplicate()
+	current_palette = new_palette
 	if not is_instance_valid(current_palette) or not is_indexed:
 		return
 	update_palette()
+	if is_instance_valid(frame_palette) and old_palette == new_palette and old_colors == palette:
+		convert_to_rgb = false
 	if not current_palette.data_changed.is_connected(update_palette):
 		current_palette.data_changed.connect(update_palette)
 	if not current_palette.data_changed.is_connected(convert_indexed_to_rgb):
 		current_palette.data_changed.connect(convert_indexed_to_rgb)
 	if convert_to_rgb:
+		convert_indexed_to_rgb()
+
+
+## Changes [member frame_palette] and shows the same indices with its colors.
+func set_frame_palette(new_palette: Palette) -> void:
+	if frame_palette == new_palette:
+		return
+	frame_palette = new_palette
+	select_palette("", false)
+	refresh_colors()
+
+
+## Shows the colors of the indices, in the way that is the fastest for the size of the image.
+func refresh_colors() -> void:
+	if not is_indexed:
+		return
+	if DisplayServer.get_name() == "headless" or get_width() * get_height() <= 16384:
+		update_colors_from_indices()
+	else:
 		convert_indexed_to_rgb()
 
 

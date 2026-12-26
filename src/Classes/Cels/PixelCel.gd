@@ -6,6 +6,9 @@ extends BaseCel
 ## This variable is where the image data of the cel are.
 var image: ImageExtended:
 	set = image_changed
+## The palette of the cel's frame, or [code]null[/code] if the cel uses the selected palette.
+## Linked cels share their image, but they can have different palettes.
+var frame_palette: Palette
 
 
 func _init(_image := ImageExtended.new(), _opacity := 1.0) -> void:
@@ -132,6 +135,7 @@ func set_content(content, texture: ImageTexture = null) -> void:
 	var proper_content: ImageExtended
 	if content[0] is not ImageExtended:
 		proper_content = ImageExtended.new()
+		proper_content.frame_palette = image.frame_palette
 		proper_content.copy_from_custom(content[0], image.is_indexed)
 	else:
 		proper_content = content[0]
@@ -148,6 +152,7 @@ func set_content(content, texture: ImageTexture = null) -> void:
 func create_empty_content() -> Variant:
 	var empty := Image.create(1, 1, false, image.get_format())
 	var new_image := ImageExtended.new()
+	new_image.frame_palette = image.frame_palette
 	new_image.copy_from_custom(empty, image.is_indexed)
 	return [new_image, Vector2i.ZERO]
 
@@ -157,16 +162,31 @@ func copy_content() -> Variant:
 		image.get_width(), image.get_height(), false, image.get_format(), image.get_data()
 	)
 	var copy_image := ImageExtended.new()
+	copy_image.frame_palette = image.frame_palette
 	copy_image.copy_from_custom(tmp_image, image.is_indexed)
 	return [copy_image, offset]
 
 
 func get_image() -> ImageExtended:
+	if image.frame_palette != frame_palette:
+		# A linked cel from a frame with another palette was the last one to be shown.
+		image.set_frame_palette(frame_palette)
 	return image
 
 
+func get_frame_texture() -> Texture2D:
+	if link_set == null or not is_instance_valid(frame_palette) or not image.is_indexed:
+		return image_texture
+	var copy := ImageExtended.new()
+	copy.copy_from(image)
+	copy.is_indexed = true
+	copy.indices_image.copy_from(image.indices_image)
+	copy.set_frame_palette(frame_palette)
+	return ImageTexture.create_from_image(copy)
+
+
 func update_texture(undo := false) -> void:
-	image_texture.set_image(image)
+	image_texture.set_image(get_image())
 	super.update_texture(undo)
 
 

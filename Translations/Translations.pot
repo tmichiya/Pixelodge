@@ -3911,6 +3911,42 @@ msgstr ""
 msgid "Motion properties"
 msgstr ""
 
+#. Found in the menu of a frame button in the timeline, only in indexed mode.
+msgid "Specify a palette per frame"
+msgstr ""
+
+#. Tooltip of a button in the timeline.
+msgid "The palette of the selected frames"
+msgstr ""
+
+#. Shown after the name of a palette that is not part of the project.
+msgid "global palette"
+msgstr ""
+
+#. Shown when an action is undone or redone.
+msgid "Undo: Change frame palette"
+msgstr ""
+
+#. Shown when an action is undone or redone.
+msgid "Redo: Change frame palette"
+msgstr ""
+
+#. Shown when an action is undone or redone.
+msgid "Undo: Change palette per frame"
+msgstr ""
+
+#. Shown when an action is undone or redone.
+msgid "Redo: Change palette per frame"
+msgstr ""
+
+#. An error message.
+msgid "This palette is used by cels that are linked to frames with another palette."
+msgstr ""
+
+#. An error message.
+msgid "This palette can't be deleted, because some frames use it."
+msgstr ""
+
 #. Shown when an action is redone.
 msgid "Redo: Change motion properties"
 msgstr ""
