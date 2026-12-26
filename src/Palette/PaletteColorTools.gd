@@ -1,6 +1,6 @@
 class_name PaletteColorTools
 extends RefCounted
-## Finds duplicate and unused colors of a palette, and cleans them up.
+## Cleans up duplicate and unused colors of a palette, and creates gradients.
 ##
 ## In indexed mode, the indices of the images change together with the palette,
 ## so the images keep looking the same.
@@ -10,6 +10,8 @@ extends RefCounted
 ## [constant Cleanup.COMPACT]: Remove the unused colors, and move the rest to the front.[br]
 ## [constant Cleanup.REDUCE]: The same as compact, and also make the palette smaller.
 enum Cleanup { MERGE_DUPLICATES, CLEAR_UNUSED, COMPACT, REDUCE }
+
+enum GradientMode { RGB, HSV, OKLAB }
 
 
 ## The contents that a palette will have after cleaning it up.
@@ -175,3 +177,66 @@ static func _update_canvas(project: Project) -> void:
 		Global.canvas.queue_redraw_all_layers()
 		for canvas_preview in Global.get_tree().get_nodes_in_group("CanvasPreviews"):
 			canvas_preview.queue_redraw()
+
+
+## Returns [param count] colors that change gradually from [param from] to [param to],
+## including both of them.
+static func create_gradient(
+	mode: GradientMode, from: Color, to: Color, count: int
+) -> PackedColorArray:
+	var colors := PackedColorArray()
+	for i in count:
+		var weight := i / float(maxi(count - 1, 1))
+		match mode:
+			GradientMode.HSV:
+				colors.append(_lerp_hsv(from, to, weight))
+			GradientMode.OKLAB:
+				colors.append(_lerp_oklab(from, to, weight))
+			_:
+				colors.append(from.lerp(to, weight))
+	if count > 0:
+		colors[0] = from
+	if count > 1:
+		colors[-1] = to
+	return colors
+
+
+## The hue takes the shortest way around.
+static func _lerp_hsv(from: Color, to: Color, weight: float) -> Color:
+	# Colors without saturation have no hue, so use the one of the other color.
+	var from_hue := from.h if from.s > 0 else to.h
+	var to_hue := to.h if to.s > 0 else from.h
+	var hue := fposmod(lerp_angle(from_hue * TAU, to_hue * TAU, weight) / TAU, 1.0)
+	return Color.from_hsv(
+		hue, lerpf(from.s, to.s, weight), lerpf(from.v, to.v, weight), lerpf(from.a, to.a, weight)
+	)
+
+
+## See https://bottosson.github.io/posts/oklab/
+static func _lerp_oklab(from: Color, to: Color, weight: float) -> Color:
+	var lab := _srgb_to_oklab(from).lerp(_srgb_to_oklab(to), weight)
+	var l := pow(lab.x + 0.3963377774 * lab.y + 0.2158037573 * lab.z, 3)
+	var m := pow(lab.x - 0.1055613458 * lab.y - 0.0638541728 * lab.z, 3)
+	var s := pow(lab.x - 0.0894841775 * lab.y - 1.2914855480 * lab.z, 3)
+	var color := (
+		Color(
+			clampf(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, 0, 1),
+			clampf(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, 0, 1),
+			clampf(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s, 0, 1)
+		)
+		. linear_to_srgb()
+	)
+	color.a = lerpf(from.a, to.a, weight)
+	return color
+
+
+static func _srgb_to_oklab(color: Color) -> Vector3:
+	var c := color.srgb_to_linear()
+	var l := pow(0.4122214708 * c.r + 0.5363325363 * c.g + 0.0514459929 * c.b, 1 / 3.0)
+	var m := pow(0.2119034982 * c.r + 0.6806995451 * c.g + 0.1073969566 * c.b, 1 / 3.0)
+	var s := pow(0.0883024619 * c.r + 0.2817188376 * c.g + 0.6299787005 * c.b, 1 / 3.0)
+	return Vector3(
+		0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+		1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+		0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+	)

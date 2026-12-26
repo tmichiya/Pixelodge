@@ -12,6 +12,7 @@ var edited_swatch_color := Color.TRANSPARENT
 var sort_submenu := PopupMenu.new()
 var cleanup_submenu := PopupMenu.new()
 var select_submenu := PopupMenu.new()
+var gradient_submenu := PopupMenu.new()
 
 var create_palette_dialog: ConfirmationDialog:
 	get:
@@ -106,6 +107,12 @@ func _setup_cleanup_menus() -> void:
 	select_submenu.id_pressed.connect(_on_select_submenu_id_pressed)
 	sort_button_popup.add_child(select_submenu)
 	sort_button_popup.add_submenu_node_item("Select Colors", select_submenu)
+	gradient_submenu.add_item("RGB gradient", PaletteColorTools.GradientMode.RGB)
+	gradient_submenu.add_item("HSV gradient", PaletteColorTools.GradientMode.HSV)
+	gradient_submenu.add_item("Oklab gradient", PaletteColorTools.GradientMode.OKLAB)
+	gradient_submenu.id_pressed.connect(create_gradient)
+	sort_button_popup.add_child(gradient_submenu)
+	sort_button_popup.add_submenu_node_item("Create Gradient", gradient_submenu)
 	sort_button_popup.about_to_popup.connect(
 		func():
 			cleanup_submenu.set_item_disabled(
@@ -294,6 +301,52 @@ func clean_up_palette(mode: PaletteColorTools.Cleanup) -> void:
 		return
 	var result := PaletteColorTools.calculate(mode, project, palette)
 	replace_palette_contents("Clean up palette", result)
+
+
+## Fills the swatches between two colors with a gradient. Uses the selected swatches,
+## or if there are none, those from the left color to the right color.
+func create_gradient(mode: PaletteColorTools.GradientMode) -> void:
+	var palette := Palettes.current_palette
+	if not is_instance_valid(palette):
+		return
+	var indices := palette_grid.selected_indices.duplicate()
+	if indices.is_empty():
+		var from := Palettes.left_selected_color
+		var to := Palettes.right_selected_color
+		if from != -1 and to != -1:
+			var step := 1 if to >= from else -1
+			indices = PackedInt32Array(range(from, to + step, step))
+	if (
+		indices.size() < 3
+		or palette.get_color(indices[0]) == null
+		or palette.get_color(indices[-1]) == null
+	):
+		(
+			Global
+			. popup_error(
+				tr(
+					(
+						"Choose the first and the last color of the gradient as the left and right colors, "
+						+ "with at least one swatch between them."
+					)
+				)
+			)
+		)
+		return
+	var selected_indices := palette_grid.selected_indices.duplicate()
+	var result := PaletteColorTools.Result.new()
+	result.colors = palette.get_color_data()
+	result.width = palette.width
+	result.height = palette.height
+	result.transparent_index = palette.transparent_index
+	result.index_map = PackedInt32Array(range(256))
+	var colors := PaletteColorTools.create_gradient(
+		mode, palette.get_color(indices[0]), palette.get_color(indices[-1]), indices.size()
+	)
+	for i in indices.size():
+		result.colors[indices[i]] = Palette.PaletteColor.new(colors[i], indices[i])
+	replace_palette_contents("Create palette gradient", result)
+	palette_grid.selected_indices = selected_indices
 
 
 ## Replaces the contents of the current palette, and changes the indices of the images accordingly.
