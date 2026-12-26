@@ -36,6 +36,7 @@ var selection_modify_submenu := PopupMenu.new()
 var color_mode_submenu := PopupMenu.new()
 var snap_to_submenu := PopupMenu.new()
 var panels_submenu := PopupMenu.new()
+var views_submenu := PopupMenu.new()
 var layouts_submenu := PopupMenu.new()
 var recent_projects_submenu := PopupMenu.new()
 var effects_transform_submenu := PopupMenu.new()
@@ -487,6 +488,7 @@ func _setup_window_menu() -> void:
 		"Moveable Panels": "moveable_panels",
 		"Zen Mode": "zen_mode",
 		"Fullscreen Mode": "toggle_fullscreen",
+		"Views": "",
 	}
 	var i := 0
 	for item in window_menu_items:
@@ -494,6 +496,13 @@ func _setup_window_menu() -> void:
 			_setup_panels_submenu(item)
 		elif item == "Layouts":
 			_setup_layouts_submenu(item)
+		elif item == "Views":
+			ViewArea.fill_menu(views_submenu)
+			views_submenu.id_pressed.connect(
+				func(id: int): (main.find_child("ViewArea") as ViewArea).run_command(id)
+			)
+			window_menu.add_child(views_submenu)
+			window_menu.add_submenu_node_item(item, views_submenu, i)
 		elif item == "Window Opacity":
 			window_menu.add_item(item, i)
 		else:
