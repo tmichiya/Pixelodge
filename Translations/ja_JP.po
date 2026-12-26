@@ -1441,6 +1441,26 @@ msgstr "ピクセル化"
 msgid "Posterize"
 msgstr "ポスタライズ"
 
+#. An image effect that changes the palette index of the pixels, in indexed mode.
+msgid "Shift Color Indices"
+msgstr "色番号をずらす"
+
+#. Option of the Shift Color Indices effect.
+msgid "Shift amount:"
+msgstr "ずらす量:"
+
+#. Option of the Shift Color Indices effect. When enabled, indices that go past one end of the palette continue from the other end.
+msgid "Wrap around"
+msgstr "循環"
+
+#. Option of the Shift Color Indices effect.
+msgid "Include transparent color"
+msgstr "透過色を含む"
+
+#. Text of a confirmation dialog.
+msgid "This feature is only available in the indexed color mode."
+msgstr "この機能はインデックスカラーモードでのみ使用できます。"
+
 #. An option for the posterize image effect. For more details about what it does, you can refer to GIMP's documentation https://docs.gimp.org/2.8/en/gimp-tool-posterize.html
 msgid "Posterize levels:"
 msgstr "ポスタライズレベル:"

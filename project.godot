@@ -2881,6 +2881,10 @@ posterize={
 "deadzone": 0.5,
 "events": []
 }
+shift_color_indices={
+"deadzone": 0.5,
+"events": []
+}
 display_layer_effects={
 "deadzone": 0.5,
 "events": []
