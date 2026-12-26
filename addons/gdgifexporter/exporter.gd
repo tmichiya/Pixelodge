@@ -13,10 +13,11 @@ var last_transparency_index := -1
 var data := PackedByteArray([])
 
 
-func _init(_width: int, _height: int):
+func _init(_width: int, _height: int, loops := true):
 	add_header()
 	add_logical_screen_descriptor(_width, _height)
-	add_application_ext("NETSCAPE", "2.0", [1, 0, 0])
+	if loops:
+		add_application_ext("NETSCAPE", "2.0", [1, 0, 0])
 
 
 func export_file_data() -> PackedByteArray:

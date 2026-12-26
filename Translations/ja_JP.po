@@ -4035,6 +4035,82 @@ msgstr "スプライト"
 msgid "Sprite Frame"
 msgstr "スプライトフレーム"
 
+#. Used when exporting sprite clips.
+msgid "Export sprite clips"
+msgstr "スプライトクリップを書き出す"
+
+#. Used when exporting sprite clips.
+msgid "Export the clip as GIF"
+msgstr "クリップをGIFとして書き出す"
+
+#. Used when exporting sprite clips.
+msgid "Export the clips as texture atlas"
+msgstr "全クリップをテクスチャアトラスとして書き出す"
+
+#. Used when exporting sprite clips.
+msgid "Loop:"
+msgstr "ループ:"
+
+#. Used when exporting sprite clips.
+msgid "Transparent background:"
+msgstr "背景を透明にする:"
+
+#. Used when exporting sprite clips.
+msgid "Maximum size:"
+msgstr "最大サイズ:"
+
+#. Used when exporting sprite clips.
+msgid "Split into several images:"
+msgstr "複数の画像に分ける:"
+
+#. Used when exporting sprite clips.
+msgid "Padding:"
+msgstr "余白:"
+
+#. Used when exporting sprite clips.
+msgid "Extrude edges:"
+msgstr "縁を引き伸ばす:"
+
+#. Used when exporting sprite clips.
+msgid "Repeat the outermost pixels of the parts in the padding"
+msgstr "パーツのいちばん外側のピクセルを余白にも描く"
+
+#. Used when exporting sprite clips.
+msgid "There are no frames to export."
+msgstr "書き出すフレームがありません。"
+
+#. Used when exporting sprite clips.
+msgid "There are no parts to export."
+msgstr "書き出すパーツがありません。"
+
+#. Used when exporting sprite clips.
+msgid "The image is too large."
+msgstr "画像が大きすぎます。"
+
+#. Used when exporting sprite clips.
+msgid "A part is larger than the maximum size."
+msgstr "最大サイズより大きいパーツがあります。"
+
+#. Used when exporting sprite clips.
+msgid "The parts do not fit in one image of the maximum size."
+msgstr "最大サイズの1枚の画像にパーツが収まりません。"
+
+#. Used when exporting sprite clips.
+msgid "Frames: %s"
+msgstr "フレーム数: %s"
+
+#. Used when exporting sprite clips.
+msgid "Images: %s"
+msgstr "画像: %s"
+
+#. Used when exporting sprite clips.
+msgid "The folder does not exist."
+msgstr "フォルダーがありません。"
+
+#. Used when exporting sprite clips.
+msgid "These files already exist. Overwrite them?"
+msgstr "次のファイルはすでにあります。上書きしますか?"
+
 #. Found in the panels for sprite animation.
 msgid "Add tag"
 msgstr "タグを追加"

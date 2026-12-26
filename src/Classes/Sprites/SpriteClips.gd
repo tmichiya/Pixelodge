@@ -16,6 +16,7 @@ var current_index := 0
 var undo_redo := UndoRedo.new()
 var renderer: SpriteRenderer
 var register_order := RegisterOrder.DOWN
+var export_settings := {}  ## The settings of the last exports, see [SpriteExportDialog].
 ## If [code]true[/code], undoing affects the clips before it affects the current image asset.
 var was_edited_last := false
 
@@ -534,11 +535,13 @@ func serialize() -> Dictionary:
 	return {
 		"current": current_index,
 		"clips": clips.map(func(clip: SpriteClip): return clip.serialize(_file)),
+		"export_settings": export_settings,
 	}
 
 
 ## All of the image assets must have been loaded before calling this.
 func deserialize(dict: Dictionary) -> void:
+	export_settings = dict.get("export_settings", {})
 	var loaded: Array[SpriteClip] = []
 	for clip_data: Dictionary in dict.get("clips", []):
 		var clip := SpriteClip.deserialize(clip_data, _file)
