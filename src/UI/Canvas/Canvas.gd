@@ -176,7 +176,8 @@ func draw_layers(force_recreate := false) -> void:
 		var textures: Array[Image] = []
 		textures.resize(project.layers.size())
 		# Nx4 texture, where N is the number of layers and the first row are the blend modes,
-		# the second are the opacities, the third are the clipping mask booleans.
+		# the second are the opacities, the third are the clipping mask booleans
+		# and the fourth are the mask modes.
 		layer_metadata_image = Image.create(project.layers.size(), 4, false, Image.FORMAT_R8)
 		# Draw current frame layers
 		for i in project.layers.size():
@@ -207,7 +208,7 @@ func draw_layers(force_recreate := false) -> void:
 							# with passthrough mode, it will still need an update if it's group cel is
 							# selected.
 							for parent in parents:
-								if parent.blend_mode == BaseLayer.BlendModes.PASS_THROUGH:
+								if not parent.is_blender():
 									var test_array_parent := [project.current_frame, parent.index]
 									if test_array_parent in project.selected_cels:
 										include = true

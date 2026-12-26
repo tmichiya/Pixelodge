@@ -108,7 +108,9 @@ func _include_child_in_blending(
 			cel_image = project.crop_image_to_project_size(cel.get_image(), cel.offset)
 		textures.append(cel_image)
 		_cache_texture_data.append(cel_image.get_data())
-		DrawingAlgos.set_layer_metadata_image(layer, cel, metadata_image, i, true, animate_params)
+		DrawingAlgos.set_layer_metadata_image(
+			layer, cel, metadata_image, i, true, animate_params, true
+		)
 
 
 ## Include a child group in the blending process.
@@ -129,7 +131,7 @@ func _blend_child_group(
 	var new_i := i
 	var blend_rect := Rect2i(Vector2i.ZERO, project.size)
 	var cel := frame.cels[layer.index]
-	if layer.blend_mode == BlendModes.PASS_THROUGH:
+	if not layer.is_blender():
 		var children := layer.get_children(false)
 		for j in children.size():
 			var child := children[j]
@@ -165,7 +167,7 @@ func _blend_child_group(
 			textures.append(blended_children)
 			_cache_texture_data.append(blended_children.get_data())
 			DrawingAlgos.set_layer_metadata_image(
-				layer, cel, metadata_image, i, true, animate_params
+				layer, cel, metadata_image, i, true, animate_params, true
 			)
 		new_i += 1
 	return new_i
@@ -203,4 +205,5 @@ func accepts_child(_layer: BaseLayer) -> bool:
 
 
 func is_blender() -> bool:
-	return blend_mode != BlendModes.PASS_THROUGH
+	# The alpha of the entire group is needed for masks, so its children have to be blended first.
+	return blend_mode != BlendModes.PASS_THROUGH or is_part_of_mask()

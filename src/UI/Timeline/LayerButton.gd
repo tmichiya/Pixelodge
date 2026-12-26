@@ -1,8 +1,11 @@
 class_name LayerButton
 extends HBoxContainer
 
-enum MenuOptions { PROPERTIES, CLIPPING_MASK, FLATTEN, FLATTEN_VISIBLE }
+enum MenuOptions { PROPERTIES, CLIPPING_MASK, FLATTEN, FLATTEN_VISIBLE, MASK_SHOW, MASK_HIDE }
 
+const CLIPPING_MASK_ICON := preload("res://assets/graphics/layers/clipping_mask.png")
+const MASK_SHOW_ICON := preload("res://assets/graphics/layers/mask_show.png")
+const MASK_HIDE_ICON := preload("res://assets/graphics/layers/mask_hide.png")
 const HIERARCHY_DEPTH_PIXEL_SHIFT := 24
 const ARRAY_TEXTURE_TYPES: Array[Texture2D] = [
 	preload("res://assets/graphics/layers/type_icons/layer_pixel.png"),
@@ -194,8 +197,7 @@ func update_buttons() -> void:
 
 	visibility_button.modulate.a = 1
 	lock_button.modulate.a = 1
-	popup_menu.set_item_checked(MenuOptions.CLIPPING_MASK, layer.clipping_mask)
-	clipping_mask_icon.visible = layer.clipping_mask
+	_update_mask_ui()
 	if is_instance_valid(layer.parent):
 		if not layer.parent.is_visible_in_hierarchy():
 			visibility_button.modulate.a = 0.33
@@ -420,6 +422,49 @@ func _select_current_layer() -> void:
 	Global.current_project.change_cel(-1, layer_index)
 
 
+## A layer can only either be clipped or be a mask, not both.
+func _change_mask(clipping_mask: bool, mask_mode: BaseLayer.MaskModes) -> void:
+	var project := Global.current_project
+	var layer := project.layers[layer_index]
+	project.undo_redo.create_action("Change layer mask")
+	project.undo_redo.add_do_property(layer, "clipping_mask", clipping_mask)
+	project.undo_redo.add_do_property(layer, "mask_mode", mask_mode)
+	project.undo_redo.add_undo_property(layer, "clipping_mask", layer.clipping_mask)
+	project.undo_redo.add_undo_property(layer, "mask_mode", layer.mask_mode)
+	for is_undo: bool in [false, true]:
+		var add_method := (
+			project.undo_redo.add_undo_method if is_undo else project.undo_redo.add_do_method
+		)
+		# The layer buttons may have been re-created by the time this gets called.
+		add_method.call(func(): layer.visibility_changed.emit())
+		add_method.call(Global.canvas.queue_redraw_all_layers)
+		add_method.call(Global.undo_or_redo.bind(is_undo))
+	project.undo_redo.commit_action()
+
+
+func _update_mask_ui() -> void:
+	var layer := Global.current_project.layers[layer_index]
+	for option: MenuOptions in [
+		MenuOptions.CLIPPING_MASK, MenuOptions.MASK_SHOW, MenuOptions.MASK_HIDE
+	]:
+		var checked := layer.clipping_mask
+		if option == MenuOptions.MASK_SHOW:
+			checked = layer.mask_mode == BaseLayer.MaskModes.SHOW
+		elif option == MenuOptions.MASK_HIDE:
+			checked = layer.mask_mode == BaseLayer.MaskModes.HIDE
+		popup_menu.set_item_checked(popup_menu.get_item_index(option), checked)
+	clipping_mask_icon.visible = (
+		layer.clipping_mask or layer.mask_mode != BaseLayer.MaskModes.NONE
+	)
+	match layer.mask_mode:
+		BaseLayer.MaskModes.SHOW:
+			clipping_mask_icon.texture = MASK_SHOW_ICON
+		BaseLayer.MaskModes.HIDE:
+			clipping_mask_icon.texture = MASK_HIDE_ICON
+		_:
+			clipping_mask_icon.texture = CLIPPING_MASK_ICON
+
+
 func _on_popup_menu_id_pressed(id: int) -> void:
 	var project := Global.current_project
 	var layer := project.layers[layer_index]
@@ -427,11 +472,14 @@ func _on_popup_menu_id_pressed(id: int) -> void:
 		properties.layer_indices = _get_layer_indices()
 		properties.popup_centered_clamped()
 	elif id == MenuOptions.CLIPPING_MASK:
-		layer.clipping_mask = not layer.clipping_mask
-		popup_menu.set_item_checked(id, layer.clipping_mask)
-		clipping_mask_icon.visible = layer.clipping_mask
-		Global.canvas.update_all_layers = true
-		Global.canvas.draw_layers()
+		_change_mask(not layer.clipping_mask, BaseLayer.MaskModes.NONE)
+	elif id == MenuOptions.MASK_SHOW or id == MenuOptions.MASK_HIDE:
+		var mask_mode := BaseLayer.MaskModes.SHOW
+		if id == MenuOptions.MASK_HIDE:
+			mask_mode = BaseLayer.MaskModes.HIDE
+		if layer.mask_mode == mask_mode:
+			mask_mode = BaseLayer.MaskModes.NONE
+		_change_mask(false, mask_mode)
 	elif id == MenuOptions.FLATTEN:
 		var indices := _get_layer_indices()
 		Global.animation_timeline.flatten_layers.call_deferred(indices, false)

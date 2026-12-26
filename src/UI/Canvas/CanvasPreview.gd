@@ -70,8 +70,8 @@ func _draw_layers() -> void:
 	var current_cels := current_frame.cels
 	var textures: Array[Image] = []
 	# Nx4 texture, where N is the number of layers and the first row are the blend modes,
-	# the second are the opacities, the third are the origins and the fourth are the
-	# clipping mask booleans.
+	# the second are the opacities, the third are the clipping mask booleans and the
+	# fourth are the mask modes.
 	var metadata_image := Image.create(project.layers.size(), 4, false, Image.FORMAT_R8)
 	# Draw current frame layers
 	for i in project.ordered_layers:
@@ -80,7 +80,7 @@ func _draw_layers() -> void:
 		var cel_image := Image.new()
 		Canvas.get_canvas_cel_image(cel, layer, cel_image)
 		textures.append(cel_image)
-		DrawingAlgos.set_layer_metadata_image(layer, cel, metadata_image, i)
+		DrawingAlgos.set_layer_metadata_image(layer, cel, metadata_image, textures.size() - 1)
 	var texture_array := Texture2DArray.new()
 	texture_array.create_from_images(textures)
 	material.set_shader_parameter("layers", texture_array)

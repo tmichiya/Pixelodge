@@ -51,6 +51,8 @@ func _create_mask(cel: BaseCel) -> Image:
 	project.order_layers()
 	for i in range(order.find(layer_index) + 1, order.size()):
 		var upper_layer := project.layers[order[i]]
+		if upper_layer.mask_mode != BaseLayer.MaskModes.NONE:
+			continue
 		if upper_layer is GroupLayer or not upper_layer.is_visible_in_hierarchy():
 			continue
 		if _is_clipped_to_upper_layer(upper_layer, layer_index):

@@ -13,6 +13,7 @@ signal ui_color_changed  ## Emits when [member ui_color] is changed.
 ## All currently supported layer blend modes between two layers. The upper layer
 ## is the blend layer, and the bottom layer is the base layer.
 ## For more information, refer to: [url]https://en.wikipedia.org/wiki/Blend_modes[/url]
+enum MaskModes { NONE, SHOW, HIDE }
 enum BlendModes {
 	PASS_THROUGH = -2,  ## Only for group layers. Ignores group blending, like it doesn't exist.
 	NORMAL = 0,  ## The blend layer colors are simply placed on top of the base colors.
@@ -61,6 +62,9 @@ var new_cels_linked := false  ## Determines if new cel of the layer should be li
 var hidden_by_other_layer := false
 var ignore_onion := false  ## Determines if the layer is visible in onion skinning
 var blend_mode := BlendModes.NORMAL  ## Blend mode of the current layer.
+## Makes the layer directly below visible only where this layer has been drawn, or only where it
+## hasn't. In both cases, the layer itself is not visible.
+var mask_mode := MaskModes.NONE
 var clipping_mask := false  ## If [code]true[/code], the layer acts as a clipping mask.
 var opacity := 1.0  ## The opacity of the layer, affects all frames that belong to that layer.
 var cel_link_sets: Array[Dictionary] = []  ## Each Dictionary represents a cel's "link set"
@@ -174,10 +178,53 @@ func can_layer_be_modified() -> bool:
 func is_blended_by_ancestor() -> bool:
 	var is_blended := false
 	for ancestor in get_ancestors():
-		if ancestor.blend_mode != BlendModes.PASS_THROUGH:
+		if ancestor.is_blender():
 			is_blended = true
 			break
 	return is_blended
+
+
+## Returns the closest layer that has the same parent. [param direction] is 1 for the layer above,
+## and -1 for the layer below. Returns [code]null[/code] if there is no such layer.
+func get_sibling(direction: int) -> BaseLayer:
+	var i := index + direction
+	while i >= 0 and i < project.layers.size():
+		var layer := project.layers[i]
+		if layer.parent == parent:
+			return layer
+		i += direction
+	return null
+
+
+## Returns the layer this one is clipped to, which is the closest one below that is neither clipped
+## nor a mask. Returns [code]null[/code] if this layer is not clipped, or if there is no such layer.
+func get_clipping_base() -> BaseLayer:
+	if not clipping_mask or mask_mode != MaskModes.NONE:
+		return null
+	var layer := get_sibling(-1)
+	while layer and (layer.clipping_mask or layer.mask_mode != MaskModes.NONE):
+		layer = layer.get_sibling(-1)
+	return layer
+
+
+## Returns [code]true[/code] if this layer hides parts of the layer below it.
+func is_active_mask() -> bool:
+	return mask_mode != MaskModes.NONE and visible and get_sibling(-1) != null
+
+
+## Returns [code]true[/code] if the alpha of this layer affects the layers around it,
+## or if theirs affects this one.
+func is_part_of_mask() -> bool:
+	if is_active_mask() or get_clipping_base():
+		return true
+	var layer := get_sibling(1)
+	if layer and layer.is_active_mask():
+		return true
+	while layer and (layer.clipping_mask or layer.mask_mode != MaskModes.NONE):
+		if layer.get_clipping_base() == self:
+			return true
+		layer = layer.get_sibling(1)
+	return false
 
 
 ## Returns an [Array] of [BaseLayer]s that are ancestors of this layer.
@@ -206,7 +253,7 @@ func get_hierarchy_depth() -> int:
 func get_blender_ancestor() -> BaseLayer:
 	var blender := self
 	for ancestor in get_ancestors():
-		if ancestor.blend_mode != BlendModes.PASS_THROUGH:
+		if ancestor.is_blender():
 			blender = ancestor
 	return blender
 
@@ -363,6 +410,7 @@ func serialize() -> Dictionary:
 		"locked": locked,
 		"blend_mode": blend_mode,
 		"clipping_mask": clipping_mask,
+		"mask_mode": mask_mode,
 		"opacity": opacity,
 		"ui_color": ui_color,
 		"use_cel_image_for_effects": use_cel_image_for_effects,
@@ -391,6 +439,7 @@ func deserialize(dict: Dictionary) -> void:
 	locked = dict.get("locked", false)
 	blend_mode = dict.get("blend_mode", BlendModes.NORMAL)
 	clipping_mask = dict.get("clipping_mask", false)
+	mask_mode = int(dict.get("mask_mode", MaskModes.NONE)) as MaskModes
 	opacity = dict.get("opacity", 1.0)
 	user_data = dict.get("user_data", user_data)
 	use_cel_image_for_effects = dict.get("use_cel_image_for_effects", use_cel_image_for_effects)
