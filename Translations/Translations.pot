@@ -1067,6 +1067,22 @@ msgid "If this is enabled, the right mouse button will always activate the same 
 msgstr ""
 
 #. Found in the preferences, under the Tools category.
+msgid "Edge3-style pencil mouse operations"
+msgstr ""
+
+#. Found in the preferences, under the Tools category. Tooltip of the "Edge3-style pencil mouse operations" preference.
+msgid "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
+msgstr ""
+
+#. Found in the preferences, under the Tools category.
+msgid "Stamp drag threshold"
+msgstr ""
+
+#. Found in the preferences, under the Tools category. Tooltip of the "Stamp drag threshold" preference.
+msgid "How far the mouse has to be dragged with the right button before capturing a stamp instead of picking a color, in screen pixels."
+msgstr ""
+
+#. Found in the preferences, under the Tools category.
 msgid "Cancel drags with the opposite mouse button"
 msgstr ""
 

@@ -1083,6 +1083,22 @@ msgid "If this is enabled, the right mouse button will always activate the same 
 msgstr "これが有効な場合、マウスの右ボタンは常にマウスの左ボタンと同じツールが有効になります。"
 
 #. Found in the preferences, under the Tools category.
+msgid "Edge3-style pencil mouse operations"
+msgstr "Edge3式のペンのマウス操作"
+
+#. Found in the preferences, under the Tools category. Tooltip of the "Edge3-style pencil mouse operations" preference.
+msgid "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
+msgstr "鉛筆が左ツールのとき、右クリックで左の色、右ダブルクリックで右の色をスポイトし、右ドラッグでスタンプを取り込み、Ctrl+左クリックで塗りつぶします。無効にすると、右ボタンは右ツールを使います。"
+
+#. Found in the preferences, under the Tools category.
+msgid "Stamp drag threshold"
+msgstr "スタンプになるドラッグ距離"
+
+#. Found in the preferences, under the Tools category. Tooltip of the "Stamp drag threshold" preference.
+msgid "How far the mouse has to be dragged with the right button before capturing a stamp instead of picking a color, in screen pixels."
+msgstr "右ドラッグがスポイトではなくスタンプになるまでの距離です(画面上のピクセル数)。"
+
+#. Found in the preferences, under the Tools category.
 msgid "Cancel drags with the opposite mouse button"
 msgstr "反対側のマウスボタンでドラッグをキャンセル"
 

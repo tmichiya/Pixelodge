@@ -101,12 +101,14 @@ var preferences: Array[Preference] = [
 		"button_pressed",
 		false
 	),
+	Preference.new("edge3_pen_mouse", "Tools/ToolOptions/Edge3PenCheckBox", "button_pressed", true),
 	Preference.new(
 		"cancel_drag_with_opposite_button",
 		"Tools/ToolOptions/CancelDragCheckBox",
 		"button_pressed",
 		true
 	),
+	Preference.new("stamp_drag_threshold", "Tools/ToolOptions/StampThresholdSlider", "value", 4),
 	Preference.new(
 		"left_tool_color", "Tools/ToolOptions/LeftToolColorButton", "color", Color("0086cf")
 	),

@@ -365,6 +365,17 @@ var single_tool_mode := DisplayServer.is_touchscreen_available():
 	set(value):
 		single_tool_mode = value
 		single_tool_mode_changed.emit(single_tool_mode)
+## Found in Preferences. If [code]true[/code], the pencil uses the mouse operations of Edge3
+## when it is the left tool. See [Edge3PenInput].
+var edge3_pen_mouse := true:
+	set(value):
+		edge3_pen_mouse = value
+		if pixelorama_has_loaded:
+			Tools.cancel_active_tool()
+			Tools.update_tool_cursors()
+## Found in Preferences. How far the mouse has to be dragged with the right button before
+## capturing a stamp instead of picking a color, in screen pixels.
+var stamp_drag_threshold := 4
 ## Found in Preferences. If [code]true[/code], pressing the opposite mouse button while dragging
 ## cancels the drag, and restores the state from before it started.
 var cancel_drag_with_opposite_button := true
@@ -1109,6 +1120,7 @@ func _initialize_keychain() -> void:
 		&"swap_tools": Keychain.InputAction.new("", "Tool modifiers"),
 		&"draw_create_line": Keychain.InputAction.new("", "Draw tools", false),
 		&"draw_snap_angle": Keychain.InputAction.new("", "Draw tools", false),
+		&"draw_fill_area": Keychain.InputAction.new("", "Draw tools", false),
 		&"change_layer_automatically": Keychain.InputAction.new("", "Tools", false),
 		&"shape_perfect": Keychain.InputAction.new("", "Shape tools", false),
 		&"shape_center": Keychain.InputAction.new("", "Shape tools", false),

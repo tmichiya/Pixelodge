@@ -19,8 +19,9 @@ var active_multi_state_tools := 0:
 	set(value):
 		active_multi_state_tools = clamp(value, 0, 2)
 var active_button := -1
-## The input action that started the current drag. Pressing the other tool action cancels the drag.
-var _active_action := &""
+var edge3_pen := Edge3PenInput.new()
+## The button that started the current drag. Pressing the opposite button cancels the drag.
+var _drag_button := -1
 ## [code]true[/code] after a drag has been canceled with the opposite mouse button.
 ## New drags are ignored until all of the buttons have been released.
 var _ignore_until_release := false
@@ -401,6 +402,8 @@ class Slot:
 
 func _ready() -> void:
 	options_reset.connect(reset_options)
+	Global.cel_switched.connect(_cancel_edge3_pen)
+	Global.project_about_to_switch.connect(_cancel_edge3_pen)
 	Global.cel_switched.connect(_cel_switched)
 	Global.single_tool_mode_changed.connect(_on_single_tool_mode_changed)
 	_tool_buttons = Global.control.find_child("ToolButtons")
@@ -576,6 +579,7 @@ func assign_tool(tool_name: String, button: int, allow_refresh := false) -> void
 	if slot.tool_node != null:
 		if slot.tool_node.name == tool_name and not allow_refresh:
 			return
+		_cancel_edge3_pen()
 		panel.remove_child(slot.tool_node)
 		slot.tool_node.queue_free()
 
@@ -855,11 +859,17 @@ func update_tool_cursors() -> void:
 	var left_tool: Tool = tools[_slots[MOUSE_BUTTON_LEFT].tool_node.name]
 	Global.control.left_cursor.texture = left_tool.cursor_icon
 	var right_tool: Tool = tools[_slots[MOUSE_BUTTON_RIGHT].tool_node.name]
+	if edge3_pen.is_active():
+		right_tool = tools["ColorPicker"]
 	Global.control.right_cursor.texture = right_tool.cursor_icon
 
 
 func draw_indicator() -> void:
-	if Global.right_square_indicator_visible and not Global.single_tool_mode:
+	if (
+		Global.right_square_indicator_visible
+		and not Global.single_tool_mode
+		and not edge3_pen.is_active()
+	):
 		_slots[MOUSE_BUTTON_RIGHT].tool_node.draw_indicator(false)
 	if Global.left_square_indicator_visible:
 		_slots[MOUSE_BUTTON_LEFT].tool_node.draw_indicator(true)
@@ -868,6 +878,7 @@ func draw_indicator() -> void:
 func draw_preview() -> void:
 	_slots[MOUSE_BUTTON_LEFT].tool_node.draw_preview()
 	_slots[MOUSE_BUTTON_RIGHT].tool_node.draw_preview()
+	edge3_pen.draw_preview()
 
 
 func handle_draw(position: Vector2i, event: InputEvent) -> void:
@@ -882,8 +893,13 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 	if event is InputEventGesture or (event is InputEventMouseButton and event.canceled):
 		cancel_active_tool()
 
-	if _cancel_with_opposite_button(event):
-		return
+	var button := edge3_pen.get_event_button(event)
+	var is_pressed := event.is_pressed()
+	if button != -1 and is_pressed:
+		if _cancel_with_opposite_button(event, button):
+			return
+		if not _is_dragging():
+			_drag_button = button
 
 	var draw_pos := position
 	if Global.mirror_view:
@@ -898,34 +914,20 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 				change_layer_automatically(draw_pos)
 				return
 
-	if event.is_action_pressed(&"activate_left_tool") and active_button == -1 and not pen_inverted:
-		active_button = MOUSE_BUTTON_LEFT
-		_active_action = &"activate_left_tool"
-		_slots[active_button].tool_node.draw_start(draw_pos)
-	elif event.is_action_released(&"activate_left_tool") and active_button == MOUSE_BUTTON_LEFT:
-		_slots[active_button].tool_node.draw_end(draw_pos)
-		active_button = -1
-	elif (
-		(
-			event.is_action_pressed(&"activate_right_tool")
-			and active_button == -1
-			and not pen_inverted
-		)
-		or event.is_action_pressed(&"activate_left_tool") and active_button == -1 and pen_inverted
-	):
-		active_button = MOUSE_BUTTON_RIGHT
-		_active_action = (
-			&"activate_left_tool"
-			if event.is_action(&"activate_left_tool")
-			else &"activate_right_tool"
-		)
-		_slots[active_button].tool_node.draw_start(draw_pos)
-	elif (
-		(event.is_action_released(&"activate_right_tool") and active_button == MOUSE_BUTTON_RIGHT)
-		or event.is_action_released(&"activate_left_tool") and active_button == MOUSE_BUTTON_RIGHT
-	):
-		_slots[active_button].tool_node.draw_end(draw_pos)
-		active_button = -1
+	if button != -1 and edge3_pen.handle_button(button, is_pressed, draw_pos):
+		return
+	if button != -1:
+		if is_pressed and active_button == -1:
+			if button == MOUSE_BUTTON_LEFT:
+				active_button = MOUSE_BUTTON_RIGHT if pen_inverted else MOUSE_BUTTON_LEFT
+			elif not pen_inverted:
+				active_button = MOUSE_BUTTON_RIGHT
+			if active_button != -1:
+				_slots[active_button].tool_node.draw_start(draw_pos)
+		elif not is_pressed and active_button != -1:
+			if active_button == MOUSE_BUTTON_RIGHT or button == MOUSE_BUTTON_LEFT:
+				_slots[active_button].tool_node.draw_end(draw_pos)
+				active_button = -1
 
 	if event is InputEventMouseMotion:
 		pen_pressure = event.pressure
@@ -953,11 +955,12 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 			mouse_velocity = 1.0
 		if active_button == -1:  # there is no meaning of velocity without an active tool
 			mouse_velocity = 0.0
+		edge3_pen.handle_motion()
 		if not position == _last_position:
 			_last_position = position
 			_slots[MOUSE_BUTTON_LEFT].tool_node.cursor_move(position)
 			_slots[MOUSE_BUTTON_RIGHT].tool_node.cursor_move(position)
-			if active_button != -1:
+			if active_button != -1 and not edge3_pen.is_filling():
 				_slots[active_button].tool_node.draw_move(draw_pos)
 
 	var project := Global.current_project
@@ -975,6 +978,7 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 
 ## Cancels the current drag, if there is any, and restores the state from before it started.
 func cancel_active_tool() -> void:
+	edge3_pen.cancel()
 	if active_button == -1:
 		return
 	_slots[active_button].tool_node.cancel_tool()
@@ -986,30 +990,32 @@ func ignore_until_release() -> void:
 	_ignore_until_release = true
 
 
-## Cancels the current drag if the opposite mouse button is pressed while dragging.
-## Returns [code]true[/code] if [param event] has been consumed.
-func _cancel_with_opposite_button(event: InputEvent) -> bool:
-	var pressed_action := &""
-	var other_action := &""
-	if event.is_action_pressed(&"activate_left_tool"):
-		pressed_action = &"activate_left_tool"
-		other_action = &"activate_right_tool"
-	elif event.is_action_pressed(&"activate_right_tool"):
-		pressed_action = &"activate_right_tool"
-		other_action = &"activate_left_tool"
-	else:
-		return false
+func _is_dragging() -> bool:
+	return active_button != -1 or edge3_pen.is_busy()
+
+
+## Cancels the current drag if [param button], which just got pressed, is not the one that
+## started the drag. Returns [code]true[/code] if [param event] has been consumed.
+func _cancel_with_opposite_button(event: InputEvent, button: int) -> bool:
 	if _ignore_until_release:
-		if Input.is_action_pressed(other_action):
+		var is_left_event := event.is_action(&"activate_left_tool")
+		var other := &"activate_right_tool" if is_left_event else &"activate_left_tool"
+		if Input.is_action_pressed(other):
 			return true
 		_ignore_until_release = false
-	if not Global.cancel_drag_with_opposite_button or active_button == -1:
+	if not Global.cancel_drag_with_opposite_button or not _is_dragging():
 		return false
-	if pressed_action == _active_action:
+	if button == _drag_button:
 		return false
 	cancel_active_tool()
 	ignore_until_release()
 	return true
+
+
+## Cancels operations that should not continue on another tool, cel or project.
+func _cancel_edge3_pen() -> void:
+	if edge3_pen.is_busy():
+		cancel_active_tool()
 
 
 ## Returns [code]true[/code] if [member alpha_locked] is [code]true[/code]

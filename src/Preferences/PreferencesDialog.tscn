@@ -1123,6 +1123,49 @@ For example, both tools will share the same brush size, and changing it on one t
 mouse_default_cursor_shape = 2
 text = "On"
 
+[node name="Edge3PenLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=192919485]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
+mouse_filter = 1
+text = "Edge3-style pencil mouse operations"
+
+[node name="Edge3PenCheckBox" type="CheckBox" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=1301337207]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
+mouse_default_cursor_shape = 2
+text = "On"
+
+[node name="StampThresholdLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=250121793]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "How far the mouse has to be dragged with the right button before capturing a stamp instead of picking a color, in screen pixels."
+mouse_filter = 1
+text = "Stamp drag threshold"
+
+[node name="StampThresholdSlider" type="TextureProgressBar" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=1984530766]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "How far the mouse has to be dragged with the right button before capturing a stamp instead of picking a color, in screen pixels."
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ValueSlider"
+min_value = 1.0
+max_value = 64.0
+value = 4
+allow_greater = true
+nine_patch_stretch = true
+stretch_margin_left = 3
+stretch_margin_top = 3
+stretch_margin_right = 3
+stretch_margin_bottom = 3
+script = ExtResource("8")
+suffix = "px"
+
 [node name="CancelDragLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=1306202595]
 custom_maximum_size = Vector2(300, -1)
 layout_mode = 2

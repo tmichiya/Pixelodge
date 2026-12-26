@@ -80,6 +80,13 @@ func cancel_tool() -> void:
 	Tools.assign_color(_previous_color[1], _previous_color[0], false, _previous_color[2])
 
 
+## Picks the topmost color of all of the layers, regardless of the options of the tool.
+func pick_top_color(pos: Vector2i, button: int) -> void:
+	_mode = TOP_COLOR
+	_color_slot = 0 if button == MOUSE_BUTTON_LEFT else 1
+	_pick_color(pos)
+
+
 func _get_color_button() -> int:
 	return MOUSE_BUTTON_LEFT if _color_slot == 0 else MOUSE_BUTTON_RIGHT
 

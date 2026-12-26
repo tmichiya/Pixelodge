@@ -69,6 +69,11 @@ func _input(event: InputEvent) -> void:
 	if tool_slot.button == MOUSE_BUTTON_RIGHT and Global.share_options_between_tools:
 		return
 
+	# In the Edge3 mode, Control + Shift is for snapped lines that can be drawn without dragging.
+	if Tools.edge3_pen.is_active() and Input.is_action_pressed(&"draw_create_line"):
+		_is_using_mm_action = false
+		return
+
 	# Do not allow brush resizing at the same time as drawing.
 	# Otherwise, we have cases such as drawing snapped lines using Control + Shift
 	# and resizing brush at the same time, which is very annoying.
