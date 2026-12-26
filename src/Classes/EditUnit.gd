@@ -38,13 +38,13 @@ func set_unit(number: int, mode: Mode, value: Vector2i) -> void:
 	changed.emit()
 
 
-## Returns the area of the first block of the canvas.
+## Returns the area of the first block of the canvas, for the active unit by default.
 ## Its size is zero if no unit is being used, or if the canvas can't be divided evenly.
-func get_block() -> Rect2i:
-	if active < 1 or active > UNIT_COUNT:
+func get_block(number := active) -> Rect2i:
+	if number < 1 or number > UNIT_COUNT:
 		return Rect2i()
-	var value := values[active - 1]
-	match modes[active - 1]:
+	var value := values[number - 1]
+	match modes[number - 1]:
 		Mode.DIVISIONS:
 			var canvas_size := Global.current_project.size
 			if canvas_size % value != Vector2i.ZERO:

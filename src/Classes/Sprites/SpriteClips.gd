@@ -326,6 +326,35 @@ func set_layer_property(layer: SpriteLayer, property: StringName, value: Variant
 	edit("Change layer properties", func(): layer.set(property, value))
 
 
+## Changes the size of the current clip, and moves everything in it by [param movement].
+func resize_clip(new_size: Vector2i, movement: Vector2i) -> void:
+	var clip := get_current()
+	new_size = new_size.maxi(1)
+	if new_size == clip.size and movement == Vector2i.ZERO:
+		return
+	edit(
+		"Change clip size",
+		func():
+			var positions: Dictionary[SpritePart, Vector2i] = {}
+			for part in clip.get_all_parts():
+				positions[part] = clip.get_part_rect(part).position + movement
+			clip.size = new_size
+			for part in positions:
+				part.offset += positions[part] - clip.get_part_rect(part).position
+	)
+
+
+## Makes the current clip as small as possible without cutting off any of its parts.
+func fit_clip_to_parts() -> void:
+	var clip := get_current()
+	var area := Rect2i()
+	for part in clip.get_all_parts():
+		var part_rect := clip.get_part_rect(part)
+		area = area.merge(part_rect) if area.has_area() else part_rect
+	if area.has_area():
+		resize_clip(area.size, -area.position)
+
+
 ## Removes the parts of the selected cells.
 func remove_parts() -> void:
 	var clip := get_current()

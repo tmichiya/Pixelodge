@@ -3948,6 +3948,118 @@ msgid "Sprite Frame"
 msgstr ""
 
 #. Found in the panels for sprite animation.
+msgid "The distance from the pivot"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Flip horizontally"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Flip vertically"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "No rotation"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Right 90°"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "180°"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Left 90°"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Blend mode"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "X:"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Y:"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Clip size"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Change the clip size"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Fit the clip to its parts"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Anchor:"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Top center"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Top right"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Center left"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Center right"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Bottom left"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Bottom right"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Part properties"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Image asset:"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change part properties"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change part properties"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change part position"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change part position"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change clip size"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change clip size"
+msgstr ""
+
+#. Found in the panels for sprite animation.
 msgid "Clip %s"
 msgstr ""
 
