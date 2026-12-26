@@ -5,7 +5,11 @@ extends RefCounted
 ## In indexed mode, the indices of the images change together with the palette,
 ## so the images keep looking the same.
 
-enum Cleanup { MERGE_DUPLICATES, CLEAR_UNUSED, COMPACT, REDUCE }  ## Only keep the first of the colors that are the same.  ## Empty the swatches of the colors that are not used.  ## Remove the unused colors, and move the rest to the front.  ## The same as compact, and also make the palette smaller.
+## [constant Cleanup.MERGE_DUPLICATES]: Only keep the first of the colors that are the same.[br]
+## [constant Cleanup.CLEAR_UNUSED]: Empty the swatches of the colors that are not used.[br]
+## [constant Cleanup.COMPACT]: Remove the unused colors, and move the rest to the front.[br]
+## [constant Cleanup.REDUCE]: The same as compact, and also make the palette smaller.
+enum Cleanup { MERGE_DUPLICATES, CLEAR_UNUSED, COMPACT, REDUCE }
 
 
 ## The contents that a palette will have after cleaning it up.
