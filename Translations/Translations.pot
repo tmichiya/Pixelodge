@@ -2338,6 +2338,22 @@ msgstr ""
 msgid "Fill inside"
 msgstr ""
 
+#. Found in the tool options of the Spray tool.
+msgid "How many of the pixels inside of the brush get drawn"
+msgstr ""
+
+#. Found in the tool options of the Spray tool.
+msgid "Probability:"
+msgstr ""
+
+#. The tooltip of the Spray tool.
+msgid "Spray\n\nRandomly scatters pixels inside of the brush"
+msgstr ""
+
+#. The name of a tool.
+msgid "Spray"
+msgstr ""
+
 #. Found in the tool options of the Pencil tool.
 msgid "Right click: Switch to the opposite"
 msgstr ""

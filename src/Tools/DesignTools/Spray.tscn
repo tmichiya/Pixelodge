@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://b3spraytool0e"]
+
+[ext_resource type="PackedScene" uid="uid://ubyatap3sylf" path="res://src/Tools/BaseDraw.tscn" id="1"]
+[ext_resource type="Script" path="res://src/Tools/DesignTools/Spray.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://yjhp0ssng2mp" path="res://src/UI/Nodes/Sliders/ValueSlider.tscn" id="3"]
+
+[node name="ToolOptions" unique_id=911300001 instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Probability" parent="." index="6" unique_id=911300002 instance=ExtResource("3")]
+layout_mode = 2
+tooltip_text = "How many of the pixels inside of the brush get drawn"
+min_value = 1.0
+value = 10.0
+prefix = "Probability:"
+suffix = "%"
+
+[connection signal="value_changed" from="Probability" to="." method="_on_probability_value_changed"]
