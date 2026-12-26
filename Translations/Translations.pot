@@ -2335,6 +2335,14 @@ msgstr ""
 msgid "Lock alpha"
 msgstr ""
 
+#. The name of a shortcut.
+msgid "Hidden area lock"
+msgstr ""
+
+#. The tooltip of a button in the global tool options.
+msgid "Do not draw on areas hidden by the layers above"
+msgstr ""
+
 msgid "Fill inside"
 msgstr ""
 

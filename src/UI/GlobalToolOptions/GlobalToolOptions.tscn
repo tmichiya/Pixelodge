@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://wo0hqxkst808"]
 
+[ext_resource type="Texture2D" path="res://assets/graphics/misc/hidden_area_lock_off.png" id="20_hidden"]
 [ext_resource type="Texture2D" uid="uid://cjrokejjsp5dm" path="res://assets/graphics/misc/horizontal_mirror_off.png" id="1"]
 [ext_resource type="Texture2D" uid="uid://hiduvaa73fr6" path="res://assets/graphics/misc/vertical_mirror_off.png" id="2"]
 [ext_resource type="Script" uid="uid://d0y5cefhrvfm7" path="res://src/UI/GlobalToolOptions/GlobalToolOptions.gd" id="3"]
@@ -14,6 +15,12 @@
 [ext_resource type="Script" uid="uid://c8iilx5w0hjf3" path="res://src/UI/GlobalToolOptions/DynamicsPanel.gd" id="7_iqcw1"]
 [ext_resource type="PackedScene" uid="uid://bmsc0s03pwji4" path="res://src/UI/Nodes/MaxMinEdit.tscn" id="8"]
 [ext_resource type="PackedScene" uid="uid://yjhp0ssng2mp" path="res://src/UI/Nodes/Sliders/ValueSlider.tscn" id="14_d1yms"]
+
+[sub_resource type="InputEventAction" id="InputEventAction_hidden"]
+action = &"hidden_area_lock"
+
+[sub_resource type="Shortcut" id="Shortcut_hidden"]
+events = [SubResource("InputEventAction_hidden")]
 
 [sub_resource type="InputEventAction" id="InputEventAction_4k08w"]
 action = &"horizontal_mirror"
@@ -236,6 +243,26 @@ offset_top = -10.0
 offset_right = 11.0
 offset_bottom = 10.0
 texture = ExtResource("5_jv20x")
+
+[node name="HiddenAreaLock" type="Button" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=911600001]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Do not draw on areas hidden by the layers above"
+mouse_default_cursor_shape = 2
+toggle_mode = true
+shortcut = SubResource("Shortcut_hidden")
+
+[node name="TextureRect" type="TextureRect" parent="ScrollContainer/CenterContainer/GridContainer/HiddenAreaLock" unique_id=911600002]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -10.0
+offset_right = 11.0
+offset_bottom = 10.0
+texture = ExtResource("20_hidden")
 
 [node name="Dynamics" type="Button" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=2033294383 groups=["UIButtons"]]
 unique_name_in_owner = true
@@ -561,6 +588,7 @@ suffix = "Pixels per sec"
 [connection signal="toggled" from="ScrollContainer/CenterContainer/GridContainer/DiagonalXMinusY" to="." method="_on_diagonal_x_minus_y_toggled"]
 [connection signal="toggled" from="ScrollContainer/CenterContainer/GridContainer/PixelPerfect" to="." method="_on_PixelPerfect_toggled"]
 [connection signal="toggled" from="ScrollContainer/CenterContainer/GridContainer/AlphaLock" to="." method="_on_alpha_lock_toggled"]
+[connection signal="toggled" from="ScrollContainer/CenterContainer/GridContainer/HiddenAreaLock" to="." method="_on_hidden_area_lock_toggled"]
 [connection signal="pressed" from="ScrollContainer/CenterContainer/GridContainer/Dynamics" to="." method="_on_Dynamics_pressed"]
 [connection signal="toggled" from="DynamicsPanel/VBoxContainer/StabilizerContainer/EnableStabilizer" to="DynamicsPanel" method="_on_enable_stabilizer_toggled"]
 [connection signal="value_changed" from="DynamicsPanel/VBoxContainer/StabilizerContainer/StabilizerValue" to="DynamicsPanel" method="_on_stabilizer_value_value_changed"]
