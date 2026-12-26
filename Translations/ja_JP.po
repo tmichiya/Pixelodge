@@ -4035,6 +4035,58 @@ msgstr "スプライト"
 msgid "Sprite Frame"
 msgstr "スプライトフレーム"
 
+#. Used in the dialog that changes the icons of the application.
+msgid "Icon pack"
+msgstr "アイコンパック"
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Install an icon pack..."
+msgstr "アイコンパックをインストール..."
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Use the standard icons"
+msgstr "標準のアイコンに戻す"
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Create a folder with the standard icons..."
+msgstr "標準アイコンのフォルダーを作る..."
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Use the icons in a folder..."
+msgstr "フォルダーのアイコンを使う..."
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Load the folder again"
+msgstr "フォルダーを読み込み直す"
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Save the folder as icon pack..."
+msgstr "フォルダーをアイコンパックとして保存..."
+
+#. Used in the dialog that changes the icons of the application.
+msgid "The standard icons are in use."
+msgstr "標準のアイコンを使用しています。"
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Author: %s"
+msgstr "作者: %s"
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Changed icons: %s"
+msgstr "変更したアイコン: %s"
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Folder: %s"
+msgstr "フォルダー: %s"
+
+#. Used in the dialog that changes the icons of the application.
+msgid "This is not an icon pack."
+msgstr "アイコンパックではありません。"
+
+#. Used in the dialog that changes the icons of the application.
+msgid "The icon pack could not be saved."
+msgstr "アイコンパックを保存できませんでした。"
+
 #. Used in the dialog that changes the buttons of the toolbars.
 msgid "Customize toolbars"
 msgstr "ツールバーのカスタマイズ"

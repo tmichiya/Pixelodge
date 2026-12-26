@@ -105,7 +105,15 @@ enum ViewMenu {
 }
 ## Enumeration of items present in the Window Menu.
 enum WindowMenu {
-	WINDOW_OPACITY, PANELS, LAYOUTS, MOVABLE_PANELS, ZEN_MODE, FULLSCREEN_MODE, VIEWS, TOOLBARS
+	WINDOW_OPACITY,
+	PANELS,
+	LAYOUTS,
+	MOVABLE_PANELS,
+	ZEN_MODE,
+	FULLSCREEN_MODE,
+	VIEWS,
+	TOOLBARS,
+	ICON_PACK
 }
 ## Enumeration of items present in the Image Menu.
 enum ProjectMenu {

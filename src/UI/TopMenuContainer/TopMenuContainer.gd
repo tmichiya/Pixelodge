@@ -42,6 +42,7 @@ var export_sprites_submenu := PopupMenu.new()
 var recent_projects_submenu := PopupMenu.new()
 var main_toolbar := MainToolbar.new()
 var toolbar_dialog := ToolbarDialog.new(main_toolbar)
+var icon_pack_dialog := IconPackDialog.new()
 var effects_transform_submenu := PopupMenu.new()
 var effects_color_submenu := PopupMenu.new()
 var effects_procedural_submenu := PopupMenu.new()
@@ -152,6 +153,7 @@ func _ready() -> void:
 	for layout in Global.default_layouts:
 		layout_from_option_button.add_item(layout.resource_path.get_basename().get_file())
 	add_child(toolbar_dialog)
+	add_child(icon_pack_dialog)
 	add_sibling.call_deferred(main_toolbar)
 
 
@@ -508,6 +510,7 @@ func _setup_window_menu() -> void:
 		"Fullscreen Mode": "toggle_fullscreen",
 		"Views": "",
 		"Customize toolbars": "",
+		"Icon pack": "",
 	}
 	var i := 0
 	for item in window_menu_items:
@@ -522,7 +525,7 @@ func _setup_window_menu() -> void:
 			)
 			window_menu.add_child(views_submenu)
 			window_menu.add_submenu_node_item(item, views_submenu, i)
-		elif item in ["Window Opacity", "Customize toolbars"]:
+		elif item in ["Window Opacity", "Customize toolbars", "Icon pack"]:
 			window_menu.add_item(item, i)
 		else:
 			_set_menu_shortcut(window_menu_items[item], window_menu, i, item, true)
@@ -972,6 +975,8 @@ func window_menu_id_pressed(id: int) -> void:
 			window_opacity_dialog.popup()
 		Global.WindowMenu.TOOLBARS:
 			toolbar_dialog.open()
+		Global.WindowMenu.ICON_PACK:
+			icon_pack_dialog.open()
 		Global.WindowMenu.MOVABLE_PANELS:
 			main_ui.hide_single_tab = not main_ui.hide_single_tab
 			window_menu.set_item_checked(id, not main_ui.hide_single_tab)
