@@ -102,6 +102,12 @@ var preferences: Array[Preference] = [
 		false
 	),
 	Preference.new(
+		"cancel_drag_with_opposite_button",
+		"Tools/ToolOptions/CancelDragCheckBox",
+		"button_pressed",
+		true
+	),
+	Preference.new(
 		"left_tool_color", "Tools/ToolOptions/LeftToolColorButton", "color", Color("0086cf")
 	),
 	Preference.new(

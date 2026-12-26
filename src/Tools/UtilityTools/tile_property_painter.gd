@@ -56,6 +56,14 @@ func draw_end(pos: Vector2i) -> void:
 	commit_undo()
 
 
+func cancel_tool() -> void:
+	super()
+	for tileset: TileSetCustom in _undo_data:
+		tileset.deserialize_undo_data(_undo_data[tileset], null)
+	_undo_data = {}
+	Global.canvas.tilemap_property_drawing.queue_redraw()
+
+
 func cursor_move(pos: Vector2i) -> void:
 	super(pos)
 	_hovering_polygon = []

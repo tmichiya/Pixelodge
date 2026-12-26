@@ -5,6 +5,8 @@ enum { TOP_COLOR, CURRENT_LAYER }
 var _prev_mode := 0
 var _color_slot := 0
 var _mode := 0
+## The color and its palette index from before the drag. Used when the tool is canceled.
+var _previous_color := []
 
 
 func _ready() -> void:
@@ -55,6 +57,12 @@ func update_config() -> void:
 
 func draw_start(pos: Vector2i) -> void:
 	super.draw_start(pos)
+	var button := _get_color_button()
+	_previous_color = [
+		button,
+		Tools.get_assigned_color(button),
+		Palettes.current_palette_get_selected_color_index(button)
+	]
 	_pick_color(pos)
 
 
@@ -65,6 +73,15 @@ func draw_move(pos: Vector2i) -> void:
 
 func draw_end(pos: Vector2i) -> void:
 	super.draw_end(pos)
+
+
+func cancel_tool() -> void:
+	super()
+	Tools.assign_color(_previous_color[1], _previous_color[0], false, _previous_color[2])
+
+
+func _get_color_button() -> int:
+	return MOUSE_BUTTON_LEFT if _color_slot == 0 else MOUSE_BUTTON_RIGHT
 
 
 func _pick_color(pos: Vector2i) -> void:
@@ -114,5 +131,4 @@ func _pick_color(pos: Vector2i) -> void:
 				if current_cel is PixelCel:
 					if image.is_indexed:
 						palette_index = image.indices_image.get_pixel(pos.x, pos.y).r8 - 1
-	var button := MOUSE_BUTTON_LEFT if _color_slot == 0 else MOUSE_BUTTON_RIGHT
-	Tools.assign_color(color, button, false, palette_index)
+	Tools.assign_color(color, _get_color_button(), false, palette_index)

@@ -356,6 +356,23 @@ func draw_tool(pos: Vector2i) -> void:
 
 func draw_end(pos: Vector2i) -> void:
 	super.draw_end(pos)
+	_reset_stroke()
+	SteamManager.set_achievement("ACH_FIRST_PIXEL")
+
+
+func cancel_tool() -> void:
+	super()
+	restore_undo_data(_undo_data)
+	_undo_data.clear()
+	for mat in materials_3d:
+		mat.albedo_texture.update(materials_3d[mat][0])
+	_draw_line = false
+	cursor_text = ""
+	_reset_stroke()
+
+
+## Clears the data that are only needed during a stroke.
+func _reset_stroke() -> void:
 	_stroke_project = null
 	_stroke_images = {}
 	drawing_on_3d_node = null
@@ -371,23 +388,6 @@ func draw_end(pos: Vector2i) -> void:
 			_stroke_dimensions = _brush_image.get_size()
 	_indicator = _create_brush_indicator()
 	_polylines = _create_polylines(_indicator)
-	SteamManager.set_achievement("ACH_FIRST_PIXEL")
-
-
-func cancel_tool() -> void:
-	super()
-	for data in _undo_data:
-		if data is Image:
-			var image_data = _undo_data[data]["data"]
-			var image_size := Vector2i(_undo_data[data]["width"], _undo_data[data]["height"])
-			if data.get_size() != image_size:
-				data.crop(image_size.x, image_size.y)
-			data.set_data(
-				image_size.x, image_size.y, data.has_mipmaps(), data.get_format(), image_data
-			)
-		elif data is BaseCel:
-			data.offset = _undo_data[data]["offset"]
-	Global.canvas.sprite_changed_this_frame = true
 
 
 func draw_tile(pos: Vector2i) -> void:

@@ -64,6 +64,8 @@ var handles: Array[TransformHandle] = [
 ]
 var drag_start: Vector2
 var start_transform := Transform2D()
+## The state from before a drag started. Used to restore it, if the drag gets canceled.
+var _pre_drag_state := {}
 
 ## The transformation's pivot. By default it is set to the center of the image.
 var pivot := Vector2.ZERO:
@@ -148,6 +150,15 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion:
 		if active_handle != null:
 			_handle_mouse_drag(mouse_pos)
+	elif (
+		Global.cancel_drag_with_opposite_button
+		and active_handle != null
+		and event.is_action_pressed(&"activate_right_tool")
+	):
+		revert_drag()
+		active_handle = null
+		Tools.ignore_until_release()
+		get_viewport().set_input_as_handled()
 
 
 func _draw() -> void:
@@ -384,7 +395,39 @@ func transform_around(t: Transform2D, m: Transform2D, pivot_local: Vector2) -> T
 	return back * m * to_origin * t
 
 
+## Stores the current state of the transformation. Call this before a drag begins,
+## so that it can be restored by [method revert_drag].
+func store_drag_state() -> void:
+	_pre_drag_state = {
+		"transforming": currently_transforming,
+		"only_selection": only_transforms_selection,
+		"image": pre_transformed_image,
+		"transform": preview_transform,
+		"pivot": pivot,
+	}
+
+
+## Restores the state from before the drag started. If the drag is what started the transformation,
+## the entire transformation gets canceled.
+func revert_drag() -> void:
+	if not is_transforming():
+		return
+	# If the previous transformation got confirmed, there is a new image.
+	var is_same_transformation: bool = (
+		_pre_drag_state["transforming"]
+		and _pre_drag_state["only_selection"] == only_transforms_selection
+		and _pre_drag_state["image"] == pre_transformed_image
+	)
+	if is_same_transformation:
+		pivot = _pre_drag_state["pivot"]
+		preview_transform = _pre_drag_state["transform"]
+		queue_redraw()
+	else:
+		selection_node.transform_content_cancel()
+
+
 func begin_drag(mouse_pos: Vector2) -> void:
+	store_drag_state()
 	drag_start = mouse_pos
 	start_transform = preview_transform
 	begin_transform()

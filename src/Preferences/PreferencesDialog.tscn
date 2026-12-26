@@ -1123,6 +1123,22 @@ For example, both tools will share the same brush size, and changing it on one t
 mouse_default_cursor_shape = 2
 text = "On"
 
+[node name="CancelDragLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=1306202595]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "If this is enabled, pressing the opposite mouse button while dragging cancels the drawing or the selection, and restores the state from before the drag."
+mouse_filter = 1
+text = "Cancel drags with the opposite mouse button"
+
+[node name="CancelDragCheckBox" type="CheckBox" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=905489437]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "If this is enabled, pressing the opposite mouse button while dragging cancels the drawing or the selection, and restores the state from before the drag."
+mouse_default_cursor_shape = 2
+text = "On"
+
 [node name="ResetSwapLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=1531957513]
 custom_maximum_size = Vector2(300, -1)
 layout_mode = 2

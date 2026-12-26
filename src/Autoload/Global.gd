@@ -365,6 +365,9 @@ var single_tool_mode := DisplayServer.is_touchscreen_available():
 	set(value):
 		single_tool_mode = value
 		single_tool_mode_changed.emit(single_tool_mode)
+## Found in Preferences. If [code]true[/code], pressing the opposite mouse button while dragging
+## cancels the drag, and restores the state from before it started.
+var cancel_drag_with_opposite_button := true
 ## Found in Preferences.
 var share_options_between_tools := false:
 	set(value):

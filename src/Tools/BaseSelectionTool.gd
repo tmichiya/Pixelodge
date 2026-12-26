@@ -110,6 +110,7 @@ func draw_start(mouse_pos: Vector2i) -> void:
 	_offset = pos
 
 	var quick_copy := Input.is_action_pressed("transform_copy_selection_content", true)
+	transformation_handles.store_drag_state()
 	# we check if the un-snapped point was hovering a selection
 	if (
 		selection_node.preview_selection_map.is_pixel_selected(mouse_pos)
@@ -180,6 +181,14 @@ func draw_end(pos: Vector2i) -> void:
 	if not _move:
 		apply_selection(pos)
 
+	_move = false
+	cursor_text = ""
+
+
+func cancel_tool() -> void:
+	super()
+	if _move:
+		transformation_handles.revert_drag()
 	_move = false
 	cursor_text = ""
 

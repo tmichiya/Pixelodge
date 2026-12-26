@@ -61,9 +61,11 @@ func draw_end(pos: Vector2i) -> void:
 	super.draw_end(pos)
 
 
+## Keeps the previous points of the polygon, unless the current drag added the first one.
 func cancel_tool() -> void:
 	super()
-	_clear()
+	if _draw_points.size() <= 1:
+		_clear()
 
 
 func draw_preview() -> void:

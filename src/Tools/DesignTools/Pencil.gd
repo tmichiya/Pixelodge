@@ -199,6 +199,13 @@ func draw_end(pos: Vector2i) -> void:
 	_spacing_mode = _old_spacing_mode
 
 
+func cancel_tool() -> void:
+	super()
+	_draw_points.clear()
+	_fill_inside_rect = Rect2i()
+	_spacing_mode = _old_spacing_mode
+
+
 func _draw_brush_image(
 	brush_image: Image, src_rect: Rect2i, dst: Vector2i, overwrite := _overwrite
 ) -> void:

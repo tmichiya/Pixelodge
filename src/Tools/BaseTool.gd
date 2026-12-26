@@ -123,6 +123,30 @@ func cancel_tool() -> void:
 	Global.current_project.can_undo = true
 
 
+## Restores the data that were stored in [param undo_data] by
+## [method Project.serialize_cel_undo_data], without affecting the undo history.
+func restore_undo_data(undo_data: Dictionary) -> void:
+	# Use a temporary UndoRedo, so that cels get restored exactly like when undoing.
+	var undo_redo := UndoRedo.new()
+	undo_redo.create_action("Cancel")
+	for data in undo_data:
+		if data is Image:
+			var image_data = undo_data[data]["data"]
+			var image_size := Vector2i(undo_data[data]["width"], undo_data[data]["height"])
+			if data.get_size() != image_size:
+				data.crop(image_size.x, image_size.y)
+			data.set_data(
+				image_size.x, image_size.y, data.has_mipmaps(), data.get_format(), image_data
+			)
+		elif data is PixelCel:
+			(data as PixelCel).deserialize_undo_data(undo_data[data], undo_redo, true)
+	undo_redo.commit_action(false)
+	undo_redo.undo()
+	undo_redo.free()
+	Global.canvas.update_all_layers = true
+	Global.canvas.sprite_changed_this_frame = true
+
+
 func get_cell_position(pos: Vector2i) -> Vector2i:
 	var tile_pos := Vector2i.ZERO
 	if Global.current_project.get_current_cel() is not CelTileMap:

@@ -1083,6 +1083,14 @@ msgid "If this is enabled, the right mouse button will always activate the same 
 msgstr "これが有効な場合、マウスの右ボタンは常にマウスの左ボタンと同じツールが有効になります。"
 
 #. Found in the preferences, under the Tools category.
+msgid "Cancel drags with the opposite mouse button"
+msgstr "反対側のマウスボタンでドラッグをキャンセル"
+
+#. Found in the preferences, under the Tools category. Tooltip of the "Cancel drags with the opposite mouse button" preference.
+msgid "If this is enabled, pressing the opposite mouse button while dragging cancels the drawing or the selection, and restores the state from before the drag."
+msgstr "これが有効な場合、ドラッグ中に反対側のマウスボタンを押すと、描画や選択をキャンセルしてドラッグ前の状態に戻します。"
+
+#. Found in the preferences, under the Tools category.
 msgid "Share options between left and right tools"
 msgstr "左右のツール間でオプションを共有"
 

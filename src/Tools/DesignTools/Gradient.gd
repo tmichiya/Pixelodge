@@ -141,8 +141,8 @@ func draw_end(pos: Vector2i) -> void:
 
 func cancel_tool() -> void:
 	super()
-	_restore_image_data()
-	Global.canvas.sprite_changed_this_frame = true
+	restore_undo_data(_undo_data)
+	_undo_data.clear()
 	_reset_tool()
 
 
