@@ -16,7 +16,7 @@ const DropTarget := preload("drop_target.gd")
 		return _tab_align
 	set(value):
 		_tab_align = value
-		for i in range(1, _panel_container.get_child_count()):
+		for i in _panel_container.get_child_count():
 			var panel := _panel_container.get_child(i) as DockablePanel
 			panel.tab_alignment = value
 @export var use_hidden_tabs_for_min_size := false:
@@ -24,7 +24,7 @@ const DropTarget := preload("drop_target.gd")
 		return _use_hidden_tabs_for_min_size
 	set(value):
 		_use_hidden_tabs_for_min_size = value
-		for i in range(1, _panel_container.get_child_count()):
+		for i in _panel_container.get_child_count():
 			var panel := _panel_container.get_child(i) as DockablePanel
 			panel.use_hidden_tabs_for_min_size = value
 @export var tabs_visible := true:
@@ -32,7 +32,7 @@ const DropTarget := preload("drop_target.gd")
 		return _tabs_visible
 	set(value):
 		_tabs_visible = value
-		for i in range(1, _panel_container.get_child_count()):
+		for i in _panel_container.get_child_count():
 			var panel := _panel_container.get_child(i) as DockablePanel
 			panel.show_tabs = _tabs_visible
 ## If [code]true[/code] and a panel only has one tab, it shows a thin title instead of that tab,
@@ -44,7 +44,7 @@ const DropTarget := preload("drop_target.gd")
 		return _hide_single_tab
 	set(value):
 		_hide_single_tab = value
-		for i in range(1, _panel_container.get_child_count()):
+		for i in _panel_container.get_child_count():
 			var panel := _panel_container.get_child(i) as DockablePanel
 			panel.hide_single_tab = _hide_single_tab
 		queue_sort()
@@ -91,8 +91,7 @@ func _ready() -> void:
 	add_child(_panel_container)
 	move_child(_panel_container, 0)
 	_split_container.name = "_split_container"
-	_split_container.mouse_filter = MOUSE_FILTER_PASS
-	_panel_container.add_child(_split_container)
+	_split_container.mouse_filter = MOUSE_FILTER_IGNORE
 	_windows_container.name = "_windows_container"
 	get_parent().call_deferred("add_child", _windows_container)
 
@@ -100,6 +99,8 @@ func _ready() -> void:
 	add_child(_drag_n_drop_panel)
 	_title_container.name = "_title_container"
 	_title_container.mouse_filter = MOUSE_FILTER_IGNORE
+	# The handles overlap the panels, because the space between the panels is too narrow.
+	add_child(_split_container, false, Node.INTERNAL_MODE_BACK)
 	add_child(_title_container, false, Node.INTERNAL_MODE_BACK)
 
 	if not _layout:
@@ -199,7 +200,7 @@ func _get_foreign_tab(data) -> Control:
 
 func _get_panels() -> Array[DockablePanel]:
 	var panels: Array[DockablePanel] = []
-	for i in range(1, _panel_container.get_child_count()):
+	for i in _panel_container.get_child_count():
 		panels.append(_panel_container.get_child(i))
 	return panels
 
@@ -450,7 +451,7 @@ func set_control_as_current_tab(control: Control) -> void:
 	if position_in_leaf < 0:
 		return
 	var panel: DockablePanel
-	for i in range(1, _panel_container.get_child_count()):
+	for i in _panel_container.get_child_count():
 		var p := _panel_container.get_child(i) as DockablePanel
 		if p.leaf == leaf:
 			panel = p
@@ -494,7 +495,7 @@ func mark_layout_dirty():
 
 func set_use_hidden_tabs_for_min_size(value: bool) -> void:
 	_use_hidden_tabs_for_min_size = value
-	for i in range(1, _panel_container.get_child_count()):
+	for i in _panel_container.get_child_count():
 		var panel := _panel_container.get_child(i) as DockablePanel
 		panel.use_hidden_tabs_for_min_size = value
 
@@ -525,7 +526,7 @@ func set_bottom_control(control: Control, main_names: PackedStringArray) -> void
 ## Returns [code]true[/code] for the children that are not panels.
 func _is_own_control(node: Node) -> bool:
 	return (
-		node in [_panel_container, _drag_n_drop_panel, _title_container]
+		node in [_panel_container, _drag_n_drop_panel, _split_container, _title_container]
 		or (_bottom_area != null and node == _bottom_area.control)
 	)
 
@@ -626,9 +627,9 @@ func _resort() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	fit_child_in_rect(_panel_container, rect)
 	fit_child_in_rect(_title_container, rect)
-	_panel_container.fit_child_in_rect(_split_container, rect)
+	fit_child_in_rect(_split_container, rect)
 
-	_current_panel_index = 1
+	_current_panel_index = 0
 	_current_split_index = 0
 
 	var children_list := []
@@ -734,7 +735,7 @@ func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2)
 		_panel_container.fit_child_in_rect(control, rect.grow_side(SIDE_TOP, -title_rect.size.y))
 	elif control is SplitHandle:
 		var split_rects = control.get_split_rects(rect)
-		_split_container.fit_child_in_rect(control, split_rects["self"])
+		_split_container.fit_child_in_rect(control, control.get_grab_rect(split_rects["self"]))
 		_fit_panel_and_split_list_to_rect(panel_and_split_list, split_rects["first"])
 		_fit_panel_and_split_list_to_rect(panel_and_split_list, split_rects["second"])
 	elif control is BottomArea:

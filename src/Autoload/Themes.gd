@@ -38,7 +38,7 @@ var themes: Array[ThemeVariation] = [
 				"secondary": Color("646464"),
 				"window_border": Color("181818"),
 				"canvas": Color("1f1f1f"),
-				"pressed": Color("255d89"),
+				"pressed": Color("3d6f99"),
 				"frame": Color("232323"),
 			}
 		)
