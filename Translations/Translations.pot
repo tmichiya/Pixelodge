@@ -6176,3 +6176,7 @@ msgstr ""
 #. Found in the Frame menu.
 msgid "Play Once"
 msgstr ""
+
+#. Found in the Frame menu.
+msgid "Playback speed"
+msgstr ""

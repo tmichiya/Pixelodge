@@ -828,7 +828,6 @@ func _on_AnimationTimer_timeout() -> void:
 
 	Global.transform_content_confirmed.emit()
 	var project := Global.current_project
-	var fps := project.fps
 	# Recalculate start and end points if user deliberately changed the frame.
 	if project.current_frame != animation_canon_frame:
 		calculate_start_end(project)
@@ -836,8 +835,8 @@ func _on_AnimationTimer_timeout() -> void:
 		if project.current_frame < last_frame:
 			project.selected_cels.clear()
 			project.change_cel(project.current_frame + 1, -1)
-			animation_timer.wait_time = (
-				project.frames[project.current_frame].get_duration_in_seconds(fps)
+			animation_timer.wait_time = PlaybackSpeedMenu.get_wait_time(
+				project.frames[project.current_frame], project
 			)
 			animation_timer.start()  # Change the frame, change the wait time and start a cycle
 		else:
@@ -851,8 +850,8 @@ func _on_AnimationTimer_timeout() -> void:
 				LoopType.CYCLE:
 					project.selected_cels.clear()
 					project.change_cel(first_frame, -1)
-					animation_timer.wait_time = (
-						project.frames[project.current_frame].get_duration_in_seconds(fps)
+					animation_timer.wait_time = PlaybackSpeedMenu.get_wait_time(
+						project.frames[project.current_frame], project
 					)
 					animation_looped.emit()
 					animation_timer.start()
@@ -865,8 +864,8 @@ func _on_AnimationTimer_timeout() -> void:
 		if project.current_frame > first_frame:
 			project.selected_cels.clear()
 			project.change_cel(project.current_frame - 1, -1)
-			animation_timer.wait_time = (
-				project.frames[project.current_frame].get_duration_in_seconds(fps)
+			animation_timer.wait_time = PlaybackSpeedMenu.get_wait_time(
+				project.frames[project.current_frame], project
 			)
 			animation_timer.start()
 		else:
@@ -880,8 +879,8 @@ func _on_AnimationTimer_timeout() -> void:
 				LoopType.CYCLE:
 					project.selected_cels.clear()
 					project.change_cel(last_frame, -1)
-					animation_timer.wait_time = (
-						project.frames[project.current_frame].get_duration_in_seconds(fps)
+					animation_timer.wait_time = PlaybackSpeedMenu.get_wait_time(
+						project.frames[project.current_frame], project
 					)
 					animation_looped.emit()
 					animation_timer.start()
@@ -952,7 +951,7 @@ func play_animation(play: bool, forward_dir: bool) -> void:
 		animation_timer.set_one_shot(true)  # wait_time can't change correctly if it's playing
 		var frame := project.frames[project.current_frame]
 		animation_canon_frame = project.current_frame
-		animation_timer.wait_time = frame.get_duration_in_seconds(project.fps)
+		animation_timer.wait_time = PlaybackSpeedMenu.get_wait_time(frame, project)
 		animation_timer.start()
 		animation_forward = forward_dir != project.get_current_motion().starts_backwards()
 		animation_started.emit(forward_dir)

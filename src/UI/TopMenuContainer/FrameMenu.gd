@@ -49,6 +49,7 @@ func _ready() -> void:
 	add_separator()
 	MenuBuilder.add_labeled_item(self, Options.PLAY, "Play", &"play_forward")
 	MenuBuilder.add_item(self, Options.PLAY_ONCE, "Play once from the start", &"play_once")
+	MenuBuilder.add_submenu(self, "Playback speed", PlaybackSpeedMenu.new())
 	MenuBuilder.add_labeled_item(self, Options.PLAY_BACKWARDS, "Play backwards", &"play_backwards")
 	add_separator()
 	MenuBuilder.add_labeled_item(
