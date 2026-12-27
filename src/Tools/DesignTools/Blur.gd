@@ -148,7 +148,7 @@ func _drawer_set_pixel(
 
 
 func _blur_pixel(image: ImageExtended, cel: PixelCel, pos: Vector2i) -> void:
-	if Tools.hidden_area_lock.is_hidden(cel, pos):
+	if Tools.hidden_area_lock.is_hidden(cel, pos) or not Tools.dithering.is_drawn(pos):
 		return
 	var color := _sources[image].get_blurred(pos)
 	var local_pos := pos - cel.offset if cel else pos

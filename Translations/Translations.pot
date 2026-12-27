@@ -6576,3 +6576,23 @@ msgstr ""
 #. Found in the polygon tool.
 msgid "Connects the last point to the first one"
 msgstr ""
+
+#. Found in the dithering toolbar.
+msgid "Dithering"
+msgstr ""
+
+#. Found in the dithering toolbar.
+msgid "Dithering: %s"
+msgstr ""
+
+#. Found in the dithering toolbar.
+msgid "Moves the dithering pattern"
+msgstr ""
+
+#. Found in the dithering toolbar.
+msgid "Mix colors"
+msgstr ""
+
+#. Found in the dithering toolbar.
+msgid "Draws the other pixels with the color of the other mouse button"
+msgstr ""

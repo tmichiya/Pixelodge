@@ -6667,3 +6667,23 @@ msgstr "図形を閉じる"
 #. Found in the polygon tool.
 msgid "Connects the last point to the first one"
 msgstr "最後の頂点と最初の頂点を結びます"
+
+#. Found in the dithering toolbar.
+msgid "Dithering"
+msgstr "ディザリング"
+
+#. Found in the dithering toolbar.
+msgid "Dithering: %s"
+msgstr "ディザリング: %s"
+
+#. Found in the dithering toolbar.
+msgid "Moves the dithering pattern"
+msgstr "ディザのパターンをずらします"
+
+#. Found in the dithering toolbar.
+msgid "Mix colors"
+msgstr "2色を混ぜる"
+
+#. Found in the dithering toolbar.
+msgid "Draws the other pixels with the color of the other mouse button"
+msgstr "残りのドットを、反対のマウスボタンの色で描きます"

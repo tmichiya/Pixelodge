@@ -114,11 +114,14 @@ func _draw_brush_image(image: Image, src_rect: Rect2i, dst: Vector2i, _overwrite
 					variant.ensure_canvas_rect_in_bounds(dst, image.get_size())
 				final_dst -= variant.offset
 			var before := Image.new()
-			if Tools.hidden_area_lock.enabled:
+			if Tools.hidden_area_lock.enabled or Tools.dithering.is_enabled():
 				before.copy_from(draw_image)
 			draw_image.blit_rect_mask(_clear_image, image, src_rect, final_dst)
 			if variant is PixelCel and Tools.hidden_area_lock.enabled:
 				Tools.hidden_area_lock.restore(variant, draw_image, before, variant.offset)
+			Tools.dithering.restore(
+				draw_image, before, Rect2i(final_dst, src_rect.size), dst - final_dst
+			)
 			draw_image.convert_rgb_to_indexed()
 	else:
 		for xx in image.get_size().x:
@@ -142,3 +145,7 @@ func update_config() -> void:
 func update_brush() -> void:
 	super.update_brush()
 	$ColorInterpolation.visible = false
+
+
+func _is_drawing_with_color() -> bool:
+	return false

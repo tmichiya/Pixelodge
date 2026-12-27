@@ -28,6 +28,7 @@ var diagonal_x_minus_y_mirror := false
 var pixel_perfect := false
 var alpha_locked := false
 var hidden_area_lock := HiddenAreaLock.new()
+var dithering := PenDithering.new()
 var edit_unit := EditUnit.new()
 var part_registration: PartRegistration
 var prev_tool_names: Dictionary[int, String] = {
@@ -507,6 +508,7 @@ func _ready() -> void:
 	pixel_perfect = Global.config_cache.get_value("tools", "pixel_perfect", false)
 	alpha_locked = Global.config_cache.get_value("tools", "alpha_locked", false)
 	edit_unit.load_config()
+	dithering.load_config()
 	hidden_area_lock.enabled = Global.config_cache.get_value("tools", "hidden_area_lock", false)
 
 	# Await is necessary for the color picker nodes to update their color values
