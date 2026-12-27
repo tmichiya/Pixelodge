@@ -6807,3 +6807,35 @@ msgstr "パネルを別ウィンドウにする"
 #. Found under the Window menu.
 msgid "Move all panels back"
 msgstr "すべてメインウィンドウに戻す"
+
+#. Found in the shortcuts of the preferences.
+msgid "Import or export the keyboard shortcuts of EDGE3 (.edg3keys)"
+msgstr "EDGE3のショートカット(.edg3keys)の読み込みと書き出し"
+
+#. Found in the shortcuts of the preferences.
+msgid "Import .edg3keys..."
+msgstr ".edg3keysを読み込む..."
+
+#. Found in the shortcuts of the preferences.
+msgid "Export .edg3keys..."
+msgstr ".edg3keysに書き出す..."
+
+#. Found in the shortcuts of the preferences.
+msgid "The file could not be read."
+msgstr "ファイルを読み込めませんでした。"
+
+#. Found in the shortcuts of the preferences.
+msgid "The profile could not be saved."
+msgstr "プロファイルを保存できませんでした。"
+
+#. Found in the shortcuts of the preferences.
+msgid "The file could not be saved."
+msgstr "ファイルを保存できませんでした。"
+
+#. Found in the shortcuts of the preferences.
+msgid "These do not exist here, but are kept when exporting again:"
+msgstr "次の項目は対応する機能がありませんが、書き出すときにはそのまま残します:"
+
+#. Found in the shortcuts of the preferences. %s is a name.
+msgid "The shortcuts have been imported as the profile \"%s\"."
+msgstr "「%s」というプロファイルとして読み込みました。"
