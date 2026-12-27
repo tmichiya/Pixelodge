@@ -16,6 +16,9 @@ uniform sampler2D metadata : filter_nearest;
 uniform int direct_layer = -1;
 // The opacity of the blended layers that are behind the direct layer.
 uniform float background_opacity : hint_range(0.0, 1.0) = 0.0;
+// If it is not negative, the pixels of this layer are mixed with the highlight color.
+uniform int highlighted_layer = -1;
+uniform vec4 highlight_color = vec4(0.0);
 
 // Conversion functions from
 // https://gist.github.com/unitycoder/aaf94ddfe040ec2da93b58d3c65ab9d9
@@ -264,6 +267,12 @@ void fragment() {
 		direct_color.a = border_trim(direct_color, UV);
 		result_color.a *= background_opacity;
 		result_color = blend(0, direct_color, result_color, 1.0);
+	}
+	if (highlighted_layer >= 0 && highlighted_layer < metadata_size.x) {
+		vec4 mask = texture(layers, vec3(UV, float(highlighted_layer)));
+		vec4 layer_highlight = highlight_color;
+		layer_highlight.a *= border_trim(mask, UV);
+		result_color = blend(0, layer_highlight, result_color, 1.0);
 	}
 	COLOR = result_color;
 }
