@@ -67,7 +67,12 @@ func _update_layers() -> void:
 		var layer := project.layers[project.ordered_layers[i]]
 		var cel := frame.cels[layer.index]
 		var cel_image: Image
-		if layer.is_blender():
+		if layer.is_blended_by_ancestor():
+			# The image is already a part of the one of the group, and will not be drawn.
+			cel_image = Image.create_empty(
+				project.size.x, project.size.y, false, Image.FORMAT_RGBA8
+			)
+		elif layer.is_blender():
 			cel_image = layer.blend_children(frame, true, Global.display_layer_effects)
 		elif Global.display_layer_effects:
 			cel_image = layer.display_effects(cel)

@@ -3,6 +3,7 @@ extends RefCounted
 ## Saves all of the image assets, palettes and sprite clips of a [ProjectFile]
 ## as a project file of EDGE3. See [Edge3Parser].
 
+const PROTOCOL_VERSION := 2
 const TYPES := Edge3Parser.ChunkTypes
 ## The types of the headers of collections. They are not needed for reading the file,
 ## and only contain the ids and numbers that EDGE3 gives to the next things that are created.
@@ -80,7 +81,7 @@ func write(file: ProjectFile) -> PackedByteArray:
 		]
 	)
 	var result := Edge3Parser.MAGIC.to_ascii_buffer()
-	result.append(Edge3Parser.PROTOCOL_VERSION)
+	result.append(PROTOCOL_VERSION)
 	result.resize(Edge3Parser.HEADER_SIZE)
 	result.append_array(root)
 	return result

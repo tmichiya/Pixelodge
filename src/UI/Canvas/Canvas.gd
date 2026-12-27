@@ -193,6 +193,8 @@ func draw_layers(force_recreate := false) -> void:
 		layer_metadata_texture.set_image(layer_metadata_image)
 	else:  # Update the TextureArray
 		if layer_texture_array.get_layers() > 0:
+			# Groups are blended after the loop, so it only happens once for all of their children.
+			var groups_to_update: Array[BaseLayer] = []
 			for i in project.layers.size():
 				var layer := project.layers[i]
 				if not update_all_layers:
@@ -216,12 +218,15 @@ func draw_layers(force_recreate := false) -> void:
 										include = true
 						if not include:
 							continue
-				var cel_image := Image.new()
-				_update_texture_array_layer(project, layer, cel_image, true)
 				var parent_layer := layer.get_blender_ancestor()
-				if layer != parent_layer:
+				if parent_layer.is_blender():
 					# True when the layer has parents. In that case, update its top-most parent.
-					_update_texture_array_layer(project, parent_layer, Image.new(), true)
+					if not parent_layer in groups_to_update:
+						groups_to_update.append(parent_layer)
+				if layer != parent_layer or not layer.is_blender():
+					_update_texture_array_layer(project, layer, Image.new(), true)
+			for group in groups_to_update:
+				_update_texture_array_layer(project, group, Image.new(), true)
 			layer_metadata_texture.update(layer_metadata_image)
 
 	mandatory_update_layers = []
@@ -234,10 +239,17 @@ func _update_texture_array_layer(
 	var ordered_index := project.ordered_layers.find(layer.index)
 	var cel := project.frames[project.current_frame].cels[layer.index]
 	var include := true
-	get_canvas_cel_image(cel, layer, cel_image)
 	if layer.is_blended_by_ancestor():
+		# The image is already a part of the one of the group, and will not be drawn.
+		# Creating it is slow if the layer is a group with many layers.
 		include = false
-	if update_layer:
+		if not update_layer:
+			cel_image.copy_from(
+				Image.create_empty(project.size.x, project.size.y, false, Image.FORMAT_RGBA8)
+			)
+	else:
+		get_canvas_cel_image(cel, layer, cel_image)
+	if update_layer and include:
 		layer_texture_array.update_layer(cel_image, ordered_index)
 	DrawingAlgos.set_layer_metadata_image(
 		layer, cel, layer_metadata_image, ordered_index, include, false
