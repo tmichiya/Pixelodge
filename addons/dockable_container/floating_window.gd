@@ -3,12 +3,19 @@ extends Window
 
 ## Emitted when the window's position or size changes, or when it's closed.
 signal data_changed
+## Emitted while the window is being moved by its title bar. [param mouse] uses pixels of the
+## screen if the window is native, and coordinates of the main window otherwise.
+signal dragged(mouse: Vector2i)
+## Emitted when the title bar is released.
+signal dropped(mouse: Vector2i, is_canceled: bool)
 
 ## The windows of this group have the same scale as the main window.
 const SCALED_WINDOWS_GROUP := &"ScaledWindows"
 const SMALLEST_SIZE := Vector2i(120, 80)
 ## The size of a window without saved data, if the content is smaller.
 const SMALLEST_DEFAULT_SIZE := Vector2i(240, 160)
+## The position of a new window relative to the mouse, which is then on the title bar.
+const DROP_OFFSET := Vector2(-40, 12)
 ## The part of the window, in pixels, that has to be on a screen so that it can be moved.
 const SMALLEST_VISIBLE_SIZE := Vector2i(64, 16)
 
@@ -18,6 +25,9 @@ var prevent_data_erasure := false
 var _is_initialized := false
 var _background := Panel.new()
 var _save_timer := Timer.new()
+var _last_rect := Rect2i()
+var _drag_start := Vector2i.ZERO
+var _is_dragged := false
 
 
 ## Returns [code]true[/code] if windows outside of the main window can be created.
@@ -56,6 +66,37 @@ func _init(content: Control, data := {}, default_rect := Rect2i()) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_POSITION_CHANGED:
 		_queue_save()
+
+
+## The title bar belongs to the system or to the main window, which do not send its events.
+func _process(_delta: float) -> void:
+	if not _is_initialized:
+		return
+	var rect := Rect2i(position, size)
+	var is_pressed := _is_mouse_pressed()
+	if rect.size != _last_rect.size:
+		_is_dragged = false
+	elif is_pressed and rect.position != _last_rect.position:
+		if not _is_dragged:
+			_drag_start = _last_rect.position
+		_is_dragged = true
+		dragged.emit(_get_mouse_position())
+	if _is_dragged and not is_pressed:
+		_is_dragged = false
+		dropped.emit(_get_mouse_position(), position == _drag_start)
+	_last_rect = rect
+
+
+func _is_mouse_pressed() -> bool:
+	if force_native:
+		return bool(DisplayServer.mouse_get_button_state() & MOUSE_BUTTON_MASK_LEFT)
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+
+func _get_mouse_position() -> Vector2i:
+	if force_native:
+		return DisplayServer.mouse_get_position()
+	return Vector2i(get_tree().root.get_mouse_position())
 
 
 func _input(event: InputEvent) -> void:
@@ -103,6 +144,7 @@ func _deserialize(data: Dictionary, default_rect: Rect2i) -> void:
 		rect.position = _get_main_rect().get_center() - rect.size / 2
 	position = rect.position
 	size = rect.size
+	_last_rect = rect
 	window_size_changed()
 	_is_initialized = true
 	save_data()

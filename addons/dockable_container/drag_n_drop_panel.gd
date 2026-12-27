@@ -1,82 +1,60 @@
 @tool
 extends Control
+## Covers the main window while a panel is being dragged, and shows what happens
+## if it is dropped: the frame of a window, or a filled area inside of the layout.
 
-enum { MARGIN_LEFT, MARGIN_RIGHT, MARGIN_TOP, MARGIN_BOTTOM, MARGIN_CENTER }
+const WINDOW_TITLE_HEIGHT := 24
+const LINE_WIDTH := 2
+const FILL_ALPHA := 0.3
 
-const DRAW_NOTHING := -1
-const DRAW_CENTERED := -2
-const MARGIN_NONE := -1
+## The areas that handle the dropped tabs themselves.
+var tab_bar_rects: Array[Rect2] = []
 
-var _draw_margin := DRAW_NOTHING
-var _should_split := false
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_MOUSE_EXIT:
-		_draw_margin = DRAW_NOTHING
-		queue_redraw()
-	elif what == NOTIFICATION_MOUSE_ENTER and not _should_split:
-		_draw_margin = DRAW_CENTERED
-		queue_redraw()
+var _target_rect := Rect2()
+var _is_window := false
 
 
-func _gui_input(event: InputEvent) -> void:
-	if _should_split and event is InputEventMouseMotion:
-		_draw_margin = _find_hover_margin(event.position)
-		queue_redraw()
+func _init() -> void:
+	top_level = true
+	visible = false
+
+
+func _has_point(point: Vector2) -> bool:
+	for rect in tab_bar_rects:
+		if rect.has_point(point):
+			return false
+	return Rect2(Vector2.ZERO, size).has_point(point)
 
 
 func _draw() -> void:
-	var rect: Rect2
-	if _draw_margin == DRAW_NOTHING:
+	if not _target_rect.has_area():
 		return
-	elif _draw_margin == DRAW_CENTERED:
-		rect = Rect2(Vector2.ZERO, size)
-	elif _draw_margin == MARGIN_LEFT:
-		rect = Rect2(0, 0, size.x * 0.5, size.y)
-	elif _draw_margin == MARGIN_TOP:
-		rect = Rect2(0, 0, size.x, size.y * 0.5)
-	elif _draw_margin == MARGIN_RIGHT:
-		var half_width = size.x * 0.5
-		rect = Rect2(half_width, 0, half_width, size.y)
-	elif _draw_margin == MARGIN_BOTTOM:
-		var half_height = size.y * 0.5
-		rect = Rect2(0, half_height, size.x, half_height)
-	var stylebox := get_theme_stylebox("panel", "TooltipPanel")
-	draw_style_box(stylebox, rect)
+	var color := get_theme_color(&"font_selected_color", &"TabContainer")
+	var fill_color := Color(color, FILL_ALPHA)
+	if _is_window:
+		var title_rect := Rect2(_target_rect.position, Vector2(_target_rect.size.x, 0))
+		draw_rect(title_rect.grow_side(SIDE_TOP, WINDOW_TITLE_HEIGHT), fill_color)
+		draw_rect(_target_rect.grow_side(SIDE_TOP, WINDOW_TITLE_HEIGHT), color, false, LINE_WIDTH)
+	else:
+		draw_rect(_target_rect, fill_color)
+		draw_rect(_target_rect.grow(-LINE_WIDTH * 0.5), color, false, LINE_WIDTH)
 
 
-func set_enabled(enabled: bool, should_split: bool = true) -> void:
-	visible = enabled
-	_should_split = should_split
-	if enabled:
-		_draw_margin = DRAW_NOTHING
-		queue_redraw()
+## If [param catches_mouse] is [code]false[/code], this only shows the target.
+func enable(catches_mouse: bool) -> void:
+	mouse_filter = MOUSE_FILTER_PASS if catches_mouse else MOUSE_FILTER_IGNORE
+	position = Vector2.ZERO
+	size = get_viewport_rect().size
+	show()
 
 
-func get_hover_margin() -> int:
-	return _draw_margin
+func disable() -> void:
+	hide()
+	tab_bar_rects.clear()
+	show_target(Rect2(), false)
 
 
-func _find_hover_margin(point: Vector2) -> int:
-	var half_size := size * 0.5
-
-	var left := point.distance_squared_to(Vector2(0, half_size.y))
-	var lesser := left
-	var lesser_margin := MARGIN_LEFT
-
-	var top := point.distance_squared_to(Vector2(half_size.x, 0))
-	if lesser > top:
-		lesser = top
-		lesser_margin = MARGIN_TOP
-
-	var right := point.distance_squared_to(Vector2(size.x, half_size.y))
-	if lesser > right:
-		lesser = right
-		lesser_margin = MARGIN_RIGHT
-
-	var bottom := point.distance_squared_to(Vector2(half_size.x, size.y))
-	if lesser > bottom:
-		#lesser = bottom  # unused result
-		lesser_margin = MARGIN_BOTTOM
-	return lesser_margin
+func show_target(rect: Rect2, is_window: bool) -> void:
+	_target_rect = rect
+	_is_window = is_window
+	queue_redraw()

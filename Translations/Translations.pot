@@ -6788,3 +6788,7 @@ msgstr ""
 #. Found in the Preferences, under Shortcuts.
 msgid "Drag Swap"
 msgstr ""
+
+#. Tooltip of the thin title above a panel.
+msgid "Drag this title to move the panel to its own window"
+msgstr ""
