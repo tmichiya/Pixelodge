@@ -71,6 +71,8 @@ enum FileMenu {
 	SHOW_IN_FILE_MANAGER,
 	COPY_PATH,
 	DUPLICATE,
+	IMPORT_SPRITESHEET,
+	IMPORT_IMAGE_SEQUENCE,
 }
 ## Enumeration of items present in the Edit Menu.
 enum EditMenu {
@@ -1084,6 +1086,8 @@ func _initialize_keychain() -> void:
 		&"show_in_file_manager": Keychain.InputAction.new("", "File menu", true),
 		&"copy_file_path": Keychain.InputAction.new("", "File menu", true),
 		&"duplicate_file": Keychain.InputAction.new("", "File menu", true),
+		&"import_spritesheet": Keychain.InputAction.new("", "File menu", true),
+		&"import_image_sequence": Keychain.InputAction.new("", "File menu", true),
 		&"export_file": Keychain.InputAction.new("", "File menu", true),
 		&"export_file_as": Keychain.InputAction.new("", "File menu", true),
 		&"quit": Keychain.InputAction.new("", "File menu", true),

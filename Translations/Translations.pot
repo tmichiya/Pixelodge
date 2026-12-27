@@ -6020,3 +6020,19 @@ msgstr ""
 #. Found in the file menu.
 msgid "%s copy"
 msgstr ""
+
+#. Found in the file menu.
+msgid "Import spritesheet..."
+msgstr ""
+
+#. Found in the file menu.
+msgid "Import image sequence..."
+msgstr ""
+
+#. Found in the file menu.
+msgid "Import spritesheet"
+msgstr ""
+
+#. Found in the file menu.
+msgid "Import image sequence"
+msgstr ""

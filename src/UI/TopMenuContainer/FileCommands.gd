@@ -4,6 +4,8 @@ extends Node
 
 var _copy_dialog: FileDialog
 var _close_dialog: ConfirmationDialog
+var _import_dialog: FileDialog
+var _is_importing_sequence := false
 var _is_saving_all := false
 
 
@@ -132,6 +134,95 @@ func duplicate_file() -> void:
 	copy.export_profile.directory_path = project.export_profile.directory_path
 	copy.name = tr("%s copy") % project.name
 	copy.has_changed = true
+
+
+## Asks for the images to import. If [param is_sequence] is [code]true[/code], each image becomes
+## a frame, otherwise the images are cut into frames.
+func show_import_dialog(is_sequence: bool) -> void:
+	_is_importing_sequence = is_sequence
+	if not is_instance_valid(_import_dialog):
+		_import_dialog = FileDialog.new()
+		_import_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILES
+		_import_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		_import_dialog.filters = ["*.png, *.bmp, *.jpg, *.jpeg, *.webp, *.tga ; Image Files"]
+		_import_dialog.current_dir = Global.config_cache.get_value("data", "current_dir", "")
+		_import_dialog.files_selected.connect(_on_import_files_selected)
+		_import_dialog.visibility_changed.connect(
+			func(): Global.dialog_open(_import_dialog.visible, true)
+		)
+		add_child(_import_dialog)
+	_import_dialog.title = "Import image sequence" if is_sequence else "Import spritesheet"
+	_import_dialog.use_native_dialog = Global.use_native_file_dialogs
+	_import_dialog.popup_centered_clamped(Vector2i(800, 500))
+
+
+## Opens the images as the frames of a new file, in the order of the numbers in their names.
+func import_image_sequence(paths: PackedStringArray) -> void:
+	var sorted_paths := find_image_sequence(paths[0]) if paths.size() == 1 else Array(paths)
+	sorted_paths.sort_custom(
+		func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0
+	)
+	var images: Array[Image] = []
+	var size := Vector2i.ZERO
+	for path: String in sorted_paths:
+		var image := Image.load_from_file(path)
+		if not is_instance_valid(image) or image.is_empty():
+			Global.popup_error(tr("Can't load file '%s'.") % path.get_file())
+			continue
+		images.append(image)
+		size = size.max(image.get_size())
+	if images.is_empty():
+		return
+	var first_path: String = sorted_paths[0]
+	var project_name := first_path.get_file().get_basename().rstrip("0123456789")
+	project_name = project_name.rstrip("_- .")
+	if project_name.is_empty():
+		project_name = first_path.get_base_dir().get_file()
+	var project := Project.new([], project_name, size)
+	project.layers.append(PixelLayer.new(project))
+	for image in images:
+		var frame := Frame.new()
+		image.convert(project.get_image_format())
+		var cel: PixelCel = project.layers[0].new_cel_from_image(image)
+		cel.shrink_to_content()
+		frame.cels.append(cel)
+		project.frames.append(frame)
+	project.export_profile.directory_path = first_path.get_base_dir()
+	project.export_profile.file_name = project_name
+	var previous_index := Global.current_project_index
+	var was_empty := Global.current_project.is_empty()
+	Global.projects.append(project)
+	Global.tabs.current_tab = Global.tabs.tab_count - 1
+	if was_empty:
+		Global.tabs.delete_tab(previous_index)
+
+
+## Returns the paths of the images in the same folder that only have another number at the end of
+## their name than [param path].
+static func find_image_sequence(path: String) -> Array:
+	var prefix := path.get_file().get_basename()
+	var stem := prefix.rstrip("0123456789")
+	if stem == prefix:
+		return [path]
+	var paths := []
+	for file in DirAccess.get_files_at(path.get_base_dir()):
+		if file.get_extension().to_lower() != path.get_extension().to_lower():
+			continue
+		var file_stem := file.get_basename()
+		if file_stem.begins_with(stem) and file_stem.trim_prefix(stem).is_valid_int():
+			paths.append(path.get_base_dir().path_join(file))
+	return paths
+
+
+func _on_import_files_selected(paths: PackedStringArray) -> void:
+	# The file dialog must be closed before another dialog can be opened.
+	await get_tree().process_frame
+	if _is_importing_sequence:
+		import_image_sequence(paths)
+		return
+	OpenSave.last_dialog_option = ImportPreviewDialog.ImageImportOptions.SPRITESHEET_TAB
+	for path in paths:
+		OpenSave.handle_loading_file(path, true)
 
 
 ## There is always at least one project, so a new one replaces the closed ones.
