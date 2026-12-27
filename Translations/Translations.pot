@@ -6352,3 +6352,7 @@ msgstr ""
 #. Found in the View menu.
 msgid "Show Layer Directly"
 msgstr ""
+
+#. Found in the View menu.
+msgid "Highlight the layer when switching"
+msgstr ""
