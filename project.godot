@@ -3351,6 +3351,22 @@ go_to_previous_layer={
 "script": null
 )]
 }
+split_view_right={
+"deadzone": 0.5,
+"events": []
+}
+split_view_down={
+"deadzone": 0.5,
+"events": []
+}
+next_view={
+"deadzone": 0.5,
+"events": []
+}
+close_view={
+"deadzone": 0.5,
+"events": []
+}
 go_to_next_asset={
 "deadzone": 0.5,
 "events": []

@@ -92,7 +92,7 @@ enum ViewMenu {
 	SNAP_TO,
 }
 ## Enumeration of items present in the Window Menu.
-enum WindowMenu { WINDOW_OPACITY, PANELS, LAYOUTS, MOVABLE_PANELS, ZEN_MODE, FULLSCREEN_MODE }
+enum WindowMenu {WINDOW_OPACITY, PANELS, LAYOUTS, MOVABLE_PANELS, ZEN_MODE, FULLSCREEN_MODE, VIEWS}
 ## Enumeration of items present in the Image Menu.
 enum ProjectMenu {
 	PROJECT_PROPERTIES,
@@ -1048,6 +1048,10 @@ func _initialize_keychain() -> void:
 		&"rotate_view_clockwise": Keychain.InputAction.new("", "View menu", true),
 		&"rotate_view_counterclockwise": Keychain.InputAction.new("", "View menu", true),
 		&"reset_view_transform": Keychain.InputAction.new("", "View menu", true),
+		&"split_view_right": Keychain.InputAction.new("", "Window menu", true),
+		&"split_view_down": Keychain.InputAction.new("", "Window menu", true),
+		&"next_view": Keychain.InputAction.new("", "Window menu", true),
+		&"close_view": Keychain.InputAction.new("", "Window menu", true),
 		&"show_grid": Keychain.InputAction.new("", "View menu", true),
 		&"show_pixel_grid": Keychain.InputAction.new("", "View menu", true),
 		&"show_pixel_indices": Keychain.InputAction.new("", "View menu", true),

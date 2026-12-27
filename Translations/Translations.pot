@@ -3939,6 +3939,26 @@ msgstr ""
 msgid "Label color"
 msgstr ""
 
+#. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
+msgid "Views"
+msgstr ""
+
+#. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
+msgid "Split view to the right"
+msgstr ""
+
+#. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
+msgid "Split view downwards"
+msgstr ""
+
+#. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
+msgid "Next view"
+msgstr ""
+
+#. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
+msgid "Close view"
+msgstr ""
+
 #. Found in the panel that lists the image assets.
 msgid "Please Confirm"
 msgstr ""

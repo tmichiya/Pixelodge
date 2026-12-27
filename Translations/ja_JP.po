@@ -4027,6 +4027,26 @@ msgstr "この画像アセットを削除しますか?この操作は元に戻�
 msgid "Label color"
 msgstr "ラベル色"
 
+#. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
+msgid "Views"
+msgstr "ビュー"
+
+#. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
+msgid "Split view to the right"
+msgstr "右に分割"
+
+#. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
+msgid "Split view downwards"
+msgstr "下に分割"
+
+#. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
+msgid "Next view"
+msgstr "次のビュー"
+
+#. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
+msgid "Close view"
+msgstr "ビューを閉じる"
+
 #. Found in the panel that lists the image assets.
 msgid "Please Confirm"
 msgstr "確認"

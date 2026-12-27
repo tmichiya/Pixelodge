@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" uid="uid://dvpfnxblh1n3n" path="res://src/UI/3DObjectTree.tscn" id="24_bf5mq"]
 [ext_resource type="PackedScene" uid="uid://bmagn1f1edge3" path="res://src/UI/Magnifier/Magnifier.tscn" id="25_magni"]
 [ext_resource type="PackedScene" uid="uid://bassetpane1e3" path="res://src/UI/Assets/AssetPanel.tscn" id="26_assets"]
+[ext_resource type="Script" path="res://src/UI/Views/ViewArea.gd" id="27_views"]
 [ext_resource type="Script" uid="uid://bvvbi3x82xnut" path="res://addons/dockable_container/layout_split.gd" id="27"]
 [ext_resource type="Script" uid="uid://bfi1mm158ge5l" path="res://addons/dockable_container/dockable_container.gd" id="35"]
 [ext_resource type="Script" uid="uid://da67x3ua6ietw" path="res://addons/dockable_container/layout_panel.gd" id="36"]
@@ -251,7 +252,18 @@ visible = false
 layout_mode = 2
 theme_override_constants/margin_left = 12
 
-[node name="HorizontalRuler" type="Button" parent="DockableContainer/Main Canvas" unique_id=278517062 node_paths=PackedStringArray("viewport_container", "camera") groups=["CanvasRulers"]]
+[node name="ViewArea" type="Control" parent="DockableContainer/Main Canvas" unique_id=1284471922]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("27_views")
+
+[node name="LiveView" type="VBoxContainer" parent="DockableContainer/Main Canvas/ViewArea" unique_id=1284471923]
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="HorizontalRuler" type="Button" parent="DockableContainer/Main Canvas/ViewArea/LiveView" unique_id=278517062 node_paths=PackedStringArray("viewport_container", "camera") groups=["CanvasRulers"]]
 custom_minimum_size = Vector2(0, 16)
 clip_contents = true
 layout_mode = 2
@@ -263,13 +275,13 @@ script = ExtResource("6")
 viewport_container = NodePath("../ViewportandVerticalRuler/SubViewportContainer")
 camera = NodePath("../ViewportandVerticalRuler/SubViewportContainer/SubViewport/Camera2D")
 
-[node name="ViewportandVerticalRuler" type="HBoxContainer" parent="DockableContainer/Main Canvas" unique_id=1894081549]
+[node name="ViewportandVerticalRuler" type="HBoxContainer" parent="DockableContainer/Main Canvas/ViewArea/LiveView" unique_id=1894081549]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 0
 
-[node name="VerticalRuler" type="Button" parent="DockableContainer/Main Canvas/ViewportandVerticalRuler" unique_id=1614697544 node_paths=PackedStringArray("viewport_container", "camera") groups=["CanvasRulers"]]
+[node name="VerticalRuler" type="Button" parent="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler" unique_id=1614697544 node_paths=PackedStringArray("viewport_container", "camera") groups=["CanvasRulers"]]
 custom_minimum_size = Vector2(16, 0)
 clip_contents = true
 layout_mode = 2
@@ -283,7 +295,7 @@ script = ExtResource("4")
 viewport_container = NodePath("../SubViewportContainer")
 camera = NodePath("../SubViewportContainer/SubViewport/Camera2D")
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="DockableContainer/Main Canvas/ViewportandVerticalRuler" unique_id=1021631999]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler" unique_id=1021631999]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -291,19 +303,19 @@ stretch = true
 script = ExtResource("23")
 camera_path = NodePath("SubViewport/Camera2D")
 
-[node name="SubViewport" type="SubViewport" parent="DockableContainer/Main Canvas/ViewportandVerticalRuler/SubViewportContainer" unique_id=1063035719]
+[node name="SubViewport" type="SubViewport" parent="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler/SubViewportContainer" unique_id=1063035719]
 disable_3d = true
 handle_input_locally = false
 canvas_item_default_texture_filter = 0
 size = Vector2i(732, 515)
 render_target_update_mode = 4
 
-[node name="TransparentChecker" parent="DockableContainer/Main Canvas/ViewportandVerticalRuler/SubViewportContainer/SubViewport" unique_id=977983793 instance=ExtResource("5")]
+[node name="TransparentChecker" parent="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler/SubViewportContainer/SubViewport" unique_id=977983793 instance=ExtResource("5")]
 material = SubResource("2")
 
-[node name="Canvas" parent="DockableContainer/Main Canvas/ViewportandVerticalRuler/SubViewportContainer/SubViewport" unique_id=1915759682 instance=ExtResource("19")]
+[node name="Canvas" parent="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler/SubViewportContainer/SubViewport" unique_id=1915759682 instance=ExtResource("19")]
 
-[node name="Camera2D" type="Node2D" parent="DockableContainer/Main Canvas/ViewportandVerticalRuler/SubViewportContainer/SubViewport" unique_id=1478356410 groups=["CanvasCameras"]]
+[node name="Camera2D" type="Node2D" parent="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler/SubViewportContainer/SubViewport" unique_id=1478356410 groups=["CanvasCameras"]]
 script = ExtResource("7")
 
 [node name="Second Canvas" type="SubViewportContainer" parent="DockableContainer" unique_id=1483064810]
@@ -401,10 +413,10 @@ layout_mode = 2
 [connection signal="active_tab_rearranged" from="DockableContainer/Main Canvas/TabBar" to="DockableContainer/Main Canvas/TabBar" method="_on_active_tab_rearranged"]
 [connection signal="tab_changed" from="DockableContainer/Main Canvas/TabBar" to="DockableContainer/Main Canvas/TabBar" method="_on_Tabs_tab_changed"]
 [connection signal="tab_close_pressed" from="DockableContainer/Main Canvas/TabBar" to="DockableContainer/Main Canvas/TabBar" method="_on_tab_close_pressed"]
-[connection signal="mouse_entered" from="DockableContainer/Main Canvas/HorizontalRuler" to="DockableContainer/Main Canvas/HorizontalRuler" method="_on_HorizontalRuler_mouse_entered"]
-[connection signal="pressed" from="DockableContainer/Main Canvas/HorizontalRuler" to="DockableContainer/Main Canvas/HorizontalRuler" method="_on_HorizontalRuler_pressed"]
-[connection signal="pressed" from="DockableContainer/Main Canvas/ViewportandVerticalRuler/VerticalRuler" to="DockableContainer/Main Canvas/ViewportandVerticalRuler/VerticalRuler" method="_on_VerticalRuler_pressed"]
-[connection signal="mouse_entered" from="DockableContainer/Main Canvas/ViewportandVerticalRuler/SubViewportContainer" to="DockableContainer/Main Canvas/ViewportandVerticalRuler/SubViewportContainer" method="_on_ViewportContainer_mouse_entered"]
-[connection signal="mouse_exited" from="DockableContainer/Main Canvas/ViewportandVerticalRuler/SubViewportContainer" to="DockableContainer/Main Canvas/ViewportandVerticalRuler/SubViewportContainer" method="_on_ViewportContainer_mouse_exited"]
+[connection signal="mouse_entered" from="DockableContainer/Main Canvas/ViewArea/LiveView/HorizontalRuler" to="DockableContainer/Main Canvas/ViewArea/LiveView/HorizontalRuler" method="_on_HorizontalRuler_mouse_entered"]
+[connection signal="pressed" from="DockableContainer/Main Canvas/ViewArea/LiveView/HorizontalRuler" to="DockableContainer/Main Canvas/ViewArea/LiveView/HorizontalRuler" method="_on_HorizontalRuler_pressed"]
+[connection signal="pressed" from="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler/VerticalRuler" to="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler/VerticalRuler" method="_on_VerticalRuler_pressed"]
+[connection signal="mouse_entered" from="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler/SubViewportContainer" to="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler/SubViewportContainer" method="_on_ViewportContainer_mouse_entered"]
+[connection signal="mouse_exited" from="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler/SubViewportContainer" to="DockableContainer/Main Canvas/ViewArea/LiveView/ViewportandVerticalRuler/SubViewportContainer" method="_on_ViewportContainer_mouse_exited"]
 [connection signal="mouse_entered" from="DockableContainer/Second Canvas" to="DockableContainer/Second Canvas" method="_on_ViewportContainer_mouse_entered"]
 [connection signal="mouse_exited" from="DockableContainer/Second Canvas" to="DockableContainer/Second Canvas" method="_on_ViewportContainer_mouse_exited"]
