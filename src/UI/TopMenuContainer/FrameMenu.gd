@@ -23,6 +23,8 @@ enum Options {
 	SELECT_LAST,
 	PALETTE_PER_FRAME,
 }
+## The items of the cel menu that are not in the menu of the buttons of the cels.
+enum CelOptions { OPACITY_FADE = 100 }
 
 const FrameButton := preload("res://src/UI/Timeline/FrameButton.gd")
 const CelButton := preload("res://src/UI/Timeline/CelButton.gd")
@@ -31,6 +33,7 @@ var select_submenu := PopupMenu.new()
 var cel_submenu := PopupMenu.new()
 var motion_submenu := PopupMenu.new()
 var select_motion_submenu := PopupMenu.new()
+var _opacity_fade_dialog: CelOpacityFadeDialog
 
 
 func _ready() -> void:
@@ -128,6 +131,8 @@ func _update_cel_submenu() -> void:
 	var source := cel_button.popup_menu
 	for i in source.item_count:
 		cel_submenu.add_item(source.get_item_text(i), source.get_item_id(i))
+	cel_submenu.add_separator()
+	cel_submenu.add_item("Fade the opacity...", CelOptions.OPACITY_FADE)
 
 
 func _update_motion_submenu() -> void:
@@ -156,6 +161,12 @@ func _on_select_motion_id_pressed(id: int) -> void:
 
 
 func _on_cel_id_pressed(id: int) -> void:
+	if id == CelOptions.OPACITY_FADE:
+		if not is_instance_valid(_opacity_fade_dialog):
+			_opacity_fade_dialog = CelOpacityFadeDialog.new()
+			Global.control.add_child(_opacity_fade_dialog)
+		_opacity_fade_dialog.popup_centered()
+		return
 	_get_cel_button().popup_menu.id_pressed.emit(id)
 
 

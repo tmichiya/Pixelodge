@@ -6180,3 +6180,23 @@ msgstr ""
 #. Found in the Frame menu.
 msgid "Playback speed"
 msgstr ""
+
+#. Found in the dialog that fades the opacity of cels.
+msgid "Fade the opacity..."
+msgstr ""
+
+#. Found in the dialog that fades the opacity of cels.
+msgid "Fade the opacity of cels"
+msgstr ""
+
+#. Found in the dialog that fades the opacity of cels.
+msgid "Change:"
+msgstr ""
+
+#. Found in the dialog that fades the opacity of cels.
+msgid "Ease in and out"
+msgstr ""
+
+#. Found in the dialog that fades the opacity of cels.
+msgid "Frames: %s to %s"
+msgstr ""
