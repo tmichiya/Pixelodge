@@ -309,6 +309,10 @@ static func generate_theme(theme_var: Themes.ThemeVariation) -> Theme:
 	var palette := generate_palette(
 		theme_var.get_base_color(), theme_var.get_accent_color(), theme_var.contrast
 	)
+	var fixed_colors := theme_var.fixed_colors
+	palette[1] = fixed_colors.get("primary", palette[1])
+	palette[2] = fixed_colors.get("secondary", palette[2])
+	palette[6] = fixed_colors.get("window_border", palette[6])
 	if not theme_var.has_custom_colors():
 		var bg := palette[0]
 		var primary := palette[1]
@@ -332,6 +336,13 @@ static func generate_theme(theme_var: Themes.ThemeVariation) -> Theme:
 		for prop: ThemeProperty in properties:
 			prop.set_color(theme, color)
 		i += 1
+	if fixed_colors.has("canvas"):
+		theme.set_color(&"clear_color", &"Misc", fixed_colors["canvas"])
+	if fixed_colors.has("pressed"):
+		for type: StringName in [&"Button", &"CelButton"]:
+			ThemeProperty.new(&"pressed", type, Theme.DATA_TYPE_STYLEBOX).set_color(
+				theme, fixed_colors["pressed"]
+			)
 	return theme
 
 

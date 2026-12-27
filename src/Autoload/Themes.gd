@@ -9,6 +9,7 @@ signal theme_switched
 
 const MAIN_THEME := preload("uid://dog5j8wjiwikc")
 const CUSTOM_THEME_INDEX := -99999
+const DEFAULT_THEME_INDEX := 9
 
 var system_base_color := Color(DisplayServer.get_base_color(), 1.0)
 var system_accent_color := Color(DisplayServer.get_accent_color(), 1.0)
@@ -24,6 +25,40 @@ var themes: Array[ThemeVariation] = [
 	ThemeVariation.new(MAIN_THEME, "Caramel", Color("b16832"), Color("ffcd86")),
 	ThemeVariation.new(MAIN_THEME, "Purple", Color("433057"), Color("d093dd")),
 	ThemeVariation.new(MAIN_THEME, "Rose", Color("a53753"), Color("f69bb2")),
+	(
+		ThemeVariation
+		. new(
+			MAIN_THEME,
+			"EDGE3 Dark",
+			Color("464646"),
+			Color("6fb1e4"),
+			0.3,
+			{
+				"primary": Color("323232"),
+				"secondary": Color("646464"),
+				"window_border": Color("181818"),
+				"canvas": Color("1f1f1f"),
+				"pressed": Color("255d89"),
+			}
+		)
+	),
+	(
+		ThemeVariation
+		. new(
+			MAIN_THEME,
+			"EDGE3 Classic",
+			Color("f0f0f0"),
+			Color("2a6fb0"),
+			0.3,
+			{
+				"primary": Color("e1e1e1"),
+				"secondary": Color("c4c4c4"),
+				"window_border": Color("a0a0a0"),
+				"canvas": Color("808080"),
+				"pressed": Color("b9d6f0"),
+			}
+		)
+	),
 ]
 
 
@@ -33,19 +68,24 @@ class ThemeVariation:
 	var base_color: Color
 	var accent_color: Color
 	var contrast := 0.3
+	## Replaces colors that are otherwise determined by the base and the accent color.
+	## Can contain "primary", "secondary", "window_border", "canvas" and "pressed".
+	var fixed_colors: Dictionary[String, Color] = {}
 
 	func _init(
 		_theme: Theme,
 		_name: String,
 		_base_color := Color.TRANSPARENT,
 		_accent_color := Color.TRANSPARENT,
-		_contrast := 0.3
+		_contrast := 0.3,
+		_fixed_colors: Dictionary[String, Color] = {}
 	) -> void:
 		theme = _theme
 		name = _name
 		base_color = _base_color
 		accent_color = _accent_color
 		contrast = _contrast
+		fixed_colors = _fixed_colors
 
 	func get_name() -> String:
 		if name.is_empty():
@@ -86,11 +126,13 @@ class ThemeVariation:
 func _ready() -> void:
 	DisplayServer.set_system_theme_change_callback(_on_set_system_theme_changed)
 	system_theme_index = themes.find(system_theme)
-	var theme_id: int = Global.config_cache.get_value("preferences", "theme_preset_index", 0)
+	var theme_id: int = Global.config_cache.get_value(
+		"preferences", "theme_preset_index", DEFAULT_THEME_INDEX
+	)
 	## Wait so that extensions are loaded
 	await Global.pixelorama_opened
 	if theme_id >= themes.size():
-		theme_id = 0
+		theme_id = DEFAULT_THEME_INDEX
 	Global.theme_preset_index = theme_id
 
 
@@ -137,7 +179,8 @@ func apply_theme(base_theme_var: ThemeVariation) -> void:
 			"",
 			Global.theme_base_color,
 			Global.theme_accent_color,
-			Global.theme_color_contrast
+			Global.theme_color_contrast,
+			base_theme_var.fixed_colors
 		)
 	var theme := ThemeUtils.generate_theme(theme_var)
 	Global.theme_font_index = Global.theme_font_index  # Trigger the setter

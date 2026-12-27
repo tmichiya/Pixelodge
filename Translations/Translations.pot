@@ -3947,6 +3947,14 @@ msgstr ""
 msgid "Sprite Frame"
 msgstr ""
 
+#. The name of a theme.
+msgid "EDGE3 Dark"
+msgstr ""
+
+#. The name of a theme.
+msgid "EDGE3 Classic"
+msgstr ""
+
 #. Used when saving a file of EDGE3.
 msgid "Export as EDGE3 project..."
 msgstr ""
