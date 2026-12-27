@@ -6,8 +6,21 @@ const FILLED_SHAPE_TOOLS: Dictionary[StringName, String] = {
 	&"left_filled_ellipse_tool": "EllipseTool",
 	&"left_filled_polygon_tool": "PolygonTool",
 }
+const BUTTON_SIZE := Vector2(32, 31)
+## The size of the buttons if they do not fit in one column with [constant BUTTON_SIZE].
+const COMPACT_BUTTON_SIZE := Vector2(28, 28)
+## Leaves space for the scroll bar.
+const SCROLLED_BUTTON_SIZE := Vector2(24, 28)
+const BIG_BUTTON_SIZE := Vector2(36, 36)
 
 var pen_inverted := false
+
+@onready var scroll_container: ScrollContainer = $"../.."
+
+
+func _ready() -> void:
+	scroll_container.resized.connect(update_button_size)
+	child_entered_tree.connect(func(_child: Node): update_button_size.call_deferred())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -60,6 +73,30 @@ func _unhandled_input(event: InputEvent) -> void:
 				Tools.quick_assign_tool_revert(MOUSE_BUTTON_RIGHT)
 				Tools.quick_assign_tool_revert(MOUSE_BUTTON_LEFT)
 				return
+
+
+## Uses the amount of tools of pixel layers, so that the size does not depend on the current layer.
+func update_button_size() -> void:
+	var tool_count := 0
+	for tool_name in Tools.tools:
+		if Tools.is_tool_available(Global.LayerTypes.PIXEL, Tools.tools[tool_name]):
+			tool_count += 1
+	var new_size := BUTTON_SIZE
+	if Global.tool_button_size == Global.ButtonSize.BIG:
+		new_size = BIG_BUTTON_SIZE
+	elif not _fits_in_column(tool_count, COMPACT_BUTTON_SIZE):
+		new_size = SCROLLED_BUTTON_SIZE
+	elif not _fits_in_column(tool_count, BUTTON_SIZE):
+		new_size = COMPACT_BUTTON_SIZE
+	for button: Control in get_children():
+		button.custom_minimum_size = new_size
+	scroll_container.custom_minimum_size.x = (
+		maxf(new_size.x, COMPACT_BUTTON_SIZE.x) + ThemeShapes.TOOLS_MARGIN.x * 2
+	)
+
+
+func _fits_in_column(tool_count: int, button_size: Vector2) -> bool:
+	return scroll_container.size.y >= tool_count * button_size.y + ThemeShapes.TOOLS_MARGIN.y * 2
 
 
 func _assign_shape_tool(tool_name: String, is_filled: bool) -> void:

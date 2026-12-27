@@ -9,6 +9,7 @@ var _container := HFlowContainer.new()
 
 
 func _init() -> void:
+	theme_type_variation = &"ToolbarPanel"
 	name = "Brush size"
 
 
@@ -18,6 +19,7 @@ func _ready() -> void:
 	for brush_size in range(1, MAX_SIZE + 1):
 		var button := Button.new()
 		button.text = str(brush_size)
+		button.theme_type_variation = &"IconButton"
 		button.custom_minimum_size = Vector2(28, 0)
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE

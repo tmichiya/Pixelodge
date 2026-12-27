@@ -82,6 +82,7 @@ class Command:
 
 
 func _init() -> void:
+	theme_type_variation = &"ToolbarPanel"
 	name = "Main toolbar"
 
 

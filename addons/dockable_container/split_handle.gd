@@ -12,7 +12,7 @@ const SPLIT_MOUSE_CURSOR_SHAPE: Array[Control.CursorShape] = [
 ]
 
 ## The distance between two panels.
-const SEPARATION := 2
+const SEPARATION := 4
 ## The size of the area that can be dragged, which overlaps the panels.
 const GRAB_SIZE := 8
 

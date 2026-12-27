@@ -90,6 +90,7 @@ size_flags_horizontal = 3
 text = "Font:"
 
 [node name="FontOptionButton" type="OptionButton" parent="GridContainer" index="1" unique_id=25472526]
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2

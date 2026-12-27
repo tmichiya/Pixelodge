@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://src/UI/ToolsPanel/ToolButton.gd" id="4_toolb"]
 
 [node name="Tool" type="Button" unique_id=1471247105 groups=["UIButtons"]]
-custom_minimum_size = Vector2(24, 24)
+custom_minimum_size = Vector2(28, 28)
 offset_right = 24.0
 offset_bottom = 24.0
 layout_direction = 2

@@ -17,8 +17,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
+theme_type_variation = &"ToolsPanel"
 
 [node name="ToolButtons" type="HFlowContainer" parent="PanelContainer" unique_id=141197070]
 layout_mode = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
 alignment = 1
 script = ExtResource("1")

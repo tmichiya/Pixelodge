@@ -134,6 +134,10 @@ class ThemeVariation:
 		)
 
 
+func _enter_tree() -> void:
+	get_tree().node_added.connect(_on_node_added)
+
+
 func _ready() -> void:
 	DisplayServer.set_system_theme_change_callback(_on_set_system_theme_changed)
 	system_theme_index = themes.find(system_theme)
@@ -210,12 +214,15 @@ func apply_fonts(theme: Theme) -> void:
 		theme.default_font = Global.theme_font
 	theme.set_font(&"font", &"ValueSlider", InterfaceFont.get_number_font())
 	theme.set_font(&"font", &"BoldLabel", InterfaceFont.get_bold_font())
+	theme.set_font(&"font", &"HeaderSmall", InterfaceFont.get_bold_font())
 
 
 func apply_font_size(theme: Theme) -> void:
 	theme.default_font_size = Global.font_size
-	theme.set_font_size(&"font_size", &"HeaderSmall", Global.font_size + 2)
-	theme.set_font_size(&"font_size", &"ValueSlider", Global.font_size - 1)
+	for type: StringName in [&"Label", &"HeaderSmall", &"ValueSlider"]:
+		theme.set_font_size(&"font_size", type, Global.font_size - 1)
+	for type: StringName in [&"BoldLabel", &"ContentLabel"]:
+		theme.set_font_size(&"font_size", type, Global.font_size)
 
 
 func change_clear_color() -> void:
@@ -280,3 +287,32 @@ func _on_set_system_theme_changed() -> void:
 	themes[system_theme_index] = system_theme
 	if Global.theme_preset_index == system_theme_index:
 		change_theme(system_theme_index)
+
+
+## Styles the parts of the controls of the engine that a [Theme] cannot change.
+func _on_node_added(node: Node) -> void:
+	if node is TabBar:
+		TabTitles.attach(node)
+	elif node.get_class() == "Button":
+		var button := node as Button
+		if button.text.is_empty() and button.theme_type_variation.is_empty():
+			button.theme_type_variation = &"IconButton"
+	elif node is AcceptDialog:
+		var dialog := node as AcceptDialog
+		dialog.get_label().theme_type_variation = &"ContentLabel"
+		if dialog is ConfirmationDialog:
+			dialog.get_ok_button().theme_type_variation = &"PrimaryButton"
+		var buttons := dialog.get_ok_button().get_parent()
+		if not buttons.child_order_changed.is_connected(_align_dialog_buttons.bind(buttons)):
+			buttons.child_order_changed.connect(_align_dialog_buttons.bind(buttons))
+			_align_dialog_buttons(buttons)
+
+
+## The buttons are on the right side. The spaces between them are controls.
+func _align_dialog_buttons(buttons: Control) -> void:
+	var is_first := true
+	for child: Control in buttons.get_children(true):
+		if child is BaseButton or child.get_class() != "Control":
+			continue
+		child.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_first else Control.SIZE_FILL
+		is_first = false

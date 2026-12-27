@@ -7,8 +7,7 @@ extends Control
 signal menu_requested(at_position: Vector2)
 
 const DRAG_TYPE := "dockable_panel"
-const FONT_SCALE := 0.75
-const MARGIN := 2
+const MARGIN := 4
 const INACTIVE_ALPHA := 0.7
 const DOT_SIZE := 2.0
 const DOT_DISTANCE := 5.0
@@ -37,7 +36,7 @@ func _init(new_panel: TabContainer, new_is_beside_tabs := false) -> void:
 		custom_minimum_size.x = DOTS_LENGTH
 	mouse_default_cursor_shape = CURSOR_MOVE
 	tooltip_text = "Drag to move the panel. Right-click for more options."
-	_text_line.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_text_line.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_text_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
@@ -53,7 +52,12 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	if panel.get_tab_count() == 0:
 		return
-	var color := get_theme_color(&"font_color", &"Label")
+	var text_color := get_theme_color(&"font_color", &"BoldLabel")
+	var color := text_color
+	if not is_beside_tabs:
+		draw_style_box(
+			get_theme_stylebox(&"tabbar_background", &"TabContainer"), Rect2(Vector2.ZERO, size)
+		)
 	if not _is_hovered:
 		color.a *= INACTIVE_ALPHA
 	if side == SIDE_LEFT or is_beside_tabs:
@@ -61,7 +65,7 @@ func _draw() -> void:
 		return
 	_text_line.clear()
 	_text_line.add_string(
-		tr(panel.get_tab_title(0)), get_theme_font(&"font", &"Label"), _get_font_size()
+		tr(panel.get_tab_title(0)), get_theme_font(&"font", &"BoldLabel"), _get_font_size()
 	)
 	var text_width := size.x - DOTS_LENGTH * 2
 	if text_width < SMALLEST_TEXT_WIDTH:
@@ -70,7 +74,7 @@ func _draw() -> void:
 	draw_dots(self, Vector2(DOTS_LENGTH / 2, size.y / 2), false, color)
 	_text_line.width = text_width
 	var text_position := Vector2(DOTS_LENGTH, (size.y - _text_line.get_size().y) / 2)
-	_text_line.draw(get_canvas_item(), text_position, color)
+	_text_line.draw(get_canvas_item(), text_position, text_color)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -95,8 +99,7 @@ func _get_drag_data(_position: Vector2) -> Variant:
 func get_thickness() -> float:
 	if side == SIDE_LEFT:
 		return SIDE_WIDTH
-	var font := get_theme_font(&"font", &"Label")
-	return ceilf(font.get_height(_get_font_size())) + MARGIN
+	return _get_font_size() + MARGIN
 
 
 static func draw_dots(control: Control, center: Vector2, is_vertical: bool, color: Color) -> void:
@@ -107,4 +110,4 @@ static func draw_dots(control: Control, center: Vector2, is_vertical: bool, colo
 
 
 func _get_font_size() -> int:
-	return roundi(get_theme_font_size(&"font_size", &"Label") * FONT_SCALE)
+	return get_theme_font_size(&"font_size", &"Label")

@@ -2,6 +2,15 @@
 class_name DockableReferenceControl
 extends Container
 ## Control that mimics its own visibility and rect into another Control.
+## Nodes in the group [constant PADDED_GROUP] get a margin, which is smaller in narrow panels.
+
+const PADDED_GROUP := &"PaddedPanels"
+const TINY_MARGIN := 4
+const NARROW_MARGIN := 8
+const WIDE_MARGIN := 16
+const TINY_WIDTH := 140.0
+const NARROW_WIDTH := 220.0
+const WIDE_WIDTH := 320.0
 
 var reference_to: Control:
 	get:
@@ -38,12 +47,55 @@ func _notification(what: int) -> void:
 
 
 func _get_minimum_size() -> Vector2:
-	return _reference_to.get_combined_minimum_size() if _reference_to else Vector2.ZERO
+	if not _reference_to:
+		return Vector2.ZERO
+	var minimum_size := _reference_to.get_combined_minimum_size()
+	if _reference_to.is_in_group(PADDED_GROUP):
+		minimum_size.x += TINY_MARGIN * 2
+	return minimum_size
+
+
+## Returns the area of the control that is shown, relative to this container.
+func get_content_rect() -> Rect2:
+	var rect := Rect2(Vector2.ZERO, size)
+	if not _reference_to or not _reference_to.is_in_group(PADDED_GROUP):
+		return rect
+	var minimum_size := _reference_to.get_combined_minimum_size()
+	minimum_size.x = maxf(minimum_size.x, _get_scrolled_width(_reference_to))
+	var weight := clampf(inverse_lerp(NARROW_WIDTH, WIDE_WIDTH, size.x), 0.0, 1.0)
+	var margin := roundf(lerpf(NARROW_MARGIN, WIDE_MARGIN, weight))
+	if size.x < TINY_WIDTH:
+		margin = TINY_MARGIN
+	margin = clampf(floorf((size.x - minimum_size.x) / 2), TINY_MARGIN, margin)
+	var top := clampf(size.y - minimum_size.y, 0.0, NARROW_MARGIN)
+	rect = rect.grow_individual(-margin, -top, -margin, 0)
+	return rect
 
 
 func _reposition_reference() -> void:
-	_reference_to.global_position = global_position
-	_reference_to.set_deferred("size", size)
+	var rect := get_content_rect()
+	_reference_to.global_position = global_position + rect.position
+	_reference_to.set_deferred("size", rect.size)
+
+
+## Returns the width that a panel needs to show everything without a horizontal scroll bar,
+## which is not a part of the minimum size of a [ScrollContainer].
+func _get_scrolled_width(control: Control) -> float:
+	var extra := 0.0
+	var scroll := control as ScrollContainer
+	if not scroll and control.get_child_count() > 0:
+		scroll = control.get_child(0) as ScrollContainer
+		if scroll and control is PanelContainer:
+			extra = control.get_theme_stylebox(&"panel").get_minimum_size().x
+	if not scroll or scroll.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED:
+		return 0.0
+	var content_size := Vector2.ZERO
+	for child in scroll.get_children():
+		if child is Control and child.visible:
+			content_size = content_size.max(child.get_combined_minimum_size())
+	if content_size.y > size.y:
+		extra += scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	return content_size.x + extra
 
 
 func _on_reference_to_renamed() -> void:

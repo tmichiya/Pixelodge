@@ -56,10 +56,13 @@ action = &"reset_colors_default"
 [sub_resource type="Shortcut" id="Shortcut_uay2n"]
 events = [SubResource("InputEventAction_nptxe")]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
+
 [node name="ColorPicker" type="PanelContainer" unique_id=1282553206]
 custom_minimum_size = Vector2(32, 220)
 offset_right = 312.0
 offset_bottom = 358.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
 script = ExtResource("1_r8ot0")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1272804798]
@@ -77,6 +80,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_constants/margin = 3
 theme_override_constants/sv_width = 32
 theme_override_constants/sv_height = 32
 edit_intensity = false
@@ -90,6 +94,7 @@ presets_visible = false
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="LeftColorButton" type="Button" parent="ScrollContainer/VerticalContainer/ColorButtons" unique_id=1839496259]
