@@ -4344,6 +4344,14 @@ paste_selection={
 "deadzone": 0.2,
 "events": []
 }
+load_selection={
+"deadzone": 0.2,
+"events": []
+}
+save_selection={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 
