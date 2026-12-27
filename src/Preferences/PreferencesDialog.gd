@@ -33,7 +33,12 @@ var preferences: Array[Preference] = [
 		"quit_confirmation", "Startup/StartupContainer/QuitConfirmation", "button_pressed", false
 	),
 	Preference.new("ffmpeg_path", "Startup/StartupContainer/FFMPEGPath", "text", ""),
-	Preference.new("shrink", "%ShrinkSlider", "value", Global.auto_content_scale_factor),
+	Preference.new(
+		"display_scale_percent",
+		"%ShrinkSlider",
+		"value",
+		roundf(Global.auto_content_scale_factor * 100.0)
+	),
 	Preference.new("theme_font_index", "%FontOptionButton", "selected", 1),
 	Preference.new("font_size", "%FontSizeSlider", "value", 16),
 	Preference.new(
