@@ -196,15 +196,34 @@ static func _set_buttons(theme: Theme, accent: Color, pressed: Color) -> void:
 			theme.set_stylebox(item, type, stylebox)
 
 	# The buttons of the timeline touch each other, so they only have small corners.
-	for type: StringName in [&"CelButton", &"LayerFrameButton"]:
-		for item in theme.get_stylebox_list(type):
-			var stylebox := theme.get_stylebox(item, type) as StyleBoxFlat
-			if not stylebox:
-				continue
-			stylebox.set_corner_radius_all(2)
-			if item == &"pressed":
-				stylebox.set_border_width_all(2)
-				stylebox.set_expand_margin_all(0)
+	_set_timeline(theme)
+
+
+## Cels have a transparent border, so there are gaps between them that can still be clicked.
+static func _set_timeline(theme: Theme) -> void:
+	var empty := theme.get_color(&"empty", DesignColors.THEME_TYPE)
+	var filled := theme.get_color(&"filled", DesignColors.THEME_TYPE)
+	var hover := theme.get_color(&"hover", DesignColors.THEME_TYPE)
+	var value := theme.get_color(&"value", DesignColors.THEME_TYPE)
+	var colors: Dictionary[StringName, Color] = {
+		&"normal": empty,
+		&"guide": empty.lerp(hover, 0.6),
+		&"filled": filled,
+		&"filled_guide": filled.lerp(value, 0.15),
+		&"hover": hover,
+		&"pressed": value,
+		&"hover_pressed": value,
+	}
+	for item in colors:
+		var stylebox := _create(colors[item], 3, Vector2i.ZERO, 1, Color(colors[item], 0.0))
+		theme.set_stylebox(item, &"CelButton", stylebox)
+	var row := theme.get_color(&"selected_row", DesignColors.THEME_TYPE)
+	theme.set_stylebox(
+		&"normal", &"LayerFrameButton", _create(Color.TRANSPARENT, 3, Vector2i(4, 0))
+	)
+	theme.set_stylebox(&"hover", &"LayerFrameButton", _create(hover, 3, Vector2i(4, 0)))
+	for item: StringName in [&"pressed", &"hover_pressed"]:
+		theme.set_stylebox(item, &"LayerFrameButton", _create(row, 3, Vector2i(4, 0)))
 
 
 static func _set_tabs(theme: Theme, primary: Color, accent: Color, strong_text: Color) -> void:

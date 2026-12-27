@@ -6,7 +6,8 @@ var frame := 0
 var layer := 0
 var cel: BaseCel
 
-var _is_guide_stylebox := false
+var _stylebox_name := &""
+var _has_content := false
 
 @onready var popup_menu: PopupMenu = $PopupMenu
 @onready var ui_color_rect: ColorRect = $UIColorRect
@@ -89,16 +90,16 @@ func cel_switched(force_stylebox_change := false) -> void:
 		if selected[1] == layer or selected[0] == frame:
 			is_guide = true
 			break
-	if is_guide:
-		if not _is_guide_stylebox or force_stylebox_change:
-			var guide_stylebox := current_theme.get_stylebox("guide", "CelButton")
-			add_theme_stylebox_override("normal", guide_stylebox)
-			_is_guide_stylebox = true
-	else:
-		if _is_guide_stylebox or force_stylebox_change:
-			var normal_stylebox := current_theme.get_stylebox("normal", "CelButton")
-			add_theme_stylebox_override("normal", normal_stylebox)
-			_is_guide_stylebox = false
+	var stylebox_name := &"normal"
+	if _has_content:
+		stylebox_name = &"filled_guide" if is_guide else &"filled"
+	elif is_guide:
+		stylebox_name = &"guide"
+	if stylebox_name != _stylebox_name or force_stylebox_change:
+		_stylebox_name = stylebox_name
+		add_theme_stylebox_override(
+			&"normal", current_theme.get_stylebox(stylebox_name, &"CelButton")
+		)
 
 
 func button_setup() -> void:
@@ -400,10 +401,11 @@ func _dim_checker() -> void:
 	var image := cel.get_image()
 	if image == null:
 		return
-	if image.is_empty() or image.is_invisible():
-		transparent_checker.visible = false
-	else:
-		transparent_checker.visible = true
+	var has_content := not image.is_empty() and not image.is_invisible()
+	transparent_checker.visible = has_content
+	if has_content != _has_content:
+		_has_content = has_content
+		cel_switched()
 
 
 func _get_drag_data(_position: Vector2) -> Variant:
