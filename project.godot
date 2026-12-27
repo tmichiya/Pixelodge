@@ -3363,6 +3363,10 @@ next_view={
 "deadzone": 0.5,
 "events": []
 }
+open_view_window={
+"deadzone": 0.5,
+"events": []
+}
 close_view={
 "deadzone": 0.5,
 "events": []
