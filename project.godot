@@ -3351,6 +3351,14 @@ go_to_previous_layer={
 "script": null
 )]
 }
+go_to_next_asset={
+"deadzone": 0.5,
+"events": []
+}
+go_to_previous_asset={
+"deadzone": 0.5,
+"events": []
+}
 go_to_next_motion={
 "deadzone": 0.5,
 "events": []

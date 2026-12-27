@@ -296,6 +296,7 @@ func handle_loading_video(file: String) -> bool:
 func open_pxo_file(path: String, is_backup := false, replace_empty := true) -> void:
 	var empty_project := Global.current_project.is_empty() and replace_empty
 	var new_project: Project
+	var saved_asset_index := 0
 	var zip_reader := ZIPReader.new()
 	var err := zip_reader.open(path)
 	if err == FAILED:
@@ -329,60 +330,9 @@ func open_pxo_file(path: String, is_backup := false, replace_empty := true) -> v
 			return
 
 		new_project.deserialize(result, zip_reader)
-		if result.has("brushes"):
-			var brush_index := 0
-			for brush in result.brushes:
-				var b_width: int = brush.size_x
-				var b_height: int = brush.size_y
-				var image_data := zip_reader.read_file("image_data/brushes/brush_%s" % brush_index)
-				var image := Image.create_from_data(
-					b_width, b_height, false, Image.FORMAT_RGBA8, image_data
-				)
-				new_project.brushes.append(image)
-				Brushes.add_project_brush(image)
-				brush_index += 1
-		if result.has("reference_images"):
-			var ref_index := 0
-			for ref_image_data: Dictionary in result.reference_images:
-				var width: int = ref_image_data.get("width", 64)
-				var height: int = ref_image_data.get("height", 64)
-				var format: int = ref_image_data.get("image_format", Image.FORMAT_RGBA8)
-				var reference_image := new_project.reference_images[ref_index]
-				var image_data := zip_reader.read_file(
-					"image_data/reference_images/reference_%s" % ref_index
-				)
-				var image := Image.create_from_data(width, height, false, format, image_data)
-				reference_image.create_from_image(image, false)
-				ref_index += 1
-		if result.has("tile_mask") and result.has("has_mask"):
-			if result.has_mask:
-				var t_width = result.tile_mask.size_x
-				var t_height = result.tile_mask.size_y
-				var image_data := zip_reader.read_file("image_data/tile_map")
-				var image := Image.create_from_data(
-					t_width, t_height, false, Image.FORMAT_RGBA8, image_data
-				)
-				new_project.tiles.tile_mask = image
-			else:
-				new_project.tiles.reset_mask()
-		if result.has("tilesets"):
-			for i in result.tilesets.size():
-				var tileset_dict: Dictionary = result.tilesets[i]
-				var tileset := new_project.tilesets[i]
-				var tile_size := tileset.tile_size
-				var tile_amount: int = tileset_dict.tile_amount
-				for j in tile_amount:
-					var image_data := zip_reader.read_file("tilesets/%s/%s" % [i, j])
-					var image := Image.create_from_data(
-						tile_size.x, tile_size.y, false, new_project.get_image_format(), image_data
-					)
-					if j > tileset.tiles.size() - 1:
-						tileset.add_tile(image, null, 0)
-					else:
-						tileset.tiles[j].image = image
-			for cel in new_project.get_all_pixel_cels():
-				if cel is CelTileMap:
-					cel.find_times_used_of_tiles()
+		_read_project_data(zip_reader, new_project, result)
+		_read_assets(zip_reader, new_project, result)
+		saved_asset_index = result.get("current_asset", 0)
 		zip_reader.close()
 	if new_project.export_profile.directory_path.is_empty():
 		new_project.export_profile.directory_path = path.get_base_dir()
@@ -411,7 +361,106 @@ func open_pxo_file(path: String, is_backup := false, replace_empty := true) -> v
 		)
 		Global.top_menu_container.file_menu.set_item_text(Global.FileMenu.EXPORT, tr("Export"))
 
+	if saved_asset_index > 0 and saved_asset_index < new_project.file.assets.size():
+		new_project.file.set_active_asset(new_project.file.assets[saved_asset_index])
+		new_project.file.get_active_asset().has_changed = false
+
 	save_project_to_recent_list(path)
+
+
+## Reads the images that are not part of the frames and layers of [param new_project].
+func _read_project_data(zip_reader: ZIPReader, new_project: Project, result: Dictionary) -> void:
+	var folder := new_project.folder_in_file
+	if result.has("brushes"):
+		var brush_index := 0
+		for brush in result.brushes:
+			var b_width: int = brush.size_x
+			var b_height: int = brush.size_y
+			var image_data := zip_reader.read_file(
+				folder + "image_data/brushes/brush_%s" % brush_index
+			)
+			var image := Image.create_from_data(
+				b_width, b_height, false, Image.FORMAT_RGBA8, image_data
+			)
+			new_project.brushes.append(image)
+			Brushes.add_project_brush(image)
+			brush_index += 1
+	if result.has("reference_images"):
+		var ref_index := 0
+		for ref_image_data: Dictionary in result.reference_images:
+			var width: int = ref_image_data.get("width", 64)
+			var height: int = ref_image_data.get("height", 64)
+			var format: int = ref_image_data.get("image_format", Image.FORMAT_RGBA8)
+			var reference_image := new_project.reference_images[ref_index]
+			var image_data := zip_reader.read_file(
+				folder + "image_data/reference_images/reference_%s" % ref_index
+			)
+			var image := Image.create_from_data(width, height, false, format, image_data)
+			reference_image.create_from_image(image, false)
+			ref_index += 1
+	if result.has("tile_mask") and result.has("has_mask"):
+		if result.has_mask:
+			var t_width = result.tile_mask.size_x
+			var t_height = result.tile_mask.size_y
+			var image_data := zip_reader.read_file(folder + "image_data/tile_map")
+			var image := Image.create_from_data(
+				t_width, t_height, false, Image.FORMAT_RGBA8, image_data
+			)
+			new_project.tiles.tile_mask = image
+		else:
+			new_project.tiles.reset_mask()
+	if result.has("tilesets"):
+		for i in result.tilesets.size():
+			var tileset_dict: Dictionary = result.tilesets[i]
+			var tileset := new_project.tilesets[i]
+			var tile_size := tileset.tile_size
+			var tile_amount: int = tileset_dict.tile_amount
+			for j in tile_amount:
+				var image_data := zip_reader.read_file(folder + "tilesets/%s/%s" % [i, j])
+				var image := Image.create_from_data(
+					tile_size.x, tile_size.y, false, new_project.get_image_format(), image_data
+				)
+				if j > tileset.tiles.size() - 1:
+					tileset.add_tile(image, null, 0)
+				else:
+					tileset.tiles[j].image = image
+		for cel in new_project.get_all_pixel_cels():
+			if cel is CelTileMap:
+				cel.find_times_used_of_tiles()
+
+
+## Reads the other image assets of the file whose first asset is [param first_project].
+func _read_assets(zip_reader: ZIPReader, first_project: Project, result: Dictionary) -> void:
+	var saved_assets: Array = result.get("assets", [])
+	for i in saved_assets.size():
+		var saved_asset: Dictionary = saved_assets[i]
+		var asset := first_project
+		if i > 0:
+			asset = read_asset(zip_reader, saved_asset.get("folder", ""), first_project.file)
+			if not is_instance_valid(asset):
+				continue
+			asset.name = first_project.name
+			first_project.file.add_asset(asset)
+		asset.asset_name = saved_asset.get("name", asset.asset_name)
+		asset.label_color = Color(saved_asset.get("label_color", "00000000"))
+		if i > 0:
+			asset.export_profile.file_name = asset.asset_name
+
+
+## Reads an image asset without adding it to [param project_file], whose palettes it uses.
+func read_asset(zip_reader: ZIPReader, folder: String, project_file: ProjectFile) -> Project:
+	var data: Variant = JSON.parse_string(
+		zip_reader.read_file(folder + "data.json").get_string_from_utf8()
+	)
+	if typeof(data) != TYPE_DICTIONARY:
+		return null
+	data.erase("palettes")
+	var asset := Project.new([], "", Vector2i(64, 64), false)
+	asset.palettes = project_file.assets[0].palettes
+	asset.folder_in_file = folder
+	asset.deserialize(data, zip_reader)
+	_read_project_data(zip_reader, asset, data)
+	return asset
 
 
 func open_v0_pxo_file(path: String, empty_project: bool) -> Project:
@@ -478,10 +527,24 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 	project.initialize_attribution_data()
 	if not autosave:
 		project.name = path.uri_decode().get_file().trim_suffix(".pxo")
-	var serialized_data := project.serialize()
+	project.file.restore_missing_palettes()
+	var assets := project.file.assets
+	var serialized_data := assets[0].serialize()
 	if not serialized_data:
 		Global.popup_error(tr("File failed to save. Converting project data to dictionary failed."))
 		return false
+	var asset_data := []
+	for i in assets.size():
+		var folder := "assets/%s/" % i if i > 0 else ""
+		asset_data.append(
+			{
+				"name": assets[i].asset_name,
+				"label_color": assets[i].label_color.to_html(),
+				"folder": folder
+			}
+		)
+	serialized_data["assets"] = asset_data
+	serialized_data["current_asset"] = assets.find(project)
 	var to_save := JSON.stringify(serialized_data)
 	if not to_save:
 		Global.popup_error(tr("File failed to save. Converting dictionary to JSON failed."))
@@ -503,10 +566,6 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 		if zip_packer:  # this would be null if we attempt to save filenames such as "//\\||.pxo"
 			zip_packer.close()
 		return false
-	zip_packer.start_file("data.json")
-	zip_packer.write_file(to_save.to_utf8_buffer())
-	zip_packer.close_file()
-
 	zip_packer.start_file("mimetype")
 	zip_packer.write_file("application/x-pixelorama".to_utf8_buffer())
 	zip_packer.close_file()
@@ -535,88 +594,17 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 	if not autosave:
 		project.save_path = path
 
-	var frame_index := 1
-	for frame in project.frames:
-		if not autosave and project.include_blended_images:
-			var blended := project.new_empty_image()
-			if frame == current_frame:
-				blended = preview
-			else:
-				DrawingAlgos.blend_layers(blended, frame, Vector2i.ZERO, project)
-			zip_packer.start_file("image_data/final_images/%s" % frame_index)
-			zip_packer.write_file(blended.get_data())
-			zip_packer.close_file()
-		var cel_index := 1
-		for cel in frame.cels:
-			var cel_image := cel.get_image() as ImageExtended
-			if is_instance_valid(cel_image) and cel is PixelCel:
-				zip_packer.start_file("image_data/frames/%s/layer_%s" % [frame_index, cel_index])
-				zip_packer.write_file(cel_image.get_data())
-				zip_packer.close_file()
-				zip_packer.start_file(
-					"image_data/frames/%s/indices_layer_%s" % [frame_index, cel_index]
-				)
-				zip_packer.write_file(cel_image.indices_image.get_data())
-				zip_packer.close_file()
-			cel_index += 1
-		frame_index += 1
-	var brush_index := 0
-	for brush in project.brushes:
-		zip_packer.start_file("image_data/brushes/brush_%s" % brush_index)
-		zip_packer.write_file(brush.get_data())
-		zip_packer.close_file()
-		brush_index += 1
-	for i in project.reference_images.size():
-		var reference_image := project.reference_images[i]
-		if reference_image.texture:
-			zip_packer.start_file("image_data/reference_images/reference_%s" % i)
-			zip_packer.write_file(reference_image.texture.get_image().get_data())
-			zip_packer.close_file()
-	if project.tiles.has_mask:
-		zip_packer.start_file("image_data/tile_map")
-		zip_packer.write_file(project.tiles.tile_mask.get_data())
-		zip_packer.close_file()
-	for i in project.tilesets.size():
-		var tileset := project.tilesets[i]
-		var tileset_path := "tilesets/%s" % i
-		for j in tileset.tiles.size():
-			var tile := tileset.tiles[j]
-			zip_packer.start_file(tileset_path.path_join(str(j)))
-			zip_packer.write_file(tile.image.get_data())
-			zip_packer.close_file()
-	var layers_3d := project.get_all_3d_layers()
-	for i in layers_3d.size():
-		var layer := layers_3d[i]
-		DirAccess.make_dir_absolute(Export.temp_path)
-		var scene_path_zip := "scene/%s" % i
-		var scene_path_file := Export.temp_path.path_join(str(i)) + ".tscn"
-		var node_to_pack := layer.viewport
-		var scene := PackedScene.new()
-		scene.pack(node_to_pack)
-		var scene_err := ResourceSaver.save(scene, scene_path_file)
-		if scene_err == OK:
-			var scene_file := FileAccess.open(scene_path_file, FileAccess.READ)
-			if is_instance_valid(scene_file):
-				zip_packer.start_file(scene_path_zip)
-				zip_packer.write_file(scene_file.get_buffer(scene_file.get_length()))
-				zip_packer.close_file()
-				scene_file.close()
-		DirAccess.remove_absolute(scene_path_file)
-		DirAccess.remove_absolute(Export.temp_path)
-	var audio_layers := project.get_all_audio_layers()
-	for i in audio_layers.size():
-		var layer := audio_layers[i]
-		var audio_path := "audio/%s" % i
-		if layer.audio is AudioStreamMP3:
-			zip_packer.start_file(audio_path)
-			zip_packer.write_file(layer.audio.data)
-			zip_packer.close_file()
-		elif layer.audio is AudioStreamWAV:
-			var tmp_wav := FileAccess.create_temp(FileAccess.READ, "tmp", "wav")
-			layer.audio.save_to_wav(tmp_wav.get_path())
-			zip_packer.start_file(audio_path)
-			zip_packer.write_file(tmp_wav.get_buffer(tmp_wav.get_length()))
-			zip_packer.close_file()
+	for i in assets.size():
+		var folder: String = asset_data[i].folder
+		if not autosave:
+			assets[i].folder_in_file = folder
+		write_project_data(
+			zip_packer,
+			assets[i],
+			to_save if i == 0 else _serialize_additional_asset(assets[i]),
+			folder,
+			not autosave
+		)
 	zip_packer.close()
 
 	if temp_path != path:
@@ -636,8 +624,9 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 		Global.notification_label("Backup saved")
 	else:
 		# First remove backup then set current save path
-		if project.has_changed:
-			project.has_changed = false
+		for asset in assets:
+			if asset.has_changed:
+				asset.has_changed = false
 		Global.notification_label("File saved")
 		get_window().title = project.name + " - Pixelorama " + Global.current_version
 
@@ -655,6 +644,107 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 		save_project_to_recent_list(path)
 	persist_file_read_write_permissions(path)
 	return true
+
+
+func _serialize_additional_asset(asset: Project) -> String:
+	var data := asset.serialize()
+	data.erase("palettes")  # They are saved together with the first asset.
+	return JSON.stringify(data)
+
+
+## Writes everything that belongs to [param project], except for its other image assets,
+## inside of [param folder] of a pxo file. [param json] is the serialized project.
+func write_project_data(
+	zip_packer: ZIPPacker,
+	project: Project,
+	json: String,
+	folder: String,
+	include_blended_images := false
+) -> void:
+	zip_packer.start_file(folder + "data.json")
+	zip_packer.write_file(json.to_utf8_buffer())
+	zip_packer.close_file()
+	var frame_index := 1
+	for frame in project.frames:
+		if include_blended_images and project.include_blended_images:
+			var blended := project.new_empty_image()
+			DrawingAlgos.blend_layers(blended, frame, Vector2i.ZERO, project)
+			zip_packer.start_file(folder + "image_data/final_images/%s" % frame_index)
+			zip_packer.write_file(blended.get_data())
+			zip_packer.close_file()
+		var cel_index := 1
+		for cel in frame.cels:
+			var cel_image := cel.get_image() as ImageExtended
+			if is_instance_valid(cel_image) and cel is PixelCel:
+				zip_packer.start_file(
+					folder + "image_data/frames/%s/layer_%s" % [frame_index, cel_index]
+				)
+				zip_packer.write_file(cel_image.get_data())
+				zip_packer.close_file()
+				zip_packer.start_file(
+					folder + "image_data/frames/%s/indices_layer_%s" % [frame_index, cel_index]
+				)
+				zip_packer.write_file(cel_image.indices_image.get_data())
+				zip_packer.close_file()
+			cel_index += 1
+		frame_index += 1
+	var brush_index := 0
+	for brush in project.brushes:
+		zip_packer.start_file(folder + "image_data/brushes/brush_%s" % brush_index)
+		zip_packer.write_file(brush.get_data())
+		zip_packer.close_file()
+		brush_index += 1
+	for i in project.reference_images.size():
+		var reference_image := project.reference_images[i]
+		if reference_image.texture:
+			zip_packer.start_file(folder + "image_data/reference_images/reference_%s" % i)
+			zip_packer.write_file(reference_image.texture.get_image().get_data())
+			zip_packer.close_file()
+	if project.tiles.has_mask:
+		zip_packer.start_file(folder + "image_data/tile_map")
+		zip_packer.write_file(project.tiles.tile_mask.get_data())
+		zip_packer.close_file()
+	for i in project.tilesets.size():
+		var tileset := project.tilesets[i]
+		var tileset_path := folder + "tilesets/%s" % i
+		for j in tileset.tiles.size():
+			var tile := tileset.tiles[j]
+			zip_packer.start_file(tileset_path.path_join(str(j)))
+			zip_packer.write_file(tile.image.get_data())
+			zip_packer.close_file()
+	var layers_3d := project.get_all_3d_layers()
+	for i in layers_3d.size():
+		var layer := layers_3d[i]
+		DirAccess.make_dir_absolute(Export.temp_path)
+		var scene_path_zip := folder + "scene/%s" % i
+		var scene_path_file := Export.temp_path.path_join(str(i)) + ".tscn"
+		var node_to_pack := layer.viewport
+		var scene := PackedScene.new()
+		scene.pack(node_to_pack)
+		var scene_err := ResourceSaver.save(scene, scene_path_file)
+		if scene_err == OK:
+			var scene_file := FileAccess.open(scene_path_file, FileAccess.READ)
+			if is_instance_valid(scene_file):
+				zip_packer.start_file(scene_path_zip)
+				zip_packer.write_file(scene_file.get_buffer(scene_file.get_length()))
+				zip_packer.close_file()
+				scene_file.close()
+		DirAccess.remove_absolute(scene_path_file)
+		DirAccess.remove_absolute(Export.temp_path)
+	var audio_layers := project.get_all_audio_layers()
+	for i in audio_layers.size():
+		var layer := audio_layers[i]
+		var audio_path := folder + "audio/%s" % i
+		if layer.audio is AudioStreamMP3:
+			zip_packer.start_file(audio_path)
+			zip_packer.write_file(layer.audio.data)
+			zip_packer.close_file()
+		elif layer.audio is AudioStreamWAV:
+			var tmp_wav := FileAccess.create_temp(FileAccess.READ, "tmp", "wav")
+			layer.audio.save_to_wav(tmp_wav.get_path())
+			zip_packer.start_file(audio_path)
+			zip_packer.write_file(tmp_wav.get_buffer(tmp_wav.get_length()))
+			zip_packer.close_file()
 
 
 func open_image_as_new_tab(path: String, image: Image) -> void:

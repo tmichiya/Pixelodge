@@ -301,6 +301,13 @@ func clean_up_palette(mode: PaletteColorTools.Cleanup) -> void:
 		return
 	if (
 		mode != PaletteColorTools.Cleanup.CLEAR_UNUSED
+		and project.is_indexed()
+		and project.is_palette_used_by_other_assets(palette)
+	):
+		Global.popup_error(tr("This palette is also used by other image assets of the file."))
+		return
+	if (
+		mode != PaletteColorTools.Cleanup.CLEAR_UNUSED
 		and project.shares_images_with_other_palettes(palette)
 	):
 		Global.popup_error(
@@ -604,9 +611,10 @@ func _on_colorpicker_visibility_changed() -> void:
 
 
 func _on_edit_palette_dialog_deleted(permanent: bool) -> void:
-	var project := Global.current_project
-	if project.per_frame_palette:
-		if project.frames.any(func(f: Frame): return f.palette == Palettes.current_palette):
+	for asset in Global.current_project.file.assets:
+		if not asset.per_frame_palette:
+			continue
+		if asset.frames.any(func(f: Frame): return f.palette == Palettes.current_palette):
 			Global.popup_error(tr("This palette can't be deleted, because some frames use it."))
 			return
 	if Palettes.current_palette.is_project_palette:

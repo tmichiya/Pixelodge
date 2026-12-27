@@ -744,8 +744,8 @@ func _quit() -> void:
 
 func _exit_tree() -> void:
 	Global.pixelorama_about_to_close.emit()
-	for project in Global.projects:
-		project.remove()
+	for project: Project in Global.projects.duplicate():
+		project.file.remove()
 	if DisplayServer.get_name() == "headless":
 		return
 	Global.config_cache.set_value("window", "layout", Global.layouts.find(main_ui.layout))

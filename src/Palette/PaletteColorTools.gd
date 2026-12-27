@@ -25,14 +25,14 @@ class Result:
 
 
 ## Returns the indices of [param palette] that are used by any cel of [param project],
-## including the ones that are hidden or in other frames.
+## including the ones that are hidden, in other frames or in other image assets of the file.
 ## When not in indexed mode, the colors have to be exactly the same.
 static func find_used_indices(project: Project, palette: Palette) -> PackedInt32Array:
 	var used: Dictionary[int, bool] = {}
 	if project.is_indexed():
 		var stored_indices := PackedByteArray()
 		stored_indices.resize(256)
-		for image in get_images(project, palette):
+		for image in _get_images_of_file(project, palette):
 			for stored_index in image.indices_image.get_data():
 				stored_indices[stored_index] = 1
 		for i in palette.colors:
@@ -40,7 +40,7 @@ static func find_used_indices(project: Project, palette: Palette) -> PackedInt32
 				used[i] = true
 	else:
 		var used_colors: Dictionary[int, bool] = {}
-		for image in get_images(project, palette):
+		for image in _get_images_of_file(project, palette):
 			var rgba_image: Image = image
 			if image.get_format() != Image.FORMAT_RGBA8:
 				rgba_image = Image.new()
@@ -142,6 +142,15 @@ static func get_images(project: Project, palette: Palette = null) -> Array[Image
 		if palette == null or not has_other_palette or cel.frame_palette == palette:
 			images[cel.get_image()] = true
 	return images.keys()
+
+
+## Also returns the images of the other image assets, since they share the palettes.
+static func _get_images_of_file(project: Project, palette: Palette) -> Array[ImageExtended]:
+	var images: Array[ImageExtended] = []
+	for asset in project.file.assets:
+		if asset.is_indexed() == project.is_indexed():
+			images.append_array(get_images(asset, palette))
+	return images
 
 
 ## Changes the indices of every image of the project.

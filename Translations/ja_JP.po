@@ -3999,6 +3999,70 @@ msgstr "モーションを右へ移動"
 msgid "Motion properties"
 msgstr "モーションのプロパティ"
 
+#. The name of a panel. It lists the image assets, which are the separate images of a file.
+msgid "Assets"
+msgstr "アセット"
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Add a new image asset"
+msgstr "新しい画像アセットを追加"
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Duplicate the image asset"
+msgstr "画像アセットを複製"
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Remove the image asset"
+msgstr "画像アセットを削除"
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Rename image asset"
+msgstr "画像アセットの名前を変更"
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Remove this image asset? This can't be undone."
+msgstr "この画像アセットを削除しますか?この操作は元に戻せません。"
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Label color"
+msgstr "ラベル色"
+
+#. Found in the panel that lists the image assets.
+msgid "Please Confirm"
+msgstr "確認"
+
+#. Found in the panel that lists the image assets.
+msgid "White"
+msgstr "白"
+
+#. Found in the panel that lists the image assets.
+msgid "Orange"
+msgstr "橙"
+
+#. Found in the panel that lists the image assets.
+msgid "Yellow"
+msgstr "黄"
+
+#. Found in the panel that lists the image assets.
+msgid "Move Down"
+msgstr "下へ移動"
+
+#. Found in the panel that lists the image assets.
+msgid "Move Up"
+msgstr "上へ移動"
+
+#. Found in the panel that lists the image assets.
+msgid "Duplicate"
+msgstr "複製"
+
+#. The default name of a new image asset. %s is replaced with a number.
+msgid "Image %s"
+msgstr "画像 %s"
+
+#. An error message.
+msgid "This palette is also used by other image assets of the file."
+msgstr "このパレットは、ファイル内の別の画像アセットでも使われています。"
+
 #. Found in the menu of a frame button in the timeline, only in indexed mode.
 msgid "Specify a palette per frame"
 msgstr "フレームごとにパレットを指定する"

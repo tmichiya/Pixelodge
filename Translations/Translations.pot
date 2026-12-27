@@ -3911,6 +3911,70 @@ msgstr ""
 msgid "Motion properties"
 msgstr ""
 
+#. The name of a panel. It lists the image assets, which are the separate images of a file.
+msgid "Assets"
+msgstr ""
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Add a new image asset"
+msgstr ""
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Duplicate the image asset"
+msgstr ""
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Remove the image asset"
+msgstr ""
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Rename image asset"
+msgstr ""
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Remove this image asset? This can't be undone."
+msgstr ""
+
+#. Found in the panel that lists the image assets, which are the separate images of a file.
+msgid "Label color"
+msgstr ""
+
+#. Found in the panel that lists the image assets.
+msgid "Please Confirm"
+msgstr ""
+
+#. Found in the panel that lists the image assets.
+msgid "White"
+msgstr ""
+
+#. Found in the panel that lists the image assets.
+msgid "Orange"
+msgstr ""
+
+#. Found in the panel that lists the image assets.
+msgid "Yellow"
+msgstr ""
+
+#. Found in the panel that lists the image assets.
+msgid "Move Down"
+msgstr ""
+
+#. Found in the panel that lists the image assets.
+msgid "Move Up"
+msgstr ""
+
+#. Found in the panel that lists the image assets.
+msgid "Duplicate"
+msgstr ""
+
+#. The default name of a new image asset. %s is replaced with a number.
+msgid "Image %s"
+msgstr ""
+
+#. An error message.
+msgid "This palette is also used by other image assets of the file."
+msgstr ""
+
 #. Found in the menu of a frame button in the timeline, only in indexed mode.
 msgid "Specify a palette per frame"
 msgstr ""
