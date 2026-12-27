@@ -6191,3 +6191,39 @@ msgstr "チェッカーサイズ"
 #. Found in the view menu, in the transparent background submenu.
 msgid "Reset to default"
 msgstr "既定値に戻す"
+
+#. Found in the view menu.
+msgid "Scroll mode"
+msgstr "スクロールモード"
+
+#. Found in the view menu.
+msgid "Stop at the edges (align to the top left)"
+msgstr "端で停止(左上寄せ)"
+
+#. Found in the view menu.
+msgid "Stop at the edges (align to the center)"
+msgstr "端で停止(中央寄せ)"
+
+#. Found in the view menu.
+msgid "Scroll past the edges"
+msgstr "端を超えてスクロール"
+
+#. Found in the view menu.
+msgid "Scroll"
+msgstr "スクロール"
+
+#. Found in the view menu.
+msgid "Scroll up by edit unit 1"
+msgstr "編集単位1で上へスクロール"
+
+#. Found in the view menu.
+msgid "Scroll down by edit unit 1"
+msgstr "編集単位1で下へスクロール"
+
+#. Found in the view menu.
+msgid "Scroll left by edit unit 1"
+msgstr "編集単位1で左へスクロール"
+
+#. Found in the view menu.
+msgid "Scroll right by edit unit 1"
+msgstr "編集単位1で右へスクロール"
