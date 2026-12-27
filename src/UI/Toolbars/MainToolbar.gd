@@ -171,8 +171,12 @@ func _add_zoom_button() -> void:
 	_zoom_button.tooltip_text = "Zoom level"
 	_zoom_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var popup := _zoom_button.get_popup()
-	for level in ZoomMenu.LEVELS:
-		popup.add_item("%s %%" % (level * 100), level)
+	popup.about_to_popup.connect(
+		func():
+			popup.clear()
+			for level in Global.top_menu_container.zoom_menu.levels:
+				popup.add_item("%s %%" % (level * 100), ZoomMenu.FIRST_LEVEL_ID + level)
+	)
 	popup.id_pressed.connect(func(id: int): Global.top_menu_container.zoom_menu.set_level(id))
 	_container.add_child(_zoom_button)
 

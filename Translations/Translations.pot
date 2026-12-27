@@ -6136,3 +6136,27 @@ msgstr ""
 #. Found in the view menu.
 msgid "Scroll right by edit unit 1"
 msgstr ""
+
+#. Found in the Zoom menu.
+msgid "Reduced view"
+msgstr ""
+
+#. Found in the Zoom menu.
+msgid "Default zoom"
+msgstr ""
+
+#. Found in the Zoom menu.
+msgid "Set the current zoom as the default"
+msgstr ""
+
+#. Found in the Zoom menu.
+msgid "Edit zoom levels..."
+msgstr ""
+
+#. Found in the Zoom menu.
+msgid "Edit zoom levels"
+msgstr ""
+
+#. Found in the Zoom menu.
+msgid "Magnifications of the menu, separated by commas:"
+msgstr ""

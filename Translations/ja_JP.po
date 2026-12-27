@@ -6227,3 +6227,27 @@ msgstr "編集単位1で左へスクロール"
 #. Found in the view menu.
 msgid "Scroll right by edit unit 1"
 msgstr "編集単位1で右へスクロール"
+
+#. Found in the Zoom menu.
+msgid "Reduced view"
+msgstr "縮小表示"
+
+#. Found in the Zoom menu.
+msgid "Default zoom"
+msgstr "既定値"
+
+#. Found in the Zoom menu.
+msgid "Set the current zoom as the default"
+msgstr "現在の倍率を既定値に設定"
+
+#. Found in the Zoom menu.
+msgid "Edit zoom levels..."
+msgstr "表示倍率の編集..."
+
+#. Found in the Zoom menu.
+msgid "Edit zoom levels"
+msgstr "表示倍率の編集"
+
+#. Found in the Zoom menu.
+msgid "Magnifications of the menu, separated by commas:"
+msgstr "メニューに並べる倍率(カンマ区切り):"
