@@ -117,6 +117,13 @@ func get_visible_parts(frame_index: int) -> Array[SpritePart]:
 	return parts
 
 
+func get_all_parts() -> Array[SpritePart]:
+	var parts: Array[SpritePart] = []
+	for frame in frames:
+		parts.append_array(frame.parts.values())
+	return parts
+
+
 ## Returns the parts of the selected cells. Inherited parts are not included.
 func get_selected_parts() -> Array[SpritePart]:
 	var parts: Array[SpritePart] = []

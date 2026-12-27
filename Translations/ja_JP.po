@@ -4036,6 +4036,118 @@ msgid "Sprite Frame"
 msgstr "スプライトフレーム"
 
 #. Found in the panels for sprite animation.
+msgid "The distance from the pivot"
+msgstr "基準点からの距離"
+
+#. Found in the panels for sprite animation.
+msgid "Flip horizontally"
+msgstr "左右反転"
+
+#. Found in the panels for sprite animation.
+msgid "Flip vertically"
+msgstr "上下反転"
+
+#. Found in the panels for sprite animation.
+msgid "No rotation"
+msgstr "回転オフ"
+
+#. Found in the panels for sprite animation.
+msgid "Right 90°"
+msgstr "右に90°"
+
+#. Found in the panels for sprite animation.
+msgid "180°"
+msgstr "180°"
+
+#. Found in the panels for sprite animation.
+msgid "Left 90°"
+msgstr "左に90°"
+
+#. Found in the panels for sprite animation.
+msgid "Blend mode"
+msgstr "描画モード"
+
+#. Found in the panels for sprite animation.
+msgid "X:"
+msgstr "X:"
+
+#. Found in the panels for sprite animation.
+msgid "Y:"
+msgstr "Y:"
+
+#. Found in the panels for sprite animation.
+msgid "Clip size"
+msgstr "キャンバスサイズ"
+
+#. Found in the panels for sprite animation.
+msgid "Change the clip size"
+msgstr "クリップのキャンバスサイズを変更"
+
+#. Found in the panels for sprite animation.
+msgid "Fit the clip to its parts"
+msgstr "キャンバスサイズをパーツに合わせる"
+
+#. Found in the panels for sprite animation.
+msgid "Anchor:"
+msgstr "アンカー:"
+
+#. Found in the panels for sprite animation.
+msgid "Top center"
+msgstr "上"
+
+#. Found in the panels for sprite animation.
+msgid "Top right"
+msgstr "右上"
+
+#. Found in the panels for sprite animation.
+msgid "Center left"
+msgstr "左"
+
+#. Found in the panels for sprite animation.
+msgid "Center right"
+msgstr "右"
+
+#. Found in the panels for sprite animation.
+msgid "Bottom left"
+msgstr "左下"
+
+#. Found in the panels for sprite animation.
+msgid "Bottom right"
+msgstr "右下"
+
+#. Found in the panels for sprite animation.
+msgid "Part properties"
+msgstr "パーツのプロパティ"
+
+#. Found in the panels for sprite animation.
+msgid "Image asset:"
+msgstr "画像アセット:"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change part properties"
+msgstr "元に戻す: パーツの設定変更"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change part properties"
+msgstr "やり直し: パーツの設定変更"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change part position"
+msgstr "元に戻す: パーツの位置を変更"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change part position"
+msgstr "やり直し: パーツの位置を変更"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change clip size"
+msgstr "元に戻す: キャンバスサイズを変更"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change clip size"
+msgstr "やり直し: キャンバスサイズを変更"
+
+#. Found in the panels for sprite animation.
 msgid "Clip %s"
 msgstr "クリップ %s"
 

@@ -2,6 +2,6 @@
 
 [ext_resource type="Script" path="res://src/UI/Sprites/SpriteFramePanel.gd" id="1"]
 
-[node name="Sprite Frame" type="VBoxContainer"]
+[node name="Sprite Frame" type="ScrollContainer"]
 custom_minimum_size = Vector2(160, 160)
 script = ExtResource("1")

@@ -1,5 +1,5 @@
 class_name SpriteFramePanel
-extends VBoxContainer
+extends ScrollContainer
 ## Shows and plays the current [SpriteClip].
 
 const PLAY_ICON := preload("res://assets/graphics/timeline/play.png")
@@ -8,6 +8,7 @@ const NEXT_ICON := preload("res://assets/graphics/timeline/next_frame.png")
 const PREVIOUS_ICON := preload("res://assets/graphics/timeline/previous_frame.png")
 
 var view := SpriteFrameView.new()
+var part_toolbar := PartToolbar.new()
 var play_button: Button
 var play_options := MenuButton.new()
 var speed_slider := ValueSlider.new()
@@ -23,8 +24,13 @@ var _time_left := 0.0
 
 
 func _ready() -> void:
+	horizontal_scroll_mode = SCROLL_MODE_DISABLED
+	var container := VBoxContainer.new()
+	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(container)
 	var buttons := HFlowContainer.new()
-	add_child(buttons)
+	container.add_child(buttons)
 	buttons.add_child(_create_icon_button(PREVIOUS_ICON, "Previous frame", func(): step(-1)))
 	play_button = _create_icon_button(PLAY_ICON, "Play the sprite clip", _toggle_play)
 	buttons.add_child(play_button)
@@ -53,9 +59,10 @@ func _ready() -> void:
 	frame_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	buttons.add_child(frame_label)
 
+	container.add_child(part_toolbar)
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.zoom_changed.connect(func(): zoom_label.text = "%s%%" % (view.zoom * 100))
-	add_child(view)
+	container.add_child(view)
 	visibility_changed.connect(_on_visibility_changed)
 	Global.project_switched.connect(_on_project_switched)
 	if is_instance_valid(Global.current_project):
@@ -116,6 +123,7 @@ func update_view() -> void:
 	if is_playing() and _playback[_playback_position] != clip.current_frame:
 		stop()  # Another frame or clip has been selected.
 	view.queue_redraw()
+	part_toolbar.refresh()
 
 
 func _create_icon_button(icon: Texture2D, tooltip: String, action: Callable) -> Button:
@@ -162,6 +170,7 @@ func _on_project_switched() -> void:
 	_sprites = new_sprites
 	_sprites.changed.connect(update_view)
 	view.set_sprites(_sprites)
+	part_toolbar.set_sprites(_sprites)
 	update_view()
 
 

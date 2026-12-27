@@ -5,7 +5,7 @@ extends VBoxContainer
 enum ClipOption { ADD, DUPLICATE, REMOVE, MOVE_LEFT, MOVE_RIGHT, PROPERTIES }
 enum LayerOption { ADD, ADD_GROUP, DUPLICATE, REMOVE, INHERIT, VISIBLE, LABEL_COLOR, PROPERTIES }
 enum FrameOption { ADD, DUPLICATE, REMOVE, INCLUDE, DURATION }
-enum PartOption { COPY, PASTE, INSERT, APPEND, REMOVE, IMPORT_AREAS, IMPORT_FRAMES }
+enum PartOption { COPY, PASTE, INSERT, APPEND, REMOVE, IMPORT_AREAS, IMPORT_FRAMES, PROPERTIES }
 
 const REGISTER_ORDER_ID := 100
 const IMPORT_ID := 200
@@ -32,6 +32,8 @@ var size_dialog := ConfirmationDialog.new()
 var fixed_size_slider := _create_size_slider()
 var import_dialog := ConfirmationDialog.new()
 var import_slider := ValueSlider.new()
+var clip_size_dialog := ClipSizeDialog.new()
+var source_dialog := PartSourceDialog.new()
 
 var _sprites: SpriteClips
 var _edited_layer: SpriteLayer
@@ -68,6 +70,13 @@ func _ready() -> void:
 	buttons.add_child(_create_button("+ Layer", "Add layer", func(): _sprites.add_layer()))
 	buttons.add_child(_create_button("+ Group", "Add group", func(): _sprites.add_layer(true)))
 	buttons.add_child(_create_button("+ Frame", "Add frame", func(): _sprites.add_frame()))
+	var size_button := MenuButton.new()
+	size_button.text = "Clip size"
+	size_button.flat = false
+	size_button.get_popup().add_item("Change the clip size")
+	size_button.get_popup().add_item("Fit the clip to its parts")
+	size_button.get_popup().id_pressed.connect(_on_size_button_id_pressed)
+	buttons.add_child(size_button)
 	buttons.add_child(_create_button("Clip properties", "Clip properties", _show_clip_dialog))
 
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -80,6 +89,8 @@ func _ready() -> void:
 
 	_setup_menus()
 	_setup_dialogs()
+	add_child(clip_size_dialog)
+	add_child(source_dialog)
 	registration.active_changed.connect(
 		func(): register_button.set_pressed_no_signal(registration.is_active)
 	)
@@ -192,6 +203,7 @@ func _setup_menus() -> void:
 			PartOption.REMOVE: "Remove parts",
 			PartOption.IMPORT_AREAS: "Register the next areas…",
 			PartOption.IMPORT_FRAMES: "Register the next frames…",
+			PartOption.PROPERTIES: "Part properties",
 		}
 	)
 	part_menu.id_pressed.connect(_on_part_menu_id_pressed)
@@ -351,7 +363,7 @@ func _show_part_menu() -> void:
 		var is_enabled := has_parts
 		if option in [PartOption.PASTE, PartOption.INSERT, PartOption.APPEND]:
 			is_enabled = _sprites.can_paste()
-		elif option in [PartOption.IMPORT_AREAS, PartOption.IMPORT_FRAMES]:
+		elif option >= PartOption.IMPORT_AREAS:
 			is_enabled = has_current
 		part_menu.set_item_disabled(part_menu.get_item_index(option), not is_enabled)
 	_popup_menu(part_menu)
@@ -394,6 +406,13 @@ func _on_register_options_id_pressed(id: int) -> void:
 		size_dialog.popup_centered_clamped(Vector2i(300, 0))
 	else:
 		registration.size_mode = id as PartRegistration.SizeMode
+
+
+func _on_size_button_id_pressed(id: int) -> void:
+	if id == 0:
+		clip_size_dialog.open(_sprites)
+	else:
+		_sprites.fit_clip_to_parts()
 
 
 func _on_clip_menu_id_pressed(id: int) -> void:
@@ -467,6 +486,8 @@ func _on_part_menu_id_pressed(id: int) -> void:
 			_show_import_dialog(false)
 		PartOption.IMPORT_FRAMES:
 			_show_import_dialog(true)
+		PartOption.PROPERTIES:
+			source_dialog.open(_sprites)
 
 
 func _on_clip_dialog_confirmed() -> void:
