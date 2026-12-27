@@ -6899,3 +6899,31 @@ msgstr "メイン色(マウスの左ボタン)\nこちらを選んでいる間�
 #. Tooltip of the palette and the color picker.
 msgid "Secondary color (right mouse button)\nWhile this is chosen, the color picker and the palette change this color."
 msgstr "サブ色(マウスの右ボタン)\nこちらを選んでいる間は、カラーピッカーやパレットの色がここに入ります。"
+
+#. Found in the palette.
+msgid "Edit Color"
+msgstr "色を編集"
+
+#. Found in the palette.
+msgid "Copy color code"
+msgstr "カラーコードをコピー"
+
+#. Found in the palette.
+msgid "Select this color in the image"
+msgstr "この色を絵の中で選択"
+
+#. Found in the palette.
+msgid "Use as secondary color"
+msgstr "サブ色にする"
+
+#. Found in the palette.
+msgid "Duplicate palette color"
+msgstr "パレットの色を複製"
+
+#. Found in the palette.
+msgid "Move palette color"
+msgstr "パレットの色を移動"
+
+#. Found in the palette.
+msgid "Remove the selected colors"
+msgstr "選択した色を削除"

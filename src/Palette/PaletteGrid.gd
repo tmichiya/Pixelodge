@@ -3,7 +3,7 @@ extends GridContainer
 
 signal swatch_pressed(mouse_button: int, index: int)
 signal swatch_double_clicked(mouse_button: int, index: int, position: Vector2)
-signal swatch_dropped(source_index: int, target_index: int)
+signal swatch_dropped(source_index: int, target_index: int, mode: PaletteArrangement.Mode)
 
 const DEFAULT_SWATCH_SIZE := Vector2(26, 26)
 const MIN_SWATCH_SIZE := Vector2(8, 8)
@@ -21,15 +21,68 @@ var selected_indices := PackedInt32Array():
 		selected_indices = value
 		for swatch in swatches:
 			swatch.is_selected = swatch.index in selected_indices
+var _dragged_index := -1
+## The swatch and the mode that are currently shown while dragging.
+var _shown_drop := Vector2i(-1, -1)
 
 
 func _ready() -> void:
+	set_process(false)
 	swatch_size = Global.config_cache.get_value("palettes", "swatch_size", DEFAULT_SWATCH_SIZE)
 	Palettes.palette_selected.connect(select_palette)
 	Tools.color_changed.connect(find_and_select_color)
 	Palettes.editor.color_previewed.connect(set_swatch_color)
 	Palettes.editor.color_found.connect(flash_swatch)
 	Global.project_color_mode_changed.connect(update_transparent_index)
+
+
+## The keys can change while the mouse is not moving, so this can't rely on events.
+func _process(_delta: float) -> void:
+	var swatch := get_viewport().gui_get_hovered_control() as PaletteSwatch
+	show_drop_target(swatch.index if swatch in swatches else -1, get_drop_mode())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_BEGIN:
+		var data = get_viewport().gui_get_drag_data()
+		if data is Array and data.size() == 2 and data[0] == "Swatch":
+			_dragged_index = data[1].source_index
+			set_process(true)
+	elif what == NOTIFICATION_DRAG_END:
+		show_drop_target(-1, PaletteArrangement.Mode.MOVE)
+		_dragged_index = -1
+		set_process(false)
+
+
+static func get_drop_mode() -> PaletteArrangement.Mode:
+	if Input.is_key_pressed(KEY_SHIFT):
+		return PaletteArrangement.Mode.INSERT
+	if Input.is_key_pressed(KEY_CTRL):
+		return PaletteArrangement.Mode.COPY
+	return PaletteArrangement.Mode.MOVE
+
+
+## Returns the colors that are dragged together with the one at [param palette_index].
+func get_dragged_indices(palette_index: int) -> PackedInt32Array:
+	if palette_index in selected_indices:
+		return selected_indices
+	return [palette_index]
+
+
+## Marks the swatches where the dragged colors would end up. -1 as the target removes the marks.
+func show_drop_target(target: int, mode: PaletteArrangement.Mode) -> void:
+	var new_drop := Vector2i(target, mode)
+	if new_drop == _shown_drop:
+		return
+	_shown_drop = new_drop
+	var targets := PackedInt32Array()
+	if target != -1 and target != _dragged_index:
+		var arrangement := PaletteArrangement.new(
+			current_palette, get_dragged_indices(_dragged_index), _dragged_index, target, mode
+		)
+		targets = arrangement.targets
+	for swatch in swatches:
+		swatch.drop_mode = mode if swatch.index in targets else -1
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -175,6 +228,16 @@ func select_range(from_index: int, to_index: int) -> void:
 	selected_indices = PackedInt32Array(range(first, last + 1, step))
 
 
+## Adds a color to the ones that are selected together, or removes it.
+func toggle_selection(index: int) -> void:
+	var indices := selected_indices.duplicate()
+	if index in indices:
+		indices.remove_at(indices.find(index))
+	else:
+		indices.append(index)
+	selected_indices = indices
+
+
 func unselect_swatch(mouse_button: int, palette_index: int) -> void:
 	var index := convert_palette_index_to_grid_index(palette_index)
 	if index >= 0 and index < swatches.size():
@@ -253,4 +316,4 @@ func _on_palette_swatch_double_clicked(mouse_button: int, pos: Vector2, index: i
 func _on_palette_swatch_dropped(source_index: int, target_index: int) -> void:
 	var palette_source_index := convert_grid_index_to_palette_index(source_index)
 	var palette_target_index := convert_grid_index_to_palette_index(target_index)
-	swatch_dropped.emit(palette_source_index, palette_target_index)
+	swatch_dropped.emit(palette_source_index, palette_target_index, get_drop_mode())

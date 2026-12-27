@@ -392,16 +392,6 @@ func current_palette_get_color(index: int) -> Color:
 	return current_palette.get_color(index)
 
 
-func current_palette_set_color(index: int, color: Color) -> void:
-	current_palette.set_color(index, color)
-	save_palette()
-
-
-func current_palette_delete_color(index: int) -> void:
-	current_palette.remove_color(index)
-	save_palette()
-
-
 func sort_colors(id: SortOptions, palette := current_palette) -> void:
 	if id == SortOptions.NEW_PALETTE:
 		return
@@ -409,24 +399,6 @@ func sort_colors(id: SortOptions, palette := current_palette) -> void:
 		palette.reverse_colors()
 	else:
 		palette.sort(id)
-	save_palette()
-
-
-func current_palette_swap_colors(source_index: int, target_index: int) -> void:
-	current_palette.swap_colors(source_index, target_index)
-	_select_color(MOUSE_BUTTON_LEFT, target_index)
-	save_palette()
-
-
-func current_palette_copy_colors(from: int, to: int) -> void:
-	current_palette.copy_colors(from, to)
-	save_palette()
-
-
-func current_palette_insert_color(from: int, to: int) -> void:
-	var from_color: Palette.PaletteColor = current_palette.colors[from]
-	current_palette.remove_color(from)
-	current_palette.insert_color(to, from_color.color)
 	save_palette()
 
 
