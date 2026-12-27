@@ -6648,3 +6648,11 @@ msgstr ""
 #. Found in the image menu.
 msgid "Change the pixel aspect ratio"
 msgstr ""
+
+#. Found in the color correction menu.
+msgid "Unify hue"
+msgstr ""
+
+#. Found in the color correction menu.
+msgid "Unify hue..."
+msgstr ""

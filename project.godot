@@ -4442,6 +4442,10 @@ paste_color_indices={
 "deadzone": 0.2,
 "events": []
 }
+unify_hue={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

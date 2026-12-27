@@ -6739,3 +6739,11 @@ msgstr "ドットアスペクト比"
 #. Found in the image menu.
 msgid "Change the pixel aspect ratio"
 msgstr "ドットアスペクト比の変更"
+
+#. Found in the color correction menu.
+msgid "Unify hue"
+msgstr "単色化"
+
+#. Found in the color correction menu.
+msgid "Unify hue..."
+msgstr "単色化..."
