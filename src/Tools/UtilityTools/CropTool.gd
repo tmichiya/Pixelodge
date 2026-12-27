@@ -4,6 +4,7 @@ extends BaseTool
 var _offset := Vector2i.ZERO
 var _crop: CropRect
 var _start_pos: Vector2
+var _start_rect: Rect2i
 var _syncing := false
 var _locked_ratio := false
 
@@ -25,6 +26,13 @@ func draw_start(pos: Vector2i) -> void:
 	super.draw_start(pos)
 	_offset = pos - _crop.rect.position
 	_start_pos = pos
+	_start_rect = _crop.rect
+
+
+func cancel_tool() -> void:
+	super()
+	_crop.rect = _start_rect
+	_crop.updated.emit()
 
 
 func draw_move(pos: Vector2i) -> void:

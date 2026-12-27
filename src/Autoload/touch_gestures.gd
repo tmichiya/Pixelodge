@@ -99,7 +99,4 @@ func _update_twist() -> void:
 
 
 func _cancel_active_stroke() -> void:
-	if Tools.active_button == -1:
-		return
-	Tools.get_tool(Tools.active_button).tool_node.cancel_tool()
-	Tools.active_button = -1
+	Tools.cancel_active_tool()

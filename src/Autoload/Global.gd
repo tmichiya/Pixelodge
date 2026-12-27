@@ -232,6 +232,9 @@ var open_last_project := false
 var quit_confirmation := false
 ## Found in Preferences. Refers to the ffmpeg location path.
 var ffmpeg_path := ""
+## Found in Preferences. If [code]true[/code], the mouse wheel scrolls the canvas, and only zooms
+## while Ctrl is held. The shortcut that pans the canvas also needs a drag with the left button.
+var edge3_canvas_scroll := true
 ## Found in Preferences. If [code]true[/code], the zoom is smooth.
 var smooth_zoom := true
 ## Found in Preferences. If [code]true[/code], the zoom is restricted to integral multiples of 100%.
@@ -365,6 +368,20 @@ var single_tool_mode := DisplayServer.is_touchscreen_available():
 	set(value):
 		single_tool_mode = value
 		single_tool_mode_changed.emit(single_tool_mode)
+## Found in Preferences. If [code]true[/code], the pencil uses the mouse operations of Edge3
+## when it is the left tool. See [Edge3PenInput].
+var edge3_pen_mouse := true:
+	set(value):
+		edge3_pen_mouse = value
+		if pixelorama_has_loaded:
+			Tools.cancel_active_tool()
+			Tools.update_tool_cursors()
+## Found in Preferences. How far the mouse has to be dragged with the right button before
+## capturing a stamp instead of picking a color, in screen pixels.
+var stamp_drag_threshold := 4
+## Found in Preferences. If [code]true[/code], pressing the opposite mouse button while dragging
+## cancels the drag, and restores the state from before it started.
+var cancel_drag_with_opposite_button := true
 ## Found in Preferences.
 var share_options_between_tools := false:
 	set(value):
@@ -1106,6 +1123,7 @@ func _initialize_keychain() -> void:
 		&"swap_tools": Keychain.InputAction.new("", "Tool modifiers"),
 		&"draw_create_line": Keychain.InputAction.new("", "Draw tools", false),
 		&"draw_snap_angle": Keychain.InputAction.new("", "Draw tools", false),
+		&"draw_fill_area": Keychain.InputAction.new("", "Draw tools", false),
 		&"change_layer_automatically": Keychain.InputAction.new("", "Tools", false),
 		&"shape_perfect": Keychain.InputAction.new("", "Shape tools", false),
 		&"shape_center": Keychain.InputAction.new("", "Shape tools", false),

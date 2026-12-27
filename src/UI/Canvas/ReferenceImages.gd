@@ -72,6 +72,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.is_pressed():
+				if CanvasCamera.is_pan_key_pressed():
+					return
 				dragging = false
 				lmb_held = true
 				undo_data = get_undo_data()
@@ -82,7 +84,7 @@ func _input(event: InputEvent) -> void:
 				og_scale = ri.scale
 				og_rotation = ri.rotation
 
-			if !event.is_pressed():
+			if !event.is_pressed() and lmb_held:
 				Global.can_draw = true
 
 				if dragging:

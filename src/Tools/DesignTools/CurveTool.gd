@@ -164,9 +164,19 @@ func draw_end(pos: Vector2i) -> void:
 	super.draw_end(pos)
 
 
+## Removes only what was added by the current drag, and keeps the previous points of the curve.
 func cancel_tool() -> void:
 	super()
-	_clear()
+	if not _drawing:
+		return
+	if _bezier_mode == Bezier.SINGLE:
+		_current_state -= 1
+	if _current_state == SingleState.START or _current_state == SingleState.END:
+		_curve.remove_point(_curve.point_count - 1)
+	_editing_bezier = _current_state >= SingleState.MIDDLE_A
+	if _curve.point_count == 0:
+		bezier_option_button.disabled = false
+		_clear()
 
 
 func draw_preview() -> void:
@@ -318,5 +328,6 @@ func draw_empty_circle(
 
 
 func _exit_tree() -> void:
-	cancel_tool()
+	is_moving = false
+	_clear()
 	super()

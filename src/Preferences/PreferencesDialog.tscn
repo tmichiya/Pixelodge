@@ -470,6 +470,22 @@ mouse_filter = 2
 layout_mode = 2
 columns = 3
 
+[node name="Edge3ScrollLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Canvas/ZoomOptions" unique_id=379371542]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "The mouse wheel scrolls vertically, Shift + wheel scrolls horizontally and Ctrl + wheel zooms. Holding Space and dragging with the left mouse button moves the canvas. If this is disabled, the wheel zooms and holding Space is enough to move the canvas."
+mouse_filter = 1
+text = "Scroll with the mouse wheel"
+
+[node name="Edge3ScrollCheckBox" type="CheckBox" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Canvas/ZoomOptions" unique_id=1733374487]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "The mouse wheel scrolls vertically, Shift + wheel scrolls horizontally and Ctrl + wheel zooms. Holding Space and dragging with the left mouse button moves the canvas. If this is disabled, the wheel zooms and holding Space is enough to move the canvas."
+mouse_default_cursor_shape = 2
+text = "On"
+
 [node name="Label" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Canvas/ZoomOptions" unique_id=1854083987]
 custom_minimum_size = Vector2(110, 0)
 custom_maximum_size = Vector2(300, -1)
@@ -1120,6 +1136,65 @@ layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "If this is enabled, options will be synced between the left and the right tool.
 For example, both tools will share the same brush size, and changing it on one tool will instantly change on the other."
+mouse_default_cursor_shape = 2
+text = "On"
+
+[node name="Edge3PenLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=192919485]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
+mouse_filter = 1
+text = "Edge3-style pencil mouse operations"
+
+[node name="Edge3PenCheckBox" type="CheckBox" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=1301337207]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
+mouse_default_cursor_shape = 2
+text = "On"
+
+[node name="StampThresholdLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=250121793]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "How far the mouse has to be dragged with the right button before capturing a stamp instead of picking a color, in screen pixels."
+mouse_filter = 1
+text = "Stamp drag threshold"
+
+[node name="StampThresholdSlider" type="TextureProgressBar" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=1984530766]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "How far the mouse has to be dragged with the right button before capturing a stamp instead of picking a color, in screen pixels."
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ValueSlider"
+min_value = 1.0
+max_value = 64.0
+value = 4
+allow_greater = true
+nine_patch_stretch = true
+stretch_margin_left = 3
+stretch_margin_top = 3
+stretch_margin_right = 3
+stretch_margin_bottom = 3
+script = ExtResource("8")
+suffix = "px"
+
+[node name="CancelDragLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=1306202595]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "If this is enabled, pressing the opposite mouse button while dragging cancels the drawing or the selection, and restores the state from before the drag."
+mouse_filter = 1
+text = "Cancel drags with the opposite mouse button"
+
+[node name="CancelDragCheckBox" type="CheckBox" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Tools/ToolOptions" unique_id=905489437]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "If this is enabled, pressing the opposite mouse button while dragging cancels the drawing or the selection, and restores the state from before the drag."
 mouse_default_cursor_shape = 2
 text = "On"
 

@@ -939,6 +939,14 @@ msgstr ""
 msgid "Restricts the value to be an integer multiple of 100%"
 msgstr ""
 
+#. Found in the preferences, under Canvas.
+msgid "Scroll with the mouse wheel"
+msgstr ""
+
+#. Found in the preferences, under Canvas. Tooltip of the "Scroll with the mouse wheel" preference.
+msgid "The mouse wheel scrolls vertically, Shift + wheel scrolls horizontally and Ctrl + wheel zooms. Holding Space and dragging with the left mouse button moves the canvas. If this is disabled, the wheel zooms and holding Space is enough to move the canvas."
+msgstr ""
+
 msgid "Tablet pressure sensitivity:"
 msgstr ""
 
@@ -1064,6 +1072,30 @@ msgstr ""
 
 #. Found in the preferences, under the Tools category. Tooltip of the "Single tool mode" preference.
 msgid "If this is enabled, the right mouse button will always activate the same tool as the left mouse button."
+msgstr ""
+
+#. Found in the preferences, under the Tools category.
+msgid "Edge3-style pencil mouse operations"
+msgstr ""
+
+#. Found in the preferences, under the Tools category. Tooltip of the "Edge3-style pencil mouse operations" preference.
+msgid "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
+msgstr ""
+
+#. Found in the preferences, under the Tools category.
+msgid "Stamp drag threshold"
+msgstr ""
+
+#. Found in the preferences, under the Tools category. Tooltip of the "Stamp drag threshold" preference.
+msgid "How far the mouse has to be dragged with the right button before capturing a stamp instead of picking a color, in screen pixels."
+msgstr ""
+
+#. Found in the preferences, under the Tools category.
+msgid "Cancel drags with the opposite mouse button"
+msgstr ""
+
+#. Found in the preferences, under the Tools category. Tooltip of the "Cancel drags with the opposite mouse button" preference.
+msgid "If this is enabled, pressing the opposite mouse button while dragging cancels the drawing or the selection, and restores the state from before the drag."
 msgstr ""
 
 #. Found in the preferences, under the Tools category.

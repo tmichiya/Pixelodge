@@ -209,9 +209,17 @@ func draw_end(pos: Vector2i) -> void:
 	Global.canvas.measurements.queue_redraw()
 
 
+## Removes only what was added by the current drag, and keeps the previous points of the box.
 func cancel_tool() -> void:
 	super()
-	_clear()
+	if not _drawing:
+		return
+	if _current_state == BoxState.SIDE_A:
+		_clear()
+		return
+	_current_state -= 1
+	_control_pts.resize(_current_state)
+	Global.canvas.measurements.queue_redraw()
 
 
 func draw_preview() -> void:

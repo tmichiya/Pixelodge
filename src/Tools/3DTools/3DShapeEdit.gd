@@ -15,6 +15,7 @@ var _hovering: Node3D = null:
 var _dragging := false
 var _has_been_dragged := false
 var _prev_mouse_pos := Vector2i.ZERO
+var _start_node_transform: Transform3D
 
 
 func sprite_changed_this_frame() -> void:
@@ -54,6 +55,7 @@ func draw_start(pos: Vector2i) -> void:
 		Global.canvas.gizmos_3d.get_points(_hovering, true)
 		_dragging = true
 		layer_3d.get_undo_data(layer_3d.selected)
+		_start_node_transform = layer_3d.selected.transform
 		_prev_mouse_pos = pos
 	else:  # We're not hovering
 		if is_instance_valid(layer_3d.selected):
@@ -63,6 +65,7 @@ func draw_start(pos: Vector2i) -> void:
 			else:
 				_dragging = true
 				layer_3d.get_undo_data(layer_3d.selected)
+				_start_node_transform = layer_3d.selected.transform
 				_prev_mouse_pos = pos
 
 
@@ -93,6 +96,27 @@ func draw_end(_position: Vector2i) -> void:
 		Global.canvas.gizmos_3d.queue_redraw()
 	_has_been_dragged = false
 	sprite_changed_this_frame()
+
+
+func cancel_tool() -> void:
+	super()
+	if _dragging and _has_been_dragged and is_instance_valid(layer_3d.selected):
+		var node := layer_3d.selected
+		var properties: Array[Layer3D.Property] = []
+		var current := [node.position, node.rotation, node.scale]
+		node.transform = _start_node_transform
+		var original := [node.position, node.rotation, node.scale]
+		var names := ["position", "rotation", "scale"]
+		for i in names.size():
+			if current[i] != original[i]:
+				properties.append(Layer3D.Property.new(names[i], original[i], current[i]))
+		layer_3d.update_animation_track(node, properties, layer_3d.project.current_frame)
+	Global.canvas.gizmos_3d.applying_gizmos = Layer3D.Gizmos.NONE
+	Global.canvas.gizmos_3d.queue_redraw()
+	_dragging = false
+	_has_been_dragged = false
+	if Global.current_project.get_current_cel() is Cel3D:
+		sprite_changed_this_frame()
 
 
 func cursor_move(pos: Vector2i) -> void:

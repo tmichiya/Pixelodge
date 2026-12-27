@@ -8,6 +8,8 @@ var _fill_inside := false
 var _fill_inside_rect := Rect2i()  ## The bounding box that surrounds the area that gets filled.
 var _draw_points := PackedVector2Array()
 var _old_spacing_mode := false  ## Needed to reset spacing mode in case we change it
+## The brush options from before using a stamp. Empty if the current brush is not a stamp.
+var _pre_stamp_options := {}
 
 
 class PencilOp:
@@ -55,6 +57,8 @@ func _on_Spacing_value_changed(value: Vector2) -> void:
 
 func _input(event: InputEvent) -> void:
 	super(event)
+	if tool_slot.button == MOUSE_BUTTON_LEFT and Tools.edge3_pen.is_active():
+		return  # Control is used for filling areas and snapping lines.
 	var overwrite_button: CheckBox = $Overwrite
 
 	if event.is_action_pressed("change_tool_mode"):
@@ -73,11 +77,18 @@ func get_config() -> Dictionary:
 	config["fill_inside"] = _fill_inside
 	config["spacing_mode"] = _spacing_mode
 	config["spacing"] = _spacing
+	# Stamps are temporary, so they don't get saved.
+	if not _pre_stamp_options.is_empty():
+		config["brush_type"] = _pre_stamp_options["brush"].type
+		config["brush_index"] = _pre_stamp_options["brush"].index
+		config["brush_size"] = _pre_stamp_options["brush_size"]
+		config["brush_interpolate"] = _pre_stamp_options["brush_interpolate"]
 	return config
 
 
 func set_config(config: Dictionary) -> void:
 	super.set_config(config)
+	_pre_stamp_options = {}
 	_overwrite = config.get("overwrite", _overwrite)
 	_fill_inside = config.get("fill_inside", _fill_inside)
 	_spacing_mode = config.get("spacing_mode", _spacing_mode)
@@ -91,6 +102,46 @@ func update_config() -> void:
 	$SpacingMode.button_pressed = _spacing_mode
 	$Spacing.visible = _spacing_mode
 	$Spacing.value = _spacing
+
+
+func _on_Brush_selected(brush: Brushes.Brush) -> void:
+	clear_stamp()
+	super(brush)
+
+
+## Temporarily uses [param image] as the brush, until [method clear_stamp] is called.
+func set_stamp(image: Image) -> void:
+	if _pre_stamp_options.is_empty():
+		_pre_stamp_options = {
+			"brush": _brush, "brush_size": _brush_size, "brush_interpolate": _brush_interpolate
+		}
+	_brush = Brushes.Brush.new()
+	_brush.type = Brushes.CUSTOM
+	_brush.image = image
+	_brush_size = 1
+	_brush_size_dynamics = 1
+	_brush_interpolate = 0
+	_brush_flip_x = false
+	_brush_flip_y = false
+	_brush_transposed = false
+	update_config()
+
+
+## Goes back to the brush that was being used before the stamp.
+func clear_stamp() -> void:
+	if _pre_stamp_options.is_empty():
+		return
+	_brush = _pre_stamp_options["brush"]
+	_brush_size = _pre_stamp_options["brush_size"]
+	_brush_size_dynamics = _brush_size
+	_brush_interpolate = _pre_stamp_options["brush_interpolate"]
+	_pre_stamp_options = {}
+	update_config()
+
+
+## Returns [code]true[/code] if a line is being drawn, but its end is still at its start.
+func is_line_empty() -> bool:
+	return _draw_line and _line_start == _line_end
 
 
 func draw_start(pos: Vector2i) -> void:
@@ -196,6 +247,13 @@ func draw_end(pos: Vector2i) -> void:
 	super.draw_end(pos)
 	cursor_text = ""
 	update_random_image()
+	_spacing_mode = _old_spacing_mode
+
+
+func cancel_tool() -> void:
+	super()
+	_draw_points.clear()
+	_fill_inside_rect = Rect2i()
 	_spacing_mode = _old_spacing_mode
 
 

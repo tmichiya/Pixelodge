@@ -1,6 +1,6 @@
 extends BaseTool
 
-var _start_pos: Vector2i
+var _start_pos := Vector2i(Vector2.INF)
 var _offset: Vector2i
 var _snap_to_grid := false  ## Holding Ctrl while moving.
 var _undo_data := {}
@@ -33,6 +33,7 @@ func draw_start(pos: Vector2i) -> void:
 			project.selection_map_changed()
 	else:
 		if project.has_selection:
+			selection_node.transformation_handles.store_drag_state()
 			selection_node.transformation_handles.begin_transform()
 	if not project.has_selection:
 		for cel in _get_selected_draw_cels():
@@ -73,6 +74,13 @@ func draw_end(pos: Vector2i) -> void:
 
 func cancel_tool() -> void:
 	super()
+	if _start_pos != Vector2i(Vector2.INF):
+		if Global.current_project.has_selection and not Tools.is_placing_tiles():
+			selection_node.transformation_handles.revert_drag()
+		else:
+			for cel in _get_selected_draw_cels():
+				cel.change_offset(cel.prev_offset)
+		_undo_data.clear()
 	_reset_tool()
 
 

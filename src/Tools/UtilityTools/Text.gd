@@ -39,6 +39,8 @@ var antialiasing := TextServer.FONT_ANTIALIASING_NONE:
 		save_config()
 
 var _offset := Vector2i.ZERO
+var _created_text_edit := false  ## If true, the current drag created the [member text_edit].
+var _start_position := Vector2.ZERO  ## The position of [member text_edit] before the drag.
 
 @onready var bold_button: Button = %BoldButton
 @onready var italic_button: Button = %ItalicButton
@@ -99,7 +101,8 @@ func update_config() -> void:
 
 
 func draw_start(pos: Vector2i) -> void:
-	if not is_instance_valid(text_edit):
+	_created_text_edit = not is_instance_valid(text_edit)
+	if _created_text_edit:
 		text_edit = TextToolEdit.new()
 		text_edit.text = ""
 		text_edit.font = font
@@ -108,6 +111,7 @@ func draw_start(pos: Vector2i) -> void:
 		Global.canvas.add_child(text_edit)
 		text_edit.position = pos - Vector2i(0, text_edit.custom_minimum_size.y / 2)
 	_offset = pos
+	_start_position = text_edit.position
 
 
 func draw_move(pos: Vector2i) -> void:
@@ -120,6 +124,17 @@ func draw_end(pos: Vector2i) -> void:
 	if is_instance_valid(text_edit):
 		text_edit.grab_focus()
 	super.draw_end(pos)
+
+
+func cancel_tool() -> void:
+	super()
+	if not is_instance_valid(text_edit):
+		return
+	if _created_text_edit:
+		text_edit.queue_free()
+		text_edit = null
+	else:
+		text_edit.position = _start_position
 
 
 func text_to_pixels() -> void:
