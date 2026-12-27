@@ -4219,6 +4219,14 @@ duplicate_file={
 "deadzone": 0.2,
 "events": []
 }
+import_spritesheet={
+"deadzone": 0.2,
+"events": []
+}
+import_image_sequence={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

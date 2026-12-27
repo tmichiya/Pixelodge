@@ -6111,3 +6111,19 @@ msgstr "次のファイルは変更が保存されていません:"
 #. Found in the file menu.
 msgid "%s copy"
 msgstr "%s のコピー"
+
+#. Found in the file menu.
+msgid "Import spritesheet..."
+msgstr "スプライトシートを読み込む..."
+
+#. Found in the file menu.
+msgid "Import image sequence..."
+msgstr "連番画像を読み込む..."
+
+#. Found in the file menu.
+msgid "Import spritesheet"
+msgstr "スプライトシートを読み込む"
+
+#. Found in the file menu.
+msgid "Import image sequence"
+msgstr "連番画像を読み込む"

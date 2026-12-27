@@ -112,6 +112,7 @@ var status_bar := StatusBar.new()
 var file_commands := FileCommands.new()
 var toolbar_dialog := ToolbarDialog.new(main_toolbar)
 var icon_pack_dialog := IconPackDialog.new()
+var import_submenu := PopupMenu.new()
 var export_submenu := PopupMenu.new()
 var paste_special_submenu := PopupMenu.new()
 var tools_submenu := PopupMenu.new()
@@ -416,6 +417,20 @@ func _setup_file_menu() -> void:
 	MenuBuilder.add_item(file_menu, Global.FileMenu.SAVE_ALL, "Save all", &"save_all_files")
 	file_menu.add_separator()
 	MenuBuilder.add_item(
+		import_submenu,
+		Global.FileMenu.IMPORT_SPRITESHEET,
+		"Import spritesheet...",
+		&"import_spritesheet"
+	)
+	MenuBuilder.add_item(
+		import_submenu,
+		Global.FileMenu.IMPORT_IMAGE_SEQUENCE,
+		"Import image sequence...",
+		&"import_image_sequence"
+	)
+	import_submenu.id_pressed.connect(file_menu_id_pressed)
+	MenuBuilder.add_submenu(file_menu, "Import", import_submenu)
+	MenuBuilder.add_item(
 		export_submenu, Global.FileMenu.EXPORT, "Export...", &"export_file", EXPORT_ICON
 	)
 	MenuBuilder.add_item(
@@ -455,7 +470,7 @@ func _setup_file_menu() -> void:
 		set_file_item_disabled(Global.FileMenu.SAVE_COPY, true)
 		set_file_item_disabled(Global.FileMenu.SAVE_ALL, true)
 		for i in file_menu.item_count:
-			if file_menu.get_item_submenu_node(i) == recent_projects_submenu:
+			if file_menu.get_item_submenu_node(i) in [recent_projects_submenu, import_submenu]:
 				file_menu.set_item_disabled(i, true)
 		for i in export_submenu.item_count:
 			if export_submenu.get_item_submenu_node(i) == export_sprites_submenu:
@@ -1267,6 +1282,10 @@ func file_menu_id_pressed(id: int) -> void:
 				file_commands.copy_path()
 		Global.FileMenu.DUPLICATE:
 			file_commands.duplicate_file()
+		Global.FileMenu.IMPORT_SPRITESHEET:
+			file_commands.show_import_dialog(false)
+		Global.FileMenu.IMPORT_IMAGE_SEQUENCE:
+			file_commands.show_import_dialog(true)
 		Global.FileMenu.QUIT:
 			main.show_quit_dialog()
 		_:
