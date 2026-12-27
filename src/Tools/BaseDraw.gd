@@ -811,7 +811,7 @@ func _drawer_set_pixel(
 			var local_pos := pos
 			if pixel_cel:
 				local_pos = pixel_cel.ensure_canvas_point_in_bounds(pos)
-			_drawer.set_pixel(image, local_pos, tool_slot.color)
+			_draw_dithered_pixel(image, local_pos, pos)
 		if not ignore_mirroring:
 			for i in mirrored_positions.size():
 				var mirror_pos := mirrored_positions[i]
@@ -820,9 +820,27 @@ func _drawer_set_pixel(
 				if _stroke_project.can_pixel_get_drawn(mirror_pos):
 					# If cel is a PixelCel, convert coordinates relative to project to be now
 					# relative to cel's image coordinates.
+					var local_mirror_pos := mirror_pos
 					if pixel_cel:
-						mirror_pos = pixel_cel.ensure_canvas_point_in_bounds(mirror_pos)
-					_drawer.set_pixel(image, mirror_pos, tool_slot.color)
+						local_mirror_pos = pixel_cel.ensure_canvas_point_in_bounds(mirror_pos)
+					_draw_dithered_pixel(image, local_mirror_pos, mirror_pos)
+
+
+## Draws a pixel if it is a part of the pattern of [member Tools.dithering].
+## The other pixels either do not change or get the color of the other mouse button.
+func _draw_dithered_pixel(image: Image, local_pos: Vector2i, canvas_pos: Vector2i) -> void:
+	if Tools.dithering.is_drawn(canvas_pos):
+		_drawer.set_pixel(image, local_pos, tool_slot.color)
+	elif Tools.dithering.is_mixing_colors and _is_drawing_with_color():
+		var other_button := (
+			MOUSE_BUTTON_LEFT if tool_slot.button == MOUSE_BUTTON_RIGHT else MOUSE_BUTTON_RIGHT
+		)
+		_drawer.set_pixel(image, local_pos, Tools.get_assigned_color(other_button))
+
+
+## Returns [code]false[/code] if this tool changes the pixels in a different way.
+func _is_drawing_with_color() -> bool:
+	return true
 
 
 func _draw_brush_image(
@@ -836,7 +854,7 @@ func _draw_brush_image(
 			variant.ensure_canvas_rect_in_bounds(dst, brush_image.get_size())
 			final_dst -= variant.offset
 		var before := Image.new()
-		if Tools.hidden_area_lock.enabled:
+		if Tools.hidden_area_lock.enabled or Tools.dithering.is_enabled():
 			before.copy_from(draw_image)
 		if Tools.alpha_locked:
 			var mask := draw_image.get_region(Rect2i(final_dst, brush_image.get_size()))
@@ -851,6 +869,9 @@ func _draw_brush_image(
 				draw_image.blend_rect(brush_image, src_rect, final_dst)
 		if variant is PixelCel and Tools.hidden_area_lock.enabled:
 			Tools.hidden_area_lock.restore(variant, draw_image, before, variant.offset)
+		Tools.dithering.restore(
+			draw_image, before, Rect2i(final_dst, src_rect.size), dst - final_dst
+		)
 		draw_image.convert_rgb_to_indexed()
 	update_materials(images)
 

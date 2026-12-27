@@ -3,7 +3,7 @@ extends Panel
 
 enum ColorModes { RGBA, INDEXED }
 ## The ids of the menu items that show or hide a bar.
-enum Bars { MAIN = 200, BRUSH_SIZE, WINDOW, STATUS }
+enum Bars { MAIN = 200, BRUSH_SIZE, WINDOW, STATUS, DITHERING }
 
 const DOCS_URL := "https://www.pixelorama.org/Introduction/"
 const ISSUES_URL := "https://github.com/Orama-Interactive/Pixelorama/issues"
@@ -41,6 +41,7 @@ const BAR_CONFIG_KEYS: Dictionary[int, String] = {
 	Bars.BRUSH_SIZE: "show_brush_size",
 	Bars.WINDOW: "show_window_bar",
 	Bars.STATUS: "show_status_bar",
+	Bars.DITHERING: "show_dithering",
 }
 ## The first id of the open files in the window menu.
 const FIRST_WINDOW_ID := 100
@@ -107,6 +108,7 @@ var layouts_submenu := PopupMenu.new()
 var export_sprites_submenu := PopupMenu.new()
 var recent_projects_submenu := PopupMenu.new()
 var main_toolbar := MainToolbar.new()
+var dithering_toolbar := DitheringToolbar.new()
 var brush_size_toolbar := BrushSizeToolbar.new()
 var window_bar := PanelContainer.new()  ## Contains the tabs of the open files.
 var status_bar := StatusBar.new()
@@ -869,6 +871,7 @@ func _load_view_settings() -> void:
 
 func _setup_toolbars_submenu() -> void:
 	toolbars_submenu.add_check_item("Main toolbar", Bars.MAIN)
+	toolbars_submenu.add_check_item("Dithering", Bars.DITHERING)
 	toolbars_submenu.add_check_item("Brush size", Bars.BRUSH_SIZE)
 	toolbars_submenu.add_separator()
 	toolbars_submenu.add_item("Customize toolbars", Global.WindowMenu.TOOLBARS)
@@ -887,6 +890,7 @@ func _setup_toolbars_submenu() -> void:
 func _setup_bars() -> void:
 	add_sibling(main_toolbar)
 	var parent := get_parent()
+	parent.add_child(dithering_toolbar)
 	parent.add_child(brush_size_toolbar)
 	parent.add_child(window_bar)
 	window_bar.name = "WindowBar"
@@ -902,6 +906,7 @@ func _get_bars() -> Dictionary[Bars, Control]:
 		Bars.BRUSH_SIZE: brush_size_toolbar,
 		Bars.WINDOW: window_bar,
 		Bars.STATUS: status_bar,
+		Bars.DITHERING: dithering_toolbar,
 	}
 
 

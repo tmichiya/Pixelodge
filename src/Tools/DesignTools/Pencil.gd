@@ -382,7 +382,13 @@ func _draw_brush_image_with_effect(brush_image: Image, src_rect: Rect2i, dst: Ve
 				var local_pos := pos
 				if Tools.hidden_area_lock.is_hidden(_stroke_images[image] as PixelCel, pos):
 					continue
+				if not Tools.dithering.is_drawn(pos):
+					continue
 				if _stroke_images[image] is PixelCel:
 					local_pos = _stroke_images[image].ensure_canvas_point_in_bounds(pos)
 				_drawer.set_pixel(image, local_pos, color)
 	update_materials(_stroke_images)
+
+
+func _is_drawing_with_color() -> bool:
+	return _effect == PenEffectOp.Effect.NONE

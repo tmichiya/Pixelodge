@@ -352,3 +352,7 @@ func palette_changed(_palette_name):
 	Palettes.current_palette.data_changed.connect(_refresh_colors_array)
 	_old_palette = Palettes.current_palette
 	_refresh_colors_array()
+
+
+func _is_drawing_with_color() -> bool:
+	return false
