@@ -151,6 +151,7 @@ var desaturate_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/Desaturat
 var outline_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/OutlineDialog.tscn")
 var drop_shadow_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/DropShadowDialog.tscn")
 var rgb_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/RGBDialog.tscn")
+var unify_hue_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/UnifyHueDialog.tscn")
 var levels_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/LevelsDialog.tscn")
 var hsv_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/HSVDialog.tscn")
 var adjust_brightness_saturation_dialog := Dialog.new(
@@ -186,6 +187,7 @@ var _effect_dialogs: Dictionary[StringName, Dialog] = {
 	&"gradient": gradient_dialog,
 	&"palettize": palettize_dialog,
 	&"posterize": posterize_dialog,
+	&"unify_hue": unify_hue_dialog,
 	&"adjust_brightness_contrast": adjust_brightness_saturation_dialog,
 	&"adjust_hsv": hsv_dialog,
 	&"adjust_rgb": rgb_dialog,
@@ -1137,6 +1139,7 @@ func _setup_effects_menus() -> void:
 			&"posterize": "Posterize",
 		},
 		{
+			&"unify_hue": "Unify hue...",
 			&"adjust_brightness_contrast": "Adjust Brightness/Contrast",
 			&"adjust_hsv": "Adjust Hue/Saturation/Value",
 			&"adjust_rgb": "Adjust RGB",

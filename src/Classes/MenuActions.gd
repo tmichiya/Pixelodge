@@ -68,6 +68,7 @@ const ACTIONS: Dictionary[String, Array] = {
 		&"halve_image_size",
 		&"flip_image_horizontally",
 		&"flip_image_vertically",
+		&"unify_hue",
 		&"adjust_rgb",
 		&"levels",
 		&"grayscale",
