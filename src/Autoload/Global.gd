@@ -333,8 +333,14 @@ var integer_zoom := false:
 			zoom_slider.step = 1
 		zoom_slider.value = zoom_slider.value  # to trigger signal emission
 
-## Found in Preferences. The scale of the interface.
+## The scale of the interface.
 var shrink := 1.0
+## Found in Preferences. The scale of the interface in percent.
+var display_scale_percent := 100.0:
+	set(value):
+		shrink = value / 100.0
+	get:
+		return roundf(shrink * 100.0)
 ## The default value of the scale of the interface.
 var auto_content_scale_factor := 1.0
 var theme_font := loaded_fonts[theme_font_index]:
