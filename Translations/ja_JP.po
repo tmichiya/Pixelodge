@@ -6271,3 +6271,23 @@ msgstr "先頭から一回再生"
 #. Found in the Frame menu.
 msgid "Playback speed"
 msgstr "再生速度"
+
+#. Found in the dialog that fades the opacity of cels.
+msgid "Fade the opacity..."
+msgstr "セル不透明度のフェード..."
+
+#. Found in the dialog that fades the opacity of cels.
+msgid "Fade the opacity of cels"
+msgstr "セル不透明度のフェード"
+
+#. Found in the dialog that fades the opacity of cels.
+msgid "Change:"
+msgstr "変化:"
+
+#. Found in the dialog that fades the opacity of cels.
+msgid "Ease in and out"
+msgstr "加減速"
+
+#. Found in the dialog that fades the opacity of cels.
+msgid "Frames: %s to %s"
+msgstr "フレーム: %s〜%s"
