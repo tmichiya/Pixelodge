@@ -5,11 +5,15 @@ class_name ThemeShapes
 ## is in this class, so that it can be changed in one place.
 
 const CONTROL_RADIUS := 4
-const PANEL_RADIUS := 6
-const WINDOW_RADIUS := 8
+const PANEL_RADIUS := 0
+const TAB_RADIUS := 0
+const WINDOW_RADIUS := 0
+const SHADOW_SIZE := 3
+const SHADOW_ALPHA := 0.22
+const SHADOW_OFFSET := Vector2(0, 1)
 ## The horizontal and vertical distance between the border of a control and its content.
-const CONTROL_MARGIN := Vector2i(8, 4)
-const PANEL_MARGIN := Vector2i(4, 4)
+const CONTROL_MARGIN := Vector2i(7, 3)
+const PANEL_MARGIN := Vector2i(2, 2)
 const POPUP_MARGIN := Vector2i(6, 6)
 
 const CHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
@@ -61,7 +65,11 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 
 	# Panels
 	theme.set_stylebox(&"panel", &"Panel", _create(frame, 0, Vector2i.ZERO))
-	theme.set_stylebox(&"panel", &"PanelContainer", _create(primary, PANEL_RADIUS, PANEL_MARGIN))
+	theme.set_stylebox(
+		&"panel", &"PanelContainer", _add_shadow(_create(primary, PANEL_RADIUS, PANEL_MARGIN))
+	)
+	theme.set_type_variation(&"FlatPanelContainer", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"FlatPanelContainer", _create(Color.TRANSPARENT, 0, PANEL_MARGIN))
 	_set_radius(theme, &"panel", &"FoldableContainer", CONTROL_RADIUS)
 	var popup := _create(background, PANEL_RADIUS, POPUP_MARGIN, 1, outline)
 	theme.set_stylebox(&"panel", &"PopupMenu", popup)
@@ -97,6 +105,9 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 		theme.set_stylebox(&"selected_focus", type, selected)
 		theme.set_color(&"font_selected_color", type, pressed_text)
 	theme.set_stylebox(&"focus", &"ScrollContainer", _create_focus(accent))
+
+	for side: StringName in [&"margin_left", &"margin_right"]:
+		theme.set_constant(side, &"MarginContainer", 4)
 
 	_set_tabs(theme, primary, accent, text, strong_text)
 	_set_icons(theme, text, accent)
@@ -156,9 +167,9 @@ static func _set_tabs(
 				color = primary
 			elif item == &"tab_hovered":
 				color = Color(primary, 0.5)
-			var stylebox := _create(color, 0, Vector2i(12, 5))
-			stylebox.corner_radius_top_left = CONTROL_RADIUS
-			stylebox.corner_radius_top_right = CONTROL_RADIUS
+			var stylebox := _create(color, 0, Vector2i(10, 3))
+			stylebox.corner_radius_top_left = TAB_RADIUS
+			stylebox.corner_radius_top_right = TAB_RADIUS
 			if item == &"tab_selected":
 				stylebox.border_width_top = 2
 				stylebox.border_color = accent
@@ -169,7 +180,7 @@ static func _set_tabs(
 		theme.set_color(&"font_unselected_color", type, Color(text, text.a * 0.8))
 	var panel := _create(primary, PANEL_RADIUS, Vector2i.ZERO)
 	panel.corner_radius_top_left = 0
-	theme.set_stylebox(&"panel", &"TabContainer", panel)
+	theme.set_stylebox(&"panel", &"TabContainer", _add_shadow(panel))
 
 
 static func _set_icons(theme: Theme, text: Color, accent: Color) -> void:
@@ -200,6 +211,13 @@ static func _set_icons(theme: Theme, text: Color, accent: Color) -> void:
 	var slider := DPITexture.create_from_string(SLIDER_SVG)
 	theme.set_icon(&"texture_under", &"ValueSlider", slider)
 	theme.set_icon(&"texture_progress", &"ValueSlider", slider)
+
+
+static func _add_shadow(stylebox: StyleBoxFlat) -> StyleBoxFlat:
+	stylebox.shadow_size = SHADOW_SIZE
+	stylebox.shadow_color = Color(0, 0, 0, SHADOW_ALPHA)
+	stylebox.shadow_offset = SHADOW_OFFSET
+	return stylebox
 
 
 static func _create(

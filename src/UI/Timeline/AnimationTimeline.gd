@@ -86,6 +86,13 @@ var _tag_playback := TagPlayback.new()
 
 
 func _ready() -> void:
+	var buttons := $TimelineContainer/TimelineButtons as Control
+	buttons.draw.connect(
+		func():
+			buttons.draw_style_box(
+				get_theme_stylebox(&"panel", &"PanelContainer"), Rect2(Vector2.ZERO, buttons.size)
+			)
+	)
 	var timeline_container := $TimelineContainer
 	timeline_container.add_child(motion_bar)
 	timeline_container.move_child(motion_bar, 0)

@@ -11,6 +11,11 @@ const SPLIT_MOUSE_CURSOR_SHAPE: Array[Control.CursorShape] = [
 	Control.CURSOR_VSPLIT,  # SPLIT_MOUSE_CURSOR_SHAPE[DockableLayoutSplit.Direction.VERTICAL]
 ]
 
+## The distance between two panels.
+const SEPARATION := 2
+## The size of the area that can be dragged, which overlaps the panels.
+const GRAB_SIZE := 8
+
 var layout_split: DockableLayoutSplit:
 	set(value):
 		layout_split = value
@@ -40,7 +45,7 @@ func _gui_input(event: InputEvent) -> void:
 		if event.double_click:
 			layout_split.percent = 0.5
 	elif _dragging and event is InputEventMouseMotion:
-		var mouse_in_parent := get_parent_control().get_local_mouse_position()
+		var mouse_in_parent: Vector2 = get_transform() * event.position
 		if layout_split.is_horizontal():
 			layout_split.percent = (
 				(mouse_in_parent.x - _parent_rect.position.x) / _parent_rect.size.x
@@ -67,7 +72,7 @@ func _notification(what: int) -> void:
 func get_layout_minimum_size() -> Vector2:
 	if not layout_split:
 		return Vector2.ZERO
-	var separation := get_theme_constant("separation", SPLIT_THEME_CLASS[layout_split.direction])
+	var separation := SEPARATION
 	if layout_split.is_horizontal():
 		return Vector2(
 			first_minimum_size.x + separation + second_minimum_size.x,
@@ -80,9 +85,17 @@ func get_layout_minimum_size() -> Vector2:
 		)
 
 
+## Makes the space between two panels large enough to be dragged.
+func get_grab_rect(rect: Rect2) -> Rect2:
+	var extra := (GRAB_SIZE - SEPARATION) * 0.5
+	if layout_split.is_horizontal():
+		return rect.grow_individual(extra, 0, extra, 0)
+	return rect.grow_individual(0, extra, 0, extra)
+
+
 func get_split_rects(rect: Rect2) -> Dictionary:
 	_parent_rect = rect
-	var separation := get_theme_constant("separation", SPLIT_THEME_CLASS[layout_split.direction])
+	var separation := SEPARATION
 	var origin := rect.position
 	var percent := layout_split.percent
 	if layout_split.is_horizontal():
