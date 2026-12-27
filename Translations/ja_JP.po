@@ -6259,3 +6259,11 @@ msgstr "空のフレームを追加"
 #. Found in the Frame menu.
 msgid "Add Empty Frame"
 msgstr "空のフレームを追加"
+
+#. Found in the Frame menu.
+msgid "Play once from the start"
+msgstr "先頭から一回再生"
+
+#. Found in the Frame menu.
+msgid "Play Once"
+msgstr "先頭から一回再生"

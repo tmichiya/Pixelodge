@@ -42,6 +42,7 @@ var global_layer_lock := false
 var global_layer_expand := true
 var _shown_motion: Motion
 var _motion_update_queued := false
+var _plays_once := false
 
 @onready var animation_timer: Timer = $AnimationTimer
 @onready var tag_spacer: Control = %TagSpacer
@@ -898,14 +899,36 @@ func calculate_start_end(project: Project) -> void:
 
 ## The play order of the current motion can also make the animation go back and forth.
 func _get_loop_type() -> LoopType:
-	if Global.current_project.get_current_motion().is_ping_pong():
+	var motion := Global.current_project.get_current_motion()
+	if _plays_once:
+		var is_going_back := animation_forward == motion.starts_backwards()
+		if motion.is_ping_pong() and not is_going_back:
+			return LoopType.PINGPONG
+		return LoopType.NO
+	if motion.is_ping_pong():
 		return LoopType.PINGPONG
 	return animation_loop
+
+
+## Plays all of the frames a single time, without looping.
+func play_once() -> void:
+	play_forward.button_pressed = false
+	play_backwards.button_pressed = false
+	var project := Global.current_project
+	calculate_start_end(project)
+	project.selected_cels.clear()
+	project.change_cel(
+		last_frame if project.get_current_motion().starts_backwards() else first_frame
+	)
+	_plays_once = true
+	play_forward.button_pressed = true
 
 
 func play_animation(play: bool, forward_dir: bool) -> void:
 	var project := Global.current_project
 	calculate_start_end(project)
+	if not play or first_frame == last_frame:
+		_plays_once = false
 
 	if first_frame == last_frame:
 		if forward_dir:

@@ -15,6 +15,7 @@ enum Options {
 	CENTER,
 	PROPERTIES,
 	PLAY,
+	PLAY_ONCE,
 	PLAY_BACKWARDS,
 	SELECT_FIRST,
 	SELECT_PREVIOUS,
@@ -47,6 +48,7 @@ func _ready() -> void:
 	MenuBuilder.add_item(self, Options.PROPERTIES, "Frame properties...", &"frame_properties")
 	add_separator()
 	MenuBuilder.add_labeled_item(self, Options.PLAY, "Play", &"play_forward")
+	MenuBuilder.add_item(self, Options.PLAY_ONCE, "Play once from the start", &"play_once")
 	MenuBuilder.add_labeled_item(self, Options.PLAY_BACKWARDS, "Play backwards", &"play_backwards")
 	add_separator()
 	MenuBuilder.add_labeled_item(
@@ -107,6 +109,7 @@ func _update_items() -> void:
 		Options.MOVE_RIGHT: timeline.move_frame_right.disabled,
 		Options.REVERSE: is_single_frame or project.selected_cels.size() <= 1,
 		Options.PLAY: is_single_frame,
+		Options.PLAY_ONCE: is_single_frame,
 		Options.PLAY_BACKWARDS: is_single_frame,
 		Options.PALETTE_PER_FRAME: not project.is_indexed(),
 	}
@@ -182,6 +185,8 @@ func _on_id_pressed(id: int) -> void:
 			timeline._on_MoveRight_pressed()
 		Options.PLAY:
 			timeline.play_forward.button_pressed = not timeline.play_forward.button_pressed
+		Options.PLAY_ONCE:
+			timeline.play_once()
 		Options.PLAY_BACKWARDS:
 			timeline.play_backwards.button_pressed = not timeline.play_backwards.button_pressed
 		Options.SELECT_FIRST:
