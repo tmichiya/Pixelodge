@@ -8,10 +8,12 @@ const OTHER_ID := 100
 
 ## Returns the layers or cels to change. Each of them needs to have a ui_color property.
 var _get_targets: Callable
+var _action_name := ""
 
 
-func _init(get_targets: Callable) -> void:
+func _init(get_targets: Callable, action_name: String) -> void:
 	_get_targets = get_targets
+	_action_name = action_name
 	for color_name in AssetPanel.LABEL_COLORS:
 		var color := AssetPanel.LABEL_COLORS[color_name]
 		add_radio_check_item(color_name, AssetPanel.LABEL_COLORS.values().find(color))
@@ -46,7 +48,7 @@ func _on_id_pressed(id: int) -> void:
 		return
 	var color: Color = AssetPanel.LABEL_COLORS.values()[id]
 	var project := Global.current_project
-	project.undo_redo.create_action("Change Layer Color")
+	project.undo_redo.create_action(_action_name)
 	for target: RefCounted in _get_targets.call():
 		project.undo_redo.add_do_property(target, "ui_color", color)
 		project.undo_redo.add_undo_property(target, "ui_color", target.ui_color)
