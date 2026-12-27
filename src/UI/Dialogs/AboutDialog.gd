@@ -326,6 +326,7 @@ func _ready() -> void:
 	third_party_license_tabs.add_tab("OmniScale")
 	third_party_license_tabs.add_tab("Material Maker")
 	third_party_license_tabs.add_tab("gd-obj")
+	third_party_license_tabs.add_tab("Pixelodge UI JP font")
 	third_party_license_text.text = licenses[0]
 
 

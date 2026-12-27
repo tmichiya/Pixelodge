@@ -39,7 +39,7 @@ var preferences: Array[Preference] = [
 		"value",
 		roundf(Global.auto_content_scale_factor * 100.0)
 	),
-	Preference.new("theme_font_index", "%FontOptionButton", "selected", 1),
+	Preference.new("theme_font_name", "%FontOptionButton", "selected", InterfaceFont.AUTOMATIC),
 	Preference.new("font_size", "%FontSizeSlider", "value", 14),
 	Preference.new(
 		"dim_on_popup", "Interface/InterfaceOptions/DimCheckBox", "button_pressed", true
@@ -460,7 +460,7 @@ func _ready() -> void:
 
 		var value = Global.get(pref.prop_name)
 		if node is OptionButton:
-			var item_index = node.get_item_index(value)
+			var item_index := RestoreDefaultButton.find_option(node, value)
 			node.set(pref.value_type, item_index)
 		else:
 			node.set(pref.value_type, value)
@@ -478,7 +478,9 @@ func _on_Preference_value_changed(value, pref: Preference, button: RestoreDefaul
 	var default_value = pref.default_value
 	var node := right_side.get_node(pref.node_path)
 	if node is OptionButton:
-		value = node.get_item_id(value)
+		value = (
+			node.get_item_metadata(value) if default_value is String else node.get_item_id(value)
+		)
 	Global.set(prop, value)
 	if not pref.require_restart:
 		Global.config_cache.set_value("preferences", prop, value)
@@ -492,8 +494,20 @@ func _on_Preference_value_changed(value, pref: Preference, button: RestoreDefaul
 ## Add fonts to the font option button.
 func _add_fonts() -> void:
 	%FontOptionButton.clear()
+	%FontOptionButton.add_item("Automatic")
+	%FontOptionButton.set_item_metadata(0, InterfaceFont.AUTOMATIC)
 	Global.add_fonts_to_option_button(%FontOptionButton)
-	%FontOptionButton.select(Global.theme_font_index)
+	for i in range(1, %FontOptionButton.item_count):
+		%FontOptionButton.set_item_metadata(i, %FontOptionButton.get_item_text(i))
+	if RestoreDefaultButton.find_option(%FontOptionButton, Global.theme_font_name) == -1:
+		# The font is not installed anymore, but it will be used again once it is.
+		%FontOptionButton.add_item(Global.theme_font_name)
+		%FontOptionButton.set_item_metadata(
+			%FontOptionButton.item_count - 1, Global.theme_font_name
+		)
+	%FontOptionButton.select(
+		RestoreDefaultButton.find_option(%FontOptionButton, Global.theme_font_name)
+	)
 
 
 func _update_themes(_theme: Theme = null) -> void:
@@ -682,7 +696,10 @@ func _on_reset_options_confirmation_confirmed() -> void:
 			if right_side.has_node(pref.node_path):
 				var node := right_side.get_node(pref.node_path)
 				if is_instance_valid(node):
-					node.set(pref.value_type, default_value)
+					if default_value is String and node is OptionButton:
+						node.select(RestoreDefaultButton.find_option(node, default_value))
+					else:
+						node.set(pref.value_type, default_value)
 			Global.set(property_name, default_value)
 		_on_shrink_apply_button_pressed()
 		_on_font_size_apply_button_pressed()

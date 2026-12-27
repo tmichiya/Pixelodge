@@ -187,7 +187,6 @@ func apply_theme(base_theme_var: ThemeVariation) -> void:
 			base_theme_var.fixed_colors
 		)
 	var theme := ThemeUtils.generate_theme(theme_var)
-	Global.theme_font_index = Global.theme_font_index  # Trigger the setter
 	if theme.default_font != Global.theme_font:
 		theme.default_font = Global.theme_font
 	theme.default_font_size = Global.font_size

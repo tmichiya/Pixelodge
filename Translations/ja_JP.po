@@ -7021,3 +7021,7 @@ msgstr "新しいグループを作成\n"
 #. An action of the undo history.
 msgid "Group layers"
 msgstr "レイヤーをグループ化"
+
+#. An option for the font of the interface.
+msgid "Automatic"
+msgstr "自動"
