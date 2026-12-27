@@ -2338,6 +2338,22 @@ msgstr ""
 msgid "Fill inside"
 msgstr ""
 
+#. Found in the tool options of the Blur tool.
+msgid "How strong the blur is. Bigger values mix colors from further away"
+msgstr ""
+
+#. Found in the tool options of the Blur tool.
+msgid "Blur amount:"
+msgstr ""
+
+#. The tooltip of the Blur tool.
+msgid "Blur Tool\n\nBlurs the pixels under the brush"
+msgstr ""
+
+#. The name of a tool.
+msgid "Blur Tool"
+msgstr ""
+
 #. Found in the tool options of the Spline Tool.
 msgid "Removes the pixels at the corners of the curve, to make it look smoother"
 msgstr ""

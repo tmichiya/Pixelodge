@@ -153,6 +153,16 @@ var tools: Dictionary[String, Tool] = {
 		"""Randomly scatters pixels inside of the brush""",
 		[]
 	),
+	"Blur":
+	Tool.new(
+		"Blur",
+		"Blur Tool",
+		"blur",
+		"res://src/Tools/DesignTools/Blur.tscn",
+		[Global.LayerTypes.PIXEL],
+		"""Blurs the pixels under the brush""",
+		[]
+	),
 	"Eraser":
 	Tool.new(
 		"Eraser",
