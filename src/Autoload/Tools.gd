@@ -143,6 +143,16 @@ var tools: Dictionary[String, Tool] = {
 		"Hold %s to make a line",
 		["draw_create_line"]
 	),
+	"Spray":
+	Tool.new(
+		"Spray",
+		"Spray",
+		"spray",
+		"res://src/Tools/DesignTools/Spray.tscn",
+		[Global.LayerTypes.PIXEL],
+		"""Randomly scatters pixels inside of the brush""",
+		[]
+	),
 	"Eraser":
 	Tool.new(
 		"Eraser",

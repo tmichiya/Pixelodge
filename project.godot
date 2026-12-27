@@ -3387,6 +3387,14 @@ go_to_next_layer={
 "script": null
 )]
 }
+left_spray_tool={
+"deadzone": 0.5,
+"events": []
+}
+right_spray_tool={
+"deadzone": 0.5,
+"events": []
+}
 left_curve_tool={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
