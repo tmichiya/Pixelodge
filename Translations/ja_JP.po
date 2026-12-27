@@ -3861,6 +3861,26 @@ msgstr "青でソート"
 msgid "Sort by alpha"
 msgstr "アルファでソート"
 
+#. A submenu of the palette panel's menu. Fills the swatches between two colors.
+msgid "Create Gradient"
+msgstr "グラデーションを作成"
+
+#. An option of the Create Gradient menu, in the palette panel.
+msgid "RGB gradient"
+msgstr "RGBグラデーション"
+
+#. An option of the Create Gradient menu, in the palette panel.
+msgid "HSV gradient"
+msgstr "HSVグラデーション"
+
+#. An option of the Create Gradient menu, in the palette panel.
+msgid "Oklab gradient"
+msgstr "Oklabグラデーション"
+
+#. An error message.
+msgid "Choose the first and the last color of the gradient as the left and right colors, with at least one swatch between them."
+msgstr "グラデーションの両端の色を、左の色と右の色に設定してください。間に1マス以上必要です。"
+
 #. A submenu of the palette panel's menu.
 msgid "Clean Up Colors"
 msgstr "色の整理"

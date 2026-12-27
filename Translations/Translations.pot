@@ -3774,6 +3774,26 @@ msgstr ""
 msgid "Sort by alpha"
 msgstr ""
 
+#. A submenu of the palette panel's menu. Fills the swatches between two colors.
+msgid "Create Gradient"
+msgstr ""
+
+#. An option of the Create Gradient menu, in the palette panel.
+msgid "RGB gradient"
+msgstr ""
+
+#. An option of the Create Gradient menu, in the palette panel.
+msgid "HSV gradient"
+msgstr ""
+
+#. An option of the Create Gradient menu, in the palette panel.
+msgid "Oklab gradient"
+msgstr ""
+
+#. An error message.
+msgid "Choose the first and the last color of the gradient as the left and right colors, with at least one swatch between them."
+msgstr ""
+
 #. A submenu of the palette panel's menu.
 msgid "Clean Up Colors"
 msgstr ""
