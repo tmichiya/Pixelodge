@@ -6311,3 +6311,11 @@ msgstr "レイヤーを貼り付け"
 #. Found in the menu of the label colors.
 msgid "Other..."
 msgstr "その他..."
+
+#. Found in the Frame menu.
+msgid "Cel mark"
+msgstr "セルマーク"
+
+#. Found in the Frame menu.
+msgid "Change Cel Mark"
+msgstr "セルマークの変更"

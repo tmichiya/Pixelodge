@@ -33,6 +33,7 @@ var select_submenu := PopupMenu.new()
 var cel_submenu := PopupMenu.new()
 var motion_submenu := PopupMenu.new()
 var select_motion_submenu := PopupMenu.new()
+var cel_mark_submenu := LabelColorMenu.new(_get_selected_cels, "Change Cel Mark")
 var _opacity_fade_dialog: CelOpacityFadeDialog
 
 
@@ -77,6 +78,9 @@ func _ready() -> void:
 	add_separator()
 	cel_submenu.about_to_popup.connect(_update_cel_submenu)
 	cel_submenu.id_pressed.connect(_on_cel_id_pressed)
+	cel_mark_submenu.other_selected.connect(
+		func(): _get_cel_button().popup_menu.id_pressed.emit(CelButton.MenuOptions.PROPERTIES)
+	)
 	MenuBuilder.add_submenu(self, "Cel", cel_submenu)
 	_setup_motion_submenu()
 	about_to_popup.connect(_update_items)
@@ -133,6 +137,7 @@ func _update_cel_submenu() -> void:
 		cel_submenu.add_item(source.get_item_text(i), source.get_item_id(i))
 	cel_submenu.add_separator()
 	cel_submenu.add_item("Fade the opacity...", CelOptions.OPACITY_FADE)
+	MenuBuilder.add_submenu(cel_submenu, "Cel mark", cel_mark_submenu)
 
 
 func _update_motion_submenu() -> void:
@@ -211,6 +216,16 @@ func _on_id_pressed(id: int) -> void:
 			timeline._on_LastFrame_pressed()
 		Options.PALETTE_PER_FRAME:
 			FramePaletteButton.toggle_per_frame_palette()
+
+
+func _get_selected_cels() -> Array[BaseCel]:
+	var project := Global.current_project
+	var cels: Array[BaseCel] = [project.get_current_cel()]
+	for cel_index in project.selected_cels:
+		var cel := project.frames[cel_index[0]].cels[cel_index[1]]
+		if cel not in cels:
+			cels.append(cel)
+	return cels
 
 
 func _get_frame_button() -> FrameButton:
