@@ -540,8 +540,7 @@ func _read_motion(
 		frame.motion = motion
 		if _per_frame_palette:
 			frame.palette = _palettes.get(frame_header.get_u32(4))
-		if frame_header.get_u8(8, 1) & 1 == 0:
-			_add_note(tr("Frames that are excluded from the animation will be played."))
+		frame.is_included = frame_header.get_u8(8, 1) & 1 == 1
 		_read_cels(frame_chunk, frame, project, images, layer_ids, used_images)
 		project.frames.append(frame)
 		_frames[Vector3i(asset_id, header.get_u32(0), frame_header.get_u32(0))] = frame

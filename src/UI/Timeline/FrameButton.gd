@@ -28,6 +28,7 @@ func _ready() -> void:
 	custom_minimum_size.x = Global.animation_timeline.cel_size
 	popup_menu.add_check_item("Specify a palette per frame", FRAME_PALETTE)
 	update_text()
+	Global.current_project.frames[frame].is_included_changed.connect(update_text)
 	pressed.connect(_button_pressed)
 	mouse_entered.connect(_update_tooltip)
 
@@ -39,6 +40,8 @@ func update_text() -> void:
 		return
 	var number := frame - project.get_motion_range().x + 1
 	text = str(number)
+	# The frames that are skipped have a dim number.
+	self_modulate.a = 1.0 if project.frames[frame].is_included else 0.4
 	alignment = HORIZONTAL_ALIGNMENT_RIGHT if number >= 100 else HORIZONTAL_ALIGNMENT_CENTER
 
 
@@ -50,6 +53,8 @@ func _update_tooltip() -> void:
 	if "." in duration_str:  # If its a decimal value
 		duration_str = "%.2f" % duration_sec  # Up to 2 decimal places
 	tooltip_text = "%s: %sx (%s sec)" % [tr("Duration"), str(duration), duration_str]
+	if not frame_class.is_included:
+		tooltip_text += "\n%s" % tr("Not included in the animation")
 	if Global.current_project.uses_frame_palettes():
 		tooltip_text += "\n%s: %s" % [tr("Palette"), frame_class.palette.name]
 

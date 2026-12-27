@@ -489,6 +489,13 @@ func _calculate_frames(project := Global.current_project) -> Array[Frame]:
 				frames.append(frame)
 	else:  # All frames
 		frames = project.frames.duplicate()
+	if (
+		is_single_file_format(project)
+		and export_profile.frame_current_tag != ExportFrames.SELECTED_FRAMES
+	):
+		var included_frames := frames.filter(func(frame: Frame): return frame.is_included)
+		if not included_frames.is_empty():
+			frames = included_frames
 
 	if export_profile.direction == AnimationDirection.BACKWARDS:
 		frames.reverse()

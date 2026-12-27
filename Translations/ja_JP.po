@@ -4164,10 +4164,6 @@ msgid "The color with the index 255 is not supported, and was replaced by 254."
 msgstr "インデックス255の色には対応していないため、254に置き換えました。"
 
 #. Shown when opening a file of EDGE3.
-msgid "Frames that are excluded from the animation will be played."
-msgstr "アニメーションから除外されたフレームも再生されます。"
-
-#. Shown when opening a file of EDGE3.
 msgid "The play order and repetitions of the tags of images are not supported."
 msgstr "画像のタグの再生順と繰り返しには対応していません。"
 
@@ -6647,3 +6643,15 @@ msgstr "変形"
 #. The name of an action in the undo history.
 msgid "Unlink Cel"
 msgstr "セル共有を解除"
+
+#. Found in the Frame menu.
+msgid "Not included in the animation"
+msgstr "アニメーションに含めない"
+
+#. Found in the Frame menu.
+msgid "Change the frames of the animation"
+msgstr "アニメーションに含めるフレームの変更"
+
+#. Found in the Frame menu.
+msgid "Include Frame In Animation"
+msgstr "フレームをアニメーションに含める"

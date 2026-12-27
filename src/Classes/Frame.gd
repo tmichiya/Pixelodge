@@ -3,8 +3,15 @@ extends RefCounted
 ## A class for frame properties.
 ## A frame is a collection of cels, for each layer.
 
+signal is_included_changed
+
 var cels: Array[BaseCel]  ## The array containing all of the frame's [BaseCel]s. One for each layer.
 var duration := 1.0  ## The duration multiplier. This allows for individual frame timing.
+## If [code]false[/code], the frame is skipped when the animation is played or exported.
+var is_included := true:
+	set(value):
+		is_included = value
+		is_included_changed.emit()
 ## The [Motion] that this frame belongs to. Set by the [Project], if it is [code]null[/code].
 var motion: Motion
 ## The palette of the frame, only if [member Project.per_frame_palette] is enabled.

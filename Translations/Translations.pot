@@ -4076,10 +4076,6 @@ msgid "The color with the index 255 is not supported, and was replaced by 254."
 msgstr ""
 
 #. Shown when opening a file of EDGE3.
-msgid "Frames that are excluded from the animation will be played."
-msgstr ""
-
-#. Shown when opening a file of EDGE3.
 msgid "The play order and repetitions of the tags of images are not supported."
 msgstr ""
 
@@ -6555,4 +6551,16 @@ msgstr ""
 
 #. The name of an action in the undo history.
 msgid "Unlink Cel"
+msgstr ""
+
+#. Found in the Frame menu.
+msgid "Not included in the animation"
+msgstr ""
+
+#. Found in the Frame menu.
+msgid "Change the frames of the animation"
+msgstr ""
+
+#. Found in the Frame menu.
+msgid "Include Frame In Animation"
 msgstr ""

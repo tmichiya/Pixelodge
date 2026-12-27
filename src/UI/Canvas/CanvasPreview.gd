@@ -96,7 +96,7 @@ func _on_AnimationTimer_timeout() -> void:
 			if frame_index < first_frame:
 				frame_index = first_frame - 1
 			if frame_index < last_frame:
-				frame_index += 1
+				frame_index = project.get_next_included_frame(frame_index, 1)
 			else:
 				frame_index = first_frame
 			var frame := project.frames[frame_index]

@@ -22,6 +22,7 @@ enum Options {
 	SELECT_NEXT,
 	SELECT_LAST,
 	PALETTE_PER_FRAME,
+	INCLUDED,
 }
 ## The items of the cel menu that are not in the menu of the buttons of the cels.
 enum CelOptions { OPACITY_FADE = 100 }
@@ -50,6 +51,10 @@ func _ready() -> void:
 	MenuBuilder.add_item(self, Options.REVERSE, "Reverse Frames")
 	MenuBuilder.add_item(self, Options.CENTER, "Center Frames")
 	MenuBuilder.add_item(self, Options.PROPERTIES, "Frame properties...", &"frame_properties")
+	add_separator()
+	MenuBuilder.add_check_item(
+		self, Options.INCLUDED, "Include in the animation", &"include_frame_in_animation"
+	)
 	add_separator()
 	MenuBuilder.add_labeled_item(self, Options.PLAY, "Play", &"play_forward")
 	MenuBuilder.add_item(self, Options.PLAY_ONCE, "Play once from the start", &"play_once")
@@ -123,6 +128,8 @@ func _update_items() -> void:
 	}
 	for option in is_disabled:
 		set_item_disabled(get_item_index(option), is_disabled[option])
+	var frame := project.frames[project.current_frame]
+	set_item_checked(get_item_index(Options.INCLUDED), frame.is_included)
 	set_item_checked(get_item_index(Options.PALETTE_PER_FRAME), project.per_frame_palette)
 
 
@@ -200,6 +207,8 @@ func _on_id_pressed(id: int) -> void:
 			timeline._on_MoveLeft_pressed()
 		Options.MOVE_RIGHT:
 			timeline._on_MoveRight_pressed()
+		Options.INCLUDED:
+			_toggle_included()
 		Options.PLAY:
 			timeline.play_forward.button_pressed = not timeline.play_forward.button_pressed
 		Options.PLAY_ONCE:
@@ -216,6 +225,23 @@ func _on_id_pressed(id: int) -> void:
 			timeline._on_LastFrame_pressed()
 		Options.PALETTE_PER_FRAME:
 			FramePaletteButton.toggle_per_frame_palette()
+
+
+## Changes all selected frames to the opposite of the current one.
+func _toggle_included() -> void:
+	var project := Global.current_project
+	var value := not project.frames[project.current_frame].is_included
+	var frames: Array[Frame] = [project.frames[project.current_frame]]
+	for cel_index in project.selected_cels:
+		if project.frames[cel_index[0]] not in frames:
+			frames.append(project.frames[cel_index[0]])
+	project.undo_redo.create_action("Change the frames of the animation")
+	for frame in frames:
+		project.undo_redo.add_do_property(frame, "is_included", value)
+		project.undo_redo.add_undo_property(frame, "is_included", frame.is_included)
+	project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
+	project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
+	project.undo_redo.commit_action()
 
 
 func _get_selected_cels() -> Array[BaseCel]:

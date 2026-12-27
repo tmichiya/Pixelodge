@@ -595,6 +595,7 @@ func copy_frames(
 		copied_frames.append(new_frame)
 
 		new_frame.duration = src_frame.duration
+		new_frame.is_included = src_frame.is_included
 		new_frame.palette = src_frame.palette
 		for l in range(project.layers.size()):
 			if [f, l] in project.selected_cels:
@@ -834,7 +835,7 @@ func _on_AnimationTimer_timeout() -> void:
 	if animation_forward:
 		if project.current_frame < last_frame:
 			project.selected_cels.clear()
-			project.change_cel(project.current_frame + 1, -1)
+			project.change_cel(project.get_next_included_frame(project.current_frame, 1), -1)
 			animation_timer.wait_time = PlaybackSpeedMenu.get_wait_time(
 				project.frames[project.current_frame], project
 			)
@@ -863,7 +864,7 @@ func _on_AnimationTimer_timeout() -> void:
 	else:
 		if project.current_frame > first_frame:
 			project.selected_cels.clear()
-			project.change_cel(project.current_frame - 1, -1)
+			project.change_cel(project.get_next_included_frame(project.current_frame, -1), -1)
 			animation_timer.wait_time = PlaybackSpeedMenu.get_wait_time(
 				project.frames[project.current_frame], project
 			)
