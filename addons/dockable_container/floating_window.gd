@@ -4,77 +4,143 @@ extends Window
 ## Emitted when the window's position or size changes, or when it's closed.
 signal data_changed
 
+## The windows of this group have the same scale as the main window.
+const SCALED_WINDOWS_GROUP := &"ScaledWindows"
+const SMALLEST_SIZE := Vector2i(120, 80)
+## The size of a window without saved data, if the content is smaller.
+const SMALLEST_DEFAULT_SIZE := Vector2i(240, 160)
+## The part of the window, in pixels, that has to be on a screen so that it can be moved.
+const SMALLEST_VISIBLE_SIZE := Vector2i(64, 16)
+
 var window_content: Control
+var content_owner: Node
 var prevent_data_erasure := false
 var _is_initialized := false
+var _background := Panel.new()
+var _save_timer := Timer.new()
 
 
-func _init(content: Control, data := {}) -> void:
+## Returns [code]true[/code] if windows outside of the main window can be created.
+static func can_be_native() -> bool:
+	return (
+		DisplayServer.has_feature(DisplayServer.FEATURE_SUBWINDOWS)
+		and not Engine.is_embedded_in_editor()
+	)
+
+
+## [param default_rect] is used if [param data] does not have a position and a size.
+func _init(content: Control, data := {}, default_rect := Rect2i()) -> void:
 	window_content = content
+	content_owner = content.owner
 	title = window_content.name
 	name = window_content.name
-	min_size = window_content.get_minimum_size()
 	unresizable = false
-	wrap_controls = true
-	always_on_top = true
-	ready.connect(_deserialize.bind(data))
-
-
-func _ready() -> void:
-	set_deferred(&"size", Vector2(300, 300))
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if get_tree().current_scene.get_window().gui_embed_subwindows:
-		position = DisplayServer.window_get_size() / 2 - size / 2
+	min_size = SMALLEST_SIZE
+	if can_be_native():
+		visible = false  # The property below cannot be changed otherwise.
+		# Even if the dialogs are embedded in the main window, this has to be able to leave it.
+		force_native = true
+		transient = true
+		add_to_group(SCALED_WINDOWS_GROUP)
 	else:
-		position = DisplayServer.screen_get_usable_rect().size / 2 - size / 2
-	# Enable always_on_top for all child windows,
-	# to fix a bug where the child windows of floating windows appear behind them.
-	# TODO: Remove the loop when this bug gets fixed in Godot's side.
-	# Probably when https://github.com/godotengine/godot/issues/92848 is closed.
-	for dialog_child in find_children("", "Window", true, false):
-		if dialog_child is Window:
-			dialog_child.always_on_top = always_on_top
+		always_on_top = true
+	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_background)
+	_save_timer.one_shot = true
+	_save_timer.wait_time = 0.3
+	_save_timer.timeout.connect(save_data)
+	add_child(_save_timer)
+	ready.connect(_deserialize.bind(data, default_rect))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_POSITION_CHANGED:
+		_queue_save()
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouse:
-		# Emit `data_changed` when the window is being moved.
-		if not window_content.get_rect().has_point(event.position) and _is_initialized:
-			data_changed.emit(name, serialize())
+	# Windows inside of the main one are not told that they have been moved.
+	if event is InputEventMouse and is_embedded():
+		_queue_save()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	# The keyboard shortcuts are handled by the main window.
+	# An embedded window would receive the event again.
+	if not is_embedded():
+		get_tree().root.push_input(event)
+		set_input_as_handled()
 
 
 func serialize() -> Dictionary:
 	return {"size": size, "position": position}
 
 
-func _deserialize(data: Dictionary) -> void:
-	window_content.get_parent().remove_child(window_content)
-	window_content.visible = true
-	window_content.global_position = Vector2.ZERO
-	add_child(window_content)
-	size_changed.connect(window_size_changed)
-	if "position" in data:
-		await get_tree().process_frame
-		await get_tree().process_frame
-		position = data["position"]
-	if "size" in data:
-		set_deferred(&"size", data["size"])
-	_is_initialized = true
-
-
-func window_size_changed() -> void:
-	window_content.size = size
-	window_content.position = Vector2.ZERO
+## Emits [signal data_changed] if the window has been moved or resized.
+func save_data() -> void:
+	_save_timer.stop()
 	if _is_initialized:
 		data_changed.emit(name, serialize())
 
 
+func _queue_save() -> void:
+	if _is_initialized and _save_timer.is_inside_tree():
+		_save_timer.start()
+
+
+func _deserialize(data: Dictionary, default_rect: Rect2i) -> void:
+	window_content.get_parent().remove_child(window_content)
+	window_content.visible = true
+	add_child(window_content)
+	if force_native:
+		content_scale_factor = get_tree().root.content_scale_factor
+	var smallest_size := window_content.get_combined_minimum_size() * content_scale_factor
+	min_size = Vector2i(smallest_size).max(SMALLEST_SIZE)
+	size_changed.connect(window_size_changed)
+	var default_size := default_rect.size.max(SMALLEST_DEFAULT_SIZE)
+	var rect := Rect2i(data.get("position", default_rect.position), data.get("size", default_size))
+	if not _is_reachable(rect):
+		rect.position = _get_main_rect().get_center() - rect.size / 2
+	position = rect.position
+	size = rect.size
+	window_size_changed()
+	_is_initialized = true
+	save_data()
+
+
+## Returns [code]false[/code] if the title bar would be outside of all screens,
+## for example because a screen has been disconnected.
+func _is_reachable(rect: Rect2i) -> bool:
+	var title_bar := Rect2i(rect.position - Vector2i(0, 16), Vector2i(rect.size.x, 32))
+	var areas: Array[Rect2i] = []
+	if force_native:
+		for i in DisplayServer.get_screen_count():
+			areas.append(DisplayServer.screen_get_usable_rect(i))
+	else:
+		areas.append(_get_main_rect())
+	for area in areas:
+		var visible_size := area.intersection(title_bar).size
+		if visible_size.x >= SMALLEST_VISIBLE_SIZE.x and visible_size.y >= SMALLEST_VISIBLE_SIZE.y:
+			return true
+	return false
+
+
+func _get_main_rect() -> Rect2i:
+	var root := get_tree().root
+	return Rect2i(root.position if force_native else Vector2i.ZERO, root.size)
+
+
+func window_size_changed() -> void:
+	window_content.position = Vector2.ZERO
+	window_content.size = Vector2(size) / content_scale_factor
+	_queue_save()
+
+
+## Removes the window without its content, and also its saved position,
+## unless [member prevent_data_erasure] is [code]true[/code].
 func destroy() -> void:
+	_is_initialized = false
 	size_changed.disconnect(window_size_changed)
-	queue_free()
-
-
-func _exit_tree() -> void:
-	if _is_initialized and !prevent_data_erasure:
+	if not prevent_data_erasure:
 		data_changed.emit(name, {})
+	queue_free()
