@@ -15,6 +15,9 @@ var layer_texture_array := Texture2DArray.new()
 var layer_metadata_image := Image.new()
 var layer_metadata_texture := ImageTexture.new()
 
+## What is in every layer of [member layer_texture_array], so that only changes are uploaded.
+var _uploaded_contents: Array[Array] = []
+
 @onready var currently_visible_frame: SubViewport = $CurrentlyVisibleFrame
 @onready var current_frame_drawer: Node2D = $CurrentlyVisibleFrame/CurrentFrameDrawer
 @onready var tile_mode: Node2D = $TileMode
@@ -150,11 +153,9 @@ func update_texture(
 			# Don't update if the cel is on a different frame (can happen with undo/redo)
 			return
 		var layer := project.layers[layer_i].get_blender_ancestor()
-		var cel_image := Image.new()
-		get_canvas_cel_image(current_cel, layer, cel_image)
 		var l_tx_size := Vector2i(layer_texture_array.get_width(), layer_texture_array.get_height())
-		if cel_image.get_size() == l_tx_size:
-			layer_texture_array.update_layer(cel_image, project.ordered_layers.find(layer.index))
+		if project.size == l_tx_size:
+			_upload_layer(layer, project.ordered_layers.find(layer.index))
 
 
 func update_selected_cels_textures(project := Global.current_project) -> void:
@@ -172,24 +173,22 @@ func draw_layers(force_recreate := false) -> void:
 		layer_texture_array.get_layers() != project.layers.size()
 		or layer_texture_array.get_width() != project.size.x
 		or layer_texture_array.get_height() != project.size.y
-		or force_recreate
 	)
 	if recreate_texture_array:
 		var textures: Array[Image] = []
 		textures.resize(project.layers.size())
+		textures.fill(Image.create_empty(project.size.x, project.size.y, false, Image.FORMAT_RGBA8))
+		layer_texture_array.create_from_images(textures)
+		_uploaded_contents.clear()
+		_uploaded_contents.resize(project.layers.size())
+	if recreate_texture_array or force_recreate:
 		# Nx4 texture, where N is the number of layers and the first row are the blend modes,
 		# the second are the opacities, the third are the clipping mask booleans
 		# and the fourth are the mask modes.
 		layer_metadata_image = Image.create(project.layers.size(), 4, false, Image.FORMAT_R8)
 		# Draw current frame layers
 		for i in project.layers.size():
-			var layer := project.layers[i]
-			var ordered_index := project.ordered_layers.find(layer.index)
-			var cel_image := Image.new()
-			_update_texture_array_layer(project, layer, cel_image, false)
-			textures[ordered_index] = cel_image
-
-		layer_texture_array.create_from_images(textures)
+			_update_texture_array_layer(project, project.layers[i])
 		layer_metadata_texture.set_image(layer_metadata_image)
 	else:  # Update the TextureArray
 		if layer_texture_array.get_layers() > 0:
@@ -224,36 +223,50 @@ func draw_layers(force_recreate := false) -> void:
 					if not parent_layer in groups_to_update:
 						groups_to_update.append(parent_layer)
 				if layer != parent_layer or not layer.is_blender():
-					_update_texture_array_layer(project, layer, Image.new(), true)
+					_update_texture_array_layer(project, layer)
 			for group in groups_to_update:
-				_update_texture_array_layer(project, group, Image.new(), true)
+				_update_texture_array_layer(project, group)
 			layer_metadata_texture.update(layer_metadata_image)
 
 	mandatory_update_layers = []
 	update_all_layers = false
 
 
-func _update_texture_array_layer(
-	project: Project, layer: BaseLayer, cel_image: Image, update_layer: bool
-) -> void:
+func _update_texture_array_layer(project: Project, layer: BaseLayer) -> void:
 	var ordered_index := project.ordered_layers.find(layer.index)
 	var cel := project.frames[project.current_frame].cels[layer.index]
-	var include := true
-	if layer.is_blended_by_ancestor():
-		# The image is already a part of the one of the group, and will not be drawn.
-		# Creating it is slow if the layer is a group with many layers.
-		include = false
-		if not update_layer:
-			cel_image.copy_from(
-				Image.create_empty(project.size.x, project.size.y, false, Image.FORMAT_RGBA8)
-			)
-	else:
-		get_canvas_cel_image(cel, layer, cel_image)
-	if update_layer and include:
-		layer_texture_array.update_layer(cel_image, ordered_index)
+	# Layers inside of groups are only used if they are displayed directly, or highlighted.
+	_upload_layer(layer, ordered_index)
 	DrawingAlgos.set_layer_metadata_image(
-		layer, cel, layer_metadata_image, ordered_index, include, false
+		layer, cel, layer_metadata_image, ordered_index, not layer.is_blended_by_ancestor(), false
 	)
+
+
+## Updates a layer of [member layer_texture_array], if its image has changed.
+func _upload_layer(layer: BaseLayer, ordered_index: int) -> void:
+	if ordered_index < 0 or ordered_index >= _uploaded_contents.size():
+		return
+	var project := layer.project
+	var cel := project.frames[project.current_frame].cels[layer.index]
+	var image := cel.get_image()
+	var content := []
+	if not is_instance_valid(image):
+		return
+	if not layer.is_blender() and not layer.has_visible_effects():
+		# Compare the image of the cel itself, to avoid copying it if nothing has changed.
+		content = [cel.offset, image.get_size(), image.get_format(), image.get_data()]
+		if content == _uploaded_contents[ordered_index]:
+			return
+		image = project.crop_image_to_project_size(image, cel.offset)
+	else:
+		image = Image.new()
+		get_canvas_cel_image(cel, layer, image)
+		content = [Vector2i.ZERO, image.get_size(), image.get_format(), image.get_data()]
+		if content == _uploaded_contents[ordered_index]:
+			return
+	image.convert(Image.FORMAT_RGBA8)
+	layer_texture_array.update_layer(image, ordered_index)
+	_uploaded_contents[ordered_index] = content
 
 
 func refresh_onion() -> void:

@@ -250,19 +250,24 @@ void fragment() {
 		if (is_mask(i) || i == hidden_layer) {
 			continue;
 		}
+		float current_opacity = texelFetch(metadata, ivec2(i, 1), 0).r;
+		if (current_opacity <= 0.001) {
+			// Hidden layers, and the ones that have already been blended by their group.
+			continue;
+		}
 		float blend_mode_float = texelFetch(metadata, ivec2(i, 0), 0).r;
 		// Blend modes are being stored as integers divided by 255, so convert them back to
 		// their integer form
 		int current_blend_mode = int(floor(blend_mode_float * 255.0));
-		// get origin of previous layer (used for clipping masks to work correctly)
-		int clipping_i = find_clipping_base(i);
-		float current_opacity = texelFetch(metadata, ivec2(i, 1), 0).r;
 		vec2 uv = UV;
 		vec4 layer_color = texture(layers, vec3(uv, float(i)));
-		vec4 prev_layer_color = texture(layers, vec3(UV, float(clipping_i)));
-		prev_layer_color.a *= get_mask_alpha(clipping_i, metadata_size.x, UV);
-		float clipping_mask = texelFetch(metadata, ivec2(i, 2), 0).r;
-		layer_color.a *= prev_layer_color.a * step(0.5, clipping_mask) + 1.0 * step(clipping_mask, 0.5);
+		if (texelFetch(metadata, ivec2(i, 2), 0).r > 0.5) {
+			// get origin of previous layer (used for clipping masks to work correctly)
+			int clipping_i = find_clipping_base(i);
+			vec4 prev_layer_color = texture(layers, vec3(UV, float(clipping_i)));
+			prev_layer_color.a *= get_mask_alpha(clipping_i, metadata_size.x, UV);
+			layer_color.a *= prev_layer_color.a;
+		}
 		layer_color.a = border_trim(layer_color, uv);
 		layer_color.a *= get_mask_alpha(i, metadata_size.x, UV);
 		result_color = blend(current_blend_mode, layer_color, result_color, current_opacity);
