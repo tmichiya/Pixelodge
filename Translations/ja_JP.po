@@ -6935,3 +6935,75 @@ msgstr "絵にも反映\nパレットの色を直すと、すべてのレイヤ�
 #. Tooltip of a button of the palette.
 msgid "The image always changes together with the palette in indexed mode."
 msgstr "インデックスカラーでは、パレットの色を直すと絵の色も必ず変わります。"
+
+#. Palettes of a file and registered palettes.
+msgid "Registered palettes"
+msgstr "登録パレット"
+
+#. Palettes of a file and registered palettes.
+msgid "Palettes that can be used in every file"
+msgstr "どの絵でも使えるパレット"
+
+#. Palettes of a file and registered palettes.
+msgid "registered palette"
+msgstr "登録パレット"
+
+#. Palettes of a file and registered palettes.
+msgid "Register this palette"
+msgstr "このパレットを登録"
+
+#. Palettes of a file and registered palettes.
+msgid "Replace registered palette \"%s\""
+msgstr "登録パレット「%s」を今の内容に置き換え"
+
+#. Palettes of a file and registered palettes.
+msgid "Delete registered palette"
+msgstr "登録パレットを削除"
+
+#. Palettes of a file and registered palettes.
+msgid "Use in this file"
+msgstr "この絵で使う"
+
+#. Palettes of a file and registered palettes.
+msgid "Delete the registered palette \"%s\"?\nThe files that use it keep their own copies."
+msgstr "登録パレット「%s」を削除しますか?\nすでに使っている絵のパレットは変わりません。"
+
+#. Palettes of a file and registered palettes.
+msgid "Failed to delete the palette. Error code %s (%s)"
+msgstr "パレットを削除できませんでした。エラーコード %s (%s)"
+
+#. Palettes of a file and registered palettes.
+msgid "This is the only palette of the file, so it can't be deleted."
+msgstr "このファイルのパレットは1つだけなので、削除できません。"
+
+#. Palettes of a file and registered palettes.
+msgid "This file already has a palette with the same name!"
+msgstr "同じ名前のパレットがこのファイルにあります!"
+
+#. Palettes of a file and registered palettes.
+msgid "Use registered palette"
+msgstr "登録パレットの使用"
+
+#. Palettes of a file and registered palettes.
+msgid "Register palette"
+msgstr "パレットの登録"
+
+#. Palettes of a file and registered palettes.
+msgid "Replace registered palette"
+msgstr "登録パレットの置き換え"
+
+#. Palettes of a file and registered palettes.
+msgid "Duplicate palette"
+msgstr "パレットの複製"
+
+#. Palettes of a file and registered palettes.
+msgid "Delete palette"
+msgstr "パレットの削除"
+
+#. Palettes of a file and registered palettes.
+msgid "Sort Palette"
+msgstr "パレットの並べ替え"
+
+#. Palettes of a file and registered palettes.
+msgid "Delete Palette?"
+msgstr "パレットを削除しますか?"

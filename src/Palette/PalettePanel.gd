@@ -5,9 +5,6 @@ const CREATE_PALETTE_SCENE_PATH := "res://src/Palette/CreatePaletteDialog.tscn"
 const EDIT_PALETTE_SCENE_PATH := "res://src/Palette/EditPaletteDialog.tscn"
 const APPLY_TO_IMAGE_ICON := preload("res://assets/graphics/palette/apply_to_image.svg")
 
-var palettes_name_id := {}
-var palettes_id_name := {}
-
 var edited_swatch_index := -1
 var sort_submenu := PopupMenu.new()
 var cleanup_submenu := PopupMenu.new()
@@ -15,6 +12,8 @@ var select_submenu := PopupMenu.new()
 var gradient_submenu := PopupMenu.new()
 var context_menu := PaletteContextMenu.new()
 var apply_to_image_button := Button.new()
+var palette_tabs := PaletteTabs.new()
+var registered_palettes_button := RegisteredPalettesButton.new()
 
 var create_palette_dialog: ConfirmationDialog:
 	get:
@@ -27,13 +26,14 @@ var edit_palette_dialog: ConfirmationDialog:
 	get:
 		if not is_instance_valid(edit_palette_dialog):
 			edit_palette_dialog = load(EDIT_PALETTE_SCENE_PATH).instantiate()
-			edit_palette_dialog.deleted.connect(_on_edit_palette_dialog_deleted)
+			edit_palette_dialog.deleted.connect(
+				func(): Palettes.delete_palette(Palettes.current_palette)
+			)
 			edit_palette_dialog.exported.connect(_on_edit_palette_dialog_exported)
 			edit_palette_dialog.saved.connect(_on_edit_palette_dialog_saved)
 			add_child(edit_palette_dialog)
 		return edit_palette_dialog
 
-@onready var palette_select: OptionButton = $"%PaletteSelect"
 @onready var palette_grid: PaletteGrid = $"%PaletteGrid"
 
 @onready var add_color_button := $"%AddColor"
@@ -69,10 +69,11 @@ func _ready() -> void:
 	_update_lock_button()
 	_setup_apply_to_image_button()
 
-	Palettes.palette_selected.connect(select_palette)
-	Palettes.new_palette_created.connect(_new_palette_created)
-	Palettes.palette_removed.connect(setup_palettes_selector)
-	Palettes.new_palette_imported.connect(setup_palettes_selector)
+	palette_tabs.edit_requested.connect(_on_EditPalette_pressed)
+	palette_grid.get_parent().add_sibling(palette_tabs)
+	palette_tabs.get_parent().move_child(palette_tabs, palette_grid.get_parent().get_index())
+	apply_to_image_button.add_sibling(registered_palettes_button)
+	Palettes.palette_selected.connect(func(_name: String): toggle_add_delete_buttons())
 	Global.project_switched.connect(_project_switched)
 	Global.palette_panel_updated.connect(redraw_current_palette)
 	Global.palette_panel_updated.connect(toggle_add_delete_buttons)
@@ -89,7 +90,6 @@ func _ready() -> void:
 	context_menu.edit_requested.connect(
 		func(index: int): edit_color(index, get_global_mouse_position())
 	)
-	setup_palettes_selector()
 	redraw_current_palette()
 
 	# Hide presets from color picker
@@ -103,6 +103,8 @@ func _input(event: InputEvent) -> void:
 		return
 	var hovered := get_viewport().gui_get_hovered_control()
 	if hovered == null or not (hovered == self or is_ancestor_of(hovered)):
+		return
+	if hovered == palette_tabs:
 		return
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		return
@@ -145,47 +147,6 @@ func _setup_cleanup_menus() -> void:
 	)
 
 
-## Setup palettes selector with available palettes
-func setup_palettes_selector() -> void:
-	# Clear selector
-	palettes_name_id.clear()
-	palettes_id_name.clear()
-	palette_select.clear()
-
-	var id := 0
-	for palette_name in Palettes.palettes:
-		# Add palette selector item
-		palette_select.add_item(Palettes.palettes[palette_name].name, id)
-
-		# Map palette name to item id's and otherwise
-		palettes_name_id[palette_name] = id
-		palettes_id_name[id] = palette_name
-		id += 1
-	var project := Global.current_project
-	if project:
-		if project.palettes.size() > 0:
-			palette_select.add_separator("")
-			id += 1
-		for palette_name in project.palettes:
-			# Add palette selector item
-			var disp_name := Palettes.get_name_without_suffix(
-				project.palettes[palette_name].name, true
-			)
-			palette_select.add_item("%s (project palette)" % disp_name, id)
-
-			# Map palette name to item id's and otherwise
-			palettes_name_id[palette_name] = id
-			palettes_id_name[id] = palette_name
-			id += 1
-
-
-func select_palette(palette_name: String) -> void:
-	var palette_id = palettes_name_id.get(palette_name)
-	if palette_id != null:
-		palette_select.selected = palette_id
-	toggle_add_delete_buttons()
-
-
 ## Select and display current palette
 func redraw_current_palette() -> void:
 	if is_instance_valid(Palettes.current_palette):
@@ -218,10 +179,6 @@ func _on_EditPalette_pressed() -> void:
 	edit_palette_dialog.open(Palettes.current_palette)
 
 
-func _on_PaletteSelect_item_selected(index: int) -> void:
-	Palettes.select_palette(palettes_id_name.get(index))
-
-
 func _on_add_color_pressed() -> void:
 	var button := Tools.picking_color_for
 	Palettes.editor.add_color(Tools.get_assigned_color(button), button)
@@ -249,20 +206,12 @@ func sort_pressed(id: Palettes.SortOptions) -> void:
 		Palettes.editor.sort(id)
 		return
 
-	var action_name := "Sort Palette"
-	var palette_to_sort := Palettes.current_palette
-	var undo_redo := Global.current_project.undo_redo
-	palette_to_sort = palette_to_sort.duplicate()
-	if Global.global_palettes_readonly or Palettes.current_palette.is_project_palette:
-		undo_redo.create_action(action_name)
-		Palettes.undo_redo_add_palette(palette_to_sort, false)
-		undo_redo.add_do_method(Palettes.sort_colors.bind(id, palette_to_sort))
-		undo_redo.add_do_method(redraw_current_palette)
-		commit_undo()
+	var palette_to_sort := Palettes.copy_palette(Palettes.current_palette)
+	if id == Palettes.SortOptions.REVERSE:
+		palette_to_sort.reverse_colors()
 	else:
-		Palettes.copy_current_palette()
-		Palettes.sort_colors(id)
-		redraw_current_palette()
+		palette_to_sort.sort(id)
+	Palettes.add_palette(palette_to_sort, "Sort Palette")
 
 
 ## Merges or removes colors of the current palette. In indexed mode, the images are updated too.
@@ -396,20 +345,17 @@ func _on_create_palette_dialog_saved(
 	width: int,
 	height: int,
 	add_alpha_colors: bool,
-	colors_from: int,
-	is_global: bool
+	colors_from: int
 ) -> void:
 	Palettes.create_new_palette(
-		preset, palette_name, comment, width, height, add_alpha_colors, colors_from, is_global
+		preset, palette_name, comment, width, height, add_alpha_colors, colors_from
 	)
 
 
 func _on_edit_palette_dialog_saved(
-	palette_name: String, comment: String, width: int, height: int, is_global
+	palette_name: String, comment: String, width: int, height: int
 ) -> void:
-	Palettes.current_palette_edit(palette_name, comment, width, height, is_global)
-	setup_palettes_selector()
-	redraw_current_palette()
+	Palettes.current_palette_edit(palette_name, comment, width, height)
 
 
 func _on_PaletteGrid_swatch_double_clicked(mb: int, index: int, click_position: Vector2) -> void:
@@ -496,45 +442,8 @@ func _on_colorpicker_visibility_changed() -> void:
 		Palettes.editor.finish_editing()
 
 
-func _on_edit_palette_dialog_deleted(permanent: bool) -> void:
-	for asset in Global.current_project.file.assets:
-		if not asset.per_frame_palette:
-			continue
-		if asset.frames.any(func(f: Frame): return f.palette == Palettes.current_palette):
-			Global.popup_error(tr("This palette can't be deleted, because some frames use it."))
-			return
-	if Palettes.current_palette.is_project_palette:
-		var undo_redo = Global.current_project.undo_redo
-		undo_redo.create_action("Remove project palette")
-		undo_redo.add_do_method(Palettes.palette_delete_and_reselect)
-		undo_redo.add_undo_method(
-			Palettes.add_palette_as_project_palette.bind(Palettes.current_palette)
-		)
-		undo_redo.add_do_method(setup_palettes_selector)
-		undo_redo.add_do_method(redraw_current_palette)
-		undo_redo.add_undo_method(setup_palettes_selector)
-		undo_redo.add_undo_method(redraw_current_palette)
-		undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
-		undo_redo.add_do_method(Global.undo_or_redo.bind(false))
-		undo_redo.commit_action()
-	else:
-		Palettes.palette_delete_and_reselect(permanent)
-		setup_palettes_selector()
-		redraw_current_palette()
-
-
 func _project_switched() -> void:
-	var proj_palette_name := Global.current_project.project_current_palette_name
-	setup_palettes_selector()
-	# Switch to the recent active project palette if it exists
-	if proj_palette_name != "":
-		Palettes.select_palette(proj_palette_name)
 	Global.current_project.select_frame_palette()
-	redraw_current_palette()
-
-
-func _new_palette_created() -> void:
-	setup_palettes_selector()
 	redraw_current_palette()
 
 
@@ -560,13 +469,3 @@ func _on_edit_palette_dialog_exported(path := "") -> void:
 			Palettes.export_gpl(Palettes.current_palette, path)
 		"json":
 			Palettes.current_palette.save_to_file(path)
-
-
-## Helper methods for undo/redo
-
-
-func commit_undo() -> void:
-	var undo_redo := Global.current_project.undo_redo
-	undo_redo.add_undo_method(Global.general_undo)
-	undo_redo.add_do_method(Global.general_redo)
-	undo_redo.commit_action()

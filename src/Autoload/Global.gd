@@ -512,8 +512,6 @@ var move_canvas_with_swipe := true
 ## Found in Preferences. If true, allows rotating the canvas with a two finger twist gesture.
 var rotate_canvas_with_twist := false
 
-## Found in Preferences. Controls the readonly mode of global palettes.
-var global_palettes_readonly := true
 var default_width := 64  ## Found in Preferences. The default width of startup project.
 var default_height := 64  ## Found in Preferences. The default height of startup project.
 ## Found in Preferences. The fill color of startup project.

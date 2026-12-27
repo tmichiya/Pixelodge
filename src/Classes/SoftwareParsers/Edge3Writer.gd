@@ -163,8 +163,12 @@ func _write_time_settings(fps: float) -> PackedByteArray:
 ## The index of a palette in [member _palettes] is its id minus 1. All of them need to have
 ## the same number of colors and the same transparent index.
 func _find_palettes(file: ProjectFile) -> void:
-	var first := Palettes.current_palette
-	if is_instance_valid(first) and (_is_indexed or first in file.assets[0].palettes.values()):
+	var first: Palette = file.assets[0].palettes.get(
+		file.get_active_asset().project_current_palette_name
+	)
+	if first == null and _is_indexed:
+		first = Palettes.current_palette
+	if is_instance_valid(first):
 		_palettes.append(first)
 	for palette: Palette in file.assets[0].palettes.values():
 		if not palette in _palettes:

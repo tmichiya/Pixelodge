@@ -3,8 +3,6 @@ extends ConfirmationDialog
 ## Emitted when user confirms their changes
 signal saved(preset, name, comment, width, height, add_alpha_colors, colors_from)
 
-enum { GLOBAL_PALETTE, PROJECT_PALETTE }
-
 ## Reference to current palette stored when dialog opens
 var current_palette: Palette
 
@@ -20,12 +18,6 @@ var get_colors_from_input: OptionButton = $VBoxContainer/ColorsSettings/GetColor
 @onready var colors_settings: VBoxContainer = $VBoxContainer/ColorsSettings
 @onready var already_exists_warning: Label = $VBoxContainer/AlreadyExistsWarning
 @onready var enter_name_warning: Label = $VBoxContainer/EnterNameWarning
-@onready var palette_type_option: OptionButton = $VBoxContainer/PaletteMetadata/PaletteTypeOption
-
-
-func _ready() -> void:
-	palette_type_option.add_item("Global Palette", GLOBAL_PALETTE)
-	palette_type_option.add_item("Project Palette", PROJECT_PALETTE)
 
 
 ## Opens dialog
@@ -62,9 +54,6 @@ func set_default_values() -> void:
 	height_input.value = Palette.DEFAULT_HEIGHT
 	alpha_colors_input.button_pressed = true
 	get_colors_from_input.selected = Palettes.GetColorsFrom.CURRENT_FRAME
-	palette_type_option.set_item_disabled(GLOBAL_PALETTE, Global.global_palettes_readonly)
-	if Global.global_palettes_readonly:
-		palette_type_option.select(palette_type_option.get_item_index(PROJECT_PALETTE))
 
 
 ## Shows/hides a warning when palette already exists
@@ -92,8 +81,7 @@ func _on_CreatePaletteDialog_confirmed() -> void:
 		width_input.value,
 		height_input.value,
 		alpha_colors_input.button_pressed,
-		get_colors_from_input.selected,
-		true if palette_type_option.selected == GLOBAL_PALETTE else false
+		get_colors_from_input.selected
 	)
 
 

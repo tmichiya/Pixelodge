@@ -250,11 +250,6 @@ func apply(
 			new_selection[button] = result.index_map[index]
 	new_selection.merge(selection, true)
 	undo_redo.create_action(action_name)
-	# Images of this project depend on the palette in indexed mode,
-	# so do not change a palette that other projects may be using.
-	if not palette.is_project_palette and (Global.global_palettes_readonly or project.is_indexed()):
-		palette = palette.duplicate()
-		Palettes.undo_redo_add_palette(palette, false)
 	undo_redo.add_do_method(_replace_contents.bind(palette, result))
 	undo_redo.add_undo_method(_replace_contents.bind(palette, old_contents))
 	if changes_indices:
@@ -312,8 +307,6 @@ func _replace_contents(palette: Palette, contents: PaletteColorTools.Result) -> 
 	palette.replace_contents(
 		contents.colors, contents.width, contents.height, contents.transparent_index
 	)
-	if not palette.is_project_palette:
-		Palettes.save_palette(palette)
 
 
 ## Updates the interface after a change, and keeps the swatches of [param selection] selected,
