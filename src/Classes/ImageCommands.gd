@@ -1,0 +1,236 @@
+class_name ImageCommands
+## Commands of the image menu that change the pixels directly, without a dialog.
+##
+## If there is a selection, only the selected pixels of the selected cels change.
+## In the indexed color mode the indices are moved along with the pixels, so they stay the same
+## even if the palette has the same color more than once.
+
+
+## The pixels of a cel, in an area that has the canvas in its center.
+class Pixels:
+	var image: Image
+	var indices: Image  ## Is [code]null[/code] if the cel is not indexed.
+	var area: Rect2i
+
+	func _init(cel: PixelCel, canvas_size: Vector2i) -> void:
+		var source := cel.get_image()
+		var cel_rect := cel.get_cel_rect()
+		# The parts of the cel that are outside of the canvas should not get lost.
+		var margin := (-cel_rect.position).max(cel_rect.end - canvas_size).max(Vector2i.ZERO)
+		area = Rect2i(-margin, canvas_size + margin * 2)
+		image = _get_area(source, cel_rect)
+		if source.is_indexed:
+			indices = _get_area(source.indices_image, cel_rect)
+
+	func get_images() -> Array[Image]:
+		var images: Array[Image] = [image]
+		if is_instance_valid(indices):
+			images.append(indices)
+		return images
+
+	func write_to(cel: PixelCel) -> void:
+		var target := cel.get_image()
+		if cel is CelTileMap:
+			target.fill(Color.TRANSPARENT)
+			var canvas_image := image.get_region(
+				Rect2i(-area.position, Global.current_project.size)
+			)
+			cel.blit_image_to_cel(canvas_image)
+			return
+		var used_rect := image.get_used_rect()
+		if not used_rect.has_area():
+			used_rect = Rect2i(0, 0, 1, 1)
+		target.copy_from(image.get_region(used_rect))
+		if is_instance_valid(indices):
+			target.indices_image.copy_from(indices.get_region(used_rect))
+		cel.change_offset(used_rect.position + area.position)
+
+	func _get_area(source: Image, cel_rect: Rect2i) -> Image:
+		var result := Image.create_empty(area.size.x, area.size.y, false, source.get_format())
+		var source_rect := Rect2i(Vector2i.ZERO, source.get_size())
+		result.blit_rect(source, source_rect, cel_rect.position - area.position)
+		return result
+
+
+## Rotates the selected pixels by 90 degrees, or the entire canvas if there is no selection.
+static func rotate_90(direction: ClockDirection) -> void:
+	var project := Global.current_project
+	Global.transform_content_confirmed.emit(project)
+	var rotate := func(image: Image) -> void: image.rotate_90(direction)
+	if project.has_selection:
+		_transform_selection("Rotate Image", rotate)
+		return
+	var new_size := Vector2i(project.size.y, project.size.x)
+	var get_offset := func(cel: PixelCel) -> Vector2i:
+		var rect := cel.get_cel_rect()
+		if direction == CLOCKWISE:
+			return Vector2i(project.size.y - rect.end.y, rect.position.x)
+		return Vector2i(rect.position.y, project.size.x - rect.end.x)
+	_transform_canvas(new_size, rotate, get_offset)
+
+
+static func flip(horizontally: bool) -> void:
+	var project := Global.current_project
+	Global.transform_content_confirmed.emit(project)
+	var flip_image := func(image: Image) -> void:
+		if horizontally:
+			image.flip_x()
+		else:
+			image.flip_y()
+	if project.has_selection:
+		_transform_selection("Flip Image", flip_image)
+		return
+	_change_pixels(
+		"Flip Image",
+		func(pixels: Pixels) -> void:
+			for image in pixels.get_images():
+				flip_image.call(image)
+	)
+
+
+## Scales the selected pixels, or the entire canvas if there is no selection.
+static func scale(factor: float) -> void:
+	var project := Global.current_project
+	Global.transform_content_confirmed.emit(project)
+	var get_size := func(size: Vector2i) -> Vector2i:
+		return Vector2i((Vector2(size) * factor).ceil()).max(Vector2i.ONE)
+	if project.has_selection:
+		var resize := func(image: Image) -> void:
+			var new_size: Vector2i = get_size.call(image.get_size())
+			image.resize(new_size.x, new_size.y, Image.INTERPOLATE_NEAREST)
+		_transform_selection("Scale Image", resize)
+		return
+	var canvas_size: Vector2i = get_size.call(project.size)
+	DrawingAlgos.scale_project(canvas_size.x, canvas_size.y, Image.INTERPOLATE_NEAREST)
+
+
+static func _transform_canvas(
+	new_size: Vector2i, transform: Callable, get_offset: Callable
+) -> void:
+	var project := Global.current_project
+	var redo_data := {}
+	var undo_data := {}
+	var tilesets: Array[TileSetCustom] = []
+	for cel in project.get_all_pixel_cels():
+		var cel_image := cel.get_image()
+		var new_image := ImageExtended.new()
+		new_image.frame_palette = cel_image.frame_palette
+		new_image.copy_from(cel_image)
+		transform.call(new_image)
+		new_image.is_indexed = cel_image.is_indexed
+		if new_image.is_indexed:
+			new_image.indices_image.copy_from(cel_image.indices_image)
+			transform.call(new_image.indices_image)
+		var new_offset: Vector2i = get_offset.call(cel)
+		if cel is CelTileMap:
+			var tilemap_cel := cel as CelTileMap
+			var is_first_cel := not tilesets.has(tilemap_cel.tileset)
+			tilemap_cel.serialize_undo_data_source_image(
+				new_image, redo_data, undo_data, new_offset - cel.offset, is_first_cel
+			)
+			tilesets.append(tilemap_cel.tileset)
+		else:
+			redo_data[cel] = {"offset": new_offset}
+			undo_data[cel] = {"offset": cel.offset}
+		new_image.add_data_to_dictionary(redo_data, cel_image)
+		cel_image.add_data_to_dictionary(undo_data)
+	DrawingAlgos.general_do_and_undo_scale(new_size.x, new_size.y, redo_data, undo_data)
+
+
+## Changes the selected pixels with [param transform] and moves them back around the same center.
+## The selection changes in the same way.
+static func _transform_selection(action: String, transform: Callable) -> void:
+	var project := Global.current_project
+	var selection := project.selection_map.return_cropped_copy(project, project.size)
+	var rect := selection.get_used_rect()
+	if not rect.has_area():
+		return
+	var mask := selection.get_region(rect)
+	var new_mask := mask.duplicate() as Image
+	transform.call(new_mask)
+	@warning_ignore("integer_division")
+	var new_position := rect.position + (rect.size - new_mask.get_size()) / 2
+	var new_rect := Rect2i(Vector2i.ZERO, new_mask.get_size())
+
+	var change := func(pixels: Pixels) -> void:
+		var content := _cut_pixels(pixels, rect, mask)
+		for image in content:
+			transform.call(image)
+		_paste_pixels(pixels, content, content[0], new_position)
+	var change_selection := func() -> void:
+		project.selection_map.crop(project.size.x, project.size.y)
+		project.selection_map.clear()
+		project.selection_map.blit_rect(new_mask, new_rect, new_position)
+		project.selection_offset = Vector2i.ZERO
+	_change_pixels(action, change, change_selection)
+
+
+## Clears the pixels of [param rect] that are visible in [param mask], and returns them.
+static func _cut_pixels(pixels: Pixels, rect: Rect2i, mask: Image) -> Array[Image]:
+	var content: Array[Image] = []
+	var local_rect := Rect2i(rect.position - pixels.area.position, rect.size)
+	var content_rect := Rect2i(Vector2i.ZERO, rect.size)
+	for image in pixels.get_images():
+		var region := image.get_region(local_rect)
+		var part := Image.create_empty(rect.size.x, rect.size.y, false, image.get_format())
+		var empty := part.duplicate() as Image
+		part.blit_rect_mask(region, mask, content_rect, Vector2i.ZERO)
+		image.blit_rect_mask(empty, mask, content_rect, local_rect.position)
+		content.append(part)
+	return content
+
+
+static func _paste_pixels(
+	pixels: Pixels, content: Array[Image], mask: Image, canvas_position: Vector2i
+) -> void:
+	var images := pixels.get_images()
+	var content_rect := Rect2i(Vector2i.ZERO, content[0].get_size())
+	for i in images.size():
+		images[i].blit_rect_mask(
+			content[i], mask, content_rect, canvas_position - pixels.area.position
+		)
+
+
+## Calls [param change] with the [ImageCommands.Pixels] of each selected cel, as one undo step.
+static func _change_pixels(
+	action: String, change: Callable, change_selection := Callable()
+) -> void:
+	var project := Global.current_project
+	var cels: Array[BaseCel] = []
+	var changed_images: Array[Image] = []
+	for cel in Global.canvas.selection.get_selected_draw_cels():
+		if cel is CelTileMap and (cel as CelTileMap).place_only_mode:
+			continue
+		if cel.get_image() in changed_images:
+			continue  # Linked cels have the same image.
+		changed_images.append(cel.get_image())
+		cels.append(cel)
+	if cels.is_empty():
+		return
+	var undo_data := _get_undo_data(cels)
+	for cel: PixelCel in cels:
+		var pixels := Pixels.new(cel, project.size)
+		change.call(pixels)
+		pixels.write_to(cel)
+	if change_selection.is_valid():
+		change_selection.call()
+	project.update_tilemaps(undo_data, TileSetPanel.TileEditingMode.AUTO)
+	var redo_data := _get_undo_data(cels)
+	project.undo_redo.create_action(action)
+	project.deserialize_cel_undo_data(redo_data, undo_data)
+	project.undo_redo.add_do_property(project, "selection_offset", redo_data["outline_offset"])
+	project.undo_redo.add_undo_property(project, "selection_offset", undo_data["outline_offset"])
+	project.undo_redo.add_do_method(Global.undo_or_redo.bind(false, -1, -1, project))
+	project.undo_redo.add_do_method(project.selection_map_changed)
+	project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true, -1, -1, project))
+	project.undo_redo.add_undo_method(project.selection_map_changed)
+	project.undo_redo.commit_action()
+
+
+static func _get_undo_data(cels: Array[BaseCel]) -> Dictionary:
+	var project := Global.current_project
+	var data := {}
+	data[project.selection_map] = project.selection_map.data
+	data["outline_offset"] = project.selection_offset
+	project.serialize_cel_undo_data(cels, data)
+	return data

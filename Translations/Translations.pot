@@ -5836,3 +5836,23 @@ msgstr ""
 #. Refers to the bars above and below the panels.
 msgid "Zoom level"
 msgstr ""
+
+#. Found in the image menu.
+msgid "Rotate 90° right"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Rotate 90° left"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Enlarge to 2x"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Reduce to 1/2"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Flip Image"
+msgstr ""

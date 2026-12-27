@@ -5927,3 +5927,23 @@ msgstr "ステータスバー"
 #. Refers to the bars above and below the panels.
 msgid "Zoom level"
 msgstr "表示倍率"
+
+#. Found in the image menu.
+msgid "Rotate 90° right"
+msgstr "右90°回転"
+
+#. Found in the image menu.
+msgid "Rotate 90° left"
+msgstr "左90°回転"
+
+#. Found in the image menu.
+msgid "Enlarge to 2x"
+msgstr "2倍に拡大"
+
+#. Found in the image menu.
+msgid "Reduce to 1/2"
+msgstr "1/2に縮小"
+
+#. Found in the image menu.
+msgid "Flip Image"
+msgstr "画像の反転"
