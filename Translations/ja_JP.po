@@ -6071,3 +6071,43 @@ msgstr "色を交換する"
 #. Found in the dialogs that replace colors.
 msgid "The new colors are also replaced with the original ones"
 msgstr "新しい色のほうも、元の色に置き換えます"
+
+#. Found in the file menu.
+msgid "Close all"
+msgstr "すべて閉じる"
+
+#. Found in the file menu.
+msgid "Save a copy..."
+msgstr "コピーを保存..."
+
+#. Found in the file menu.
+msgid "Save a copy"
+msgstr "コピーを保存"
+
+#. Found in the file menu.
+msgid "Save all"
+msgstr "すべて保存"
+
+#. Found in the file menu.
+msgid "Show in the file manager"
+msgstr "エクスプローラーで表示"
+
+#. Found in the file menu.
+msgid "Copy path"
+msgstr "パスをコピー"
+
+#. Found in the file menu.
+msgid "Path copied"
+msgstr "パスをコピーしました"
+
+#. Found in the file menu.
+msgid "Close without saving"
+msgstr "保存しないで閉じる"
+
+#. Found in the file menu.
+msgid "The changes of these files have not been saved:"
+msgstr "次のファイルは変更が保存されていません:"
+
+#. Found in the file menu.
+msgid "%s copy"
+msgstr "%s のコピー"

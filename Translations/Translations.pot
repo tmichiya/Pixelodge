@@ -5980,3 +5980,43 @@ msgstr ""
 #. Found in the dialogs that replace colors.
 msgid "The new colors are also replaced with the original ones"
 msgstr ""
+
+#. Found in the file menu.
+msgid "Close all"
+msgstr ""
+
+#. Found in the file menu.
+msgid "Save a copy..."
+msgstr ""
+
+#. Found in the file menu.
+msgid "Save a copy"
+msgstr ""
+
+#. Found in the file menu.
+msgid "Save all"
+msgstr ""
+
+#. Found in the file menu.
+msgid "Show in the file manager"
+msgstr ""
+
+#. Found in the file menu.
+msgid "Copy path"
+msgstr ""
+
+#. Found in the file menu.
+msgid "Path copied"
+msgstr ""
+
+#. Found in the file menu.
+msgid "Close without saving"
+msgstr ""
+
+#. Found in the file menu.
+msgid "The changes of these files have not been saved:"
+msgstr ""
+
+#. Found in the file menu.
+msgid "%s copy"
+msgstr ""
