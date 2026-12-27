@@ -33,6 +33,9 @@ const KEYS: Dictionary[StringName, Array] = {
 	&"clone_frame": [],
 	&"save_file_copy": [],
 	&"replace_color": ["Shift+R"],
+	&"rotate_view_clockwise": [],
+	&"toggle_auto_select_layer": ["Ctrl+F"],
+	&"show_guides": [],
 	&"flip_image_horizontally": ["Shift+H", "Shift+Q"],
 	&"flip_image_vertically": ["Shift+V"],
 }

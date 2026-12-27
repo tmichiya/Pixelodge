@@ -28,8 +28,11 @@ enum Options {
 	SELECT_ABOVE_HIDDEN,
 	SELECT_BELOW_HIDDEN,
 	SELECT_FROM_CURSOR,
+	AUTO_SELECT,
 }
 enum MaskOptions { NONE, CLIPPING, SHOW, HIDE }
+
+const MoveTool := preload("res://src/Tools/UtilityTools/Move.gd")
 
 var other_layers_submenu := PopupMenu.new()
 var blend_mode_submenu := PopupMenu.new()
@@ -109,6 +112,17 @@ func _ready() -> void:
 		Options.SELECT_FROM_CURSOR,
 		"Select from the position of the cursor",
 		&"select_layer_from_cursor"
+	)
+	MenuBuilder.add_check_item(
+		select_submenu,
+		Options.AUTO_SELECT,
+		"Select automatically with the move tool",
+		&"toggle_auto_select_layer"
+	)
+	select_submenu.about_to_popup.connect(
+		func():
+			var index := select_submenu.get_item_index(Options.AUTO_SELECT)
+			select_submenu.set_item_checked(index, MoveTool.auto_select_layer)
 	)
 	select_submenu.id_pressed.connect(_on_id_pressed)
 	MenuBuilder.add_submenu(self, "Select layer", select_submenu)
@@ -251,6 +265,8 @@ func _on_id_pressed(id: int) -> void:
 			select_closest_layer(1, true)
 		Options.SELECT_BELOW_HIDDEN:
 			select_closest_layer(-1, true)
+		Options.AUTO_SELECT:
+			MoveTool.set_auto_select_layer(not MoveTool.auto_select_layer)
 		Options.SELECT_FROM_CURSOR:
 			Tools.change_layer_automatically(Vector2i(Global.canvas.current_pixel.floor()))
 

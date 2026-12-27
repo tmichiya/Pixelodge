@@ -32,6 +32,7 @@ const ACTIONS: Dictionary[String, Array] = {
 		&"select_above_hidden",
 		&"select_below_hidden",
 		&"select_layer_from_cursor",
+		&"toggle_auto_select_layer",
 		&"play_once",
 	],
 	"View menu":

@@ -1,11 +1,34 @@
 extends BaseTool
 
+const CONFIG_KEY := "move_tool_selects_layer"
+
+## If [code]true[/code], the layer that is under the cursor is selected before it is moved.
+static var auto_select_layer := false
+
 var _start_pos := Vector2i(Vector2.INF)
 var _offset: Vector2i
 var _snap_to_grid := false  ## Holding Ctrl while moving.
 var _undo_data := {}
+var _auto_select_button := CheckBox.new()
 
 @onready var selection_node := Global.canvas.selection
+
+
+func _ready() -> void:
+	super()
+	auto_select_layer = Global.config_cache.get_value("tools", CONFIG_KEY, false)
+	_auto_select_button.text = "Select the layer automatically"
+	_auto_select_button.button_pressed = auto_select_layer
+	_auto_select_button.toggled.connect(set_auto_select_layer)
+	_auto_select_button.add_to_group(&"move_tool_auto_select_buttons")
+	add_child(_auto_select_button)
+
+
+static func set_auto_select_layer(value: bool) -> void:
+	auto_select_layer = value
+	Global.config_cache.set_value("tools", CONFIG_KEY, value)
+	for button: CheckBox in Global.get_tree().get_nodes_in_group(&"move_tool_auto_select_buttons"):
+		button.set_pressed_no_signal(value)
 
 
 func _input(event: InputEvent) -> void:
@@ -19,8 +42,10 @@ func _input(event: InputEvent) -> void:
 
 
 func draw_start(pos: Vector2i) -> void:
-	super(pos)
 	var project := Global.current_project
+	if auto_select_layer and not project.has_selection:
+		Tools.change_layer_automatically(pos)
+	super(pos)
 	if not _can_layer_be_moved(project.layers[project.current_layer]):
 		return
 	_start_pos = pos
