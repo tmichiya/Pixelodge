@@ -330,7 +330,7 @@ func _update_lock_button() -> void:
 	var is_locked := Palettes.editor.is_locked
 	lock_grid.set_pressed_no_signal(is_locked)
 	var texture_button: TextureRect = lock_grid.get_node("TextureRect")
-	Global.change_button_texturerect(texture_button, "lock.png" if is_locked else "unlock.png")
+	Global.change_button_texturerect(texture_button, "lock.svg" if is_locked else "unlock.svg")
 	lock_grid.tooltip_text = (
 		"The colors are locked. Choosing a new color does not change the palette."
 		if is_locked

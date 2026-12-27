@@ -3,16 +3,16 @@ extends HBoxContainer
 
 enum MenuOptions { PROPERTIES, MASK, FLATTEN, FLATTEN_VISIBLE }
 
-const CLIPPING_MASK_ICON := preload("res://assets/graphics/layers/clipping_mask.png")
-const MASK_SHOW_ICON := preload("res://assets/graphics/layers/mask_show.png")
-const MASK_HIDE_ICON := preload("res://assets/graphics/layers/mask_hide.png")
+const CLIPPING_MASK_ICON := preload("res://assets/graphics/layers/clipping_mask.svg")
+const MASK_SHOW_ICON := preload("res://assets/graphics/layers/mask_show.svg")
+const MASK_HIDE_ICON := preload("res://assets/graphics/layers/mask_hide.svg")
 const HIERARCHY_DEPTH_PIXEL_SHIFT := 24
 const ARRAY_TEXTURE_TYPES: Array[Texture2D] = [
-	preload("res://assets/graphics/layers/type_icons/layer_pixel.png"),
-	preload("res://assets/graphics/layers/type_icons/layer_group.png"),
-	preload("res://assets/graphics/layers/type_icons/layer_3d.png"),
-	preload("res://assets/graphics/layers/type_icons/layer_tilemap.png"),
-	preload("res://assets/graphics/layers/type_icons/layer_sound.png")
+	preload("res://assets/graphics/layers/type_icons/layer_pixel.svg"),
+	preload("res://assets/graphics/layers/type_icons/layer_group.svg"),
+	preload("res://assets/graphics/layers/type_icons/layer_3d.svg"),
+	preload("res://assets/graphics/layers/type_icons/layer_tilemap.svg"),
+	preload("res://assets/graphics/layers/type_icons/layer_sound.svg")
 ]
 
 var layer_index := 0:
@@ -96,6 +96,7 @@ func _ready() -> void:
 		if not texture is TextureRect:
 			continue
 		texture.modulate = Global.modulate_icon_color
+	clipping_mask_icon.modulate = Global.modulate_icon_color
 	# Visualize how deep into the hierarchy the layer is
 	var mask_index := popup_menu.get_item_index(MenuOptions.MASK)
 	if LayerMaskMenu.can_have_mask(layer):
@@ -182,25 +183,25 @@ func update_buttons() -> void:
 	var layer := Global.current_project.layers[layer_index]
 	if layer is GroupLayer:
 		if layer.expanded:
-			Global.change_button_texturerect(expand_button.get_child(0), "group_expanded.png")
+			Global.change_button_texturerect(expand_button.get_child(0), "group_expanded.svg")
 		else:
-			Global.change_button_texturerect(expand_button.get_child(0), "group_collapsed.png")
+			Global.change_button_texturerect(expand_button.get_child(0), "group_collapsed.svg")
 
 	if layer.visible:
-		Global.change_button_texturerect(visibility_button.get_child(0), "layer_visible.png")
+		Global.change_button_texturerect(visibility_button.get_child(0), "layer_visible.svg")
 	else:
-		Global.change_button_texturerect(visibility_button.get_child(0), "layer_invisible.png")
+		Global.change_button_texturerect(visibility_button.get_child(0), "layer_invisible.svg")
 
 	if layer.locked:
-		Global.change_button_texturerect(lock_button.get_child(0), "lock.png")
+		Global.change_button_texturerect(lock_button.get_child(0), "lock.svg")
 	else:
-		Global.change_button_texturerect(lock_button.get_child(0), "unlock.png")
+		Global.change_button_texturerect(lock_button.get_child(0), "unlock.svg")
 
 	if linked_button:
 		if layer.new_cels_linked:  # If new layers will be linked
-			Global.change_button_texturerect(linked_button.get_child(0), "linked_layer.png")
+			Global.change_button_texturerect(linked_button.get_child(0), "linked_layer.svg")
 		else:
-			Global.change_button_texturerect(linked_button.get_child(0), "unlinked_layer.png")
+			Global.change_button_texturerect(linked_button.get_child(0), "unlinked_layer.svg")
 
 	visibility_button.modulate.a = 1
 	lock_button.modulate.a = 1

@@ -34,7 +34,7 @@ const ROTATE_RIGHT_ICON := preload("res://assets/graphics/toolbar/rotate_right.s
 const TILE_HORIZONTAL_ICON := preload("res://assets/graphics/toolbar/tile_horizontal.svg")
 const TILE_VERTICAL_ICON := preload("res://assets/graphics/toolbar/tile_vertical.svg")
 const GRID_ICON := preload("res://assets/graphics/toolbar/grid.svg")
-const ONION_SKINNING_ICON := preload("res://assets/graphics/timeline/onion_skinning.png")
+const ONION_SKINNING_ICON := preload("res://assets/graphics/timeline/onion_skinning.svg")
 ## The names of the settings that store if the bars are shown.
 const BAR_CONFIG_KEYS: Dictionary[int, String] = {
 	Bars.MAIN: "show_main",

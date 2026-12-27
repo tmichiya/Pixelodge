@@ -789,9 +789,9 @@ func _on_OnionSkinning_pressed() -> void:
 	Global.canvas.refresh_onion()
 	var texture_button: TextureRect = onion_skinning_button.get_child(0)
 	if Global.onion_skinning:
-		Global.change_button_texturerect(texture_button, "onion_skinning.png")
+		Global.change_button_texturerect(texture_button, "onion_skinning.svg")
 	else:
-		Global.change_button_texturerect(texture_button, "onion_skinning_off.png")
+		Global.change_button_texturerect(texture_button, "onion_skinning_off.svg")
 
 
 func _on_timeline_settings_button_pressed() -> void:
@@ -804,31 +804,31 @@ func _on_LoopAnim_pressed() -> void:
 	match animation_loop:
 		LoopType.NO:
 			animation_loop = LoopType.CYCLE
-			Global.change_button_texturerect(texture_button, "loop.png")
+			Global.change_button_texturerect(texture_button, "loop.svg")
 			loop_animation_button.tooltip_text = "Cycle loop"
 		LoopType.CYCLE:
 			animation_loop = LoopType.PINGPONG
-			Global.change_button_texturerect(texture_button, "loop_pingpong.png")
+			Global.change_button_texturerect(texture_button, "loop_pingpong.svg")
 			loop_animation_button.tooltip_text = "Ping-pong loop"
 		LoopType.PINGPONG:
 			animation_loop = LoopType.NO
-			Global.change_button_texturerect(texture_button, "loop_none.png")
+			Global.change_button_texturerect(texture_button, "loop_none.svg")
 			loop_animation_button.tooltip_text = "No loop"
 
 
 func _on_PlayForward_toggled(button_pressed: bool) -> void:
 	if button_pressed:
-		Global.change_button_texturerect(play_forward.get_child(0), "pause.png")
+		Global.change_button_texturerect(play_forward.get_child(0), "pause.svg")
 	else:
-		Global.change_button_texturerect(play_forward.get_child(0), "play.png")
+		Global.change_button_texturerect(play_forward.get_child(0), "play.svg")
 	play_animation(button_pressed, true)
 
 
 func _on_PlayBackwards_toggled(button_pressed: bool) -> void:
 	if button_pressed:
-		Global.change_button_texturerect(play_backwards.get_child(0), "pause.png")
+		Global.change_button_texturerect(play_backwards.get_child(0), "pause.svg")
 	else:
-		Global.change_button_texturerect(play_backwards.get_child(0), "play_backwards.png")
+		Global.change_button_texturerect(play_backwards.get_child(0), "play_backwards.svg")
 	play_animation(button_pressed, false)
 
 
@@ -980,12 +980,12 @@ func play_animation(play: bool, forward_dir: bool) -> void:
 	if forward_dir:
 		play_backwards.toggled.disconnect(_on_PlayBackwards_toggled)
 		play_backwards.button_pressed = false
-		Global.change_button_texturerect(play_backwards.get_child(0), "play_backwards.png")
+		Global.change_button_texturerect(play_backwards.get_child(0), "play_backwards.svg")
 		play_backwards.toggled.connect(_on_PlayBackwards_toggled)
 	else:
 		play_forward.toggled.disconnect(_on_PlayForward_toggled)
 		play_forward.button_pressed = false
-		Global.change_button_texturerect(play_forward.get_child(0), "play.png")
+		Global.change_button_texturerect(play_forward.get_child(0), "play.svg")
 		play_forward.toggled.connect(_on_PlayForward_toggled)
 
 	if play:
@@ -1885,19 +1885,19 @@ func update_global_layer_buttons() -> void:
 			if global_layer_visibility and not global_layer_lock and not global_layer_expand:
 				break
 	if global_layer_visibility:
-		Global.change_button_texturerect(%GlobalVisibilityButton.get_child(0), "layer_visible.png")
+		Global.change_button_texturerect(%GlobalVisibilityButton.get_child(0), "layer_visible.svg")
 	else:
 		Global.change_button_texturerect(
-			%GlobalVisibilityButton.get_child(0), "layer_invisible.png"
+			%GlobalVisibilityButton.get_child(0), "layer_invisible.svg"
 		)
 	if global_layer_lock:
-		Global.change_button_texturerect(%GlobalLockButton.get_child(0), "lock.png")
+		Global.change_button_texturerect(%GlobalLockButton.get_child(0), "lock.svg")
 	else:
-		Global.change_button_texturerect(%GlobalLockButton.get_child(0), "unlock.png")
+		Global.change_button_texturerect(%GlobalLockButton.get_child(0), "unlock.svg")
 	if global_layer_expand:
-		Global.change_button_texturerect(%GlobalExpandButton.get_child(0), "group_expanded.png")
+		Global.change_button_texturerect(%GlobalExpandButton.get_child(0), "group_expanded.svg")
 	else:
-		Global.change_button_texturerect(%GlobalExpandButton.get_child(0), "group_collapsed.png")
+		Global.change_button_texturerect(%GlobalExpandButton.get_child(0), "group_collapsed.svg")
 
 
 func _on_layer_frame_h_split_dragged(offset: int) -> void:
@@ -1915,7 +1915,7 @@ func _on_keyframe_timeline_button_pressed() -> void:
 	frame_scroll_container.get_parent().visible = not keyframe_timeline_enabled
 	var texture_button: TextureRect = keyframe_timeline_button.get_child(0)
 	if keyframe_timeline_enabled:
-		Global.change_button_texturerect(texture_button, "keyframe_based_timeline_button.png")
+		Global.change_button_texturerect(texture_button, "keyframe_based_timeline_button.svg")
 		layer_frame_h_split.split_offset = layer_frame_header_h_split.split_offset
 	else:
-		Global.change_button_texturerect(texture_button, "cel_based_timeline_button.png")
+		Global.change_button_texturerect(texture_button, "cel_based_timeline_button.svg")

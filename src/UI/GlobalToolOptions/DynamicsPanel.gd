@@ -89,9 +89,9 @@ func _on_dynamics_toggled(
 	get_tree().set_group(&"VisibleOnPressure", "visible", has_pressure_dynamic)
 	get_tree().set_group(&"VisibleOnVelocity", "visible", has_velocity_dynamic)
 	var texture_button: TextureRect = button.get_node("TextureRect")
-	var file_name := "check.png"
+	var file_name := "check.svg"
 	if !button.button_pressed:
-		file_name = "uncheck.png"
+		file_name = "uncheck.svg"
 	Global.change_button_texturerect(texture_button, file_name)
 	Global.dynamics_changed.emit()
 

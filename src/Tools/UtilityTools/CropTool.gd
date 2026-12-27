@@ -115,9 +115,9 @@ func _on_CropMode_item_selected(index: CropRect.Mode) -> void:
 
 func _on_SizeLock_toggled(button_pressed: bool) -> void:
 	if button_pressed:
-		$"%SizeLock".icon = preload("res://assets/graphics/misc/locked_size.png")
+		$"%SizeLock".icon = preload("res://assets/graphics/misc/locked_size.svg")
 	else:
-		$"%SizeLock".icon = preload("res://assets/graphics/misc/unlocked_size.png")
+		$"%SizeLock".icon = preload("res://assets/graphics/misc/unlocked_size.svg")
 	if _syncing:
 		return
 	_crop.locked_size = button_pressed

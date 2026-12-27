@@ -12,7 +12,7 @@ func _ready() -> void:
 	set_disabled_status(true)
 	add_to_group(&"UIButtons")
 	modulate = Global.modulate_icon_color
-	texture_normal = preload("res://assets/graphics/misc/icon_reload.png")
+	texture_normal = preload("res://assets/graphics/misc/icon_reload.svg")
 	texture_disabled = ImageTexture.new()
 	size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER

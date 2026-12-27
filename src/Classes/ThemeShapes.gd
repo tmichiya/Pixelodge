@@ -39,6 +39,13 @@ stroke-linecap="round"/></svg>"""
 const DOWN_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8">
 <path d="M3 2.5 6 5.5 9 2.5" fill="none" stroke="%s" stroke-width="1.5"
 stroke-linecap="round"/></svg>"""
+## The pipette of Lucide, see res://assets/graphics/Lucide-License.txt.
+const SCREEN_PICKER_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+viewBox="0 0 24 24"><g fill="none" stroke="%s" stroke-width="1.9" stroke-linecap="round"
+stroke-linejoin="round"><path d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2
+0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12"/>
+<path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1
+3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z"/><path d="m2 22 .414-.414"/></g></svg>"""
 const SLIDER_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8">
 <rect width="8" height="8" rx="3" fill="#fff"/></svg>"""
 
@@ -260,6 +267,9 @@ static func _set_icons(theme: Theme, text: Color, accent: Color) -> void:
 		for state: String in ["", "_hover", "_pressed", "_disabled"]:
 			theme.set_icon(direction + state, &"SpinBox", arrow)
 			theme.set_color("%s%s_icon_modulate" % [direction, state], &"SpinBox", Color.WHITE)
+	theme.set_icon(
+		&"screen_picker", &"ColorPicker", DPITexture.create_from_string(SCREEN_PICKER_SVG % line)
+	)
 	var slider := DPITexture.create_from_string(SLIDER_SVG)
 	theme.set_icon(&"texture_under", &"ValueSlider", slider)
 	theme.set_icon(&"texture_progress", &"ValueSlider", slider)

@@ -309,9 +309,15 @@ class Tool:
 		layer_types = _layer_types
 		extra_hint = _extra_hint
 		extra_shortcuts = _extra_shortcuts
-		icon = load("res://assets/graphics/tools/%s.png" % name.to_lower())
-		cursor_icon = load("res://assets/graphics/tools/cursors/%s.png" % name.to_lower())
+		icon = _load_icon(name.to_lower())
+		cursor_icon = _load_icon("cursors/" + name.to_lower())
 		is_hidden = Global.config_cache.get_value("tools", "%s_hidden" % name, is_hidden)
+
+	## The icons of extensions can also be png files.
+	func _load_icon(file_name: String) -> Texture2D:
+		var path := "res://assets/graphics/tools/" + file_name
+		var extension := ".svg" if ResourceLoader.exists(path + ".svg") else ".png"
+		return load(path + extension)
 
 	func instantiate_scene() -> Node:
 		if not is_instance_valid(scene):

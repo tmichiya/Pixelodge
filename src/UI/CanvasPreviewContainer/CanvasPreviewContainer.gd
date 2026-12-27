@@ -51,10 +51,10 @@ func _on_PlayButton_toggled(button_pressed: bool) -> void:
 				play_button.button_pressed = false
 				return
 		canvas_preview.animation_timer.start()
-		Global.change_button_texturerect(play_button.get_child(0), "pause.png")
+		Global.change_button_texturerect(play_button.get_child(0), "pause.svg")
 	else:
 		canvas_preview.animation_timer.stop()
-		Global.change_button_texturerect(play_button.get_child(0), "play.png")
+		Global.change_button_texturerect(play_button.get_child(0), "play.svg")
 
 
 func _on_OptionButton_item_selected(index: int) -> void:
