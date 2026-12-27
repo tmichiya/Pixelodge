@@ -6791,3 +6791,15 @@ msgstr "このフォルダーは存在しません。"
 #. Found in the asset export dialog.
 msgid "Replace these files?"
 msgstr "次のファイルを上書きしますか?"
+
+#. Found in the grid menu.
+msgid "Grid presets"
+msgstr "グリッドプリセット"
+
+#. Found in the grid menu.
+msgid "Save the current settings as a preset..."
+msgstr "現在の設定をプリセットに保存..."
+
+#. Found in the grid menu.
+msgid "Delete a preset"
+msgstr "プリセットを削除"

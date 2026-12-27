@@ -32,6 +32,7 @@ signal single_tool_mode_changed(mode: bool)  ## Emitted when [member single_tool
 signal share_options_between_tools_changed(mode: bool)
 @warning_ignore("unused_signal")
 signal palette_panel_updated  ## Emitted when the palette needs to be redrawn in the palette panel.
+signal grids_replaced  ## Emitted when all grids changed at once, such as with a preset.
 signal grid_updated  ## Emitted when the grid needs to be redrawn.
 signal pixel_grid_updated  ## Emitted when the pixel grid needs to be redrawn.
 signal selection_properties_updated

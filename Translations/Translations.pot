@@ -6700,3 +6700,15 @@ msgstr ""
 #. Found in the asset export dialog.
 msgid "Replace these files?"
 msgstr ""
+
+#. Found in the grid menu.
+msgid "Grid presets"
+msgstr ""
+
+#. Found in the grid menu.
+msgid "Save the current settings as a preset..."
+msgstr ""
+
+#. Found in the grid menu.
+msgid "Delete a preset"
+msgstr ""
