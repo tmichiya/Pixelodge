@@ -6127,3 +6127,23 @@ msgstr "スプライトシートを読み込む"
 #. Found in the file menu.
 msgid "Import image sequence"
 msgstr "連番画像を読み込む"
+
+#. Found in the edit menu.
+msgid "Copy special"
+msgstr "特殊コピー"
+
+#. Found in the edit menu.
+msgid "Copy the merged visible layers"
+msgstr "可視レイヤーの合成結果をコピー"
+
+#. Found in the edit menu.
+msgid "Paste in a new layer"
+msgstr "新しいレイヤーに貼り付け"
+
+#. Found in the edit menu.
+msgid "Paste in a new window"
+msgstr "新しいウィンドウに貼り付け"
+
+#. Found in the edit menu.
+msgid "Paste in a new asset"
+msgstr "新しいアセットに貼り付け"

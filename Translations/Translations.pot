@@ -6036,3 +6036,23 @@ msgstr ""
 #. Found in the file menu.
 msgid "Import image sequence"
 msgstr ""
+
+#. Found in the edit menu.
+msgid "Copy special"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Copy the merged visible layers"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Paste in a new layer"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Paste in a new window"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Paste in a new asset"
+msgstr ""

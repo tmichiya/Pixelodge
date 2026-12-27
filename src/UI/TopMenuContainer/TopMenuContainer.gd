@@ -114,6 +114,7 @@ var toolbar_dialog := ToolbarDialog.new(main_toolbar)
 var icon_pack_dialog := IconPackDialog.new()
 var import_submenu := PopupMenu.new()
 var export_submenu := PopupMenu.new()
+var copy_special_submenu := PopupMenu.new()
 var paste_special_submenu := PopupMenu.new()
 var tools_submenu := PopupMenu.new()
 var appearance_submenu := PopupMenu.new()
@@ -546,6 +547,14 @@ func _setup_edit_menu() -> void:
 	edit_menu.add_separator()
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.CUT, "Cut", &"cut", CUT_ICON)
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.COPY, "Copy", &"copy", COPY_ICON)
+	MenuBuilder.add_item(
+		copy_special_submenu,
+		Global.EditMenu.COPY_MERGED,
+		"Copy the merged visible layers",
+		&"copy_merged"
+	)
+	copy_special_submenu.id_pressed.connect(edit_menu_id_pressed)
+	MenuBuilder.add_submenu(edit_menu, "Copy special", copy_special_submenu)
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.PASTE, "Paste", &"paste", PASTE_ICON)
 	MenuBuilder.add_item(
 		paste_special_submenu, Global.EditMenu.PASTE_IN_PLACE, "Paste in Place", &"paste_in_place"
@@ -555,6 +564,25 @@ func _setup_edit_menu() -> void:
 		Global.EditMenu.PASTE_FROM_CLIPBOARD,
 		"Paste from Clipboard",
 		&"paste_from_clipboard"
+	)
+	paste_special_submenu.add_separator()
+	MenuBuilder.add_item(
+		paste_special_submenu,
+		Global.EditMenu.PASTE_IN_NEW_LAYER,
+		"Paste in a new layer",
+		&"paste_in_new_layer"
+	)
+	MenuBuilder.add_item(
+		paste_special_submenu,
+		Global.EditMenu.PASTE_IN_NEW_WINDOW,
+		"Paste in a new window",
+		&"paste_in_new_window"
+	)
+	MenuBuilder.add_item(
+		paste_special_submenu,
+		Global.EditMenu.PASTE_IN_NEW_ASSET,
+		"Paste in a new asset",
+		&"paste_in_new_asset"
 	)
 	paste_special_submenu.id_pressed.connect(edit_menu_id_pressed)
 	MenuBuilder.add_submenu(edit_menu, "Paste special", paste_special_submenu)
@@ -1370,6 +1398,14 @@ func edit_menu_id_pressed(id: int) -> void:
 			undo_history_dialog.popup_centered_clamped()
 		Global.EditMenu.COPY:
 			Global.canvas.selection.copy()
+		Global.EditMenu.COPY_MERGED:
+			Global.canvas.selection.copy(true)
+		Global.EditMenu.PASTE_IN_NEW_LAYER:
+			Global.canvas.selection.paste_in_new_layer()
+		Global.EditMenu.PASTE_IN_NEW_WINDOW:
+			Global.canvas.selection.paste_in_new_window()
+		Global.EditMenu.PASTE_IN_NEW_ASSET:
+			Global.canvas.selection.paste_in_new_asset()
 		Global.EditMenu.CUT:
 			Global.canvas.selection.cut()
 		Global.EditMenu.PASTE:
