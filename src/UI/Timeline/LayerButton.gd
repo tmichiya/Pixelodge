@@ -7,6 +7,8 @@ const CLIPPING_MASK_ICON := preload("res://assets/graphics/layers/clipping_mask.
 const MASK_SHOW_ICON := preload("res://assets/graphics/layers/mask_show.svg")
 const MASK_HIDE_ICON := preload("res://assets/graphics/layers/mask_hide.svg")
 const HIERARCHY_DEPTH_PIXEL_SHIFT := 24
+## The width of the line that shows whether the layer is a group.
+const TYPE_LINE_WIDTH := 3.0
 const ARRAY_TEXTURE_TYPES: Array[Texture2D] = [
 	preload("res://assets/graphics/layers/type_icons/layer_pixel.svg"),
 	preload("res://assets/graphics/layers/type_icons/layer_group.svg"),
@@ -105,6 +107,15 @@ func _ready() -> void:
 		popup_menu.remove_item(mask_index)
 	hierarchy_spacer.layer_index = layer_index
 	update_buttons()
+
+
+func _draw() -> void:
+	var layers := Global.current_project.layers
+	if layer_index >= layers.size():
+		return
+	var color := &"folder" if layers[layer_index] is GroupLayer else &"selected"
+	var rect := Rect2(0.0, 1.0, TYPE_LINE_WIDTH, size.y - 2.0)
+	draw_rect(rect, DesignColors.get_color(color))
 
 
 func _on_cel_switched() -> void:

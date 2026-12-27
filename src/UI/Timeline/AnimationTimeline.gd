@@ -96,6 +96,11 @@ func _ready() -> void:
 	var timeline_container := $TimelineContainer
 	timeline_container.add_child(motion_bar)
 	timeline_container.move_child(motion_bar, 0)
+	add_child(
+		CurrentFrameLine.new(
+			frame_hbox, cel_vbox, $TimelineContainer/MainBodyPanel/MainBodyVBoxContainer as Control
+		)
+	)
 	var layer_properties_dialog := Global.control.find_child("LayerProperties")
 	layer_properties_dialog.layer_property_changed.connect(_update_layer_settings_ui)
 	layer_container.custom_minimum_size.x = layer_settings_container.size.x + 12
