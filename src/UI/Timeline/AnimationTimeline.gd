@@ -420,11 +420,13 @@ func _update_layers() -> void:
 	Global.canvas.draw_layers()
 
 
-func add_frame() -> void:
+## If [param is_empty] is [code]true[/code], the new cels are not linked to those of the current
+## frame, not even on the layers that link their new cels.
+func add_frame(is_empty := false) -> void:
 	var project := Global.current_project
 	var frame_add_index := project.current_frame + 1
 	project.undo_redo.create_action("Add Frame")
-	undo_redo_add_frames([frame_add_index])
+	undo_redo_add_frames([frame_add_index], not is_empty)
 	project.undo_redo.add_do_method(project.change_cel.bind(project.current_frame + 1))
 	project.undo_redo.add_undo_method(project.change_cel.bind(project.current_frame))
 	project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
@@ -439,7 +441,9 @@ func add_frame() -> void:
 ## This method adds a new frame assuming that an undo action is already created, hence it can be
 ## reused in multiple undo actions like adding frame, cloning cel etc. Returns the new frame for
 ## further adjustment outside of this method.
-func undo_redo_add_frames(frame_add_indices: PackedInt32Array) -> Dictionary[int, Frame]:
+func undo_redo_add_frames(
+	frame_add_indices: PackedInt32Array, links_cels := true
+) -> Dictionary[int, Frame]:
 	var project := Global.current_project
 	var new_frames: Dictionary[int, Frame] = {}
 	var new_animation_tags := project.animation_tags.duplicate()
@@ -448,7 +452,7 @@ func undo_redo_add_frames(frame_add_indices: PackedInt32Array) -> Dictionary[int
 		var frame := project.new_empty_frame()
 		new_frames[frame_add_index] = frame
 		for l in range(project.layers.size()):
-			if project.layers[l].new_cels_linked:  # If the link button is pressed
+			if links_cels and project.layers[l].new_cels_linked:  # If the link button is pressed
 				var prev_cel := project.frames[project.current_frame].cels[l]
 				if prev_cel.link_set == null:
 					prev_cel.link_set = {}

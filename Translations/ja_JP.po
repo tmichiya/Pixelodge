@@ -6251,3 +6251,11 @@ msgstr "表示倍率の編集"
 #. Found in the Zoom menu.
 msgid "Magnifications of the menu, separated by commas:"
 msgstr "メニューに並べる倍率(カンマ区切り):"
+
+#. Found in the Frame menu.
+msgid "Add an empty frame"
+msgstr "空のフレームを追加"
+
+#. Found in the Frame menu.
+msgid "Add Empty Frame"
+msgstr "空のフレームを追加"

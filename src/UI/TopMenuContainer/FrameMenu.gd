@@ -4,6 +4,7 @@ extends PopupMenu
 
 enum Options {
 	ADD,
+	ADD_EMPTY,
 	ADD_TAG,
 	IMPORT_TAG,
 	DUPLICATE,
@@ -33,6 +34,7 @@ var select_motion_submenu := PopupMenu.new()
 
 func _ready() -> void:
 	MenuBuilder.add_labeled_item(self, Options.ADD, "Add new frame", &"add_frame")
+	MenuBuilder.add_item(self, Options.ADD_EMPTY, "Add an empty frame", &"add_empty_frame")
 	MenuBuilder.add_item(self, Options.ADD_TAG, "Add tag...")
 	MenuBuilder.add_item(self, Options.IMPORT_TAG, "Import Tag")
 	add_separator()
@@ -168,6 +170,8 @@ func _on_id_pressed(id: int) -> void:
 	match id:
 		Options.ADD:
 			timeline.add_frame()
+		Options.ADD_EMPTY:
+			timeline.add_frame(true)
 		Options.DUPLICATE:
 			timeline._on_CopyFrame_pressed()
 		Options.REMOVE:
