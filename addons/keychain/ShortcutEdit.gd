@@ -87,6 +87,7 @@ var folder_tex: Texture2D = preload("assets/folder.svg")
 @onready var profile_option_button: OptionButton = find_child("ProfileOptionButton")
 @onready var rename_profile_button: Button = find_child("RenameProfile")
 @onready var delete_profile_button: Button = find_child("DeleteProfile")
+@onready var reset_profile_button: Button = find_child("ResetProfile")
 
 @onready var mouse_movement_options: HBoxContainer = $VBoxContainer/MouseMovementOptions
 @onready var mm_top_left: Button = %MMTopLeft
@@ -492,11 +493,15 @@ func _on_ProfileOptionButton_item_selected(index: int) -> void:
 	Keychain.change_profile(index)
 	rename_profile_button.disabled = false if Keychain.selected_profile.customizable else true
 	delete_profile_button.disabled = false if Keychain.selected_profile.customizable else true
+	reset_profile_button.disabled = not Keychain.selected_profile.customizable
 	if Keychain.profiles.size() == 1:
 		delete_profile_button.disabled = true
 
 	_reconstruct_tree()
 	Keychain.config_file.set_value("shortcuts", "shortcuts_profile", index)
+	Keychain.config_file.set_value(
+		"shortcuts", "shortcuts_profile_name", Keychain.selected_profile.name
+	)
 	Keychain.config_file.save(Keychain.config_path)
 
 
@@ -541,6 +546,7 @@ func _on_ProfileSettings_confirmed() -> void:
 			_delete_profile_file(old_file_name)
 		Keychain.profiles[Keychain.profile_index] = profile
 		profile_option_button.set_item_text(Keychain.profile_index, profile.name)
+		_on_ProfileOptionButton_item_selected(Keychain.profile_index)
 	else:  # Add new shortcut profile
 		Keychain.profiles.append(profile)
 		profile_option_button.add_item(profile.name)

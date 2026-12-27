@@ -211,14 +211,16 @@ func _draw_highlight_cels(cel_coords: Array, offset: Vector2i) -> void:
 
 func _input(event: InputEvent) -> void:
 	var project := Global.current_project
-	if event.is_action_pressed(&"go_to_previous_layer"):
+	if event is InputEventKey and Global.is_writing_text():
+		pass
+	elif event.is_action_pressed(&"go_to_previous_layer", false, true):
 		Global.transform_content_confirmed.emit()
 		project.selected_cels.clear()
 		if project.current_layer > 0:
 			project.change_cel(-1, project.current_layer - 1)
 		else:
 			project.change_cel(-1, project.layers.size() - 1)
-	elif event.is_action_pressed(&"go_to_next_layer"):
+	elif event.is_action_pressed(&"go_to_next_layer", false, true):
 		Global.transform_content_confirmed.emit()
 		project.selected_cels.clear()
 		if project.current_layer < project.layers.size() - 1:

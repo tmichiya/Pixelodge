@@ -1049,6 +1049,15 @@ func update_grids(grids_data: Dictionary) -> void:
 		Grid.new(grids_data[grid_idx])  # gets auto added to grids array
 
 
+## Returns [code]true[/code] if the keyboard is being used to write text,
+## in which case shortcuts without modifiers should be ignored.
+func is_writing_text() -> bool:
+	if control.is_writing_text:
+		return true
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	return focus_owner is LineEdit or focus_owner is TextEdit
+
+
 func _initialize_keychain() -> void:
 	Keychain.config_file = config_cache
 	Keychain.actions = {

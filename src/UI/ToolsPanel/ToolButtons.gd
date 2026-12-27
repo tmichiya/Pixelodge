@@ -1,5 +1,11 @@
 extends FlowContainer
 
+## The actions that select a tool together with its option to fill the shapes.
+const FILLED_SHAPE_TOOLS: Dictionary[StringName, String] = {
+	&"left_filled_rectangle_tool": "RectangleTool",
+	&"left_filled_ellipse_tool": "EllipseTool",
+}
+
 var pen_inverted := false
 
 
@@ -14,6 +20,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().current_scene.is_writing_text:
 		return
 	var tool_activated := Tools.active_multi_state_tools > 0
+
+	for action in FILLED_SHAPE_TOOLS:
+		var shape_tool := FILLED_SHAPE_TOOLS[action]
+		if get_node(shape_tool).visible and event.is_action_pressed(action, false, true):
+			_assign_shape_tool(shape_tool, true)
+			return
 
 	for tool_name in Tools.tools:  # Handle tool shortcuts
 		if not get_node(tool_name).visible:
@@ -30,7 +42,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if InputMap.has_action(left_tool_shortcut):
 			if event.is_action_pressed(left_tool_shortcut, false, true):
 				# Shortcut for left button
-				Tools.assign_tool(t.name, MOUSE_BUTTON_LEFT)
+				if t.name in FILLED_SHAPE_TOOLS.values():
+					_assign_shape_tool(t.name, false)
+				else:
+					Tools.assign_tool(t.name, MOUSE_BUTTON_LEFT)
 				Tools.prev_tool_names[MOUSE_BUTTON_LEFT] = ""
 				return
 
@@ -44,6 +59,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				Tools.quick_assign_tool_revert(MOUSE_BUTTON_RIGHT)
 				Tools.quick_assign_tool_revert(MOUSE_BUTTON_LEFT)
 				return
+
+
+func _assign_shape_tool(tool_name: String, is_filled: bool) -> void:
+	Tools.assign_tool(tool_name, MOUSE_BUTTON_LEFT)
+	Tools.prev_tool_names[MOUSE_BUTTON_LEFT] = ""
+	Tools.get_tool(MOUSE_BUTTON_LEFT).tool_node.set_fill_inside(is_filled)
+	if Global.single_tool_mode:
+		Tools.get_tool(MOUSE_BUTTON_RIGHT).tool_node.set_fill_inside(is_filled)
 
 
 func _on_tool_pressed(tool_pressed: BaseButton) -> void:
