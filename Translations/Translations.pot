@@ -6160,3 +6160,11 @@ msgstr ""
 #. Found in the Zoom menu.
 msgid "Magnifications of the menu, separated by commas:"
 msgstr ""
+
+#. Found in the Frame menu.
+msgid "Add an empty frame"
+msgstr ""
+
+#. Found in the Frame menu.
+msgid "Add Empty Frame"
+msgstr ""
