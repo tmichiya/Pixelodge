@@ -40,7 +40,7 @@ var preferences: Array[Preference] = [
 		roundf(Global.auto_content_scale_factor * 100.0)
 	),
 	Preference.new("theme_font_name", "%FontOptionButton", "selected", InterfaceFont.AUTOMATIC),
-	Preference.new("font_size", "%FontSizeSlider", "value", 14),
+	Preference.new("font_size", "%FontSizeSlider", "value", 13),
 	Preference.new(
 		"dim_on_popup", "Interface/InterfaceOptions/DimCheckBox", "button_pressed", true
 	),
@@ -117,10 +117,13 @@ var preferences: Array[Preference] = [
 	),
 	Preference.new("stamp_drag_threshold", "Tools/ToolOptions/StampThresholdSlider", "value", 4),
 	Preference.new(
-		"left_tool_color", "Tools/ToolOptions/LeftToolColorButton", "color", Color("0086cf")
+		"left_tool_color", "Tools/ToolOptions/LeftToolColorButton", "color", DesignColors.LEFT_TOOL
 	),
 	Preference.new(
-		"right_tool_color", "Tools/ToolOptions/RightToolColorButton", "color", Color("fd6d14")
+		"right_tool_color",
+		"Tools/ToolOptions/RightToolColorButton",
+		"color",
+		DesignColors.RIGHT_TOOL
 	),
 	Preference.new("draw_with_finger", "Touch/TouchOptions/DrawWithFinger", "button_pressed", true),
 	Preference.new("undo_with_tap", "Touch/TouchOptions/UndoWithTap", "button_pressed", true),
@@ -653,8 +656,7 @@ func _on_shrink_apply_button_pressed() -> void:
 
 
 func _on_font_size_apply_button_pressed() -> void:
-	Global.control.theme.default_font_size = Global.font_size
-	Global.control.theme.set_font_size("font_size", "HeaderSmall", Global.font_size + 2)
+	Themes.apply_font_size(Global.control.theme)
 
 
 func _on_language_pressed(index: int) -> void:

@@ -51,7 +51,7 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 	var pressed_text := Color.WHITE if pressed.get_luminance() < 0.5 else Color.BLACK
 	var outline := Color(secondary, 0.6)
 
-	_set_buttons(theme, background, secondary, accent, pressed)
+	_set_buttons(theme, background, accent, pressed)
 	for type: StringName in [&"Button", &"MenuButton", &"MenuBar", &"PopupMenu", &"OptionButton"]:
 		theme.set_color(&"font_hover_color", type, strong_text)
 	theme.set_color(&"font_focus_color", &"Button", text)
@@ -71,11 +71,15 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 	theme.set_type_variation(&"FlatPanelContainer", &"PanelContainer")
 	theme.set_stylebox(&"panel", &"FlatPanelContainer", _create(Color.TRANSPARENT, 0, PANEL_MARGIN))
 	_set_radius(theme, &"panel", &"FoldableContainer", CONTROL_RADIUS)
-	var popup := _create(background, PANEL_RADIUS, POPUP_MARGIN, 1, outline)
+	var popup_color := theme.get_color(&"panel", DesignColors.THEME_TYPE)
+	var tooltip_color := theme.get_color(&"hover", DesignColors.THEME_TYPE)
+	var popup := _create(popup_color, PANEL_RADIUS, POPUP_MARGIN, 1, outline)
 	theme.set_stylebox(&"panel", &"PopupMenu", popup)
 	theme.set_stylebox(&"panel", &"PopupPanel", popup.duplicate())
 	theme.set_stylebox(
-		&"panel", &"TooltipPanel", _create(background, CONTROL_RADIUS, CONTROL_MARGIN, 1, outline)
+		&"panel",
+		&"TooltipPanel",
+		_create(tooltip_color, CONTROL_RADIUS, CONTROL_MARGIN, 1, outline)
 	)
 	theme.set_stylebox(&"hover", &"PopupMenu", _create(pressed, CONTROL_RADIUS, CONTROL_MARGIN))
 	theme.set_color(&"font_hover_color", &"PopupMenu", pressed_text)
@@ -93,7 +97,9 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 		theme.set_stylebox(
 			&"focus", type, _create(background, CONTROL_RADIUS, CONTROL_MARGIN, 1, accent)
 		)
-	var selected := _create(pressed, CONTROL_RADIUS, Vector2i(6, 2))
+	var selected_row := _create(
+		theme.get_color(&"selected_row", DesignColors.THEME_TYPE), CONTROL_RADIUS, Vector2i(6, 2)
+	)
 	for type: StringName in [&"ItemList", &"Tree"]:
 		theme.set_stylebox(
 			&"panel", type, _create(primary.lerp(frame, 0.5), CONTROL_RADIUS, PANEL_MARGIN)
@@ -101,22 +107,23 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 		theme.set_stylebox(&"focus", type, _create_focus(accent))
 		theme.set_stylebox(&"cursor", type, _create_focus(Color(accent, 0.6)))
 		theme.set_stylebox(&"cursor_unfocused", type, StyleBoxEmpty.new())
-		theme.set_stylebox(&"selected", type, selected)
-		theme.set_stylebox(&"selected_focus", type, selected)
-		theme.set_color(&"font_selected_color", type, pressed_text)
+		theme.set_stylebox(&"selected", type, selected_row)
+		theme.set_stylebox(&"selected_focus", type, selected_row)
+		theme.set_color(&"font_selected_color", type, strong_text)
 	theme.set_stylebox(&"focus", &"ScrollContainer", _create_focus(accent))
 
 	for side: StringName in [&"margin_left", &"margin_right"]:
 		theme.set_constant(side, &"MarginContainer", 4)
 
+	theme.set_color(
+		&"font_color", &"ValueSlider", theme.get_color(&"value", DesignColors.THEME_TYPE)
+	)
 	_set_tabs(theme, primary, accent, text, strong_text)
 	_set_icons(theme, text, accent)
 
 
-static func _set_buttons(
-	theme: Theme, background: Color, secondary: Color, accent: Color, pressed: Color
-) -> void:
-	var hover := background.lerp(secondary, 0.6)
+static func _set_buttons(theme: Theme, background: Color, accent: Color, pressed: Color) -> void:
+	var hover := theme.get_color(&"hover", DesignColors.THEME_TYPE)
 	var styles: Dictionary[StringName, Color] = {
 		&"normal": background,
 		&"hover": hover,

@@ -9,7 +9,7 @@ signal theme_switched
 
 const MAIN_THEME := preload("uid://dog5j8wjiwikc")
 const CUSTOM_THEME_INDEX := -99999
-const DEFAULT_THEME_INDEX := 9
+const DEFAULT_THEME_INDEX := 11
 
 var system_base_color := Color(DisplayServer.get_base_color(), 1.0)
 var system_accent_color := Color(DisplayServer.get_accent_color(), 1.0)
@@ -61,6 +61,14 @@ var themes: Array[ThemeVariation] = [
 			}
 		)
 	),
+	ThemeVariation.new(
+		MAIN_THEME,
+		"Pixelodge",
+		DesignColors.PIXELODGE["inset"],
+		DesignColors.PIXELODGE["value"],
+		0.3,
+		DesignColors.PIXELODGE
+	),
 ]
 
 
@@ -71,8 +79,8 @@ class ThemeVariation:
 	var accent_color: Color
 	var contrast := 0.3
 	## Replaces colors that are otherwise determined by the base and the accent color.
-	## Can contain "primary", "secondary", "window_border", "canvas", "pressed" and "frame",
-	## which is the color of the area around the panels.
+	## Can contain "primary", "secondary", "window_border", "canvas", "pressed", "frame",
+	## which is the color of the area around the panels, and the names of [DesignColors].
 	var fixed_colors: Dictionary[String, Color] = {}
 
 	func _init(
@@ -187,15 +195,27 @@ func apply_theme(base_theme_var: ThemeVariation) -> void:
 			base_theme_var.fixed_colors
 		)
 	var theme := ThemeUtils.generate_theme(theme_var)
-	if theme.default_font != Global.theme_font:
-		theme.default_font = Global.theme_font
-	theme.default_font_size = Global.font_size
-	theme.set_font_size("font_size", "HeaderSmall", Global.font_size + 2)
+	apply_fonts(theme)
+	apply_font_size(theme)
 	Global.control.theme = theme
 	change_clear_color()
 	update_icon_color()
 	Global.config_cache.save(Global.CONFIG_PATH)
 	theme_switched.emit()
+
+
+## Numbers have a font of their own as long as the font is chosen automatically.
+func apply_fonts(theme: Theme) -> void:
+	if theme.default_font != Global.theme_font:
+		theme.default_font = Global.theme_font
+	theme.set_font(&"font", &"ValueSlider", InterfaceFont.get_number_font())
+	theme.set_font(&"font", &"BoldLabel", InterfaceFont.get_bold_font())
+
+
+func apply_font_size(theme: Theme) -> void:
+	theme.default_font_size = Global.font_size
+	theme.set_font_size(&"font_size", &"HeaderSmall", Global.font_size + 2)
+	theme.set_font_size(&"font_size", &"ValueSlider", Global.font_size - 1)
 
 
 func change_clear_color() -> void:

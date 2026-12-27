@@ -310,9 +310,15 @@ static func generate_theme(theme_var: Themes.ThemeVariation) -> Theme:
 		theme_var.get_base_color(), theme_var.get_accent_color(), theme_var.contrast
 	)
 	var fixed_colors := theme_var.fixed_colors
-	palette[1] = fixed_colors.get("primary", palette[1])
-	palette[2] = fixed_colors.get("secondary", palette[2])
-	palette[6] = fixed_colors.get("window_border", palette[6])
+	palette[1] = _get_fixed(fixed_colors, "primary", "panel", palette[1])
+	palette[2] = _get_fixed(fixed_colors, "secondary", "border", palette[2])
+	palette[5] = fixed_colors.get("text", palette[5])
+	palette[6] = _get_fixed(fixed_colors, "window_border", "panel", palette[6])
+	var pressed := _get_fixed(
+		fixed_colors, "pressed", "selected", palette[0].lerp(palette[3], 0.45)
+	)
+	var frame := _get_fixed(fixed_colors, "frame", "background", palette[1].darkened(0.2))
+	DesignColors.add_to(theme, palette, frame, pressed, fixed_colors)
 	if not theme_var.has_custom_colors():
 		var bg := palette[0]
 		var primary := palette[1]
@@ -336,17 +342,22 @@ static func generate_theme(theme_var: Themes.ThemeVariation) -> Theme:
 		for prop: ThemeProperty in properties:
 			prop.set_color(theme, color)
 		i += 1
-	if fixed_colors.has("canvas"):
-		theme.set_color(&"clear_color", &"Misc", fixed_colors["canvas"])
-	var pressed: Color = fixed_colors.get("pressed", palette[0].lerp(palette[3], 0.45))
-	if fixed_colors.has("pressed"):
+	if not fixed_colors.is_empty():
+		var canvas := _get_fixed(fixed_colors, "canvas", "background", frame)
+		theme.set_color(&"clear_color", &"Misc", canvas)
 		ThemeProperty.new(&"pressed", &"CelButton", Theme.DATA_TYPE_STYLEBOX).set_color(
 			theme, pressed
 		)
 	if theme_var.theme == Themes.MAIN_THEME:
-		var frame: Color = fixed_colors.get("frame", palette[1].darkened(0.2))
 		ThemeShapes.apply(theme, palette, frame, pressed)
 	return theme
+
+
+## Returns the color with the first of the names that is in [param colors].
+static func _get_fixed(
+	colors: Dictionary[String, Color], name: String, design_name: String, default: Color
+) -> Color:
+	return colors.get(name, colors.get(design_name, default))
 
 
 static func generate_palette(

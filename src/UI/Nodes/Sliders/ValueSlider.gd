@@ -18,11 +18,13 @@ const VALUE_ARROW_ICON := preload("uid://ct8wn8m6x4m54")
 const VALUE_ARROW_HOVER_ICON := preload("uid://bq8h66v4ie8xl")
 const VALUE_ARROW_PRESS_ICON := preload("uid://hhxenhteahv6")
 const VALUE_SLIDER_ICON := preload("uid://c7u0yofrpm50a")
+## The space of the arrow buttons, which the text does not use.
+const ARROW_WIDTH := 14
 
 @export var editable := true:
 	set(v):
 		editable = v
-		var line_edit_color := get_theme_color("font_color", "LineEdit")
+		var line_edit_color := get_theme_color(&"font_color", &"ValueSlider")
 		var line_edit_disabled_col := get_theme_color("font_uneditable_color", "LineEdit")
 		if editable:
 			_line_edit.add_theme_color_override("font_uneditable_color", line_edit_color)
@@ -214,6 +216,8 @@ func _setup_nodes() -> void:
 	_line_edit.focus_mode = Control.FOCUS_ALL
 	var line_edit_style_box := StyleBoxEmpty.new()
 	line_edit_style_box.content_margin_top = 1
+	if show_arrows:
+		line_edit_style_box.content_margin_right = ARROW_WIDTH
 	_line_edit.add_theme_stylebox_override("read_only", line_edit_style_box)
 	_line_edit.add_theme_stylebox_override("normal", line_edit_style_box)
 	_line_edit.text_submitted.connect(_on_line_edit_text_entered)
@@ -346,6 +350,10 @@ func _reset_display(theme_has_changed := false) -> void:
 			_value_up_button.texture_hover = VALUE_ARROW_HOVER_ICON
 			_value_down_button.texture_hover = VALUE_ARROW_HOVER_ICON
 
+		_line_edit.add_theme_font_override(&"font", get_theme_font(&"font", &"ValueSlider"))
+		_line_edit.add_theme_font_size_override(
+			&"font_size", get_theme_font_size(&"font_size", &"ValueSlider")
+		)
 		editable = editable  # Call the setter
 		tint_under = get_theme_color(&"under_color", &"ValueSlider")
 		if show_progress:
