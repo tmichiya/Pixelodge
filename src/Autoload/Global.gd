@@ -282,10 +282,7 @@ var default_layouts: Array[DockableLayout] = [
 ]
 var layouts: Array[DockableLayout] = []
 var loaded_fonts: Array[Font] = [
-	ThemeDB.fallback_font,
-	InterfaceFont.ROBOTO,
-	InterfaceFont.BUNDLED_FONT,
-	InterfaceFont.JAPANESE_FONT
+	ThemeDB.fallback_font, InterfaceFont.ROBOTO, InterfaceFont.BUNDLED_FONT
 ]
 
 # Canvas related stuff

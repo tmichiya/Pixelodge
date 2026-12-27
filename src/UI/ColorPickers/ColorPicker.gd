@@ -303,7 +303,7 @@ func _on_copy_average_gui_input(event: InputEvent) -> void:
 
 func _on_hide_picker_button_toggled(toggled_on: bool) -> void:
 	if toggled_on:
-		custom_minimum_size.y = 220
+		custom_minimum_size.y = 200
 		Global.change_button_texturerect(hide_picker_button.get_child(0), "value_arrow_right.svg")
 	else:
 		custom_minimum_size.y = 50

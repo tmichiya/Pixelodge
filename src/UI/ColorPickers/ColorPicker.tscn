@@ -59,7 +59,7 @@ events = [SubResource("InputEventAction_nptxe")]
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
 
 [node name="ColorPicker" type="PanelContainer" unique_id=1282553206]
-custom_minimum_size = Vector2(32, 220)
+custom_minimum_size = Vector2(32, 200)
 offset_right = 312.0
 offset_bottom = 358.0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
