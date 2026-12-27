@@ -3947,6 +3947,38 @@ msgstr ""
 msgid "Sprite Frame"
 msgstr ""
 
+#. Shown when opening a file of EDGE3.
+msgid "This is not an EDGE3 project file."
+msgstr ""
+
+#. Shown when opening a file of EDGE3.
+msgid "This version of the EDGE3 file format is not supported."
+msgstr ""
+
+#. Shown when opening a file of EDGE3.
+msgid "The file is damaged."
+msgstr ""
+
+#. Shown when opening a file of EDGE3.
+msgid "The file does not contain any images."
+msgstr ""
+
+#. Shown when opening a file of EDGE3.
+msgid "The color with the index 255 is not supported, and was replaced by 254."
+msgstr ""
+
+#. Shown when opening a file of EDGE3.
+msgid "Frames that are excluded from the animation will be played."
+msgstr ""
+
+#. Shown when opening a file of EDGE3.
+msgid "The play order and repetitions of the tags of images are not supported."
+msgstr ""
+
+#. Shown when opening a file of EDGE3.
+msgid "Some sprite parts refer to images that do not exist, and were left out."
+msgstr ""
+
 #. Used when exporting sprite clips.
 msgid "Export sprite clips"
 msgstr ""

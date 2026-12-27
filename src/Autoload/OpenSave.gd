@@ -117,6 +117,8 @@ func handle_loading_file(file: String, force_import_dialog_on_images := false) -
 		KritaParser.open_kra_file(file)
 	elif file_ext == "ase" or file_ext == "aseprite":
 		AsepriteParser.open_aseprite_file(file)
+	elif file_ext == "edg3":
+		Edge3Parser.open_edg3_file(file)
 	elif file_ext == "psd":
 		PhotoshopParser.open_photoshop_file(file)
 	elif file_ext == "piskel":
