@@ -31,12 +31,23 @@ func set_disabled_status(disable: bool) -> void:
 		focus_mode = Control.FOCUS_ALL
 
 
+## Returns the index of the item with the given [param value]. If it is a [String], it is
+## the metadata of the item, otherwise it is the id.
+static func find_option(option_button: OptionButton, value: Variant) -> int:
+	if value is not String:
+		return option_button.get_item_index(value)
+	for i in option_button.item_count:
+		if not option_button.is_item_separator(i) and option_button.get_item_metadata(i) == value:
+			return i
+	return -1
+
+
 func _on_pressed() -> void:
 	Global.set(setting_name, default_value)
 	if not require_restart:
 		Global.config_cache.set_value("preferences", setting_name, default_value)
 	if node is OptionButton:
-		var item_index = node.get_item_index(default_value)
+		var item_index := find_option(node, default_value)
 		node.set(value_type, item_index)
 		node.item_selected.emit(item_index)
 	else:

@@ -283,7 +283,7 @@ var default_layouts: Array[DockableLayout] = [
 ]
 var layouts: Array[DockableLayout] = []
 var loaded_fonts: Array[Font] = [
-	ThemeDB.fallback_font, preload("res://assets/fonts/Roboto-Regular.ttf")
+	ThemeDB.fallback_font, InterfaceFont.ROBOTO, InterfaceFont.BUNDLED_FONT
 ]
 
 # Canvas related stuff
@@ -343,24 +343,17 @@ var display_scale_percent := 100.0:
 		return roundf(shrink * 100.0)
 ## The default value of the scale of the interface.
 var auto_content_scale_factor := 1.0
-var theme_font := loaded_fonts[theme_font_index]:
+var theme_font: Font = InterfaceFont.ROBOTO:
 	set(value):
 		theme_font = value
 		if is_instance_valid(control) and is_instance_valid(control.theme):
 			control.theme.default_font = theme_font
-## Found in Preferences. The index of the font used by the interface.
-var theme_font_index := 1:
+## Found in Preferences. The name of the font used by the interface.
+## If it is empty, the font is chosen automatically.
+var theme_font_name := InterfaceFont.AUTOMATIC:
 	set(value):
-		theme_font_index = value
-		if theme_font_index < loaded_fonts.size():
-			theme_font = loaded_fonts[theme_font_index]
-		else:
-			var available_font_names := get_available_font_names()
-			if theme_font_index < available_font_names.size():
-				var font_name := available_font_names[theme_font_index]
-				theme_font = find_font_from_name(font_name)
-			else:
-				theme_font = loaded_fonts[1]  # Fall back to Roboto if out of bounds
+		theme_font_name = value
+		theme_font = InterfaceFont.get_font(theme_font_name)
 ## Found in Preferences. The font size used by the interface.
 var font_size := 14
 ## Found in Preferences. The orientation of the screen, used by mobile devices.
@@ -975,6 +968,7 @@ func _ready() -> void:
 	current_project = projects[0]
 	current_project.fill_color = default_fill_color
 
+	InterfaceFont.convert_old_setting(config_cache)
 	# Load preferences from the config file
 	if config_cache.has_section("preferences"):
 		for pref in config_cache.get_section_keys("preferences"):
@@ -986,6 +980,8 @@ func _ready() -> void:
 					update_grids(value)
 			else:
 				set(pref, value)
+	if theme_font_name == InterfaceFont.AUTOMATIC:
+		theme_font_name = InterfaceFont.AUTOMATIC  # Trigger the setter
 	if OS.is_sandboxed() or OS.has_feature("mobile"):
 		Global.use_native_file_dialogs = true
 	current_project.initialize_attribution_data()

@@ -6929,3 +6929,7 @@ msgstr ""
 #. An action of the undo history.
 msgid "Group layers"
 msgstr ""
+
+#. An option for the font of the interface.
+msgid "Automatic"
+msgstr ""
