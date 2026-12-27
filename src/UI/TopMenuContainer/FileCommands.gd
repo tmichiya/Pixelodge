@@ -5,6 +5,7 @@ extends Node
 var _copy_dialog: FileDialog
 var _close_dialog: ConfirmationDialog
 var _import_dialog: FileDialog
+var _warning_dialog: SaveWarningDialog
 var _is_importing_sequence := false
 var _is_saving_all := false
 
@@ -60,12 +61,56 @@ func close_all() -> void:
 	_close_dialog.popup_centered_clamped()
 
 
+## Asks if the file should be saved at [param path] if something would be lost by that.
+## The same question is only asked once for every file.
+func confirm_losses(path: String, project := Global.current_project) -> SaveWarningDialog.Answer:
+	var file := project.file
+	var format := SaveFormats.get_format(path)
+	var losses := SaveFormats.find_losses(file, format)
+	var accepted_losses: PackedStringArray = file.accepted_losses.get(format, PackedStringArray())
+	var has_new_losses := Array(losses).any(
+		func(loss: String) -> bool: return loss not in accepted_losses
+	)
+	var unread_contents := PackedStringArray()
+	if path == project.save_path:
+		unread_contents = file.unread_contents
+	if not has_new_losses and unread_contents.is_empty():
+		return SaveWarningDialog.Answer.SAVE
+	var answer := await _get_warning_dialog().ask_about_losses(path, losses, unread_contents)
+	if answer == SaveWarningDialog.Answer.SAVE:
+		file.accepted_losses[format] = accepted_losses + losses
+		if not unread_contents.is_empty():
+			file.unread_contents = PackedStringArray()
+	return answer
+
+
+## Returns the path that was chosen in a dialog, with the extension of a format. The dialog did not
+## ask about overwriting the file if it had another name. Returns an empty string if it is kept.
+func confirm_path(path: String, default_format: String) -> String:
+	if path.is_empty():
+		return ""
+	# Another dialog cannot be opened before the last one is closed.
+	await get_tree().process_frame
+	var new_path := SaveFormats.fix_path(path, default_format)
+	if new_path != path and FileAccess.file_exists(new_path):
+		var answer := await _get_warning_dialog().ask_about_overwriting(new_path)
+		if answer != SaveWarningDialog.Answer.SAVE:
+			return ""
+	return new_path
+
+
+func _get_warning_dialog() -> SaveWarningDialog:
+	if not is_instance_valid(_warning_dialog):
+		_warning_dialog = SaveWarningDialog.new()
+		add_child(_warning_dialog)
+	return _warning_dialog
+
+
 ## Saves every file with changes. The files that have never been saved ask for a path.
 func save_all() -> void:
 	if _is_saving_all:
 		return
 	_is_saving_all = true
-	var main := Global.control
 	var previous_project := Global.current_project
 	for project: Project in Global.projects.duplicate():
 		if not has_unsaved_changes(project):
@@ -73,31 +118,24 @@ func save_all() -> void:
 		if project is ResourceProject:
 			project.resource_updated.emit(project)
 			project.has_changed = false
-		elif not project.save_path.is_empty():
-			main.save_project(project.save_path, project)
-		else:
+			continue
+		if SaveFormats.get_format(project.save_path) != SaveFormats.PXO:
+			# There can be a dialog about this file.
 			Global.tabs.current_tab = Global.projects.find(project)
-			main.show_save_dialog(project)
-			var is_opened: bool = await main.save_file_dialog_opened
-			while is_opened:
-				is_opened = await main.save_file_dialog_opened
-			if project.has_changed:
-				break  # The dialog has been canceled.
-			# The dialog must be closed before it can be opened for the next file.
-			await get_tree().process_frame
+		if not await Global.control.save_project(project.save_path, project):
+			break
 	if previous_project in Global.projects:
 		Global.tabs.current_tab = Global.projects.find(previous_project)
 	_is_saving_all = false
 
 
 ## Asks for a path and saves the file there, without changing the path of the opened file.
-func show_save_copy_dialog() -> void:
+func show_save_copy_dialog(format := SaveFormats.get_last_format()) -> void:
 	if not is_instance_valid(_copy_dialog):
 		_copy_dialog = FileDialog.new()
 		_copy_dialog.title = "Save a copy"
 		_copy_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 		_copy_dialog.access = FileDialog.ACCESS_FILESYSTEM
-		_copy_dialog.filters = ["*.pxo ; Pixelorama Project"]
 		_copy_dialog.file_selected.connect(save_copy)
 		_copy_dialog.visibility_changed.connect(
 			func(): Global.dialog_open(_copy_dialog.visible, true)
@@ -105,17 +143,23 @@ func show_save_copy_dialog() -> void:
 		add_child(_copy_dialog)
 	var project := Global.current_project
 	_copy_dialog.use_native_dialog = Global.use_native_file_dialogs
+	SaveFormats.setup_dialog(_copy_dialog, format)
 	_copy_dialog.current_dir = project.export_profile.directory_path
-	_copy_dialog.current_file = tr("%s copy") % project.name.validate_filename() + ".pxo"
+	_copy_dialog.current_file = tr("%s copy") % project.name.validate_filename() + "." + format
 	_copy_dialog.popup_centered_clamped(Vector2i(800, 500))
 
 
 func save_copy(path: String) -> void:
-	if path.get_extension().to_lower() != "pxo":
-		path += ".pxo"
-	# Autosaving does not change anything of the project itself.
-	if OpenSave.save_pxo_file(path, true):
-		Global.notification_label("File saved")
+	path = await confirm_path(path, SaveFormats.get_last_format())
+	if path.is_empty():
+		return
+	SaveFormats.set_last_format(SaveFormats.get_format(path))
+	var answer := await confirm_losses(path)
+	if answer == SaveWarningDialog.Answer.SAVE_AS_PXO:
+		show_save_copy_dialog(SaveFormats.PXO)
+	elif answer == SaveWarningDialog.Answer.SAVE:
+		if OpenSave.save_project_file(path, true):
+			Global.notification_label("File saved")
 
 
 ## Opens a copy of the current file in a new tab. The copy is not saved.

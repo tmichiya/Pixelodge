@@ -12,72 +12,80 @@ static var chunk_count: int = 0
 
 
 static func save_aseprite_file(project: Project, path: String) -> Error:
-	# https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md#header
-	var ase_file := FileAccess.open(path, FileAccess.WRITE)
-	if ase_file == null:
+	var bytes := get_file_bytes(project)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
 		return FileAccess.get_open_error()
+	file.store_buffer(bytes)
+	var error := file.get_error()
+	file.close()
+	return error
+
+
+static func get_file_bytes(project: Project) -> PackedByteArray:
+	# https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md#header
+	var ase_file := StreamPeerBuffer.new()
+	ase_file.big_endian = false
 
 	# ASE FILE HEADER  (As used by our AsepriteParser class)
-	var file_size_position := ase_file.get_position()
-	ase_file.store_32(0)  # File size: Filled in at the end.
-	ase_file.store_16(0xA5E0)  # magic number
-	ase_file.store_16(project.frames.size())  # frame count
-	ase_file.store_16(project.size.x)  # size x
-	ase_file.store_16(project.size.y)  # size y
+	ase_file.put_u32(0)  # File size: Filled in at the end.
+	ase_file.put_u16(0xA5E0)  # magic number
+	ase_file.put_u16(project.frames.size())  # frame count
+	ase_file.put_u16(project.size.x)  # size x
+	ase_file.put_u16(project.size.y)  # size y
 
 	# Pixelorama normally works in RGBA8. Indexed projects use 8-bit pixels.
 	var color_depth := 32
 	if project.color_mode == Project.INDEXED_MODE:
 		color_depth = 8
 
-	ase_file.store_16(color_depth)
-	ase_file.store_32(1)  # project_flags, 1 = Layer opacity has valid value
-	ase_file.store_16(0)  # Deprecated speed.
-	ase_file.store_32(0)  # Reserved.
-	ase_file.store_32(0)  # Reserved.
+	ase_file.put_u16(color_depth)
+	ase_file.put_u32(1)  # project_flags, 1 = Layer opacity has valid value
+	ase_file.put_u16(0)  # Deprecated speed.
+	ase_file.put_u32(0)  # Reserved.
+	ase_file.put_u32(0)  # Reserved.
 
+	var palette := _get_palette(project)
 	# Represents index of transparent color in indexed mode
-	ase_file.store_8(0)
+	ase_file.put_u8(_get_transparent_index(palette, color_depth))
 
 	# Ignore 3 bytes (Reserved for future)
-	ase_file.store_8(0)
-	ase_file.store_8(0)
-	ase_file.store_8(0)
+	ase_file.put_u8(0)
+	ase_file.put_u8(0)
+	ase_file.put_u8(0)
 
 	# Number of colors. (check this later)
 	if color_depth == 8:
-		ase_file.store_16(256)
+		ase_file.put_u16(256)
 	else:
-		ase_file.store_16(0)
+		ase_file.put_u16(0)
 
 	# Pixel dimensions.
-	ase_file.store_8(1)
-	ase_file.store_8(1)
+	ase_file.put_u8(project.file.pixel_aspect_ratio.x)
+	ase_file.put_u8(project.file.pixel_aspect_ratio.y)
 
 	# Grid position.
-	ase_file.store_16(Global.grids[0].grid_offset.x)
-	ase_file.store_16(Global.grids[0].grid_offset.y)
+	ase_file.put_16(Global.grids[0].grid_offset.x)
+	ase_file.put_16(Global.grids[0].grid_offset.y)
 
 	# Grid dimensions.
-	ase_file.store_16(Global.grids[0].grid_size.x)
-	ase_file.store_16(Global.grids[0].grid_size.y)
+	ase_file.put_u16(Global.grids[0].grid_size.x)
+	ase_file.put_u16(Global.grids[0].grid_size.y)
 
 	# Future/reserved.
 	var arr := PackedByteArray([0])
 	arr.resize(84)
-	ase_file.store_buffer(arr)
+	ase_file.put_data(arr)
 
 	# Ready to write frames
 	var layers := get_aseprite_layer_order(project)
 	for i: int in project.frames.size():
-		_write_frame(ase_file, project, i, color_depth, layers)
+		_write_frame(ase_file, project, i, color_depth, layers, palette)
 
 	# Setting file size now
-	var file_size := ase_file.get_length()
-	ase_file.seek(file_size_position)
-	ase_file.store_32(file_size)
-	ase_file.close()
-	return OK
+	var bytes := ase_file.data_array
+	bytes.encode_u32(0, bytes.size())
+	return bytes
 
 
 static func get_aseprite_layer_order(project: Project) -> Array[BaseLayer]:
@@ -87,15 +95,46 @@ static func get_aseprite_layer_order(project: Project) -> Array[BaseLayer]:
 			arr.insert(arr.size() - layer.get_child_count(true), layer)
 		else:
 			arr.append(layer)
-	return arr
+	# The numbers of the layers in the file only include the ones that are written.
+	return arr.filter(can_write_layer)
+
+
+static func can_write_layer(layer: BaseLayer) -> bool:
+	return layer is PixelLayer or layer is GroupLayer or layer is LayerTileMap
+
+
+## Returns the palette of [param project], or the selected one if it does not have any.
+static func _get_palette(project: Project) -> Palette:
+	var palettes := project.palettes
+	if palettes.has(project.project_current_palette_name):
+		return palettes[project.project_current_palette_name]
+	return palettes.values()[0] if not palettes.is_empty() else Palettes.current_palette
+
+
+## Returns the index of the color that is transparent in the file. If no color of the palette is
+## transparent, all colors are moved by one, so that the first one can be.
+static func _get_transparent_index(palette: Palette, color_depth: int) -> int:
+	if color_depth != 8 or not is_instance_valid(palette):
+		return 0
+	return clampi(palette.transparent_index, 0, 255)
+
+
+## Converts what [member ImageExtended.indices_image] contains to the indices of the file.
+static func _get_file_indices(indices: PackedByteArray, palette: Palette) -> PackedByteArray:
+	if not is_instance_valid(palette) or palette.transparent_index < 0:
+		return indices
+	for i in indices.size():
+		indices[i] = indices[i] - 1 if indices[i] > 0 else palette.transparent_index
+	return indices
 
 
 static func _write_frame(
-	ase_file: FileAccess,
+	ase_file: StreamPeerBuffer,
 	project: Project,
 	frame_index: int,
 	color_depth: int,
-	ase_layers: Array[BaseLayer]
+	ase_layers: Array[BaseLayer],
+	palette: Palette
 ) -> void:
 	var frame: Frame = project.frames[frame_index]
 
@@ -110,8 +149,10 @@ static func _write_frame(
 	if frame_index == 0:
 		# Aseprite currently supports only one project palette
 		for i in project.tilesets.size():
-			_write_tileset_chunk(chunks_buffer, project.tilesets[i], i, color_depth)
-		_write_palette_chunk(chunks_buffer, Palettes.current_palette, color_depth)
+			_write_tileset_chunk(chunks_buffer, project.tilesets[i], i, color_depth, palette)
+		_write_palette_chunk(chunks_buffer, palette, color_depth)
+		if not project.user_data.is_empty():
+			_write_user_data_chunk(chunks_buffer, AsepriteParser.ChunkTypes.PALETTE, project)
 		_write_tags_chunk(chunks_buffer, project)
 		for tag: AnimationTag in project.animation_tags:
 			_write_user_data_chunk(chunks_buffer, AsepriteParser.ChunkTypes.TAGS, tag)
@@ -120,8 +161,6 @@ static func _write_frame(
 	# The parser attached to this exporter expects that ordering.
 	for ase_l_index in ase_layers.size():
 		var layer := ase_layers[ase_l_index]
-		if not layer is PixelLayer and not layer is GroupLayer and not layer is LayerTileMap:
-			continue
 		if frame_index == 0:
 			_write_layer_chunk(chunks_buffer, project, layer)
 			_write_user_data_chunk(chunks_buffer, AsepriteParser.ChunkTypes.LAYER, layer)
@@ -130,7 +169,7 @@ static func _write_frame(
 
 		if cel != null and not cel is GroupCel:
 			var written := _write_cel_chunk(
-				chunks_buffer, project, ase_l_index, ase_layers, cel, color_depth
+				chunks_buffer, project, ase_l_index, layer, frame_index, color_depth, palette
 			)
 			if written:
 				_write_user_data_chunk(chunks_buffer, AsepriteParser.ChunkTypes.CEL, cel)
@@ -144,8 +183,8 @@ static func _write_frame(
 	output.encode_u16(4, 0xF1FA)  # frame_magic_number
 	output.encode_u16(6, chunk_count)  # Old field number of "chunks"
 	# Frame duration (in milliseconds)
-	var duration_ms := int(frame.get_duration_in_seconds(project.fps) * 1000.0)
-	output.encode_u16(8, duration_ms)
+	var duration_ms := roundi(frame.get_duration_in_seconds(project.fps) * 1000.0)
+	output.encode_u16(8, clampi(duration_ms, 1, 65535))
 	# BYTE[2]   For future (set to zero)
 	output.encode_u8(10, 0)
 	output.encode_u8(11, 0)
@@ -153,7 +192,7 @@ static func _write_frame(
 
 	# Append frame contents.
 	output.append_array(chunks_buffer.data_array)
-	ase_file.store_buffer(output)
+	ase_file.put_data(output)
 
 
 static func _write_layer_chunk(
@@ -169,7 +208,7 @@ static func _write_layer_chunk(
 	var flags := 0
 	if layer.visible:
 		flags |= 1
-	if not layer.locked and layer.visible:
+	if not layer.locked:
 		flags |= 2
 	else:
 		flags |= 4
@@ -193,10 +232,10 @@ static func _write_layer_chunk(
 	data.put_u16(project.size.x)
 	data.put_u16(project.size.y)
 
-	data.put_u16(_get_aseprite_blend_mode(layer.blend_mode))
+	data.put_u16(get_aseprite_blend_mode(layer.blend_mode))
 
 	# Opacity.
-	data.put_u8(clampi(int(layer.opacity * 255.0), 0, 255))
+	data.put_u8(clampi(roundi(layer.opacity * 255.0), 0, 255))
 
 	# Reserved.
 	data.put_data(PackedByteArray([0, 0, 0]))
@@ -218,29 +257,30 @@ static func _write_cel_chunk(
 	buffer: StreamPeerBuffer,
 	project: Project,
 	ase_layer_index: int,
-	order_layers: Array[BaseLayer],
-	cel: BaseCel,
-	color_depth: int
+	layer: BaseLayer,
+	frame_index: int,
+	color_depth: int,
+	palette: Palette
 ) -> bool:
+	var cel := project.frames[frame_index].cels[layer.index]
 	var data := StreamPeerBuffer.new()
 	data.big_endian = false
 	data.put_u16(ase_layer_index)  # Store layer index (it is different from Pixelorama convention)
-	# Calculate and store offset
-	data.put_16(cel.offset.x)
-	data.put_16(cel.offset.y)
+	var offset := cel.offset
+	var tile_map := cel as CelTileMap
+	var tile_rect := Rect2i()
+	if is_instance_valid(tile_map):
+		tile_rect = _get_used_tiles(tile_map)
+		offset += tile_rect.position * tile_map.get_tile_size()
+	data.put_16(offset.x)
+	data.put_16(offset.y)
 	# Store opacity
-	data.put_u8(clampi(int(cel.opacity * 255.0), 0, 255))
+	data.put_u8(clampi(roundi(cel.opacity * 255.0), 0, 255))
 	# Store cel type
 	var cel_type: int = 2  # Compressed image
-	var is_link_cel := cel.link_set != null
-	if is_link_cel and cel.link_set.has("cels"):
-		var cels_array: Array = cel.link_set["cels"]
-		cels_array.sort()
-		if cels_array.size() == 0:
-			is_link_cel = false
-		if cels_array.size() > 0 and cels_array[0] == cel:
-			is_link_cel = false
-	if is_link_cel:
+	# The first cel with an image is written, and the other ones refer to its frame.
+	var linked_frame := _get_linked_frame_index(project, layer, cel)
+	if linked_frame < frame_index:
 		cel_type = 1  # Linked Cel
 	elif cel is CelTileMap:
 		cel_type = 3  # CelTileMap compressed
@@ -252,7 +292,6 @@ static func _write_cel_chunk(
 	# Store cel data according to it's type
 	match cel_type:
 		1:
-			var linked_frame := _get_linked_frame_index(project, ase_layer_index, order_layers, cel)
 			data.put_u16(linked_frame)
 		2:
 			var image := cel.get_image()
@@ -268,18 +307,13 @@ static func _write_cel_chunk(
 			var height := image.get_height()
 			data.put_u16(width)
 			data.put_u16(height)
-			var pixel_data := _get_cel_pixel_data(image, color_depth)
+			var pixel_data := _get_cel_pixel_data(image, color_depth, palette)
 			var compressed := pixel_data.compress(FileAccess.COMPRESSION_DEFLATE)
 			data.put_data(compressed)
 		3:
-			var tile_map := cel as CelTileMap
-			var image := tile_map.get_image()
-			var used_rect := image.get_used_rect()
-			if used_rect.size == Vector2i.ZERO:
+			if not tile_rect.has_area() and cel.link_set == null:
 				return false
-			var starting_position := tile_map.get_cell_position(used_rect.position)
-			var ending_position := tile_map.get_cell_position(used_rect.end - Vector2i.ONE)
-			var size_tiles: Vector2i = (ending_position - starting_position) + Vector2i.ONE
+			var size_tiles := tile_rect.size.maxi(1)
 			data.put_u16(size_tiles.x)
 			data.put_u16(size_tiles.y)
 			data.put_u16(32)  # Bits per tile (at the moment it's always 32-bit per tile)
@@ -293,8 +327,8 @@ static func _write_cel_chunk(
 			var tile_data := PackedByteArray()
 			# 32 bits per tile = 4 bytes per tile
 			tile_data.resize(4 * size_tiles.x * size_tiles.y)
-			for y in range(starting_position.y, ending_position.y + 1):
-				for x in range(starting_position.x, ending_position.x + 1):
+			for y in range(tile_rect.position.y, tile_rect.position.y + size_tiles.y):
+				for x in range(tile_rect.position.x, tile_rect.position.x + size_tiles.x):
 					var cell := tile_map.get_cell_at(Vector2i(x, y))
 					var tile_id := cell.index
 					var transformed_bit := 0
@@ -304,8 +338,7 @@ static func _write_cel_chunk(
 						transformed_bit |= 64
 					if cell.flip_h:
 						transformed_bit |= 128
-					tile_data.encode_u16(byte_offset, tile_id)
-					tile_data.encode_u16(byte_offset + 2, transformed_bit)
+					tile_data.encode_u32(byte_offset, tile_id | transformed_bit << 24)
 					byte_offset += 4
 			var tile_data_compressed := tile_data.compress(FileAccess.COMPRESSION_DEFLATE)
 			data.put_data(tile_data_compressed)
@@ -358,7 +391,9 @@ static func _write_palette_chunk(buffer: StreamPeerBuffer, palette: Palette, dep
 		elif depth != 8:  # Ignore empty slots in RGBA mode
 			continue
 		colors.append(color)
-	if depth == 8:
+	if depth == 8 and palette.transparent_index >= 0:
+		colors.resize(maxi(last_color_index, palette.transparent_index) + 1)
+	elif depth == 8:
 		colors = colors.slice(0, last_color_index + 1)  # trim empty slots in end
 		# NOTE: In index mode one additional slot is present in the palette, Aseprite treats it
 		# as part of the palette and even includes it in palette exports so we should add it here.
@@ -379,7 +414,7 @@ static func _write_palette_chunk(buffer: StreamPeerBuffer, palette: Palette, dep
 
 
 static func _write_tileset_chunk(
-	buffer: StreamPeerBuffer, tileset: TileSetCustom, idx: int, color_depth: int
+	buffer: StreamPeerBuffer, tileset: TileSetCustom, idx: int, color_depth: int, palette: Palette
 ) -> void:
 	# https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md#tileset-chunk-0x2023
 	var data := StreamPeerBuffer.new()
@@ -405,7 +440,10 @@ static func _write_tileset_chunk(
 		var index_image := ImageExtended.new()
 		index_image.copy_from_custom(image, true)
 		image = index_image.indices_image
-	var compressed := image.get_data().compress(FileAccess.COMPRESSION_DEFLATE)
+	var pixels := image.get_data()
+	if color_depth == 8:
+		pixels = _get_file_indices(pixels, palette)
+	var compressed := pixels.compress(FileAccess.COMPRESSION_DEFLATE)
 	data.put_u32(compressed.size())
 	data.put_data(compressed)
 	_write_chunk(buffer, AsepriteParser.ChunkTypes.TILESET, data.data_array)
@@ -469,30 +507,39 @@ static func _write_string(buffer: StreamPeerBuffer, text: String) -> void:
 
 
 ## Auto calculates and returns the image data for both index and rgba mode.
-static func _get_cel_pixel_data(image: Image, color_depth: int) -> PackedByteArray:
+static func _get_cel_pixel_data(
+	image: Image, color_depth: int, palette: Palette
+) -> PackedByteArray:
 	if color_depth == 8 and image is ImageExtended:  # Indexed
 		# Pixelorama's indexed image representation. indices_image is an Image with an
 		# OpenGL texture format RED with a single component and a bitdepth of 8.
 		var indices_image: Image = image.indices_image
 		if not indices_image.get_format() == Image.FORMAT_R8:  # Failsafe
 			indices_image.convert(Image.FORMAT_R8)
-		return image.indices_image.get_data()
+		return _get_file_indices(indices_image.get_data(), palette)
 	return image.get_data()
 
 
-static func _get_linked_frame_index(
-	project: Project, layer_index: int, order_layers: Array[BaseLayer], cel: BaseCel
-) -> int:
+static func _get_linked_frame_index(project: Project, layer: BaseLayer, cel: BaseCel) -> int:
 	for frame_index in project.frames.size():
-		var frame := project.frames[frame_index]
-		if layer_index >= frame.cels.size():
-			continue
-		if frame.cels[order_layers[layer_index].index] in cel.link_set:
+		var other := project.frames[frame_index].cels[layer.index]
+		if other == cel or (cel.link_set != null and other in cel.link_set.get("cels", [])):
 			return frame_index
 	return 0
 
 
-static func _get_aseprite_blend_mode(blend_mode: BaseLayer.BlendModes) -> int:
+## Returns the cells of [param tile_map] that have a tile.
+static func _get_used_tiles(tile_map: CelTileMap) -> Rect2i:
+	var rect := Rect2i()
+	for coords in tile_map.cells:
+		if tile_map.cells[coords].index == 0:
+			continue
+		var cell_rect := Rect2i(coords, Vector2i.ONE)
+		rect = rect.merge(cell_rect) if rect.has_area() else cell_rect
+	return rect
+
+
+static func get_aseprite_blend_mode(blend_mode: BaseLayer.BlendModes) -> int:
 	match blend_mode:
 		BaseLayer.BlendModes.MULTIPLY:
 			return AsepriteParser.AsepriteBlendMode.MULTIPLY

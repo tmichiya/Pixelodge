@@ -31,25 +31,6 @@ var _frame_ids: Dictionary[Frame, int] = {}
 var _motion_ids: Dictionary[Motion, int] = {}
 
 
-static func save_edg3_file(file: ProjectFile, path: String) -> void:
-	var writer := Edge3Writer.new()
-	var bytes := writer.write(file)
-	var output := FileAccess.open(path, FileAccess.WRITE)
-	var error := FileAccess.get_open_error()
-	if output:
-		output.store_buffer(bytes)
-		error = output.get_error()
-		output.close()
-	if error != OK:
-		Global.popup_error(
-			Global.tr("File failed to save. Error code %s (%s)") % [error, error_string(error)]
-		)
-		return
-	Global.notification_label("File(s) exported")
-	for note in writer.notes:
-		Global.popup_error(note)
-
-
 func write(file: ProjectFile) -> PackedByteArray:
 	_is_indexed = file.assets.all(func(asset: Project): return asset.is_indexed())
 	if not _is_indexed and file.assets.any(func(asset: Project): return asset.is_indexed()):

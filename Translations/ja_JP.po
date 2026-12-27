@@ -4120,10 +4120,6 @@ msgid "EDGE3 Classic"
 msgstr "EDGE3風(クラシック)"
 
 #. Used when saving a file of EDGE3.
-msgid "Export as EDGE3 project..."
-msgstr "EDGE3プロジェクトとして書き出す..."
-
-#. Used when saving a file of EDGE3.
 msgid "The images in indexed mode were converted, because not all images use it."
 msgstr "インデックスモードではない画像があるため、すべての画像をRGBAに変換しました。"
 
@@ -7033,3 +7029,151 @@ msgstr "非表示"
 #. An option in the menu of a panel.
 msgid "Move back to the main window"
 msgstr "メインウィンドウに戻す"
+
+#. Found in the dialogs for saving a file.
+msgid "EDGE3 Project"
+msgstr "EDGE3プロジェクト"
+
+#. Found in the dialogs for saving a file.
+msgid "Save anyway"
+msgstr "このまま保存"
+
+#. Found in the dialogs for saving a file.
+msgid "Save as .pxo"
+msgstr ".pxoで保存"
+
+#. Found in the dialogs for saving a file.
+msgid "%s files cannot store:"
+msgstr "%s 形式では、次のものが失われます:"
+
+#. Found in the dialogs for saving a file.
+msgid "Overwriting the file removes what could not be opened:"
+msgstr "元のファイルにあって読み込めなかった、次のものが消えます:"
+
+#. Found in the dialogs for saving a file.
+msgid "A .pxo file keeps everything that is open."
+msgstr ".pxo なら、開いている内容がすべて残ります。"
+
+#. Found in the dialogs for saving a file.
+msgid "Image assets other than the current one"
+msgstr "表示中以外の画像アセット"
+
+#. Found in the dialogs for saving a file.
+msgid "Sprite clips"
+msgstr "スプライトクリップ"
+
+#. Found in the dialogs for saving a file.
+msgid "Palettes other than the current one"
+msgstr "選択中以外のパレット"
+
+#. Found in the dialogs for saving a file.
+msgid "Motions"
+msgstr "モーションの区切りと再生設定"
+
+#. Found in the dialogs for saving a file.
+msgid "Indexed mode, because not all image assets use it"
+msgstr "インデックスモード（使っていないアセットがあるため）"
+
+#. Found in the dialogs for saving a file.
+msgid "Different transparent colors of the palettes"
+msgstr "パレットごとに違う透明色"
+
+#. Found in the dialogs for saving a file.
+msgid "Reference images"
+msgstr "参照画像"
+
+#. Found in the dialogs for saving a file.
+msgid "Project brushes"
+msgstr "プロジェクトのブラシ"
+
+#. Found in the dialogs for saving a file.
+msgid "Perspective guides"
+msgstr "パースガイド"
+
+#. Found in the dialogs for saving a file.
+msgid "Tile mode mask"
+msgstr "タイルモードのマスク"
+
+#. Found in the dialogs for saving a file.
+msgid "Palette colors after the first 256"
+msgstr "パレットの257色目以降"
+
+#. Found in the dialogs for saving a file.
+msgid "User data"
+msgstr "ユーザーデータ"
+
+#. Found in the dialogs for saving a file.
+msgid "3D layers"
+msgstr "3Dレイヤー"
+
+#. Found in the dialogs for saving a file.
+msgid "Audio layers"
+msgstr "オーディオレイヤー"
+
+#. Found in the dialogs for saving a file.
+msgid "Animated properties of layers"
+msgstr "レイヤーの設定のアニメーション"
+
+#. Found in the dialogs for saving a file.
+msgid "Tilemap layers"
+msgstr "タイルマップレイヤー"
+
+#. Found in the dialogs for saving a file.
+msgid "Some blend modes"
+msgstr "一部の合成モード"
+
+#. Found in the dialogs for saving a file.
+msgid "Masks"
+msgstr "マスク"
+
+#. Found in the dialogs for saving a file.
+msgid "Opacity and blend modes of groups"
+msgstr "グループの不透明度と合成モード"
+
+#. Found in the dialogs for saving a file.
+msgid "Tilemap layers where tiles overlap"
+msgstr "タイルが重なるタイルマップレイヤー"
+
+#. Found in the dialogs for saving a file.
+msgid "Tilesets that are not rectangular"
+msgstr "四角形以外のタイルセット"
+
+#. Found in the dialogs for saving a file.
+msgid "Frames that are not included in the animation"
+msgstr "アニメーションに含めない設定のフレーム"
+
+#. Found in the dialogs for saving a file.
+msgid "Some colors of cels"
+msgstr "セルの一部の色ラベル"
+
+#. Found in the dialogs for saving a file.
+msgid "Pixels outside of the canvas"
+msgstr "キャンバスの外のピクセル"
+
+#. Found in the dialogs for saving a file.
+msgid "Grayscale mode"
+msgstr "グレースケールモード"
+
+#. Found in the dialogs for saving a file.
+msgid "Color profile"
+msgstr "カラープロファイル"
+
+#. Found in the dialogs for saving a file.
+msgid "External files"
+msgstr "外部ファイルの参照"
+
+#. Found in the dialogs for saving a file.
+msgid "Names of palette colors"
+msgstr "パレットの色の名前"
+
+#. Found in the dialogs for saving a file.
+msgid "Custom properties"
+msgstr "カスタムプロパティ"
+
+#. Found in the dialogs for saving a file.
+msgid "Slices"
+msgstr "スライス"
+
+#. Found in the dialogs for saving a file.
+msgid "Folders of image assets"
+msgstr "画像アセットのフォルダー"

@@ -211,7 +211,6 @@ var _direct_effects: Dictionary[StringName, Callable] = {
 	&"swap_green_blue": ImageCommands.swap_channels.bind(1, 2),
 }
 var _sprite_export_dialog: SpriteExportDialog
-var _edg3_dialog: FileDialog
 
 @onready var main: Control = $"../.."
 @onready var main_ui: DockableContainer = main.find_child("DockableContainer")
@@ -308,7 +307,7 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and Global.current_project != null:
-		_update_file_menu_buttons(Global.current_project)
+		update_file_menu_buttons(Global.current_project)
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if zen_mode:
 			_toggle_zen_mode()
@@ -355,7 +354,7 @@ func _on_project_switched() -> void:
 		project.selection_changed.connect(_on_project_selection_changed)
 	_on_project_selection_changed()
 	_on_cursor_position_text_changed(PROJECT_SIZE_TEMPLATE % [project.size.x, project.size.y])
-	_update_file_menu_buttons(project)
+	update_file_menu_buttons(project)
 	_update_tile_mode_items()
 	_check_color_mode_submenu_item(project)
 
@@ -387,11 +386,14 @@ func _on_cursor_position_text_changed(text: String) -> void:
 	cursor_position_label.text = text_server.format_number(text)
 
 
-func _update_file_menu_buttons(project: Project) -> void:
+func update_file_menu_buttons(project: Project) -> void:
 	if not is_instance_valid(file_menu):
 		return
 	var export_profile = project.export_profile
-	if export_profile.directory_path.is_empty():
+	if not project.save_path.is_empty():
+		var file_name := project.save_path.uri_decode().get_file()
+		set_file_item_text(Global.FileMenu.SAVE, tr("Save") + " %s" % file_name)
+	elif export_profile.directory_path.is_empty():
 		set_file_item_text(Global.FileMenu.SAVE, tr("Save"))
 	else:
 		set_file_item_text(Global.FileMenu.SAVE, tr("Save") + " %s" % export_profile.file_name)
@@ -450,7 +452,6 @@ func _setup_file_menu() -> void:
 	MenuBuilder.add_item(
 		export_submenu, Global.FileMenu.EXPORT_AS, "Export as...", &"export_file_as"
 	)
-	export_submenu.add_item("Export as EDGE3 project...", Global.FileMenu.EXPORT_EDG3)
 	AssetExportDialog.add_menu_item(export_submenu)
 	export_submenu.add_separator()
 	SpriteExportDialog.fill_menu(export_sprites_submenu)
@@ -481,7 +482,6 @@ func _setup_file_menu() -> void:
 
 	if OS.get_name() == "Web":
 		set_file_item_disabled(Global.FileMenu.OPEN_LAST_PROJECT, true)
-		set_file_item_disabled(Global.FileMenu.EXPORT_EDG3, true)
 		set_file_item_disabled(Global.FileMenu.SAVE_COPY, true)
 		set_file_item_disabled(Global.FileMenu.SAVE_ALL, true)
 		for i in file_menu.item_count:
@@ -1342,8 +1342,6 @@ func file_menu_id_pressed(id: int) -> void:
 			_export_file()
 		Global.FileMenu.EXPORT_AS:
 			_popup_dialog(Global.export_dialog)
-		Global.FileMenu.EXPORT_EDG3:
-			_show_edg3_dialog()
 		Global.FileMenu.CLOSE:
 			var tab_bar := Global.tabs
 			tab_bar.tab_close_pressed.emit(tab_bar.current_tab)
@@ -1377,25 +1375,6 @@ func show_sprite_export_dialog(type: SpriteExportDialog.ExportType) -> void:
 		_sprite_export_dialog = SpriteExportDialog.new()
 		add_child(_sprite_export_dialog)
 	_sprite_export_dialog.open(Global.current_project.file.sprites, type)
-
-
-func _show_edg3_dialog() -> void:
-	if not is_instance_valid(_edg3_dialog):
-		_edg3_dialog = FileDialog.new()
-		_edg3_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
-		_edg3_dialog.access = FileDialog.ACCESS_FILESYSTEM
-		_edg3_dialog.filters = ["*.edg3 ; EDGE3 Project"]
-		_edg3_dialog.file_selected.connect(
-			func(path: String): Edge3Writer.save_edg3_file(Global.current_project.file, path)
-		)
-		_edg3_dialog.visibility_changed.connect(
-			func(): Global.dialog_open(_edg3_dialog.visible, true)
-		)
-		add_child(_edg3_dialog)
-	_edg3_dialog.use_native_dialog = Global.use_native_file_dialogs
-	_edg3_dialog.current_dir = Global.current_project.export_profile.directory_path
-	_edg3_dialog.current_file = Global.current_project.name.validate_filename() + ".edg3"
-	_edg3_dialog.popup_centered_clamped(Vector2i(800, 500))
 
 
 func _open_project_file() -> void:

@@ -24,6 +24,11 @@ var sprites: SpriteClips:
 			sprites = SpriteClips.new(self)
 		return sprites
 
+## What was in the file that was opened, but not read. See [method SaveFormats.find_losses].
+var unread_contents := PackedStringArray()
+## What the user knows to be missing when saving, by format.
+var accepted_losses: Dictionary[String, PackedStringArray] = {}
+
 
 func _init(first_asset: Project) -> void:
 	assets = [first_asset]

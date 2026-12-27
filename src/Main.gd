@@ -2,13 +2,14 @@ extends Control
 
 ## Needed because it is not possible to detect if a native file dialog is open or not.
 signal save_file_dialog_opened(opened: bool)
+## Emitted when the dialog closes. The path is empty if it has been canceled.
+signal save_path_chosen(path: String)
 
 const TOOL_ICON_OFFSET := Vector2(18, 18)  ## The position of the tool icon next to the mouse.
 const SPLASH_DIALOG_SCENE_PATH := "res://src/UI/Dialogs/SplashDialog.tscn"
 
 var opensprite_file_selected := false
 var redone := false
-var is_quitting_on_save := false
 var is_writing_text := false
 var changed_projects_on_quit: Array[Project]
 ## Used to download an image when dragged and dropped directly from a browser into Pixelorama
@@ -640,34 +641,17 @@ func _on_OpenSprite_files_selected(paths: PackedStringArray) -> void:
 	save_sprite_dialog.current_dir = paths[0].get_base_dir()
 
 
+## Asks for a path and saves the file there.
 func show_save_dialog(project := Global.current_project) -> void:
-	Global.dialog_open(true, true)
-	if OS.get_name() == "Web":
-		save_sprite_html5.popup_centered_clamped()
-		var save_filename_line_edit := save_sprite_html5.get_node("%FileNameLineEdit")
-		save_filename_line_edit.text = project.name
-		var save_include_blended = save_sprite_html5.get_node("%IncludeBlended")
-		save_include_blended.button_pressed = project.include_blended_images
-	else:
-		save_sprite_dialog.current_file = project.name + ".pxo"
-		if save_sprite_dialog.option_count > 0:
-			save_sprite_dialog.set_option_default(0, project.include_blended_images)
-		save_sprite_dialog.popup_centered_clamped()
-		save_file_dialog_opened.emit(true)
+	await save_project("", project)
 
 
 func _on_SaveSprite_file_selected(path: String) -> void:
-	if save_sprite_dialog.get_selected_options().size() > 0:
-		Global.current_project.include_blended_images = save_sprite_dialog.get_selected_options()[
-			save_sprite_dialog.get_option_name(0)
-		]
-	save_project(path)
-	save_file_dialog_opened.emit(false)
+	save_path_chosen.emit(path)
 
 
 func _on_save_sprite_canceled() -> void:
-	save_file_dialog_opened.emit(false)
-	is_quitting_on_save = false
+	save_path_chosen.emit("")
 
 
 func _on_save_sprite_html_5_confirmed() -> void:
@@ -675,21 +659,64 @@ func _on_save_sprite_html_5_confirmed() -> void:
 	Global.current_project.include_blended_images = include_blended
 	var save_filename_line_edit := save_sprite_html5.get_node("%FileNameLineEdit")
 	Global.current_project.name = save_filename_line_edit.text
-	save_project("")
+	OpenSave.save_project_file(
+		"user://".path_join(Global.current_project.name + ".pxo"), false, Global.current_project
+	)
 
 
-func save_project(path: String, project_to_save := Global.current_project) -> void:
-	if is_quitting_on_save:
-		project_to_save = changed_projects_on_quit[0]
+## Saves the file at [param path], in the format of its extension. If it is empty, or if the user
+## prefers another format after being told what would be missing, a dialog asks for the path.
+## Returns [code]false[/code] if the file has not been saved.
+func save_project(path: String, project := Global.current_project) -> bool:
 	if OS.get_name() == "Web":
-		var file_name := project_to_save.name + ".pxo"
-		path = "user://".path_join(file_name)
-	var success := OpenSave.save_pxo_file(path, false, project_to_save)
-	if success:
+		if path.is_empty():
+			_show_save_dialog_html5(project)
+			return false
+		path = "user://".path_join(project.name + ".pxo")
+	save_file_dialog_opened.emit(true)
+	if path.is_empty():
+		path = await _ask_save_path(project, SaveFormats.get_last_format())
+	while not path.is_empty():
+		var answer: SaveWarningDialog.Answer = await (
+			top_menu_container.file_commands.confirm_losses(path, project)
+		)
+		if answer != SaveWarningDialog.Answer.SAVE_AS_PXO:
+			if answer == SaveWarningDialog.Answer.CANCEL:
+				path = ""
+			break
+		path = await _ask_save_path(project, SaveFormats.PXO)
+	var is_saved := not path.is_empty() and OpenSave.save_project_file(path, false, project)
+	if is_saved:
 		open_sprite_dialog.current_dir = path.get_base_dir()
-	if is_quitting_on_save:
-		changed_projects_on_quit.pop_front()
-		_save_on_quit_confirmation()
+	save_file_dialog_opened.emit(false)
+	return is_saved
+
+
+func _ask_save_path(project: Project, format: String) -> String:
+	Global.dialog_open(true, true)
+	if save_sprite_dialog.option_count > 0:
+		save_sprite_dialog.set_option_default(0, project.include_blended_images)
+	SaveFormats.setup_dialog(save_sprite_dialog, format)
+	save_sprite_dialog.current_file = project.name.validate_filename() + "." + format
+	save_sprite_dialog.popup_centered_clamped()
+	var path: String = await save_path_chosen
+	path = await top_menu_container.file_commands.confirm_path(path, format)
+	if path.is_empty():
+		return ""
+	var options := save_sprite_dialog.get_selected_options()
+	if not options.is_empty():
+		project.include_blended_images = options[save_sprite_dialog.get_option_name(0)]
+	SaveFormats.set_last_format(SaveFormats.get_format(path))
+	return path
+
+
+func _show_save_dialog_html5(project: Project) -> void:
+	Global.dialog_open(true, true)
+	save_sprite_html5.popup_centered_clamped()
+	var save_filename_line_edit := save_sprite_html5.get_node("%FileNameLineEdit")
+	save_filename_line_edit.text = project.name
+	var save_include_blended = save_sprite_html5.get_node("%IncludeBlended")
+	save_include_blended.button_pressed = project.include_blended_images
 
 
 func _on_open_sprite_visibility_changed() -> void:
@@ -750,8 +777,12 @@ func _on_QuitAndSaveDialog_custom_action(action: String) -> void:
 
 
 func _on_QuitAndSaveDialog_confirmed() -> void:
-	is_quitting_on_save = true
-	show_save_dialog(changed_projects_on_quit[0])
+	var project := changed_projects_on_quit[0]
+	if not await save_project(project.save_path, project):
+		changed_projects_on_quit.clear()
+		return
+	changed_projects_on_quit.pop_front()
+	_save_on_quit_confirmation()
 
 
 func _quit() -> void:

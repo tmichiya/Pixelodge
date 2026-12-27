@@ -80,8 +80,10 @@ static func open_aseprite_file(path: String) -> void:
 	var palette_entry_index := ase_file.get_8()  # Represents transparent color in indexed mode
 	ase_file.get_buffer(3)  # To ignore
 	var number_of_colors := ase_file.get_16()
-	var _pixel_width := ase_file.get_8()
-	var _pixel_height := ase_file.get_8()
+	var pixel_width := ase_file.get_8()
+	var pixel_height := ase_file.get_8()
+	if pixel_width > 0 and pixel_height > 0:  # They are ignored if one of them is zero.
+		new_project.file.pixel_aspect_ratio = Vector2i(pixel_width, pixel_height)
 	var _grid_position_x := ase_file.get_16()
 	var _grid_position_y := ase_file.get_16()
 	var _grid_width := ase_file.get_16()
@@ -89,6 +91,9 @@ static func open_aseprite_file(path: String) -> void:
 	ase_file.get_buffer(84)  # For future
 	var palettes: Dictionary[String, Palette]
 	var project_current_palette_name := ""
+	var unread_contents := PackedStringArray()
+	if color_depth == 16:
+		_add_unread(unread_contents, "Grayscale mode")
 
 	for i in frames:
 		var _frame_bytes := ase_file.get_32()
@@ -133,6 +138,11 @@ static func open_aseprite_file(path: String) -> void:
 					elif layer_type == 1:
 						layer = GroupLayer.new(new_project, layer_name)
 						layer.expanded = layer_flags & 32 != 32
+						if (
+							project_flags & 2 == 2
+							and (layer_opacity < 1.0 or layer_blend_mode != 0)
+						):
+							_add_unread(unread_contents, "Opacity and blend modes of groups")
 					elif layer_type == 2:
 						var tileset_index := ase_file.get_32()
 						var tileset := new_project.tilesets[tileset_index]
@@ -218,7 +228,12 @@ static func open_aseprite_file(path: String) -> void:
 						for y in height:
 							for x in width:
 								var cell_pos := x + (y * width)
-								var cell_index := tile_data[cell_pos * bytes_per_tile]
+								var byte_pos := cell_pos * bytes_per_tile
+								var cell_index := tile_data[byte_pos]
+								if bits_per_tile == 16:
+									cell_index = tile_data.decode_u16(byte_pos)
+								elif bits_per_tile == 32:
+									cell_index = tile_data.decode_u32(byte_pos) & 0x1FFFFFFF
 								var transformed_bit := 0
 								if bits_per_tile == 32:
 									transformed_bit = tile_data[cell_pos * bytes_per_tile + 3]
@@ -251,10 +266,13 @@ static func open_aseprite_file(path: String) -> void:
 					var _fixed_gamma := ase_file.get_float()
 					ase_file.get_buffer(8)  # For future
 					if type == 2:  # ICC
+						_add_unread(unread_contents, "Color profile")
 						var icc_profile_data_length := ase_file.get_32()
 						ase_file.get_buffer(icc_profile_data_length)
 				ChunkTypes.EXTERNAL_FILES:
 					var n_of_entries := ase_file.get_32()
+					if n_of_entries > 0:
+						_add_unread(unread_contents, "External files")
 					ase_file.get_buffer(8)  # Reserved
 					for k in n_of_entries:
 						var _entry_id := ase_file.get_32()
@@ -309,11 +327,14 @@ static func open_aseprite_file(path: String) -> void:
 						var alpha := ase_file.get_8()
 						colors.append(Color.from_rgba8(red, green, blue, alpha))
 						if flags & 1 == 1:
+							_add_unread(unread_contents, "Names of palette colors")
 							var _name := parse_aseprite_string(ase_file)
 					var palette_name := "Imported Palette %s" % palettes.size()
 					var correct_name := Palettes.get_valid_name(palette_name, new_project)
 					var palette := Palettes.fill_imported_palette_with_colors(correct_name, colors)
 					palette.is_project_palette = true
+					if color_depth == 8 and palette_entry_index < colors.size():
+						palette.transparent_index = palette_entry_index
 					palettes[correct_name] = palette
 					project_current_palette_name = correct_name
 				ChunkTypes.OLD_PALETTE_1, ChunkTypes.OLD_PALETTE_2:
@@ -333,6 +354,8 @@ static func open_aseprite_file(path: String) -> void:
 					var correct_name := Palettes.get_valid_name(palette_name, new_project)
 					var palette := Palettes.fill_imported_palette_with_colors(correct_name, colors)
 					palette.is_project_palette = true
+					if color_depth == 8 and palette_entry_index < colors.size():
+						palette.transparent_index = palette_entry_index
 					palettes[correct_name] = palette
 					project_current_palette_name = correct_name
 				ChunkTypes.USER_DATA:
@@ -369,6 +392,7 @@ static func open_aseprite_file(path: String) -> void:
 								red, green, blue, alpha
 							)
 					if flags & 4 == 4:
+						_add_unread(unread_contents, "Custom properties")
 						var _properties_map_size := ase_file.get_32()
 						var n_of_properties_maps := ase_file.get_32()
 						for k in n_of_properties_maps:
@@ -379,6 +403,7 @@ static func open_aseprite_file(path: String) -> void:
 								var property_type := ase_file.get_16()
 								var _property = parse_aseprite_variant(ase_file, property_type)
 				ChunkTypes.SLICE:
+					_add_unread(unread_contents, "Slices")
 					var slice_keys := ase_file.get_32()
 					var slice_flags := ase_file.get_32()
 					ase_file.get_32()  # Reserved
@@ -464,12 +489,16 @@ static func open_aseprite_file(path: String) -> void:
 				frame.cels.append(cel)
 	organize_layer_child_levels(new_project)
 	new_project.order_layers()
-	new_project.save_path = path.get_basename() + ".pxo"
-	new_project.export_profile.file_name = new_project.name
 	new_project.palettes = palettes
 	new_project.project_current_palette_name = project_current_palette_name
+	new_project.file.unread_contents = unread_contents
 	Global.projects.append(new_project)
-	Global.tabs.current_tab = Global.tabs.get_tab_count() - 1
+	OpenSave.set_new_project_tab(new_project, path)
+
+
+static func _add_unread(unread_contents: PackedStringArray, text: String) -> void:
+	if not text in unread_contents:
+		unread_contents.append(text)
 
 
 static func parse_aseprite_string(ase_file: FileAccess) -> String:
