@@ -118,6 +118,7 @@ var copy_special_submenu := PopupMenu.new()
 var paste_special_submenu := PopupMenu.new()
 var tools_submenu := PopupMenu.new()
 var appearance_submenu := PopupMenu.new()
+var background_menu := BackgroundMenu.new()
 var onion_skinning_submenu := PopupMenu.new()
 var grid_submenu := PopupMenu.new()
 var guides_submenu := PopupMenu.new()
@@ -641,6 +642,7 @@ func _update_tools_submenu() -> void:
 
 
 func _setup_view_menu() -> void:
+	MenuBuilder.add_submenu(view_menu, "Transparent background", background_menu)
 	MenuBuilder.add_labeled_item(
 		onion_skinning_submenu,
 		Global.ViewMenu.ONION_SKINNING,
