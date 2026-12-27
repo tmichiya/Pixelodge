@@ -467,6 +467,9 @@ func deserialize(dict: Dictionary) -> void:
 				cel.set_content(linked_cel.get_content(), linked_cel.image_texture)
 				## linked_cel.get_content() overwrites the offset too which is not desired
 				cel.offset = correct_offset
+			if link_set["cels"].is_empty():  # The layer is being duplicated.
+				cel_link_sets.append(link_set)
+				continue
 			# Backwards compatibility: v1.2.4 allowed linked cels with different offsets.
 			# That feature no longer exists so we have to unlink those cels.
 			var first_cel: BaseCel = link_set["cels"][0]

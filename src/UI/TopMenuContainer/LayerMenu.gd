@@ -9,6 +9,8 @@ enum Options {
 	ADD_3D,
 	ADD_AUDIO,
 	DUPLICATE,
+	COPY,
+	PASTE,
 	REMOVE,
 	MOVE_UP,
 	MOVE_DOWN,
@@ -40,6 +42,8 @@ func _ready() -> void:
 	MenuBuilder.add_submenu(self, "Add other layers", other_layers_submenu)
 	add_separator()
 	MenuBuilder.add_labeled_item(self, Options.DUPLICATE, "Duplicate layer", &"clone_layer")
+	MenuBuilder.add_item(self, Options.COPY, "Copy layer", &"copy_layer")
+	MenuBuilder.add_item(self, Options.PASTE, "Paste layer", &"paste_layer")
 	MenuBuilder.add_labeled_item(self, Options.REMOVE, "Delete layer", &"remove_layer")
 	MenuBuilder.add_labeled_item(self, Options.MOVE_UP, "Move layer up", &"move_layer_up")
 	MenuBuilder.add_labeled_item(self, Options.MOVE_DOWN, "Move layer down", &"move_layer_down")
@@ -103,6 +107,8 @@ func _update_items() -> void:
 	}
 	for option in buttons:
 		set_item_disabled(get_item_index(option), buttons[option].disabled)
+	set_item_disabled(get_item_index(Options.COPY), not LayerClipboard.can_copy(layer))
+	set_item_disabled(get_item_index(Options.PASTE), not LayerClipboard.can_paste(project))
 	var mask := MaskOptions.NONE
 	if layer.clipping_mask:
 		mask = MaskOptions.CLIPPING
@@ -144,6 +150,7 @@ func _on_mask_id_pressed(id: int) -> void:
 
 
 func _on_id_pressed(id: int) -> void:
+	var project := Global.current_project
 	var timeline := Global.animation_timeline
 	match id:
 		Options.ADD:
@@ -158,6 +165,12 @@ func _on_id_pressed(id: int) -> void:
 			timeline.on_add_layer_list_id_pressed(Global.LayerTypes.AUDIO)
 		Options.DUPLICATE:
 			timeline._on_CloneLayer_pressed()
+		Options.COPY:
+			if LayerClipboard.can_copy(project.layers[project.current_layer]):
+				LayerClipboard.copy(project.layers[project.current_layer])
+		Options.PASTE:
+			if LayerClipboard.can_paste(project):
+				LayerClipboard.paste(project)
 		Options.REMOVE:
 			timeline._on_RemoveLayer_pressed()
 		Options.MOVE_UP:

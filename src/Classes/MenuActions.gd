@@ -25,6 +25,8 @@ const ACTIONS: Dictionary[String, Array] = {
 	"Timeline":
 	[
 		&"add_empty_frame",
+		&"copy_layer",
+		&"paste_layer",
 		&"play_once",
 	],
 	"View menu":

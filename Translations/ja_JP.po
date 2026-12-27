@@ -6291,3 +6291,19 @@ msgstr "加減速"
 #. Found in the dialog that fades the opacity of cels.
 msgid "Frames: %s to %s"
 msgstr "フレーム: %s〜%s"
+
+#. Found in the Layer menu.
+msgid "Copy layer"
+msgstr "レイヤーをコピー"
+
+#. Found in the Layer menu.
+msgid "Paste layer"
+msgstr "レイヤーを貼り付け"
+
+#. Found in the Layer menu.
+msgid "Copy Layer"
+msgstr "レイヤーをコピー"
+
+#. Found in the Layer menu.
+msgid "Paste Layer"
+msgstr "レイヤーを貼り付け"
