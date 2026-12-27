@@ -32,8 +32,8 @@ func _process(_delta: float) -> void:
 	color_mode_label.text = tr("Indexed") if project.is_indexed() else "RGBA"
 
 
-## The names of the actions are only translated together with the text of the undo notification.
+## Some names only have a translation together with the text of the undo notification.
 func _get_action_text(action_name: String) -> String:
 	if action_name.is_empty():
 		return ""
-	return tr("Undo: %s" % action_name).split(": ", true, 1)[-1]
+	return MenuBuilder.get_undo_text("Undo", action_name).split(": ", true, 1)[-1]
