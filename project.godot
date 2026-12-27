@@ -4356,6 +4356,10 @@ show_layer_directly={
 "deadzone": 0.2,
 "events": []
 }
+scale_selection={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

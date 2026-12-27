@@ -1072,6 +1072,7 @@ func _setup_image_commands() -> void:
 		project_menu, Global.ProjectMenu.ROTATE_LEFT, "Rotate 90° left", &"rotate_image_left"
 	)
 	project_menu.add_separator()
+	ScaleDialog.add_menu_item(project_menu)
 	MenuBuilder.add_item(
 		project_menu, Global.ProjectMenu.SCALE_DOUBLE, "Enlarge to 2x", &"double_image_size"
 	)

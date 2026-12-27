@@ -54,6 +54,7 @@ const ACTIONS: Dictionary[String, Array] = {
 	[
 		&"rotate_image_right",
 		&"rotate_image_left",
+		&"scale_selection",
 		&"double_image_size",
 		&"halve_image_size",
 		&"flip_image_horizontally",

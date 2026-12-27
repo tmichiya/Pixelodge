@@ -6356,3 +6356,15 @@ msgstr ""
 #. Found in the View menu.
 msgid "Highlight the layer when switching"
 msgstr ""
+
+#. Found in the dialog that scales the selection.
+msgid "Scale..."
+msgstr ""
+
+#. Found in the dialog that scales the selection.
+msgid "Keep the aspect ratio"
+msgstr ""
+
+#. Found in the dialog that scales the selection.
+msgid "Scale Selection"
+msgstr ""

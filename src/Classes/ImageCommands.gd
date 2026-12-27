@@ -95,18 +95,35 @@ static func flip(horizontally: bool) -> void:
 
 ## Scales the selected pixels, or the entire canvas if there is no selection.
 static func scale(factor: float) -> void:
+	scale_to(Vector2i((Vector2(get_scalable_size()) * factor).ceil()).max(Vector2i.ONE))
+
+
+## Returns the size of the selection, or of the canvas if there is no selection.
+static func get_scalable_size() -> Vector2i:
 	var project := Global.current_project
 	Global.transform_content_confirmed.emit(project)
-	var get_size := func(size: Vector2i) -> Vector2i:
-		return Vector2i((Vector2(size) * factor).ceil()).max(Vector2i.ONE)
 	if project.has_selection:
-		var resize := func(image: Image) -> void:
-			var new_size: Vector2i = get_size.call(image.get_size())
-			image.resize(new_size.x, new_size.y, Image.INTERPOLATE_NEAREST)
-		_transform_selection("Scale Image", resize)
+		var selection := project.selection_map.return_cropped_copy(project, project.size)
+		return selection.get_used_rect().size
+	return project.size
+
+
+## Scales the selected pixels, or the entire canvas if there is no selection, to [param new_size].
+## [param interpolation] is from [enum Image.Interpolation] or [enum DrawingAlgos.Interpolation].
+static func scale_to(new_size: Vector2i, interpolation := 0) -> void:
+	var project := Global.current_project
+	Global.transform_content_confirmed.emit(project)
+	if not project.has_selection:
+		DrawingAlgos.scale_project(new_size.x, new_size.y, interpolation)
 		return
-	var canvas_size: Vector2i = get_size.call(project.size)
-	DrawingAlgos.scale_project(canvas_size.x, canvas_size.y, Image.INTERPOLATE_NEAREST)
+	var resize_nearest := func(image: Image) -> void:
+		image.resize(new_size.x, new_size.y, Image.INTERPOLATE_NEAREST)
+	if interpolation == Image.INTERPOLATE_NEAREST:
+		_transform_selection("Scale Image", resize_nearest)
+		return
+	var resize := func(image: Image) -> void:
+		image.copy_from(DrawingAlgos.resize_image(image, new_size.x, new_size.y, interpolation))
+	_transform_selection("Scale Image", resize_nearest, resize)
 
 
 ## Fills the selected pixels, or the entire canvas if there is no selection.
@@ -306,7 +323,11 @@ static func _transform_canvas(
 
 ## Changes the selected pixels with [param transform] and moves them back around the same center.
 ## The selection changes in the same way.
-static func _transform_selection(action: String, transform: Callable) -> void:
+## If [param transform_colors] is set, it transforms the pixels instead of [param transform], and it
+## can create new colors.
+static func _transform_selection(
+	action: String, transform: Callable, transform_colors := Callable()
+) -> void:
 	var project := Global.current_project
 	var selection := project.selection_map.return_cropped_copy(project, project.size)
 	var rect := selection.get_used_rect()
@@ -320,9 +341,14 @@ static func _transform_selection(action: String, transform: Callable) -> void:
 	var new_rect := Rect2i(Vector2i.ZERO, new_mask.get_size())
 
 	var change := func(pixels: Pixels) -> void:
+		if transform_colors.is_valid():
+			pixels.indices = null  # The new colors are converted to indices afterwards.
 		var content := _cut_pixels(pixels, rect, mask)
 		for image in content:
-			transform.call(image)
+			if transform_colors.is_valid():
+				transform_colors.call(image)
+			else:
+				transform.call(image)
 		_paste_pixels(pixels, content, content[0], new_position)
 	var change_selection := func() -> void:
 		project.selection_map.crop(project.size.x, project.size.y)

@@ -6447,3 +6447,15 @@ msgstr "アクティブレイヤーを直接表示"
 #. Found in the View menu.
 msgid "Highlight the layer when switching"
 msgstr "切り替え時に強調表示"
+
+#. Found in the dialog that scales the selection.
+msgid "Scale..."
+msgstr "拡大・縮小..."
+
+#. Found in the dialog that scales the selection.
+msgid "Keep the aspect ratio"
+msgstr "比率を維持"
+
+#. Found in the dialog that scales the selection.
+msgid "Scale Selection"
+msgstr "拡大・縮小"
