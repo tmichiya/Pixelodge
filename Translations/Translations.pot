@@ -5512,3 +5512,307 @@ msgstr ""
 #: src/UI/TilesPanel.tscn
 msgid "Probability:"
 msgstr ""
+
+#. An item of the menu bar.
+msgid "Add new frame"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Add tag..."
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Duplicate frame"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Delete frame"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Move frame left"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Move frame right"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Frame properties..."
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Play"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Play backwards"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select the first frame"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select the previous frame"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select the next frame"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select the last frame"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select frame"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Cel"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select motion"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Motion"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Add new layer"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Add new group"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Tilemap layer"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "3D layer"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Audio layer"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Add other layers"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Duplicate layer"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Delete layer"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Move layer up"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Move layer down"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Layer properties..."
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Clip to the layer below"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Layer mask"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Lock layer"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Share cels when adding frames"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Merge with the layer below"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Flatten visible layers"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Flatten image"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select the layer above"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select the layer below"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select layer"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Open the same file in another window"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Confirm editing"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Cancel editing"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Paste special"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Backup settings..."
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Keyboard shortcuts..."
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Theme settings..."
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Appearance"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Show onion skinning"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Onion skinning settings..."
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Layer display"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Tile horizontally"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Tile vertically"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Show Pixel Indices"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Grid settings..."
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Rulers and guides"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Left 180°"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Left 270°"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Right 180°"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Right 270°"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "View rotation"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Toolbars"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Window mode"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Next window"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Previous window"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Rotate and transform"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Color correction"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Re-apply last effect"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select all"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Deselect"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Reselect"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Invert selection"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Select opaque pixels"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Adjust selection"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Actual size"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "%sx"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Switch to the actual size"
+msgstr ""
+
+#. An item of the menu bar.
+msgid "Fit to window"
+msgstr ""

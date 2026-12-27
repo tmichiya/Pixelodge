@@ -63,6 +63,8 @@ enum FileMenu {
 	EXPORT_EDG3,
 	SEP2,
 	QUIT,
+	CLOSE,
+	OPEN_IN_NEW_VIEW_WINDOW,
 }
 ## Enumeration of items present in the Edit Menu.
 enum EditMenu {
@@ -78,7 +80,12 @@ enum EditMenu {
 	DELETE,
 	NEW_BRUSH,
 	SEP2,
-	PREFERENCES
+	PREFERENCES,
+	CONFIRM,
+	CANCEL,
+	KEYBOARD_SHORTCUTS,
+	BACKUP_SETTINGS,
+	THEME,
 }
 ## Enumeration of items present in the View Menu.
 enum ViewMenu {
@@ -102,6 +109,18 @@ enum ViewMenu {
 	DISPLAY_LAYER_EFFECTS,
 	SEP2,
 	SNAP_TO,
+	TILE_HORIZONTALLY,
+	TILE_VERTICALLY,
+	NO_ROTATION,
+	ROTATE_LEFT_90,
+	ROTATE_LEFT_180,
+	ROTATE_LEFT_270,
+	ROTATE_RIGHT_90,
+	ROTATE_RIGHT_180,
+	ROTATE_RIGHT_270,
+	ONION_SKINNING,
+	ONION_SKINNING_SETTINGS,
+	GRID_SETTINGS,
 }
 ## Enumeration of items present in the Window Menu.
 enum WindowMenu {
@@ -113,7 +132,9 @@ enum WindowMenu {
 	FULLSCREEN_MODE,
 	VIEWS,
 	TOOLBARS,
-	ICON_PACK
+	ICON_PACK,
+	NEXT_PROJECT,
+	PREVIOUS_PROJECT,
 }
 ## Enumeration of items present in the Image Menu.
 enum ProjectMenu {
@@ -126,7 +147,16 @@ enum ProjectMenu {
 	CROP_TO_CONTENT,
 }
 ## Enumeration of items present in the Select Menu.
-enum SelectMenu { SELECT_ALL, CLEAR, RESELECT, INVERT, SELECT_CEL_AREA, WRAP_STROKES, MODIFY }
+enum SelectMenu {
+	SELECT_ALL,
+	CLEAR,
+	RESELECT,
+	INVERT,
+	SELECT_CEL_AREA,
+	WRAP_STROKES,
+	MODIFY,
+	SELECT_OPAQUE_PIXELS,
+}
 ## Enumeration of items present in the Help Menu.
 enum HelpMenu {
 	RESTORE_BACKUP,
@@ -206,13 +236,13 @@ var current_project: Project:  ## The project that currently in focus.
 		current_project = value
 		if top_menu_container.file_menu:
 			if current_project is ResourceProject:
-				top_menu_container.file_menu.set_item_disabled(FileMenu.SAVE_AS, true)
-				top_menu_container.file_menu.set_item_disabled(FileMenu.EXPORT, true)
-				top_menu_container.file_menu.set_item_disabled(FileMenu.EXPORT_AS, true)
+				top_menu_container.set_file_item_disabled(FileMenu.SAVE_AS, true)
+				top_menu_container.set_file_item_disabled(FileMenu.EXPORT, true)
+				top_menu_container.set_file_item_disabled(FileMenu.EXPORT_AS, true)
 			else:
-				top_menu_container.file_menu.set_item_disabled(FileMenu.SAVE_AS, false)
-				top_menu_container.file_menu.set_item_disabled(FileMenu.EXPORT, false)
-				top_menu_container.file_menu.set_item_disabled(FileMenu.EXPORT_AS, false)
+				top_menu_container.set_file_item_disabled(FileMenu.SAVE_AS, false)
+				top_menu_container.set_file_item_disabled(FileMenu.EXPORT, false)
+				top_menu_container.set_file_item_disabled(FileMenu.EXPORT_AS, false)
 ## The index of project that is currently in focus.
 var current_project_index := 0:
 	set(value):
@@ -715,7 +745,7 @@ var lock_guides := false:
 			return
 		lock_guides = value
 		if is_instance_valid(top_menu_container):
-			top_menu_container.view_menu.set_item_checked(ViewMenu.LOCK_GUIDES, value)
+			top_menu_container.set_view_item_checked(ViewMenu.LOCK_GUIDES, value)
 ## If [code]true[/code], the guides are visible.
 var show_guides := true
 ## If [code]true[/code], the mouse guides are visible.
@@ -737,7 +767,7 @@ var display_layer_effects := true:
 			return
 		display_layer_effects = value
 		if is_instance_valid(top_menu_container):
-			top_menu_container.view_menu.set_item_checked(ViewMenu.DISPLAY_LAYER_EFFECTS, value)
+			top_menu_container.set_view_item_checked(ViewMenu.DISPLAY_LAYER_EFFECTS, value)
 			canvas.update_all_layers = true
 			canvas.queue_redraw()
 ## If [code]true[/code], cursor snaps to the boundary of rectangular grid boxes.
@@ -1065,6 +1095,8 @@ func _initialize_keychain() -> void:
 		&"pixelize": Keychain.InputAction.new("", "Effects menu", true),
 		&"posterize": Keychain.InputAction.new("", "Effects menu", true),
 		&"shift_color_indices": Keychain.InputAction.new("", "Effects menu", true),
+		&"zoom_100": Keychain.InputAction.new("", "View menu", true),
+		&"zoom_fit_to_frame": Keychain.InputAction.new("", "View menu", true),
 		&"center_canvas": Keychain.InputAction.new("", "View menu", true),
 		&"mirror_view": Keychain.InputAction.new("", "View menu", true),
 		&"flip_view_vertically": Keychain.InputAction.new("", "View menu", true),
@@ -1091,6 +1123,7 @@ func _initialize_keychain() -> void:
 		&"reselect": Keychain.InputAction.new("", "Select menu", true),
 		&"select_all": Keychain.InputAction.new("", "Select menu", true),
 		&"invert_selection": Keychain.InputAction.new("", "Select menu", true),
+		&"select_opaque_pixels": Keychain.InputAction.new("", "Select menu", true),
 		&"select_cel_area": Keychain.InputAction.new("", "Select menu", true),
 		&"view_splash_screen": Keychain.InputAction.new("", "Help menu", true),
 		&"open_docs": Keychain.InputAction.new("", "Help menu", true),
@@ -1126,6 +1159,10 @@ func _initialize_keychain() -> void:
 		&"alpha_lock": Keychain.InputAction.new("", "Global tool options"),
 		&"edit_unit": Keychain.InputAction.new("", "Global tool options"),
 		&"hidden_area_lock": Keychain.InputAction.new("", "Global tool options"),
+		&"new_group_layer": Keychain.InputAction.new("", "Timeline"),
+		&"layer_properties": Keychain.InputAction.new("", "Timeline"),
+		&"flatten_image": Keychain.InputAction.new("", "Timeline"),
+		&"frame_properties": Keychain.InputAction.new("", "Timeline"),
 		&"rename_layer": Keychain.InputAction.new("", "Timeline"),
 		&"new_layer": Keychain.InputAction.new("", "Timeline"),
 		&"remove_layer": Keychain.InputAction.new("", "Timeline"),

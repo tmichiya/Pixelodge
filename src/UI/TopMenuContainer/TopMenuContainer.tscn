@@ -11,6 +11,9 @@
 [ext_resource type="Texture2D" uid="uid://bblxfj2ey7p04" path="res://assets/graphics/quick_access_panel/cut.svg" id="7_1wx4i"]
 [ext_resource type="Texture2D" uid="uid://c6vu0iwn4qesr" path="res://assets/graphics/quick_access_panel/paste.svg" id="8_0yk3c"]
 [ext_resource type="Texture2D" uid="uid://b0wuerwimmxav" path="res://assets/graphics/quick_access_panel/remove.svg" id="9_24r3n"]
+[ext_resource type="Script" uid="uid://bld8byjl5g7o5" path="res://src/UI/TopMenuContainer/LayerMenu.gd" id="LayerMenu"]
+[ext_resource type="Script" uid="uid://2vwh8suqh7cq" path="res://src/UI/TopMenuContainer/FrameMenu.gd" id="FrameMenu"]
+[ext_resource type="Script" uid="uid://cmb2d4xyndyof" path="res://src/UI/TopMenuContainer/ZoomMenu.gd" id="ZoomMenu"]
 
 [node name="TopMenuContainer" type="Panel" unique_id=1569386863]
 custom_minimum_size = Vector2(0, 32)
@@ -47,13 +50,20 @@ flat = true
 
 [node name="Edit" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=894854999]
 
+[node name="View" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=1075900013]
+
+[node name="Image" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=1172244258]
+
+[node name="Layer" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=1310482211]
+script = ExtResource("LayerMenu")
+
+[node name="Frame" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=1310482212]
+script = ExtResource("FrameMenu")
+
 [node name="Select" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=1630003755]
 
-[node name="Project" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=1172244258]
-
-[node name="Effects" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=77521974]
-
-[node name="View" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=1075900013]
+[node name="Zoom" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=1310482213]
+script = ExtResource("ZoomMenu")
 
 [node name="Window" type="PopupMenu" parent="MarginContainer/HBoxContainer/MenuBar" unique_id=506854729]
 

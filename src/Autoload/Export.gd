@@ -732,11 +732,11 @@ func export_processed_images(
 	)
 	project.was_exported = true
 	if project.export_overwrite:
-		Global.top_menu_container.file_menu.set_item_text(
+		Global.top_menu_container.set_file_item_text(
 			Global.FileMenu.EXPORT, tr("Overwrite") + " %s" % file_name_with_ext
 		)
 	else:
-		Global.top_menu_container.file_menu.set_item_text(
+		Global.top_menu_container.set_file_item_text(
 			Global.FileMenu.EXPORT, tr("Export") + " %s" % file_name_with_ext
 		)
 	# NOTE: export_profile.directory_path is already updated through ExportDialog.gd

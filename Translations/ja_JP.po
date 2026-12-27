@@ -61,16 +61,16 @@ msgid "Edit"
 msgstr "編集"
 
 msgid "Select"
-msgstr "選択"
+msgstr "選択範囲"
 
 msgid "View"
 msgstr "表示"
 
 msgid "Window"
-msgstr "ウインドウ"
+msgstr "ウィンドウ"
 
 msgid "Image"
-msgstr "画像"
+msgstr "イメージ"
 
 #. Noun, refers to a Pixelorama project.
 msgid "Project"
@@ -86,7 +86,7 @@ msgid "New"
 msgstr "新規"
 
 msgid "New..."
-msgstr "新規..."
+msgstr "新規作成..."
 
 msgid "Open..."
 msgstr "開く..."
@@ -95,7 +95,7 @@ msgid "Save..."
 msgstr "保存..."
 
 msgid "Save as..."
-msgstr "名前をつけて保存"
+msgstr "名前を付けて保存..."
 
 #. Checkbox found in the Save project dialog. If enabled, the final blended images are being stored also in the pxo, for each frame.
 msgid "Include blended images"
@@ -151,10 +151,10 @@ msgid "Copy"
 msgstr "コピー"
 
 msgid "Cut"
-msgstr "カット"
+msgstr "切り取り"
 
 msgid "Paste"
-msgstr "ペースト"
+msgstr "貼り付け"
 
 msgid "Paste in Place"
 msgstr "現在の場所に貼り付け"
@@ -177,7 +177,7 @@ msgid "New Brush"
 msgstr "新しいブラシ"
 
 msgid "Scale Image"
-msgstr "画像の拡大縮小"
+msgstr "画像サイズ"
 
 msgid "Pixels"
 msgstr "ピクセル"
@@ -199,14 +199,14 @@ msgstr "インデックス付き"
 
 #. Found in the image menu. Sets the size of the project to be the same as the size of the active selection.
 msgid "Crop to Selection"
-msgstr "選択範囲に合わせてトリミング"
+msgstr "切り抜き"
 
 #. Found in the image menu. Automatically trims out all the transparent pixels, making the image smaller.
 msgid "Crop to Content"
-msgstr "コンテンツにトリミング"
+msgstr "トリミング"
 
 msgid "Resize Canvas"
-msgstr "キャンバスサイズを変更"
+msgstr "キャンバスサイズ"
 
 msgid "Offset & Scale Image"
 msgstr "画像のオフセット & 拡大縮小"
@@ -421,11 +421,11 @@ msgstr "トールスクリーン"
 
 #. Found under the View menu.
 msgid "Mirror View"
-msgstr "ミラービュー"
+msgstr "左右反転表示"
 
 #. Found under the View menu.
 msgid "Flip View Vertically"
-msgstr "ビューを上下反転"
+msgstr "上下反転表示"
 
 #. Found under the View menu.
 msgid "Rotate View Clockwise"
@@ -520,7 +520,7 @@ msgid "Apply to all"
 msgstr "すべてに適用"
 
 msgid "Recent projects"
-msgstr "最近のプロジェクト"
+msgstr "最近使ったファイル"
 
 msgid "New project"
 msgstr "新規プロジェクト"
@@ -1203,7 +1203,7 @@ msgid "Flat to Isometric"
 msgstr "フラットからアイソメトリックへ"
 
 msgid "Invert Colors"
-msgstr "色を反転"
+msgstr "色の反転"
 
 msgid "Modify Red Channel"
 msgstr "赤チャンネルを変更"
@@ -1227,11 +1227,11 @@ msgstr "彩度を下げる"
 
 #. An image effect. See Pixelorama's documentation page for more information: https://www.oramainteractive.com/Pixelorama-Docs/user_manual/image_effects
 msgid "Outline"
-msgstr "アウトライン"
+msgstr "縁取り"
 
 #. An image effect. See Pixelorama's documentation page for more information: https://www.oramainteractive.com/Pixelorama-Docs/user_manual/image_effects
 msgid "Drop Shadow"
-msgstr "ドロップシャドウ"
+msgstr "影を加える"
 
 msgid "Offset X:"
 msgstr "オフセット X:"
@@ -1244,7 +1244,7 @@ msgstr "影の色:"
 
 #. An image effect. https://en.wikipedia.org/wiki/Gaussian_blur
 msgid "Gaussian Blur"
-msgstr "ガウスぼかし"
+msgstr "ぼかし"
 
 #. The type of the Gaussian blur, an image effect.
 msgid "Blur type:"
@@ -1263,7 +1263,7 @@ msgid "Blur direction:"
 msgstr "ぼかし方向:"
 
 msgid "Gradient"
-msgstr "グラディエーション"
+msgstr "グラデーション"
 
 msgid "Gradient Map"
 msgstr "グラデーションマップ"
@@ -1340,7 +1340,7 @@ msgstr "角度:"
 
 #. An image effect. Adjusts the hue, saturation and value of the colors of an image. See Pixelorama's documentation page for more information: https://www.oramainteractive.com/Pixelorama-Docs/user_manual/image_effects
 msgid "Adjust Hue/Saturation/Value"
-msgstr "色相/彩度/値を調整"
+msgstr "色相・彩度・明度"
 
 #. HSV stands for Hue, Saturation & Value.
 msgid "Adjust HSV"
@@ -1360,7 +1360,7 @@ msgstr "値:"
 
 #. An image effect. Adjusts the brightness and contrast of the colors of an image.
 msgid "Adjust Brightness/Contrast"
-msgstr "明るさ/コントラストを調整"
+msgstr "明るさ・コントラスト"
 
 #. Refers to the brightness of the colors of an image.
 msgid "Brightness:"
@@ -1435,7 +1435,7 @@ msgstr "パレット化"
 
 #. An image effect. It makes the input image pixelated. See Pixelorama's documentation page for more information: https://www.oramainteractive.com/Pixelorama-Docs/user_manual/image_effects
 msgid "Pixelize"
-msgstr "ピクセル化"
+msgstr "モザイク"
 
 #. An image effect. For more details about what it does, you can refer to GIMP's documentation https://docs.gimp.org/2.8/en/gimp-tool-posterize.html
 msgid "Posterize"
@@ -3595,7 +3595,7 @@ msgid "Rectangular Selection"
 msgstr "矩形選択"
 
 msgid "Elliptical Selection"
-msgstr "楕円形選択"
+msgstr "楕円選択"
 
 msgid "Polygonal Selection"
 msgstr "多角形選択"
@@ -3607,7 +3607,7 @@ msgid "Magic Wand"
 msgstr "自動選択"
 
 msgid "Lasso / Free Select Tool"
-msgstr "なげなわ/自由選択"
+msgstr "投げ縄選択"
 
 msgid "Select by Drawing"
 msgstr "図形描画で選択"
@@ -3619,19 +3619,19 @@ msgid "Zoom"
 msgstr "ズーム"
 
 msgid "Pan"
-msgstr "パン"
+msgstr "ハンド"
 
 msgid "Color Picker"
 msgstr "カラーピッカー"
 
 msgid "Pencil"
-msgstr "ペン/鉛筆"
+msgstr "ペン"
 
 msgid "Eraser"
 msgstr "消しゴム"
 
 msgid "Bucket"
-msgstr "バケット"
+msgstr "バケツ"
 
 msgid "Shading Tool"
 msgstr "シェーディングツール"
@@ -5604,3 +5604,306 @@ msgstr "タイルのプロパティ"
 msgid "Probability:"
 msgstr "確率:"
 
+#. An item of the menu bar.
+msgid "Add new frame"
+msgstr "フレームを追加"
+
+#. An item of the menu bar.
+msgid "Add tag..."
+msgstr "タグを追加..."
+
+#. An item of the menu bar.
+msgid "Duplicate frame"
+msgstr "フレームを複製"
+
+#. An item of the menu bar.
+msgid "Delete frame"
+msgstr "フレームを削除"
+
+#. An item of the menu bar.
+msgid "Move frame left"
+msgstr "フレームを左へ移動"
+
+#. An item of the menu bar.
+msgid "Move frame right"
+msgstr "フレームを右へ移動"
+
+#. An item of the menu bar.
+msgid "Frame properties..."
+msgstr "フレームのプロパティ..."
+
+#. An item of the menu bar.
+msgid "Play"
+msgstr "再生"
+
+#. An item of the menu bar.
+msgid "Play backwards"
+msgstr "逆再生"
+
+#. An item of the menu bar.
+msgid "Select the first frame"
+msgstr "最初のフレーム"
+
+#. An item of the menu bar.
+msgid "Select the previous frame"
+msgstr "前のフレーム"
+
+#. An item of the menu bar.
+msgid "Select the next frame"
+msgstr "次のフレーム"
+
+#. An item of the menu bar.
+msgid "Select the last frame"
+msgstr "最後のフレーム"
+
+#. An item of the menu bar.
+msgid "Select frame"
+msgstr "フレームを選択"
+
+#. An item of the menu bar.
+msgid "Cel"
+msgstr "セル"
+
+#. An item of the menu bar.
+msgid "Select motion"
+msgstr "モーションを選択"
+
+#. An item of the menu bar.
+msgid "Motion"
+msgstr "モーション"
+
+#. An item of the menu bar.
+msgid "Add new layer"
+msgstr "新しいレイヤーを追加"
+
+#. An item of the menu bar.
+msgid "Add new group"
+msgstr "新しいグループを追加"
+
+#. An item of the menu bar.
+msgid "Tilemap layer"
+msgstr "タイルマップレイヤー"
+
+#. An item of the menu bar.
+msgid "3D layer"
+msgstr "3Dレイヤー"
+
+#. An item of the menu bar.
+msgid "Audio layer"
+msgstr "オーディオレイヤー"
+
+#. An item of the menu bar.
+msgid "Add other layers"
+msgstr "その他のレイヤーを追加"
+
+#. An item of the menu bar.
+msgid "Duplicate layer"
+msgstr "レイヤーを複製"
+
+#. An item of the menu bar.
+msgid "Delete layer"
+msgstr "レイヤーを削除"
+
+#. An item of the menu bar.
+msgid "Move layer up"
+msgstr "レイヤーを上へ移動"
+
+#. An item of the menu bar.
+msgid "Move layer down"
+msgstr "レイヤーを下へ移動"
+
+#. An item of the menu bar.
+msgid "Layer properties..."
+msgstr "レイヤーのプロパティ..."
+
+#. An item of the menu bar.
+msgid "Clip to the layer below"
+msgstr "下のレイヤーでクリッピング"
+
+#. An item of the menu bar.
+msgid "Layer mask"
+msgstr "レイヤーマスク"
+
+#. An item of the menu bar.
+msgid "Lock layer"
+msgstr "レイヤーをロック"
+
+#. An item of the menu bar.
+msgid "Share cels when adding frames"
+msgstr "フレーム追加時にセルを共有"
+
+#. An item of the menu bar.
+msgid "Merge with the layer below"
+msgstr "下のレイヤーと結合"
+
+#. An item of the menu bar.
+msgid "Flatten visible layers"
+msgstr "表示レイヤーを統合"
+
+#. An item of the menu bar.
+msgid "Flatten image"
+msgstr "画像を統合"
+
+#. An item of the menu bar.
+msgid "Select the layer above"
+msgstr "上のレイヤーを選択"
+
+#. An item of the menu bar.
+msgid "Select the layer below"
+msgstr "下のレイヤーを選択"
+
+#. An item of the menu bar.
+msgid "Select layer"
+msgstr "レイヤーを選択"
+
+#. An item of the menu bar.
+msgid "Open the same file in another window"
+msgstr "同じファイルを別ウィンドウで開く"
+
+#. An item of the menu bar.
+msgid "Confirm editing"
+msgstr "編集を確定する"
+
+#. An item of the menu bar.
+msgid "Cancel editing"
+msgstr "編集をキャンセルする"
+
+#. An item of the menu bar.
+msgid "Paste special"
+msgstr "特殊貼り付け"
+
+#. An item of the menu bar.
+msgid "Backup settings..."
+msgstr "バックアップ設定..."
+
+#. An item of the menu bar.
+msgid "Keyboard shortcuts..."
+msgstr "キーボードショートカット..."
+
+#. An item of the menu bar.
+msgid "Theme settings..."
+msgstr "テーマ設定..."
+
+#. An item of the menu bar.
+msgid "Appearance"
+msgstr "外観"
+
+#. An item of the menu bar.
+msgid "Show onion skinning"
+msgstr "オニオンスキンを表示"
+
+#. An item of the menu bar.
+msgid "Onion skinning settings..."
+msgstr "オニオンスキンの設定..."
+
+#. An item of the menu bar.
+msgid "Layer display"
+msgstr "レイヤー判別支援"
+
+#. An item of the menu bar.
+msgid "Tile horizontally"
+msgstr "横に連続表示"
+
+#. An item of the menu bar.
+msgid "Tile vertically"
+msgstr "縦に連続表示"
+
+#. An item of the menu bar.
+msgid "Show Pixel Indices"
+msgstr "色番号を表示"
+
+#. An item of the menu bar.
+msgid "Grid settings..."
+msgstr "グリッド設定..."
+
+#. An item of the menu bar.
+msgid "Rulers and guides"
+msgstr "ルーラーとガイド"
+
+#. An item of the menu bar.
+msgid "Left 180°"
+msgstr "左に180°"
+
+#. An item of the menu bar.
+msgid "Left 270°"
+msgstr "左に270°"
+
+#. An item of the menu bar.
+msgid "Right 180°"
+msgstr "右に180°"
+
+#. An item of the menu bar.
+msgid "Right 270°"
+msgstr "右に270°"
+
+#. An item of the menu bar.
+msgid "View rotation"
+msgstr "表示の回転"
+
+#. An item of the menu bar.
+msgid "Toolbars"
+msgstr "ツールバー"
+
+#. An item of the menu bar.
+msgid "Window mode"
+msgstr "ウィンドウモード"
+
+#. An item of the menu bar.
+msgid "Next window"
+msgstr "次のウィンドウ"
+
+#. An item of the menu bar.
+msgid "Previous window"
+msgstr "前のウィンドウ"
+
+#. An item of the menu bar.
+msgid "Rotate and transform"
+msgstr "回転と変形"
+
+#. An item of the menu bar.
+msgid "Color correction"
+msgstr "色調補正"
+
+#. An item of the menu bar.
+msgid "Re-apply last effect"
+msgstr "最後のエフェクトを再適用"
+
+#. An item of the menu bar.
+msgid "Select all"
+msgstr "すべてを選択"
+
+#. An item of the menu bar.
+msgid "Deselect"
+msgstr "選択を解除"
+
+#. An item of the menu bar.
+msgid "Reselect"
+msgstr "選択範囲を復元"
+
+#. An item of the menu bar.
+msgid "Invert selection"
+msgstr "選択範囲を反転"
+
+#. An item of the menu bar.
+msgid "Select opaque pixels"
+msgstr "不透明部分を選択"
+
+#. An item of the menu bar.
+msgid "Adjust selection"
+msgstr "選択範囲の調整"
+
+#. An item of the menu bar.
+msgid "Actual size"
+msgstr "等倍"
+
+#. An item of the menu bar.
+msgid "%sx"
+msgstr "%s倍"
+
+#. An item of the menu bar.
+msgid "Switch to the actual size"
+msgstr "等倍に切り替え"
+
+#. An item of the menu bar.
+msgid "Fit to window"
+msgstr "ウィンドウに合わせる"

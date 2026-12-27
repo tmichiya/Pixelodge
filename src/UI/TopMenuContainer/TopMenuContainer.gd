@@ -24,6 +24,52 @@ const PROJECT_SETTINGS_ICON := preload("uid://c7giae1xrn4wa")
 const EXTERNAL_LINK_ICON := preload("res://assets/graphics/misc/external_link.svg")
 const PIXELORAMA_ICON := preload("res://assets/graphics/icons/icon_16x16.png")
 const HEART_ICON := preload("res://assets/graphics/menus/heart.svg")
+## The first id of the open files in the window menu.
+const FIRST_WINDOW_ID := 100
+## The order of the tools in the menu. The empty names are separators.
+const TOOLS: PackedStringArray = [
+	"Zoom",
+	"Pan",
+	"ColorPicker",
+	"Move",
+	"",
+	"Pencil",
+	"Eraser",
+	"LineTool",
+	"RectangleTool",
+	"EllipseTool",
+	"CurveTool",
+	"SplineTool",
+	"Blur",
+	"Text",
+	"Spray",
+	"Bucket",
+	"Gradient",
+	"",
+	"RectSelect",
+	"EllipseSelect",
+	"PolygonSelect",
+	"Lasso",
+	"MagicWand",
+	"ColorSelect",
+	"",
+	"PaintSelect",
+	"Crop",
+	"Shading",
+	"IsometricBoxTool",
+	"3DShapeEdit",
+	"TilesPropertyPainter",
+]
+## The counterclockwise angles of the items that rotate the view.
+const VIEW_ROTATIONS: Dictionary[int, int] = {
+	Global.ViewMenu.NO_ROTATION: 0,
+	Global.ViewMenu.ROTATE_LEFT_90: 90,
+	Global.ViewMenu.ROTATE_LEFT_180: 180,
+	Global.ViewMenu.ROTATE_LEFT_270: 270,
+	Global.ViewMenu.ROTATE_RIGHT_90: -90,
+	Global.ViewMenu.ROTATE_RIGHT_180: -180,
+	Global.ViewMenu.ROTATE_RIGHT_270: -270,
+}
 const PROJECT_SIZE_TEMPLATE := "⛶ %s×%s"
 
 var text_server := TextServerManager.get_primary_interface()
@@ -31,7 +77,6 @@ var recent_projects := []
 var selected_layout := 0
 var zen_mode := false
 var can_save := true
-var tile_mode_submenu := PopupMenu.new()
 var selection_modify_submenu := PopupMenu.new()
 var color_mode_submenu := PopupMenu.new()
 var snap_to_submenu := PopupMenu.new()
@@ -43,10 +88,21 @@ var recent_projects_submenu := PopupMenu.new()
 var main_toolbar := MainToolbar.new()
 var toolbar_dialog := ToolbarDialog.new(main_toolbar)
 var icon_pack_dialog := IconPackDialog.new()
-var effects_transform_submenu := PopupMenu.new()
-var effects_color_submenu := PopupMenu.new()
-var effects_procedural_submenu := PopupMenu.new()
-var effects_blur_submenu := PopupMenu.new()
+var export_submenu := PopupMenu.new()
+var paste_special_submenu := PopupMenu.new()
+var tools_submenu := PopupMenu.new()
+var appearance_submenu := PopupMenu.new()
+var onion_skinning_submenu := PopupMenu.new()
+var grid_submenu := PopupMenu.new()
+var guides_submenu := PopupMenu.new()
+var layer_display_submenu := PopupMenu.new()
+var rotation_submenu := PopupMenu.new()
+var toolbars_submenu := PopupMenu.new()
+var window_mode_submenu := PopupMenu.new()
+var effects_menu := PopupMenu.new()
+var filter_submenu := PopupMenu.new()
+var color_correction_submenu := PopupMenu.new()
+var transform_submenu := PopupMenu.new()
 var effects_loaded_submenu: PopupMenu
 
 # Dialogs
@@ -82,6 +138,27 @@ var window_opacity_dialog := Dialog.new("res://src/UI/Dialogs/WindowOpacityDialo
 var about_dialog := Dialog.new("res://src/UI/Dialogs/AboutDialog.tscn")
 var backup_dialog := Dialog.new("res://src/UI/Dialogs/BackupRestoreDialog.tscn")
 
+## The dialogs of the image effects, by the name of their action.
+var _effect_dialogs: Dictionary[StringName, Dialog] = {
+	&"gaussian_blur": gaussian_blur_dialog,
+	&"outline": outline_dialog,
+	&"drop_shadow": drop_shadow_dialog,
+	&"pixelize": pixelize_dialog,
+	&"shift_color_indices": shift_indices_dialog,
+	&"gradient": gradient_dialog,
+	&"palettize": palettize_dialog,
+	&"posterize": posterize_dialog,
+	&"adjust_brightness_contrast": adjust_brightness_saturation_dialog,
+	&"adjust_hsv": hsv_dialog,
+	&"desaturation": desaturate_dialog,
+	&"invert_colors": invert_colors_dialog,
+	&"color_curves": color_curves_dialog,
+	&"gradient_map": gradient_map_dialog,
+	&"offset_image": offset_image_dialog,
+	&"rotate_image": rotate_image_dialog,
+	&"mirror_image": mirror_image_dialog,
+	&"flat_to_isometric": isometric_image_dialog,
+}
 var _sprite_export_dialog: SpriteExportDialog
 var _edg3_dialog: FileDialog
 
@@ -93,8 +170,10 @@ var _edg3_dialog: FileDialog
 @onready var file_menu: PopupMenu = $MarginContainer/HBoxContainer/MenuBar/File
 @onready var edit_menu: PopupMenu = $MarginContainer/HBoxContainer/MenuBar/Edit
 @onready var select_menu: PopupMenu = $MarginContainer/HBoxContainer/MenuBar/Select
-@onready var project_menu: PopupMenu = $MarginContainer/HBoxContainer/MenuBar/Project
-@onready var effects_menu: PopupMenu = $MarginContainer/HBoxContainer/MenuBar/Effects
+@onready var project_menu: PopupMenu = $MarginContainer/HBoxContainer/MenuBar/Image
+@onready var layer_menu: LayerMenu = $MarginContainer/HBoxContainer/MenuBar/Layer
+@onready var frame_menu: FrameMenu = $MarginContainer/HBoxContainer/MenuBar/Frame
+@onready var zoom_menu: ZoomMenu = $MarginContainer/HBoxContainer/MenuBar/Zoom
 @onready var view_menu: PopupMenu = $MarginContainer/HBoxContainer/MenuBar/View
 @onready var window_menu: PopupMenu = $MarginContainer/HBoxContainer/MenuBar/Window
 @onready var help_menu: PopupMenu = $MarginContainer/HBoxContainer/MenuBar/Help
@@ -144,10 +223,9 @@ func _ready() -> void:
 	_setup_file_menu()
 	_setup_edit_menu()
 	_setup_view_menu()
-	_setup_window_menu()
 	_setup_project_menu()
-	_setup_effects_menu()
 	_setup_select_menu()
+	_setup_window_menu()
 	_setup_help_menu()
 	# Fill the copy layout from option button with the default layouts
 	for layout in Global.default_layouts:
@@ -164,7 +242,9 @@ func _input(event: InputEvent) -> void:
 		edit_menu.activate_item_by_event(event)
 		select_menu.activate_item_by_event(event)
 		project_menu.activate_item_by_event(event)
-		effects_menu.activate_item_by_event(event)
+		layer_menu.activate_item_by_event(event)
+		frame_menu.activate_item_by_event(event)
+		zoom_menu.activate_item_by_event(event)
 		view_menu.activate_item_by_event(event)
 		window_menu.activate_item_by_event(event)
 		help_menu.activate_item_by_event(event)
@@ -219,10 +299,8 @@ func _on_project_switched() -> void:
 		project.selection_changed.connect(_on_project_selection_changed)
 	_on_project_selection_changed()
 	_on_cursor_position_text_changed(PROJECT_SIZE_TEMPLATE % [project.size.x, project.size.y])
-	edit_menu.set_item_disabled(Global.EditMenu.NEW_BRUSH, not project.has_selection)
 	_update_file_menu_buttons(project)
-	for j in Tiles.MODE.values():
-		tile_mode_submenu.set_item_checked(j, j == project.tiles.mode)
+	_update_tile_mode_items()
 	_check_color_mode_submenu_item(project)
 
 
@@ -235,10 +313,18 @@ func _on_project_selection_changed() -> void:
 	var project := Global.current_project
 	var has_selection := project.has_selection
 	var can_reselect := has_selection or project.prev_selection_map.is_invisible()
-	edit_menu.set_item_disabled(Global.EditMenu.NEW_BRUSH, not has_selection)
-	select_menu.set_item_disabled(Global.SelectMenu.CLEAR, not has_selection)
-	select_menu.set_item_disabled(Global.SelectMenu.RESELECT, can_reselect)
-	project_menu.set_item_disabled(Global.ProjectMenu.CROP_TO_SELECTION, not has_selection)
+	edit_menu.set_item_disabled(
+		edit_menu.get_item_index(Global.EditMenu.NEW_BRUSH), not has_selection
+	)
+	select_menu.set_item_disabled(
+		select_menu.get_item_index(Global.SelectMenu.CLEAR), not has_selection
+	)
+	select_menu.set_item_disabled(
+		select_menu.get_item_index(Global.SelectMenu.RESELECT), can_reselect
+	)
+	project_menu.set_item_disabled(
+		project_menu.get_item_index(Global.ProjectMenu.CROP_TO_SELECTION), not has_selection
+	)
 
 
 func _on_cursor_position_text_changed(text: String) -> void:
@@ -250,74 +336,115 @@ func _update_file_menu_buttons(project: Project) -> void:
 		return
 	var export_profile = project.export_profile
 	if export_profile.directory_path.is_empty():
-		file_menu.set_item_text(Global.FileMenu.SAVE, tr("Save"))
+		set_file_item_text(Global.FileMenu.SAVE, tr("Save"))
 	else:
-		file_menu.set_item_text(Global.FileMenu.SAVE, tr("Save") + " %s" % export_profile.file_name)
+		set_file_item_text(Global.FileMenu.SAVE, tr("Save") + " %s" % export_profile.file_name)
 	if project.was_exported:
 		var f_name := (
 			" %s"
 			% (export_profile.file_name + Export.file_format_string(export_profile.file_format))
 		)
 		if project.export_overwrite:
-			file_menu.set_item_text(Global.FileMenu.EXPORT, tr("Overwrite") + f_name)
+			set_file_item_text(Global.FileMenu.EXPORT, tr("Overwrite") + f_name)
 		else:
-			file_menu.set_item_text(Global.FileMenu.EXPORT, tr("Export") + f_name)
+			set_file_item_text(Global.FileMenu.EXPORT, tr("Export") + f_name)
 	else:
-		file_menu.set_item_text(Global.FileMenu.EXPORT, tr("Export"))
+		set_file_item_text(Global.FileMenu.EXPORT, tr("Export"))
 
 
 func _setup_file_menu() -> void:
-	# Order as in FileMenu enum
-	var file_menu_items := {
-		"New...": ["new_file", NEW_ICON],
-		"Open...": ["open_file", OPEN_ICON],
-		"Open last project...": ["open_last_project"],
-		"Recent projects": [""],
-		"SEPARATOR_1": [""],
-		"Save...": ["save_file", SAVE_ICON],
-		"Save as...": ["save_file_as"],
-		"Export...": ["export_file", EXPORT_ICON],
-		"Export as...": ["export_file_as"],
-		"Export sprite clips": [""],
-		"Export as EDGE3 project...": [""],
-		"SEPARATOR_2": [""],
-		"Quit": ["quit", CLOSE_ICON],
-	}
-	var i := 0
-	for item in file_menu_items:
-		if item == "Recent projects":
-			_setup_recent_projects_submenu(item)
-		elif item == "Export sprite clips":
-			SpriteExportDialog.fill_menu(export_sprites_submenu)
-			export_sprites_submenu.id_pressed.connect(show_sprite_export_dialog)
-			file_menu.add_submenu_node_item(item, export_sprites_submenu, i)
-		elif item == "Export as EDGE3 project...":
-			file_menu.add_item(item, i)
-		else:
-			var action: String = file_menu_items[item][0]
-			var icon: Texture2D = null
-			if file_menu_items[item].size() > 1:
-				icon = file_menu_items[item][1]
-			_set_menu_shortcut(action, file_menu, i, item, false, false, icon)
-		i += 1
-
+	MenuBuilder.add_item(file_menu, Global.FileMenu.NEW, "New...", &"new_file", NEW_ICON)
+	MenuBuilder.add_item(file_menu, Global.FileMenu.OPEN, "Open...", &"open_file", OPEN_ICON)
+	MenuBuilder.add_submenu(file_menu, "Recent projects", recent_projects_submenu)
+	_setup_recent_projects_submenu()
+	(
+		MenuBuilder
+		. add_item(
+			file_menu,
+			Global.FileMenu.OPEN_LAST_PROJECT,
+			"Open last project...",
+			&"open_last_project",
+		)
+	)
+	MenuBuilder.add_labeled_item(file_menu, Global.FileMenu.CLOSE, "Close", &"close_project")
+	file_menu.add_separator()
+	MenuBuilder.add_item(file_menu, Global.FileMenu.SAVE, "Save...", &"save_file", SAVE_ICON)
+	MenuBuilder.add_item(file_menu, Global.FileMenu.SAVE_AS, "Save as...", &"save_file_as")
+	file_menu.add_separator()
+	MenuBuilder.add_item(
+		export_submenu, Global.FileMenu.EXPORT, "Export...", &"export_file", EXPORT_ICON
+	)
+	MenuBuilder.add_item(
+		export_submenu, Global.FileMenu.EXPORT_AS, "Export as...", &"export_file_as"
+	)
+	export_submenu.add_item("Export as EDGE3 project...", Global.FileMenu.EXPORT_EDG3)
+	export_submenu.add_separator()
+	SpriteExportDialog.fill_menu(export_sprites_submenu)
+	export_sprites_submenu.id_pressed.connect(show_sprite_export_dialog)
+	MenuBuilder.add_submenu(export_submenu, "Export sprite clips", export_sprites_submenu)
+	export_submenu.id_pressed.connect(file_menu_id_pressed)
+	MenuBuilder.add_submenu(file_menu, "Export", export_submenu)
+	file_menu.add_separator()
+	MenuBuilder.add_labeled_item(
+		file_menu,
+		Global.FileMenu.OPEN_IN_NEW_VIEW_WINDOW,
+		"Open the same file in another window",
+		&"open_view_window"
+	)
+	file_menu.add_separator()
+	MenuBuilder.add_item(file_menu, Global.FileMenu.QUIT, "Quit", &"quit", CLOSE_ICON)
 	file_menu.id_pressed.connect(file_menu_id_pressed)
 
 	if OS.get_name() == "Web":
-		file_menu.set_item_disabled(Global.FileMenu.OPEN_LAST_PROJECT, true)
-		file_menu.set_item_disabled(Global.FileMenu.RECENT, true)
-		file_menu.set_item_disabled(Global.FileMenu.EXPORT_SPRITES, true)
-		file_menu.set_item_disabled(Global.FileMenu.EXPORT_EDG3, true)
+		set_file_item_disabled(Global.FileMenu.OPEN_LAST_PROJECT, true)
+		set_file_item_disabled(Global.FileMenu.EXPORT_EDG3, true)
+		for i in file_menu.item_count:
+			if file_menu.get_item_submenu_node(i) == recent_projects_submenu:
+				file_menu.set_item_disabled(i, true)
+		for i in export_submenu.item_count:
+			if export_submenu.get_item_submenu_node(i) == export_sprites_submenu:
+				export_submenu.set_item_disabled(i, true)
 
 
-func _setup_recent_projects_submenu(item: String) -> void:
-	recent_projects_submenu.name = "RecentProjectsPopupMenu"
+## Changes the text of an item of the file menu, or of one of its submenus.
+func set_file_item_text(id: Global.FileMenu, text: String) -> void:
+	var menu := _find_menu_of_item(file_menu, id)
+	menu.set_item_text(menu.get_item_index(id), text)
+
+
+func set_file_item_disabled(id: Global.FileMenu, disabled: bool) -> void:
+	var menu := _find_menu_of_item(file_menu, id)
+	menu.set_item_disabled(menu.get_item_index(id), disabled)
+
+
+func set_view_item_checked(id: Global.ViewMenu, checked: bool) -> void:
+	var menu := _find_menu_of_item(view_menu, id)
+	menu.set_item_checked(menu.get_item_index(id), checked)
+
+
+## The items of the window menu can also be in the view menu.
+func _set_window_item_checked(id: Global.WindowMenu, checked: bool) -> void:
+	window_mode_submenu.set_item_checked(window_mode_submenu.get_item_index(id), checked)
+
+
+## Returns the menu that has the item [param id], which can be [param menu] or any of its submenus
+## that have the same handler.
+func _find_menu_of_item(menu: PopupMenu, id: int) -> PopupMenu:
+	if menu.get_item_index(id) != -1:
+		return menu
+	var submenus: Array[PopupMenu] = [export_submenu]
+	if menu == view_menu:
+		submenus = [grid_submenu, guides_submenu, onion_skinning_submenu, layer_display_submenu]
+	for submenu in submenus:
+		if submenu.get_item_index(id) != -1:
+			return submenu
+	return menu
+
+
+func _setup_recent_projects_submenu() -> void:
 	recent_projects = Global.config_cache.get_value("data", "recent_projects", [])
 	recent_projects_submenu.id_pressed.connect(_on_recent_projects_submenu_id_pressed)
 	update_recent_projects_submenu()
-
-	file_menu.add_child(recent_projects_submenu)
-	file_menu.add_submenu_item(item, recent_projects_submenu.get_name())
 
 
 func update_recent_projects_submenu() -> void:
@@ -328,92 +455,224 @@ func update_recent_projects_submenu() -> void:
 
 
 func _setup_edit_menu() -> void:
-	# Order as in Global.EditMenu enum
-	var edit_menu_items := {
-		"Undo": ["undo", UNDO_ICON],
-		"Redo": ["redo", REDO_ICON],
-		"Undo History": ["undo_history"],
-		"SEPARATOR_1": [""],
-		"Copy": ["copy", COPY_ICON],
-		"Cut": ["cut", CUT_ICON],
-		"Paste": ["paste", PASTE_ICON],
-		"Paste in Place": ["paste_in_place"],
-		"Paste from Clipboard": ["paste_from_clipboard"],
-		"Delete": ["delete", REMOVE_ICON],
-		"New Brush": ["new_brush"],
-		"SEPARATOR_2": [""],
-		"Preferences": ["preferences", PROPERTIES_ICON]
-	}
-	var i := 0
-	for item in edit_menu_items:
-		var echo := false
-		if item in ["Undo", "Redo"]:
-			echo = true
-		var action: String = edit_menu_items[item][0]
-		var icon: Texture2D = null
-		if edit_menu_items[item].size() > 1:
-			icon = edit_menu_items[item][1]
-		_set_menu_shortcut(action, edit_menu, i, item, false, echo, icon)
-		i += 1
-
-	edit_menu.set_item_disabled(Global.EditMenu.NEW_BRUSH, true)
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.UNDO, "Undo", &"undo", UNDO_ICON, true)
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.REDO, "Redo", &"redo", REDO_ICON, true)
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.UNDO_HISTORY, "Undo History", &"undo_history")
+	edit_menu.add_separator()
+	MenuBuilder.add_labeled_item(
+		edit_menu, Global.EditMenu.CONFIRM, "Confirm editing", &"transformation_confirm"
+	)
+	MenuBuilder.add_labeled_item(
+		edit_menu, Global.EditMenu.CANCEL, "Cancel editing", &"transformation_cancel"
+	)
+	edit_menu.add_separator()
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.CUT, "Cut", &"cut", CUT_ICON)
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.COPY, "Copy", &"copy", COPY_ICON)
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.PASTE, "Paste", &"paste", PASTE_ICON)
+	MenuBuilder.add_item(
+		paste_special_submenu, Global.EditMenu.PASTE_IN_PLACE, "Paste in Place", &"paste_in_place"
+	)
+	MenuBuilder.add_item(
+		paste_special_submenu,
+		Global.EditMenu.PASTE_FROM_CLIPBOARD,
+		"Paste from Clipboard",
+		&"paste_from_clipboard"
+	)
+	paste_special_submenu.id_pressed.connect(edit_menu_id_pressed)
+	MenuBuilder.add_submenu(edit_menu, "Paste special", paste_special_submenu)
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.DELETE, "Delete", &"delete", REMOVE_ICON)
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.NEW_BRUSH, "New Brush", &"new_brush")
+	edit_menu.add_separator()
+	_setup_tools_submenu()
+	edit_menu.add_separator()
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.BACKUP_SETTINGS, "Backup settings...")
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.KEYBOARD_SHORTCUTS, "Keyboard shortcuts...")
+	appearance_submenu.add_item("Theme settings...")
+	appearance_submenu.add_item("Icon pack")
+	appearance_submenu.index_pressed.connect(
+		func(index: int):
+			if index == 0:
+				edit_menu_id_pressed(Global.EditMenu.THEME)
+			else:
+				window_menu_id_pressed(Global.WindowMenu.ICON_PACK)
+	)
+	MenuBuilder.add_submenu(edit_menu, "Appearance", appearance_submenu)
+	MenuBuilder.add_item(
+		edit_menu, Global.EditMenu.PREFERENCES, "Preferences", &"preferences", PROPERTIES_ICON
+	)
+	edit_menu.set_item_disabled(edit_menu.get_item_index(Global.EditMenu.NEW_BRUSH), true)
 	edit_menu.id_pressed.connect(edit_menu_id_pressed)
 
 
-func _setup_view_menu() -> void:
-	# Order as in Global.ViewMenu enum
-	var view_menu_items := {
-		"Tile Mode": "",
-		"Tile Mode Offsets": "",
-		"SEPARATOR_1": "",
-		"Center Canvas": "center_canvas",
-		"Mirror View": "mirror_view",
-		"Flip View Vertically": "flip_view_vertically",
-		"Rotate View Clockwise": "rotate_view_clockwise",
-		"Rotate View Counterclockwise": "rotate_view_counterclockwise",
-		"Reset View Rotation and Flips": "reset_view_transform",
-		"Show Grid": "show_grid",
-		"Show Pixel Grid": "show_pixel_grid",
-		"Show Pixel Indices": "show_pixel_indices",
-		"Show Rulers": "show_rulers",
-		"Show Guides": "show_guides",
-		"Show Mouse Guides": "",
-		"Show Reference Images": "show_reference_images",
-		"Lock Guides": "lock_guides",
-		"Display Layer Effects": &"display_layer_effects",
-		"SEPARATOR_2": "",
-		"Snap To": "",
-	}
-	for i in view_menu_items.size():
-		var item: String = view_menu_items.keys()[i]
-		if item == "Tile Mode":
-			_setup_tile_mode_submenu(item)
-		elif item == "Snap To":
-			_setup_snap_to_submenu(item)
-		elif item == "Tile Mode Offsets":
-			view_menu.add_item(item, i)
-		elif (
-			item
-			in [
-				"Center Canvas",
-				"Rotate View Clockwise",
-				"Rotate View Counterclockwise",
-				"Reset View Rotation and Flips"
-			]
-		):
-			_set_menu_shortcut(view_menu_items[item], view_menu, i, item)
-		else:
-			_set_menu_shortcut(view_menu_items[item], view_menu, i, item, true)
-	view_menu.set_item_checked(Global.ViewMenu.SHOW_RULERS, true)
-	view_menu.set_item_checked(Global.ViewMenu.SHOW_GUIDES, true)
-	view_menu.set_item_checked(Global.ViewMenu.SHOW_REFERENCE_IMAGES, true)
-	view_menu.set_item_checked(Global.ViewMenu.LOCK_GUIDES, false)
-	view_menu.set_item_checked(Global.ViewMenu.DISPLAY_LAYER_EFFECTS, true)
-	view_menu.hide_on_checkable_item_selection = false
-	view_menu.id_pressed.connect(view_menu_id_pressed)
-	Global.camera.flip_changed.connect(_update_view_transform_items)
+## The tools are in the same order as in EDGE3, followed by the ones that it does not have.
+func _setup_tools_submenu() -> void:
+	for tool_name in TOOLS:
+		if tool_name.is_empty():
+			tools_submenu.add_separator()
+			continue
+		var tool: Tools.Tool = Tools.tools[tool_name]
+		MenuBuilder.add_labeled_item(
+			tools_submenu,
+			TOOLS.find(tool_name),
+			tool.display_name,
+			StringName("left_%s_tool" % tool.shortcut)
+		)
+	tools_submenu.id_pressed.connect(func(id: int): Tools.assign_tool(TOOLS[id], MOUSE_BUTTON_LEFT))
+	tools_submenu.about_to_popup.connect(_update_tools_submenu)
+	MenuBuilder.add_submenu(edit_menu, "Tools", tools_submenu)
 
-	# Load settings from the config file
+
+## The tools that can not be used on the current layer are disabled.
+func _update_tools_submenu() -> void:
+	for i in tools_submenu.item_count:
+		if tools_submenu.is_item_separator(i):
+			continue
+		var tool: Tools.Tool = Tools.tools[TOOLS[tools_submenu.get_item_id(i)]]
+		tools_submenu.set_item_disabled(i, not tool.button_node.visible)
+
+
+func _setup_view_menu() -> void:
+	MenuBuilder.add_labeled_item(
+		onion_skinning_submenu,
+		Global.ViewMenu.ONION_SKINNING,
+		"Show onion skinning",
+		&"onion_skinning_toggle"
+	)
+	onion_skinning_submenu.set_item_as_checkable(0, true)
+	MenuBuilder.add_labeled_item(
+		onion_skinning_submenu,
+		Global.ViewMenu.ONION_SKINNING_SETTINGS,
+		"Onion skinning settings...",
+		&"onion_skinning_settings"
+	)
+	MenuBuilder.add_submenu(view_menu, "Onion skinning", onion_skinning_submenu)
+	onion_skinning_submenu.about_to_popup.connect(
+		func(): set_view_item_checked(Global.ViewMenu.ONION_SKINNING, Global.onion_skinning)
+	)
+	_setup_grid_submenu()
+	MenuBuilder.add_check_item(
+		layer_display_submenu,
+		Global.ViewMenu.DISPLAY_LAYER_EFFECTS,
+		"Display Layer Effects",
+		&"display_layer_effects"
+	)
+	MenuBuilder.add_submenu(view_menu, "Layer display", layer_display_submenu)
+	view_menu.add_separator()
+	MenuBuilder.add_check_item(
+		view_menu, Global.ViewMenu.MIRROR_VIEW, "Mirror View", &"mirror_view"
+	)
+	MenuBuilder.add_check_item(
+		view_menu,
+		Global.ViewMenu.FLIP_VIEW_VERTICALLY,
+		"Flip View Vertically",
+		&"flip_view_vertically"
+	)
+	_setup_rotation_submenu()
+	view_menu.add_separator()
+	view_menu.add_check_item("Tile horizontally", Global.ViewMenu.TILE_HORIZONTALLY)
+	view_menu.add_check_item("Tile vertically", Global.ViewMenu.TILE_VERTICALLY)
+	view_menu.add_item("Tile Mode Offsets", Global.ViewMenu.TILE_MODE_OFFSETS)
+	view_menu.add_separator()
+	MenuBuilder.add_item(
+		view_menu, Global.ViewMenu.CENTER_CANVAS, "Center Canvas", &"center_canvas"
+	)
+	view_menu.add_separator()
+	_setup_toolbars_submenu()
+	_setup_panels_submenu()
+	_setup_layouts_submenu()
+	_setup_window_mode_submenu()
+
+	set_view_item_checked(Global.ViewMenu.SHOW_RULERS, true)
+	set_view_item_checked(Global.ViewMenu.SHOW_GUIDES, true)
+	set_view_item_checked(Global.ViewMenu.SHOW_REFERENCE_IMAGES, true)
+	set_view_item_checked(Global.ViewMenu.LOCK_GUIDES, false)
+	set_view_item_checked(Global.ViewMenu.DISPLAY_LAYER_EFFECTS, true)
+	for submenu: PopupMenu in [
+		view_menu, onion_skinning_submenu, grid_submenu, guides_submenu, layer_display_submenu
+	]:
+		submenu.hide_on_checkable_item_selection = false
+		submenu.id_pressed.connect(view_menu_id_pressed)
+	Global.camera.flip_changed.connect(_update_view_transform_items)
+	_load_view_settings()
+
+
+func _setup_grid_submenu() -> void:
+	var items := {
+		Global.ViewMenu.SHOW_GRID: ["Show Grid", &"show_grid"],
+		Global.ViewMenu.SHOW_PIXEL_GRID: ["Show Pixel Grid", &"show_pixel_grid"],
+		Global.ViewMenu.SHOW_PIXEL_INDICES: ["Show Pixel Indices", &"show_pixel_indices"],
+	}
+	for id: int in items:
+		MenuBuilder.add_check_item(grid_submenu, id, items[id][0], items[id][1])
+	grid_submenu.add_item("Grid settings...", Global.ViewMenu.GRID_SETTINGS)
+	MenuBuilder.add_submenu(view_menu, "Grid", grid_submenu)
+
+	items = {
+		Global.ViewMenu.SHOW_RULERS: ["Show Rulers", &"show_rulers"],
+		Global.ViewMenu.SHOW_GUIDES: ["Show Guides", &"show_guides"],
+		Global.ViewMenu.SHOW_MOUSE_GUIDES: ["Show Mouse Guides", &""],
+		Global.ViewMenu.SHOW_REFERENCE_IMAGES: ["Show Reference Images", &"show_reference_images"],
+		Global.ViewMenu.LOCK_GUIDES: ["Lock Guides", &"lock_guides"],
+	}
+	for id: int in items:
+		MenuBuilder.add_check_item(guides_submenu, id, items[id][0], items[id][1])
+	guides_submenu.add_separator()
+	snap_to_submenu.add_check_item("Snap to Rectangular Grid Boundary")
+	snap_to_submenu.add_check_item("Snap to Rectangular Grid Center")
+	snap_to_submenu.add_check_item("Snap to Guides")
+	snap_to_submenu.add_check_item("Snap to Perspective Guides")
+	snap_to_submenu.id_pressed.connect(_snap_to_submenu_id_pressed)
+	MenuBuilder.add_submenu(guides_submenu, "Snap To", snap_to_submenu)
+	MenuBuilder.add_submenu(view_menu, "Rulers and guides", guides_submenu)
+
+
+func _setup_rotation_submenu() -> void:
+	rotation_submenu.add_radio_check_item("No rotation", Global.ViewMenu.NO_ROTATION)
+	rotation_submenu.add_separator()
+	rotation_submenu.add_radio_check_item("Left 90°", Global.ViewMenu.ROTATE_LEFT_90)
+	rotation_submenu.add_radio_check_item("Left 180°", Global.ViewMenu.ROTATE_LEFT_180)
+	rotation_submenu.add_radio_check_item("Left 270°", Global.ViewMenu.ROTATE_LEFT_270)
+	rotation_submenu.add_separator()
+	rotation_submenu.add_radio_check_item("Right 90°", Global.ViewMenu.ROTATE_RIGHT_90)
+	rotation_submenu.add_radio_check_item("Right 180°", Global.ViewMenu.ROTATE_RIGHT_180)
+	rotation_submenu.add_radio_check_item("Right 270°", Global.ViewMenu.ROTATE_RIGHT_270)
+	rotation_submenu.add_separator()
+	MenuBuilder.add_item(
+		rotation_submenu,
+		Global.ViewMenu.ROTATE_VIEW_CLOCKWISE,
+		"Rotate View Clockwise",
+		&"rotate_view_clockwise"
+	)
+	MenuBuilder.add_item(
+		rotation_submenu,
+		Global.ViewMenu.ROTATE_VIEW_COUNTERCLOCKWISE,
+		"Rotate View Counterclockwise",
+		&"rotate_view_counterclockwise"
+	)
+	MenuBuilder.add_item(
+		rotation_submenu,
+		Global.ViewMenu.RESET_VIEW_TRANSFORM,
+		"Reset View Rotation and Flips",
+		&"reset_view_transform"
+	)
+	rotation_submenu.about_to_popup.connect(_update_rotation_submenu)
+	rotation_submenu.id_pressed.connect(view_menu_id_pressed)
+	MenuBuilder.add_submenu(view_menu, "View rotation", rotation_submenu)
+
+
+## Only checks one of the items that have the same result.
+func _update_rotation_submenu() -> void:
+	var angle := roundi(Global.camera.camera_angle_degrees)
+	var checked_id := -1
+	for id: int in VIEW_ROTATIONS:
+		if angle_difference(deg_to_rad(VIEW_ROTATIONS[id]), deg_to_rad(angle)) == 0.0:
+			checked_id = id
+			break
+	for id: int in VIEW_ROTATIONS:
+		rotation_submenu.set_item_checked(rotation_submenu.get_item_index(id), id == checked_id)
+
+
+func _load_view_settings() -> void:
 	var draw_grid: bool = Global.config_cache.get_value("view_menu", "draw_grid", Global.draw_grid)
 	var draw_pixel_grid: bool = Global.config_cache.get_value(
 		"view_menu", "draw_pixel_grid", Global.draw_pixel_grid
@@ -474,81 +733,79 @@ func _setup_view_menu() -> void:
 		_snap_to_submenu_id_pressed(3)
 
 
-func _setup_tile_mode_submenu(item: String) -> void:
-	tile_mode_submenu.set_name("tile_mode_submenu")
-	tile_mode_submenu.add_radio_check_item("None", Tiles.MODE.NONE)
-	tile_mode_submenu.set_item_checked(Tiles.MODE.NONE, true)
-	tile_mode_submenu.add_radio_check_item("Tiled In Both Axis", Tiles.MODE.BOTH)
-	tile_mode_submenu.add_radio_check_item("Tiled In X Axis", Tiles.MODE.X_AXIS)
-	tile_mode_submenu.add_radio_check_item("Tiled In Y Axis", Tiles.MODE.Y_AXIS)
-	tile_mode_submenu.hide_on_checkable_item_selection = false
-
-	tile_mode_submenu.id_pressed.connect(_tile_mode_submenu_id_pressed)
-	view_menu.add_child(tile_mode_submenu)
-	view_menu.add_submenu_item(item, tile_mode_submenu.get_name())
+func _setup_toolbars_submenu() -> void:
+	toolbars_submenu.add_item("Customize toolbars", Global.WindowMenu.TOOLBARS)
+	toolbars_submenu.id_pressed.connect(window_menu_id_pressed)
+	MenuBuilder.add_submenu(view_menu, "Toolbars", toolbars_submenu)
 
 
-func _setup_snap_to_submenu(item: String) -> void:
-	snap_to_submenu.set_name("snap_to_submenu")
-	snap_to_submenu.add_check_item("Snap to Rectangular Grid Boundary")
-	snap_to_submenu.add_check_item("Snap to Rectangular Grid Center")
-	snap_to_submenu.add_check_item("Snap to Guides")
-	snap_to_submenu.add_check_item("Snap to Perspective Guides")
-	snap_to_submenu.id_pressed.connect(_snap_to_submenu_id_pressed)
-	view_menu.add_child(snap_to_submenu)
-	view_menu.add_submenu_item(item, snap_to_submenu.get_name())
+## The settings of the main window, which EDGE3 does not have.
+func _setup_window_mode_submenu() -> void:
+	MenuBuilder.add_check_item(
+		window_mode_submenu, Global.WindowMenu.MOVABLE_PANELS, "Moveable Panels", &"moveable_panels"
+	)
+	MenuBuilder.add_check_item(
+		window_mode_submenu, Global.WindowMenu.ZEN_MODE, "Zen Mode", &"zen_mode"
+	)
+	MenuBuilder.add_check_item(
+		window_mode_submenu,
+		Global.WindowMenu.FULLSCREEN_MODE,
+		"Fullscreen Mode",
+		&"toggle_fullscreen"
+	)
+	window_mode_submenu.add_item("Window Opacity", Global.WindowMenu.WINDOW_OPACITY)
+	# Disable window opacity item if per pixel transparency is not allowed
+	window_mode_submenu.set_item_disabled(
+		window_mode_submenu.get_item_index(Global.WindowMenu.WINDOW_OPACITY),
+		!ProjectSettings.get_setting("display/window/per_pixel_transparency/allowed")
+	)
+	window_mode_submenu.hide_on_checkable_item_selection = false
+	window_mode_submenu.id_pressed.connect(window_menu_id_pressed)
+	MenuBuilder.add_submenu(view_menu, "Window mode", window_mode_submenu)
 
 
 func _setup_window_menu() -> void:
-	# Order as in Global.WindowMenu enum
-	var window_menu_items := {
-		"Window Opacity": "",
-		"Panels": "",
-		"Layouts": "",
-		"Moveable Panels": "moveable_panels",
-		"Zen Mode": "zen_mode",
-		"Fullscreen Mode": "toggle_fullscreen",
-		"Views": "",
-		"Customize toolbars": "",
-		"Icon pack": "",
-	}
-	var i := 0
-	for item in window_menu_items:
-		if item == "Panels":
-			_setup_panels_submenu(item)
-		elif item == "Layouts":
-			_setup_layouts_submenu(item)
-		elif item == "Views":
-			ViewArea.fill_menu(views_submenu)
-			views_submenu.id_pressed.connect(
-				func(id: int): (main.find_child("ViewArea") as ViewArea).run_command(id)
-			)
-			window_menu.add_child(views_submenu)
-			window_menu.add_submenu_node_item(item, views_submenu, i)
-		elif item in ["Window Opacity", "Customize toolbars", "Icon pack"]:
-			window_menu.add_item(item, i)
-		else:
-			_set_menu_shortcut(window_menu_items[item], window_menu, i, item, true)
-		i += 1
-	window_menu.hide_on_checkable_item_selection = false
-	window_menu.id_pressed.connect(window_menu_id_pressed)
-	# Disable window opacity item if per pixel transparency is not allowed
-	window_menu.set_item_disabled(
-		Global.WindowMenu.WINDOW_OPACITY,
-		!ProjectSettings.get_setting("display/window/per_pixel_transparency/allowed")
+	MenuBuilder.add_labeled_item(
+		window_menu, Global.WindowMenu.NEXT_PROJECT, "Next window", &"next_project"
 	)
+	MenuBuilder.add_labeled_item(
+		window_menu, Global.WindowMenu.PREVIOUS_PROJECT, "Previous window", &"previous_project"
+	)
+	ViewArea.fill_menu(views_submenu)
+	views_submenu.id_pressed.connect(_run_view_command)
+	MenuBuilder.add_submenu(window_menu, "Views", views_submenu)
+	window_menu.add_separator()
+	window_menu.about_to_popup.connect(_update_window_list)
+	window_menu.id_pressed.connect(window_menu_id_pressed)
 	if OS.get_name() == "macOS":
 		window_menu.system_menu_id = NativeMenu.WINDOW_MENU_ID
 
 
-func _setup_panels_submenu(item: String) -> void:
-	panels_submenu.set_name("panels_submenu")
+## Lists the open files at the end of the window menu.
+func _update_window_list() -> void:
+	for i in range(window_menu.item_count - 1, -1, -1):
+		var id := window_menu.get_item_id(i)
+		if id >= FIRST_WINDOW_ID and id < MenuBuilder.FIRST_SUBMENU_ID:
+			window_menu.remove_item(i)
+	var file_count := mini(Global.projects.size(), MenuBuilder.FIRST_SUBMENU_ID - FIRST_WINDOW_ID)
+	for i in file_count:
+		var project := Global.projects[i]
+		var text := "%s: %s%s" % [i + 1, project.name, " (*)" if project.has_changed else ""]
+		window_menu.add_radio_check_item(text, FIRST_WINDOW_ID + i)
+		var index := window_menu.item_count - 1
+		window_menu.set_item_auto_translate_mode(index, Node.AUTO_TRANSLATE_MODE_DISABLED)
+		window_menu.set_item_checked(index, i == Global.current_project_index)
+
+
+func _run_view_command(id: ViewArea.MenuOptions) -> void:
+	(main.find_child("ViewArea") as ViewArea).run_command(id)
+
+
+func _setup_panels_submenu() -> void:
 	panels_submenu.hide_on_checkable_item_selection = false
 	populate_panels_submenu()
-
 	panels_submenu.id_pressed.connect(_panels_submenu_id_pressed)
-	window_menu.add_child(panels_submenu)
-	window_menu.add_submenu_item(item, panels_submenu.get_name())
+	MenuBuilder.add_submenu(view_menu, "Panels", panels_submenu)
 
 
 func populate_panels_submenu() -> void:
@@ -563,13 +820,11 @@ func populate_panels_submenu() -> void:
 		panels_submenu.set_item_checked(index, !is_hidden)
 
 
-func _setup_layouts_submenu(item: String) -> void:
+func _setup_layouts_submenu() -> void:
 	layouts_submenu.hide_on_checkable_item_selection = false
 	populate_layouts_submenu()
-
 	layouts_submenu.id_pressed.connect(_layouts_submenu_id_pressed)
-	window_menu.add_child(layouts_submenu)
-	window_menu.add_submenu_node_item(item, layouts_submenu)
+	MenuBuilder.add_submenu(view_menu, "Layouts", layouts_submenu)
 
 	var saved_layout: int = Global.config_cache.get_value("window", "layout", 0)
 	# Wait for pixelorama to fully load up, then change the layout.
@@ -588,82 +843,91 @@ func populate_layouts_submenu() -> void:
 
 
 func _setup_project_menu() -> void:
-	# Order as in Global.ProjectMenu enum
-	var project_menu_items := {
-		"Project Properties": ["project_properties", PROJECT_SETTINGS_ICON],
-		"Color Mode": [""],
-		"SEPARATOR_1": [""],
-		"Resize Canvas": ["resize_canvas"],
-		"Scale Image": ["scale_image"],
-		"Crop to Selection": ["crop_to_selection"],
-		"Crop to Content": ["crop_to_content"],
-	}
-	for i in project_menu_items.size():
-		var item: String = project_menu_items.keys()[i]
-		if item == "Color Mode":
-			_setup_color_mode_submenu(item)
-		else:
-			var action: String = project_menu_items[item][0]
-			var icon: Texture2D = null
-			if project_menu_items[item].size() > 1:
-				icon = project_menu_items[item][1]
-			_set_menu_shortcut(action, project_menu, i, item, false, false, icon)
-	project_menu.set_item_disabled(Global.ProjectMenu.CROP_TO_SELECTION, true)
+	_setup_color_mode_submenu()
+	project_menu.add_separator()
+	MenuBuilder.add_item(
+		project_menu, Global.ProjectMenu.RESIZE_CANVAS, "Resize Canvas", &"resize_canvas"
+	)
+	MenuBuilder.add_item(
+		project_menu, Global.ProjectMenu.SCALE_IMAGE, "Scale Image", &"scale_image"
+	)
+	MenuBuilder.add_item(
+		project_menu,
+		Global.ProjectMenu.CROP_TO_SELECTION,
+		"Crop to Selection",
+		&"crop_to_selection"
+	)
+	MenuBuilder.add_item(
+		project_menu, Global.ProjectMenu.CROP_TO_CONTENT, "Crop to Content", &"crop_to_content"
+	)
+	project_menu.add_separator()
+	_setup_effects_menus()
+	project_menu.add_separator()
+	MenuBuilder.add_item(
+		project_menu,
+		Global.ProjectMenu.PROJECT_PROPERTIES,
+		"Project Properties",
+		&"project_properties",
+		PROJECT_SETTINGS_ICON
+	)
+	project_menu.set_item_disabled(
+		project_menu.get_item_index(Global.ProjectMenu.CROP_TO_SELECTION), true
+	)
 	project_menu.id_pressed.connect(project_menu_id_pressed)
 
 
-func _setup_color_mode_submenu(item: String) -> void:
-	color_mode_submenu.set_name("color_mode_submenu")
+func _setup_color_mode_submenu() -> void:
 	color_mode_submenu.add_radio_check_item("RGBA", ColorModes.RGBA)
 	color_mode_submenu.set_item_checked(ColorModes.RGBA, true)
 	color_mode_submenu.add_radio_check_item("Indexed", ColorModes.INDEXED)
-
 	color_mode_submenu.id_pressed.connect(_color_mode_submenu_id_pressed)
-	project_menu.add_child(color_mode_submenu)
-	project_menu.add_submenu_item(item, color_mode_submenu.get_name())
+	MenuBuilder.add_submenu(project_menu, "Color Mode", color_mode_submenu)
 
 
-func _setup_effects_menu() -> void:
-	_set_menu_shortcut(&"reapply_last_effect", effects_menu, 0, "Re-apply last effect")
+## Fills the submenus of the image menu with all image effects.
+## Their ids are the keys of [member _effect_dialogs].
+func _setup_effects_menus() -> void:
+	var menus: Array[Dictionary] = [
+		{
+			&"gaussian_blur": "Gaussian Blur",
+			&"outline": "Outline",
+			&"drop_shadow": "Drop Shadow",
+			&"pixelize": "Pixelize",
+			&"shift_color_indices": "Shift Color Indices",
+			&"gradient": "Gradient",
+			&"palettize": "Palettize",
+			&"posterize": "Posterize",
+		},
+		{
+			&"adjust_brightness_contrast": "Adjust Brightness/Contrast",
+			&"adjust_hsv": "Adjust Hue/Saturation/Value",
+			&"desaturation": "Desaturation",
+			&"invert_colors": "Invert Colors",
+			&"color_curves": "Color Curves",
+			&"gradient_map": "Gradient Map",
+		},
+		{
+			&"offset_image": "Offset & Scale Image",
+			&"rotate_image": "Rotate Image",
+			&"mirror_image": "Mirror Image",
+			&"flat_to_isometric": "Flat to Isometric",
+		},
+	]
+	var submenus: Array[PopupMenu] = [filter_submenu, color_correction_submenu, transform_submenu]
+	var names: PackedStringArray = ["Filter", "Color correction", "Rotate and transform"]
+	for i in menus.size():
+		for action: StringName in menus[i]:
+			MenuBuilder.add_item(
+				submenus[i], _effect_dialogs.keys().find(action), menus[i][action], action
+			)
+		submenus[i].id_pressed.connect(_on_effect_id_pressed)
+		MenuBuilder.add_submenu(project_menu, names[i], submenus[i])
+	# The effects of shader files and extensions are also added here.
+	MenuBuilder.add_item(effects_menu, 0, "Re-apply last effect", &"reapply_last_effect")
 	effects_menu.set_item_disabled(0, true)
-	_set_menu_shortcut(&"offset_image", effects_transform_submenu, 0, "Offset & Scale Image")
-	_set_menu_shortcut(&"mirror_image", effects_transform_submenu, 1, "Mirror Image")
-	_set_menu_shortcut(&"rotate_image", effects_transform_submenu, 2, "Rotate Image")
-	_set_menu_shortcut(&"flat_to_isometric", effects_transform_submenu, 3, "Flat to Isometric")
-	effects_transform_submenu.id_pressed.connect(_on_effects_transform_submenu_id_pressed)
-	effects_menu.add_child(effects_transform_submenu)
-	effects_menu.add_submenu_node_item("Transform", effects_transform_submenu)
-
-	_set_menu_shortcut(&"invert_colors", effects_color_submenu, 0, "Invert Colors")
-	_set_menu_shortcut(&"desaturation", effects_color_submenu, 1, "Desaturation")
-	_set_menu_shortcut(&"adjust_hsv", effects_color_submenu, 2, "Adjust Hue/Saturation/Value")
-	_set_menu_shortcut(
-		&"adjust_brightness_contrast", effects_color_submenu, 3, "Adjust Brightness/Contrast"
-	)
-	_set_menu_shortcut(&"color_curves", effects_color_submenu, 4, "Color Curves")
-	_set_menu_shortcut(&"palettize", effects_color_submenu, 5, "Palettize")
-	_set_menu_shortcut(&"posterize", effects_color_submenu, 6, "Posterize")
-	_set_menu_shortcut(&"gradient_map", effects_color_submenu, 7, "Gradient Map")
-	_set_menu_shortcut(&"shift_color_indices", effects_color_submenu, 8, "Shift Color Indices")
-	effects_color_submenu.id_pressed.connect(_on_effects_color_submenu_id_pressed)
-	effects_menu.add_child(effects_color_submenu)
-	effects_menu.add_submenu_node_item("Color", effects_color_submenu)
-
-	_set_menu_shortcut(&"outline", effects_procedural_submenu, 0, "Outline")
-	_set_menu_shortcut(&"drop_shadow", effects_procedural_submenu, 1, "Drop Shadow")
-	_set_menu_shortcut(&"gradient", effects_procedural_submenu, 2, "Gradient")
-	effects_procedural_submenu.id_pressed.connect(_on_effects_procedural_submenu_id_pressed)
-	effects_menu.add_child(effects_procedural_submenu)
-	effects_menu.add_submenu_node_item("Procedural", effects_procedural_submenu)
-
-	_set_menu_shortcut(&"pixelize", effects_blur_submenu, 0, "Pixelize")
-	_set_menu_shortcut(&"gaussian_blur", effects_blur_submenu, 1, "Gaussian Blur")
-	effects_blur_submenu.id_pressed.connect(_on_effects_blur_submenu_id_pressed)
-	effects_menu.add_child(effects_blur_submenu)
-	effects_menu.add_submenu_node_item("Blur", effects_blur_submenu)
-
 	_setup_effects_loaded_submenu()
 	effects_menu.id_pressed.connect(effects_menu_id_pressed)
+	MenuBuilder.add_submenu(project_menu, "Effects", effects_menu)
 
 
 func _setup_effects_loaded_submenu() -> void:
@@ -685,8 +949,7 @@ func _load_shader_file(file_path: String) -> void:
 		effects_loaded_submenu = PopupMenu.new()
 		effects_loaded_submenu.set_name("effects_loaded_submenu")
 		effects_loaded_submenu.id_pressed.connect(_effects_loaded_submenu_id_pressed)
-		effects_menu.add_child(effects_loaded_submenu)
-		effects_menu.add_submenu_node_item("Loaded", effects_loaded_submenu)
+		MenuBuilder.add_submenu(effects_menu, "Loaded", effects_loaded_submenu)
 	effects_loaded_submenu.add_item(effect_name)
 	var effect_index := effects_loaded_submenu.item_count - 1
 	effects_loaded_submenu.set_item_metadata(effect_index, file)
@@ -694,100 +957,84 @@ func _load_shader_file(file_path: String) -> void:
 
 
 func _setup_select_menu() -> void:
-	# Order as in Global.SelectMenu enum
-	var select_menu_items := {
-		"All": "select_all",
-		"Clear": "clear_selection",
-		"Reselect": "reselect",
-		"Invert": "invert_selection",
-		"Select cel area": "select_cel_area",
-		"Wrap Strokes": "",
-		"Modify": ""
-	}
-	for i in select_menu_items.size():
-		var item: String = select_menu_items.keys()[i]
-		if item == "Wrap Strokes":
-			select_menu.add_check_item(item, i)
-		elif item == "Modify":
-			_setup_selection_modify_submenu(item)
-		else:
-			_set_menu_shortcut(select_menu_items[item], select_menu, i, item)
-	select_menu.id_pressed.connect(select_menu_id_pressed)
-
-
-func _setup_selection_modify_submenu(item: String) -> void:
-	selection_modify_submenu.set_name("selection_modify_submenu")
+	MenuBuilder.add_item(select_menu, Global.SelectMenu.SELECT_ALL, "Select all", &"select_all")
+	MenuBuilder.add_item(select_menu, Global.SelectMenu.CLEAR, "Deselect", &"clear_selection")
+	MenuBuilder.add_item(select_menu, Global.SelectMenu.RESELECT, "Reselect", &"reselect")
+	MenuBuilder.add_item(
+		select_menu, Global.SelectMenu.INVERT, "Invert selection", &"invert_selection"
+	)
+	MenuBuilder.add_item(
+		select_menu,
+		Global.SelectMenu.SELECT_OPAQUE_PIXELS,
+		"Select opaque pixels",
+		&"select_opaque_pixels"
+	)
+	MenuBuilder.add_item(
+		select_menu, Global.SelectMenu.SELECT_CEL_AREA, "Select cel area", &"select_cel_area"
+	)
+	select_menu.add_separator()
 	selection_modify_submenu.add_item("Expand")
 	selection_modify_submenu.add_item("Shrink")
 	selection_modify_submenu.add_item("Border")
 	selection_modify_submenu.add_item("Center")
 	selection_modify_submenu.id_pressed.connect(_selection_modify_submenu_id_pressed)
-	select_menu.add_child(selection_modify_submenu)
-	select_menu.add_submenu_item(item, selection_modify_submenu.get_name())
+	MenuBuilder.add_submenu(select_menu, "Adjust selection", selection_modify_submenu)
+	select_menu.add_separator()
+	select_menu.add_check_item("Wrap Strokes", Global.SelectMenu.WRAP_STROKES)
+	select_menu.id_pressed.connect(select_menu_id_pressed)
 
 
 func _setup_help_menu() -> void:
-	# Order as in Global.HelpMenu enum
-	var help_menu_items := {
-		"Restore Backup": [&""],
-		"Open Editor Data Folder": [&"open_editor_data_folder"],
-		"SEPARATOR_1": [&""],
-		"Online Docs": [&"open_docs", EXTERNAL_LINK_ICON],
-		"Issue Tracker": [&"issue_tracker", EXTERNAL_LINK_ICON],
-		"Changelog": [&"changelog", EXTERNAL_LINK_ICON],
-		"SEPARATOR_2": [&""],
-		"View Splash Screen": [&"view_splash_screen"],
-		"About Pixelorama": [&"about_pixelorama", PIXELORAMA_ICON],
-		"Support Pixelorama's Development": [&"", HEART_ICON],
-	}
-	var i := 0
-	for item in help_menu_items:
-		var action: String = help_menu_items[item][0]
-		var icon: Texture2D = null
-		if help_menu_items[item].size() > 1:
-			icon = help_menu_items[item][1]
-		_set_menu_shortcut(action, help_menu, i, item, false, false, icon)
-		i += 1
-
+	MenuBuilder.add_item(
+		help_menu, Global.HelpMenu.ONLINE_DOCS, "Online Docs", &"open_docs", EXTERNAL_LINK_ICON
+	)
+	MenuBuilder.add_item(
+		help_menu,
+		Global.HelpMenu.ABOUT_PIXELORAMA,
+		"About Pixelorama",
+		&"about_pixelorama",
+		PIXELORAMA_ICON
+	)
+	MenuBuilder.add_item(
+		help_menu, Global.HelpMenu.VIEW_SPLASH_SCREEN, "View Splash Screen", &"view_splash_screen"
+	)
+	help_menu.add_separator()
+	MenuBuilder.add_item(
+		help_menu,
+		Global.HelpMenu.OPEN_EDITOR_DATA_FOLDER,
+		"Open Editor Data Folder",
+		&"open_editor_data_folder"
+	)
+	MenuBuilder.add_item(help_menu, Global.HelpMenu.RESTORE_BACKUP, "Restore Backup")
+	help_menu.add_separator()
+	MenuBuilder.add_item(
+		help_menu,
+		Global.HelpMenu.ISSUE_TRACKER,
+		"Issue Tracker",
+		&"issue_tracker",
+		EXTERNAL_LINK_ICON
+	)
+	MenuBuilder.add_item(
+		help_menu, Global.HelpMenu.CHANGELOG, "Changelog", &"changelog", EXTERNAL_LINK_ICON
+	)
+	MenuBuilder.add_item(
+		help_menu,
+		Global.HelpMenu.SUPPORT_PIXELORAMA,
+		"Support Pixelorama's Development",
+		&"",
+		HEART_ICON
+	)
 	help_menu.id_pressed.connect(help_menu_id_pressed)
 	if OS.get_name() == "macOS":
 		help_menu.system_menu_id = NativeMenu.HELP_MENU_ID
 
 
-func _set_menu_shortcut(
-	action: StringName,
-	menu: PopupMenu,
-	index: int,
-	text: String,
-	is_check := false,
-	echo := false,
-	icon: Texture2D = null
-) -> void:
-	if action.is_empty():
-		if text.begins_with("SEPARATOR"):
-			menu.add_separator("", index)
-			return
-		if is_check:
-			menu.add_check_item(text, index)
-		else:
-			menu.add_item(text, index)
-	else:
-		var shortcut := Shortcut.new()
-		var event := InputEventAction.new()
-		event.action = action
-		shortcut.events.append(event)
-		if is_check:
-			menu.add_check_shortcut(shortcut, index)
-		else:
-			menu.add_shortcut(shortcut, index, false, echo)
-		menu.set_item_text(index, text)
-	if is_instance_valid(icon):
-		menu.set_item_icon(index, icon)
-
-
 func _handle_metadata(id: int, popup_menu: PopupMenu) -> void:
 	# Used for extensions that want to add extra menu items
-	var metadata = popup_menu.get_item_metadata(id)
+	var index := popup_menu.get_item_index(id)
+	if index == -1:
+		return
+	var metadata = popup_menu.get_item_metadata(index)
 	if metadata:
 		if metadata is Object:
 			if metadata.has_method(&"menu_item_clicked"):
@@ -820,6 +1067,11 @@ func file_menu_id_pressed(id: int) -> void:
 			_popup_dialog(Global.export_dialog)
 		Global.FileMenu.EXPORT_EDG3:
 			_show_edg3_dialog()
+		Global.FileMenu.CLOSE:
+			var tab_bar: TabBar = main.find_child("TabBar")
+			tab_bar.tab_close_pressed.emit(tab_bar.current_tab)
+		Global.FileMenu.OPEN_IN_NEW_VIEW_WINDOW:
+			_run_view_command(ViewArea.MenuOptions.NEW_WINDOW)
 		Global.FileMenu.QUIT:
 			main.show_quit_dialog()
 		_:
@@ -922,26 +1174,44 @@ func edit_menu_id_pressed(id: int) -> void:
 			Global.canvas.selection.new_brush()
 		Global.EditMenu.PREFERENCES:
 			preferences_dialog.popup()
+		Global.EditMenu.CONFIRM:
+			Global.transform_content_confirmed.emit()
+		Global.EditMenu.CANCEL:
+			Global.transform_content_canceled.emit()
+		Global.EditMenu.KEYBOARD_SHORTCUTS:
+			_open_preferences("Shortcuts")
+		Global.EditMenu.BACKUP_SETTINGS:
+			_open_preferences("Backup")
+		Global.EditMenu.THEME:
+			_open_preferences("Interface")
 		_:
 			_handle_metadata(id, edit_menu)
 
 
+func _open_preferences(category_name: String) -> void:
+	preferences_dialog.popup()
+	preferences_dialog.node.select_category(category_name)
+
+
 func view_menu_id_pressed(id: int) -> void:
+	if id in VIEW_ROTATIONS:
+		get_hovered_camera().camera_angle = deg_to_rad(VIEW_ROTATIONS[id])
+		return
 	match id:
 		Global.ViewMenu.CENTER_CANVAS:
 			Global.camera.offset = Global.current_project.size / 2
 		Global.ViewMenu.TILE_MODE_OFFSETS:
 			_popup_dialog(get_tree().current_scene.tile_mode_offsets_dialog)
 		Global.ViewMenu.MIRROR_VIEW:
-			_get_hovered_camera().toggle_horizontal_flip()
+			get_hovered_camera().toggle_horizontal_flip()
 		Global.ViewMenu.FLIP_VIEW_VERTICALLY:
-			_get_hovered_camera().toggle_vertical_flip()
+			get_hovered_camera().toggle_vertical_flip()
 		Global.ViewMenu.ROTATE_VIEW_CLOCKWISE:
-			_get_hovered_camera().rotate_right_angle(true)
+			get_hovered_camera().rotate_right_angle(true)
 		Global.ViewMenu.ROTATE_VIEW_COUNTERCLOCKWISE:
-			_get_hovered_camera().rotate_right_angle(false)
+			get_hovered_camera().rotate_right_angle(false)
 		Global.ViewMenu.RESET_VIEW_TRANSFORM:
-			_get_hovered_camera().reset_view_transform()
+			get_hovered_camera().reset_view_transform()
 		Global.ViewMenu.SHOW_GRID:
 			_toggle_show_grid()
 		Global.ViewMenu.SHOW_PIXEL_GRID:
@@ -954,7 +1224,7 @@ func view_menu_id_pressed(id: int) -> void:
 			_toggle_show_mouse_guides()
 		Global.ViewMenu.SHOW_REFERENCE_IMAGES:
 			Global.show_reference_images = not Global.show_reference_images
-			view_menu.set_item_checked(
+			set_view_item_checked(
 				Global.ViewMenu.SHOW_REFERENCE_IMAGES, Global.show_reference_images
 			)
 		Global.ViewMenu.SHOW_PIXEL_INDICES:
@@ -963,6 +1233,17 @@ func view_menu_id_pressed(id: int) -> void:
 			Global.lock_guides = not Global.lock_guides
 		Global.ViewMenu.DISPLAY_LAYER_EFFECTS:
 			Global.display_layer_effects = not Global.display_layer_effects
+		Global.ViewMenu.TILE_HORIZONTALLY:
+			_toggle_tile_mode(true, false)
+		Global.ViewMenu.TILE_VERTICALLY:
+			_toggle_tile_mode(false, true)
+		Global.ViewMenu.ONION_SKINNING:
+			Global.animation_timeline._on_OnionSkinning_pressed()
+			set_view_item_checked(Global.ViewMenu.ONION_SKINNING, Global.onion_skinning)
+		Global.ViewMenu.ONION_SKINNING_SETTINGS:
+			Global.animation_timeline._on_timeline_settings_button_pressed()
+		Global.ViewMenu.GRID_SETTINGS:
+			_open_preferences("Canvas")
 		_:
 			_handle_metadata(id, view_menu)
 
@@ -979,24 +1260,58 @@ func window_menu_id_pressed(id: int) -> void:
 			icon_pack_dialog.open()
 		Global.WindowMenu.MOVABLE_PANELS:
 			main_ui.hide_single_tab = not main_ui.hide_single_tab
-			window_menu.set_item_checked(id, not main_ui.hide_single_tab)
+			_set_window_item_checked(id, not main_ui.hide_single_tab)
 		Global.WindowMenu.ZEN_MODE:
 			_toggle_zen_mode()
 		Global.WindowMenu.FULLSCREEN_MODE:
 			_toggle_fullscreen()
+		Global.WindowMenu.NEXT_PROJECT:
+			_switch_project(1)
+		Global.WindowMenu.PREVIOUS_PROJECT:
+			_switch_project(-1)
+		_ when id >= FIRST_WINDOW_ID and id < MenuBuilder.FIRST_SUBMENU_ID:
+			main.find_child("TabBar").current_tab = id - FIRST_WINDOW_ID
 		_:
 			_handle_metadata(id, window_menu)
 
 
-func _tile_mode_submenu_id_pressed(id: Tiles.MODE) -> void:
-	Global.current_project.tiles.mode = id
-	Global.transparent_checker.fit_rect(Global.current_project.tiles.get_bounding_rect())
-	for i in Tiles.MODE.values():
-		tile_mode_submenu.set_item_checked(i, i == id)
+func _switch_project(direction: int) -> void:
+	var tab_bar: TabBar = main.find_child("TabBar")
+	tab_bar.current_tab = posmod(tab_bar.current_tab + direction, tab_bar.tab_count)
+
+
+func _is_tiled_horizontally(mode: Tiles.MODE) -> bool:
+	return mode in [Tiles.MODE.BOTH, Tiles.MODE.X_AXIS]
+
+
+func _is_tiled_vertically(mode: Tiles.MODE) -> bool:
+	return mode in [Tiles.MODE.BOTH, Tiles.MODE.Y_AXIS]
+
+
+func _toggle_tile_mode(horizontally: bool, vertically: bool) -> void:
+	var tiles := Global.current_project.tiles
+	var is_horizontal := _is_tiled_horizontally(tiles.mode) != horizontally
+	var is_vertical := _is_tiled_vertically(tiles.mode) != vertically
+	if is_horizontal and is_vertical:
+		tiles.mode = Tiles.MODE.BOTH
+	elif is_horizontal:
+		tiles.mode = Tiles.MODE.X_AXIS
+	elif is_vertical:
+		tiles.mode = Tiles.MODE.Y_AXIS
+	else:
+		tiles.mode = Tiles.MODE.NONE
+	_update_tile_mode_items()
+	Global.transparent_checker.fit_rect(tiles.get_bounding_rect())
 	Global.pixel_grid_updated.emit()
 	Global.grid_updated.emit()
 	Global.canvas.tile_mode.queue_redraw()
 	get_tree().current_scene.tile_mode_offsets_dialog.change_mask()
+
+
+func _update_tile_mode_items() -> void:
+	var mode := Global.current_project.tiles.mode
+	set_view_item_checked(Global.ViewMenu.TILE_HORIZONTALLY, _is_tiled_horizontally(mode))
+	set_view_item_checked(Global.ViewMenu.TILE_VERTICALLY, _is_tiled_vertically(mode))
 
 
 func _selection_modify_submenu_id_pressed(id: int) -> void:
@@ -1135,7 +1450,7 @@ func set_layout(id: int) -> void:
 	if zen_mode:  # Turn zen mode off
 		main.find_child("TabBar").visible = true
 		zen_mode = false
-		window_menu.set_item_checked(Global.WindowMenu.ZEN_MODE, false)
+		_set_window_item_checked(Global.WindowMenu.ZEN_MODE, false)
 
 
 ## Layouts that were saved before a panel existed would show it in their first tab group.
@@ -1211,7 +1526,7 @@ func _on_delete_layout_confirmation_visibility_changed() -> void:
 
 
 ## Returns the camera of the view that the mouse is on, or the camera of the main canvas.
-func _get_hovered_camera() -> CanvasCamera:
+func get_hovered_camera() -> CanvasCamera:
 	var hovered := get_viewport().gui_get_hovered_control()
 	for camera: CanvasCamera in get_tree().get_nodes_in_group("CanvasCameras"):
 		if is_instance_valid(hovered) and camera.viewport_container == hovered:
@@ -1220,35 +1535,35 @@ func _get_hovered_camera() -> CanvasCamera:
 
 
 func _update_view_transform_items() -> void:
-	view_menu.set_item_checked(Global.ViewMenu.MIRROR_VIEW, Global.camera.flip.x < 0)
-	view_menu.set_item_checked(Global.ViewMenu.FLIP_VIEW_VERTICALLY, Global.camera.flip.y < 0)
+	set_view_item_checked(Global.ViewMenu.MIRROR_VIEW, Global.camera.flip.x < 0)
+	set_view_item_checked(Global.ViewMenu.FLIP_VIEW_VERTICALLY, Global.camera.flip.y < 0)
 
 
 func _toggle_show_grid() -> void:
 	Global.draw_grid = !Global.draw_grid
-	view_menu.set_item_checked(Global.ViewMenu.SHOW_GRID, Global.draw_grid)
+	set_view_item_checked(Global.ViewMenu.SHOW_GRID, Global.draw_grid)
 	Global.grid_updated.emit()
 
 
 func _toggle_show_pixel_grid() -> void:
 	Global.draw_pixel_grid = !Global.draw_pixel_grid
-	view_menu.set_item_checked(Global.ViewMenu.SHOW_PIXEL_GRID, Global.draw_pixel_grid)
+	set_view_item_checked(Global.ViewMenu.SHOW_PIXEL_GRID, Global.draw_pixel_grid)
 	Global.pixel_grid_updated.emit()
 
 
 func _toggle_show_pixel_indices() -> void:
 	Global.show_pixel_indices = !Global.show_pixel_indices
-	view_menu.set_item_checked(Global.ViewMenu.SHOW_PIXEL_INDICES, Global.show_pixel_indices)
+	set_view_item_checked(Global.ViewMenu.SHOW_PIXEL_INDICES, Global.show_pixel_indices)
 
 
 func _toggle_show_rulers() -> void:
 	Global.show_rulers = !Global.show_rulers
-	view_menu.set_item_checked(Global.ViewMenu.SHOW_RULERS, Global.show_rulers)
+	set_view_item_checked(Global.ViewMenu.SHOW_RULERS, Global.show_rulers)
 
 
 func _toggle_show_guides() -> void:
 	Global.show_guides = !Global.show_guides
-	view_menu.set_item_checked(Global.ViewMenu.SHOW_GUIDES, Global.show_guides)
+	set_view_item_checked(Global.ViewMenu.SHOW_GUIDES, Global.show_guides)
 	for guide in Global.canvas.get_children():
 		if guide is Guide and guide in Global.current_project.guides:
 			guide.visible = Global.show_guides
@@ -1265,7 +1580,7 @@ func _toggle_show_guides() -> void:
 
 func _toggle_show_mouse_guides() -> void:
 	Global.show_mouse_guides = !Global.show_mouse_guides
-	view_menu.set_item_checked(Global.ViewMenu.SHOW_MOUSE_GUIDES, Global.show_mouse_guides)
+	set_view_item_checked(Global.ViewMenu.SHOW_MOUSE_GUIDES, Global.show_mouse_guides)
 	if Global.show_mouse_guides:
 		if Global.canvas.mouse_guide_container:
 			Global.canvas.mouse_guide_container.get_child(0).queue_redraw()
@@ -1284,7 +1599,7 @@ func _toggle_zen_mode() -> void:
 	main.find_child("TabBar").visible = zen_mode
 	main_toolbar.visible = zen_mode and not main_toolbar.items.is_empty()
 	zen_mode = !zen_mode
-	window_menu.set_item_checked(Global.WindowMenu.ZEN_MODE, zen_mode)
+	_set_window_item_checked(Global.WindowMenu.ZEN_MODE, zen_mode)
 
 
 func _toggle_fullscreen() -> void:
@@ -1294,7 +1609,7 @@ func _toggle_fullscreen() -> void:
 	)
 	get_window().mode = Window.MODE_EXCLUSIVE_FULLSCREEN if !is_fullscreen else Window.MODE_WINDOWED
 	is_fullscreen = not is_fullscreen
-	window_menu.set_item_checked(Global.WindowMenu.FULLSCREEN_MODE, is_fullscreen)
+	_set_window_item_checked(Global.WindowMenu.FULLSCREEN_MODE, is_fullscreen)
 	get_tree().current_scene.set_mobile_fullscreen_safe_area()
 
 
@@ -1322,59 +1637,12 @@ func effects_menu_id_pressed(id: int) -> void:
 	_handle_metadata(id, effects_menu)
 
 
-func _on_effects_transform_submenu_id_pressed(id: int) -> void:
-	match id:
-		0:
-			offset_image_dialog.popup()
-		1:
-			mirror_image_dialog.popup()
-		2:
-			rotate_image_dialog.popup()
-		3:
-			isometric_image_dialog.popup()
-
-
-func _on_effects_color_submenu_id_pressed(id: int) -> void:
-	match id:
-		0:
-			invert_colors_dialog.popup()
-		1:
-			desaturate_dialog.popup()
-		2:
-			hsv_dialog.popup()
-		3:
-			adjust_brightness_saturation_dialog.popup()
-		4:
-			color_curves_dialog.popup()
-		5:
-			palettize_dialog.popup()
-		6:
-			posterize_dialog.popup()
-		7:
-			gradient_map_dialog.popup()
-		8:
-			if Global.current_project.is_indexed():
-				shift_indices_dialog.popup()
-			else:
-				Global.popup_error(tr("This feature is only available in the indexed color mode."))
-
-
-func _on_effects_procedural_submenu_id_pressed(id: int) -> void:
-	match id:
-		0:
-			outline_dialog.popup()
-		1:
-			drop_shadow_dialog.popup()
-		2:
-			gradient_dialog.popup()
-
-
-func _on_effects_blur_submenu_id_pressed(id: int) -> void:
-	match id:
-		0:
-			pixelize_dialog.popup()
-		1:
-			gaussian_blur_dialog.popup()
+func _on_effect_id_pressed(id: int) -> void:
+	var action: StringName = _effect_dialogs.keys()[id]
+	if action == &"shift_color_indices" and not Global.current_project.is_indexed():
+		Global.popup_error(tr("This feature is only available in the indexed color mode."))
+		return
+	_effect_dialogs[action].popup()
 
 
 func select_menu_id_pressed(id: int) -> void:
@@ -1390,9 +1658,15 @@ func select_menu_id_pressed(id: int) -> void:
 		Global.SelectMenu.SELECT_CEL_AREA:
 			Global.canvas.selection.select_cel_rect()
 		Global.SelectMenu.WRAP_STROKES:
-			var state = select_menu.is_item_checked(id)
-			SelectionNode.flag_tilemode = !state
-			select_menu.set_item_checked(id, !state)
+			SelectionNode.flag_tilemode = not SelectionNode.flag_tilemode
+			select_menu.set_item_checked(
+				select_menu.get_item_index(id), SelectionNode.flag_tilemode
+			)
+		Global.SelectMenu.SELECT_OPAQUE_PIXELS:
+			var project := Global.current_project
+			Global.canvas.selection.select_cel_pixels(
+				project.layers[project.current_layer], project.frames[project.current_frame]
+			)
 		_:
 			_handle_metadata(id, select_menu)
 

@@ -4110,6 +4110,34 @@ quick_gradient_tool={
 "deadzone": 0.2,
 "events": []
 }
+zoom_100={
+"deadzone": 0.2,
+"events": []
+}
+zoom_fit_to_frame={
+"deadzone": 0.2,
+"events": []
+}
+select_opaque_pixels={
+"deadzone": 0.2,
+"events": []
+}
+new_group_layer={
+"deadzone": 0.2,
+"events": []
+}
+layer_properties={
+"deadzone": 0.2,
+"events": []
+}
+flatten_image={
+"deadzone": 0.2,
+"events": []
+}
+frame_properties={
+"deadzone": 0.2,
+"events": []
+}
 lock_guides={
 "deadzone": 0.2,
 "events": []
