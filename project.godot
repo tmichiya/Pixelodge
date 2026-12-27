@@ -4304,6 +4304,14 @@ play_once={
 "deadzone": 0.2,
 "events": []
 }
+copy_layer={
+"deadzone": 0.2,
+"events": []
+}
+paste_layer={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

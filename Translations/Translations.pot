@@ -6200,3 +6200,19 @@ msgstr ""
 #. Found in the dialog that fades the opacity of cels.
 msgid "Frames: %s to %s"
 msgstr ""
+
+#. Found in the Layer menu.
+msgid "Copy layer"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Paste layer"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Copy Layer"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Paste Layer"
+msgstr ""
