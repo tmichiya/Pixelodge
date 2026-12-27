@@ -6168,3 +6168,11 @@ msgstr ""
 #. Found in the Frame menu.
 msgid "Add Empty Frame"
 msgstr ""
+
+#. Found in the Frame menu.
+msgid "Play once from the start"
+msgstr ""
+
+#. Found in the Frame menu.
+msgid "Play Once"
+msgstr ""
