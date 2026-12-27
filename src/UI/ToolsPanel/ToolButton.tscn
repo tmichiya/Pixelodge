@@ -3,19 +3,17 @@
 [ext_resource type="Texture2D" uid="uid://cnomk15kl7go0" path="res://assets/graphics/tools/tool_background.png" id="1_voklp"]
 [ext_resource type="Texture2D" uid="uid://4h6t2v7tf6r2" path="res://assets/graphics/tools/tool_background_right.png" id="2_v8t3o"]
 [ext_resource type="Texture2D" uid="uid://chg3ejelsgcwm" path="res://assets/graphics/tools/rectselect.png" id="3_hl32r"]
+[ext_resource type="Script" path="res://src/UI/ToolsPanel/ToolButton.gd" id="4_toolb"]
 
 [node name="Tool" type="Button" unique_id=1471247105 groups=["UIButtons"]]
 custom_minimum_size = Vector2(24, 24)
 offset_right = 24.0
 offset_bottom = 24.0
 layout_direction = 2
-tooltip_text = "Rectangular Selection
-
-%s for left mouse button
-%s for right mouse button"
 mouse_filter = 1
 mouse_default_cursor_shape = 2
 button_mask = 3
+script = ExtResource("4_toolb")
 
 [node name="BackgroundLeft" type="NinePatchRect" parent="." unique_id=420170375]
 visible = false
