@@ -37,23 +37,23 @@ func _draw() -> void:
 	var major_subdivide := Transform2D()
 	var minor_subdivide := Transform2D()
 	var zoom := camera.zoom.x
-	transform.x = Vector2(zoom, zoom)
 
 	# This tracks the "true" top left corner of the drawing:
 	transform.origin = (
-		viewport_container.size / 2
-		+ (camera.offset * camera.flip).rotated(-camera.camera_angle) * -zoom
+		viewport_container.size / 2 + camera.canvas_to_screen_direction(camera.offset) * -zoom
 	)
 
 	var proj_size := Global.current_project.size
 
 	# Calculating the rotated corners of the image, use min to find the farthest left
-	var flipped_size := Vector2(proj_size) * camera.flip
+	var flipped_size := Vector2(proj_size) * camera.flip * camera.get_pixel_stretch()
 	var a := Vector2.ZERO  # Top left
 	var b := Vector2(flipped_size.x, 0).rotated(-camera.camera_angle)  # Top right
 	var c := Vector2(0, flipped_size.y).rotated(-camera.camera_angle)  # Bottom left
 	var d := flipped_size.rotated(-camera.camera_angle)  # Bottom right
 	transform.origin.x += minf(minf(a.x, b.x), minf(c.x, d.x)) * zoom
+	zoom *= camera.get_screen_stretch().x
+	transform.x = Vector2(zoom, zoom)
 	if camera.flip.x < 0 and is_zero_approx(camera.camera_angle):
 		# Count from the opposite side, so that the numbers match the coordinates of the canvas.
 		transform.origin.x += proj_size.x * zoom

@@ -6640,3 +6640,11 @@ msgstr ""
 #. Found in the paste special menu.
 msgid "Color indices can only be pasted between indexed images"
 msgstr ""
+
+#. Found in the image menu.
+msgid "Pixel aspect ratio"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Change the pixel aspect ratio"
+msgstr ""

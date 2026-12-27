@@ -6731,3 +6731,11 @@ msgstr "色番号を貼り付け"
 #. Found in the paste special menu.
 msgid "Color indices can only be pasted between indexed images"
 msgstr "色番号は、インデックスカラーの画像どうしでだけ貼り付けられます"
+
+#. Found in the image menu.
+msgid "Pixel aspect ratio"
+msgstr "ドットアスペクト比"
+
+#. Found in the image menu.
+msgid "Change the pixel aspect ratio"
+msgstr "ドットアスペクト比の変更"

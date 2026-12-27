@@ -1117,6 +1117,7 @@ func _setup_color_mode_submenu() -> void:
 	color_mode_submenu.add_radio_check_item("Indexed", ColorModes.INDEXED)
 	color_mode_submenu.id_pressed.connect(_color_mode_submenu_id_pressed)
 	MenuBuilder.add_submenu(project_menu, "Color Mode", color_mode_submenu)
+	MenuBuilder.add_submenu(project_menu, "Pixel aspect ratio", PixelAspectRatioMenu.new())
 
 
 ## Fills the submenus of the image menu with all image effects.

@@ -272,6 +272,7 @@ func read(bytes: PackedByteArray, project_name: String) -> Project:
 		project.clear_attribution_data()
 		project.fps = _fps
 		if i == 0:
+			project.file.pixel_aspect_ratio = Vector2i(header.get_u8(6, 1), header.get_u8(7, 1))
 			_read_palettes(root.find(ChunkTypes.PALETTES), project)
 		else:
 			_projects[0].file.add_asset(project)

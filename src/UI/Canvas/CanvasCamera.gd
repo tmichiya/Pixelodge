@@ -170,12 +170,23 @@ func reset_view_transform() -> void:
 
 ## Converts a direction on the screen to a direction on the canvas, without applying the zoom.
 func screen_to_canvas_direction(direction: Vector2) -> Vector2:
-	return direction.rotated(camera_angle) * flip
+	return direction.rotated(camera_angle) * flip / get_pixel_stretch()
 
 
 ## The opposite of [method screen_to_canvas_direction].
 func canvas_to_screen_direction(direction: Vector2) -> Vector2:
-	return (direction * flip).rotated(-camera_angle)
+	return (direction * flip * get_pixel_stretch()).rotated(-camera_angle)
+
+
+## Returns how much the pixels are enlarged to display the pixel aspect ratio of the file.
+func get_pixel_stretch() -> Vector2:
+	return Global.current_project.file.get_pixel_stretch()
+
+
+## Returns [method get_pixel_stretch] along the horizontal and vertical axes of the screen.
+func get_screen_stretch() -> Vector2:
+	var stretch := get_pixel_stretch()
+	return stretch if absf(cos(camera_angle)) >= sqrt(0.5) else Vector2(stretch.y, stretch.x)
 
 
 ## Returns a transform for drawing on the canvas at [param pos],
@@ -241,8 +252,9 @@ func zoom_100() -> void:
 
 func fit_to_frame(size: Vector2) -> void:
 	viewport_container = get_viewport().get_parent()
-	var h_ratio := viewport_container.size.x / size.x
-	var v_ratio := viewport_container.size.y / size.y
+	var stretched_size := size * get_pixel_stretch()
+	var h_ratio := viewport_container.size.x / stretched_size.x
+	var v_ratio := viewport_container.size.y / stretched_size.y
 	var ratio := minf(h_ratio, v_ratio)
 	if ratio == 0 or !viewport_container.visible:
 		return
@@ -390,7 +402,11 @@ func _rotation_slider_value_changed(value: float) -> void:
 	var angle := deg_to_rad(-value)
 	var difference := angle - camera_angle
 	var canvas_center: Vector2 = Global.current_project.size / 2
-	offset = ((offset - canvas_center) * flip).rotated(difference) * flip + canvas_center
+	var stretch := get_pixel_stretch()
+	offset = (
+		((offset - canvas_center) * stretch * flip).rotated(difference) * flip / stretch
+		+ canvas_center
+	)
 	camera_angle = angle
 
 
@@ -403,5 +419,6 @@ func _project_switched() -> void:
 
 func _rotate_camera_around_point(degrees: float, point: Vector2) -> void:
 	var angle := deg_to_rad(degrees)
-	offset = ((offset - point) * flip).rotated(angle) * flip + point
+	var stretch := get_pixel_stretch()
+	offset = ((offset - point) * stretch * flip).rotated(angle) * flip / stretch + point
 	camera_angle = camera_angle + angle
