@@ -6268,3 +6268,15 @@ msgstr ""
 #. Found in the Layer menu.
 msgid "Select Layer From Cursor"
 msgstr ""
+
+#. Found in the options of the move tool and in the Layer menu.
+msgid "Select the layer automatically"
+msgstr ""
+
+#. Found in the options of the move tool and in the Layer menu.
+msgid "Select automatically with the move tool"
+msgstr ""
+
+#. Found in the options of the move tool and in the Layer menu.
+msgid "Toggle Auto Select Layer"
+msgstr ""

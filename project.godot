@@ -4332,6 +4332,10 @@ select_layer_from_cursor={
 "deadzone": 0.2,
 "events": []
 }
+toggle_auto_select_layer={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 
