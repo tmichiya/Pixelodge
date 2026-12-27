@@ -444,6 +444,7 @@ func _setup_file_menu() -> void:
 		export_submenu, Global.FileMenu.EXPORT_AS, "Export as...", &"export_file_as"
 	)
 	export_submenu.add_item("Export as EDGE3 project...", Global.FileMenu.EXPORT_EDG3)
+	AssetExportDialog.add_menu_item(export_submenu)
 	export_submenu.add_separator()
 	SpriteExportDialog.fill_menu(export_sprites_submenu)
 	export_sprites_submenu.id_pressed.connect(show_sprite_export_dialog)
