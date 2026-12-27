@@ -20,7 +20,10 @@ var zoom := Vector2.ONE:
 		zoom = value
 		Global.current_project.cameras_zoom[index] = zoom
 		zoom_changed.emit()
-		_update_viewport_transform()
+		if index != Cameras.SMALL and ScrollModeMenu.scroll_mode != ScrollModeMenu.ScrollMode.FREE:
+			offset = offset
+		else:
+			_update_viewport_transform()
 var camera_angle := 0.0:
 	set(value):
 		camera_angle = wrapf(value, -PI, PI)
@@ -32,6 +35,8 @@ var camera_angle_degrees := 0.0
 var offset := Vector2.ZERO:
 	set(value):
 		offset = value
+		if index != Cameras.SMALL and is_instance_valid(viewport):
+			offset = ScrollModeMenu.limit_offset(value, self)
 		Global.current_project.cameras_offset[index] = offset
 		offset_changed.emit()
 		_update_viewport_transform()
@@ -62,7 +67,7 @@ var _is_left_button_drag := false
 
 
 func _ready() -> void:
-	viewport.size_changed.connect(_update_viewport_transform)
+	viewport.size_changed.connect(func(): offset = offset)
 	Global.project_switched.connect(_project_switched)
 	TouchGestures.twist.connect(_on_twist)
 	if not DisplayServer.is_touchscreen_available():
@@ -166,6 +171,11 @@ func reset_view_transform() -> void:
 ## Converts a direction on the screen to a direction on the canvas, without applying the zoom.
 func screen_to_canvas_direction(direction: Vector2) -> Vector2:
 	return direction.rotated(camera_angle) * flip
+
+
+## The opposite of [method screen_to_canvas_direction].
+func canvas_to_screen_direction(direction: Vector2) -> Vector2:
+	return (direction * flip).rotated(-camera_angle)
 
 
 ## Returns a transform for drawing on the canvas at [param pos],

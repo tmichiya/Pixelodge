@@ -4263,6 +4263,22 @@ fill_with_color={
 "deadzone": 0.2,
 "events": []
 }
+scroll_unit_up={
+"deadzone": 0.2,
+"events": []
+}
+scroll_unit_down={
+"deadzone": 0.2,
+"events": []
+}
+scroll_unit_left={
+"deadzone": 0.2,
+"events": []
+}
+scroll_unit_right={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

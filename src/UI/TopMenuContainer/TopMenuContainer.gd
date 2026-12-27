@@ -698,6 +698,8 @@ func _setup_view_menu() -> void:
 	)
 	view_menu.add_item("Tile Mode Offsets", Global.ViewMenu.TILE_MODE_OFFSETS)
 	view_menu.add_separator()
+	MenuBuilder.add_submenu(view_menu, "Scroll mode", ScrollModeMenu.new())
+	MenuBuilder.add_submenu(view_menu, "Scroll", ScrollMenu.new())
 	MenuBuilder.add_item(
 		view_menu, Global.ViewMenu.CENTER_CANVAS, "Center Canvas", &"center_canvas"
 	)

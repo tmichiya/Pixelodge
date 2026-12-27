@@ -22,6 +22,13 @@ const ACTIONS: Dictionary[String, Array] = {
 		&"paste_in_new_asset",
 		&"fill_with_color",
 	],
+	"View menu":
+	[
+		&"scroll_unit_up",
+		&"scroll_unit_down",
+		&"scroll_unit_left",
+		&"scroll_unit_right",
+	],
 	"Image menu":
 	[
 		&"rotate_image_right",

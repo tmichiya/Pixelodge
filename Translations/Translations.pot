@@ -6100,3 +6100,39 @@ msgstr ""
 #. Found in the view menu, in the transparent background submenu.
 msgid "Reset to default"
 msgstr ""
+
+#. Found in the view menu.
+msgid "Scroll mode"
+msgstr ""
+
+#. Found in the view menu.
+msgid "Stop at the edges (align to the top left)"
+msgstr ""
+
+#. Found in the view menu.
+msgid "Stop at the edges (align to the center)"
+msgstr ""
+
+#. Found in the view menu.
+msgid "Scroll past the edges"
+msgstr ""
+
+#. Found in the view menu.
+msgid "Scroll"
+msgstr ""
+
+#. Found in the view menu.
+msgid "Scroll up by edit unit 1"
+msgstr ""
+
+#. Found in the view menu.
+msgid "Scroll down by edit unit 1"
+msgstr ""
+
+#. Found in the view menu.
+msgid "Scroll left by edit unit 1"
+msgstr ""
+
+#. Found in the view menu.
+msgid "Scroll right by edit unit 1"
+msgstr ""
