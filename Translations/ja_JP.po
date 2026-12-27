@@ -6459,3 +6459,191 @@ msgstr "比率を維持"
 #. Found in the dialog that scales the selection.
 msgid "Scale Selection"
 msgstr "拡大・縮小"
+
+#. The name of an action in the undo history.
+msgid "Add 3D object"
+msgstr "3Dオブジェクトを追加"
+
+#. The name of an action in the undo history.
+msgid "Add Spritesheet Layer"
+msgstr "スプライトシートのレイヤーを追加"
+
+#. The name of an action in the undo history.
+msgid "Add Vanishing Point"
+msgstr "消失点を追加"
+
+#. The name of an action in the undo history.
+msgid "Add keyframe"
+msgstr "キーフレームを追加"
+
+#. The name of an action in the undo history.
+msgid "Add layer effect"
+msgstr "レイヤーエフェクトを追加"
+
+#. The name of an action in the undo history.
+msgid "Add palette color"
+msgstr "パレットの色を追加"
+
+#. The name of an action in the undo history.
+msgid "Adding a Tag"
+msgstr "タグを追加"
+
+#. The name of an action in the undo history.
+msgid "Apply layer effect"
+msgstr "レイヤーエフェクトを適用"
+
+#. The name of an action in the undo history.
+msgid "Cancel Transform Content"
+msgstr "変形の取り消し"
+
+#. The name of an action in the undo history.
+msgid "Center Cels"
+msgstr "セルを中央に移動"
+
+#. The name of an action in the undo history.
+msgid "Change Cel Opacity"
+msgstr "セルの不透明度の変更"
+
+#. The name of an action in the undo history.
+msgid "Change Layer Effect Image Using Status"
+msgstr "レイヤーエフェクトの対象画像の変更"
+
+#. The name of an action in the undo history.
+msgid "Change color mode"
+msgstr "カラーモードの変更"
+
+#. The name of an action in the undo history.
+msgid "Change layer mask"
+msgstr "レイヤーマスクの変更"
+
+#. The name of an action in the undo history.
+msgid "Change swatch color"
+msgstr "パレットの色の変更"
+
+#. The name of an action in the undo history.
+msgid "Change tilemap settings"
+msgstr "タイルマップの設定変更"
+
+#. The name of an action in the undo history.
+msgid "Change transparent index"
+msgstr "透過色番号の変更"
+
+#. The name of an action in the undo history.
+msgid "Create new palette"
+msgstr "パレットを作成"
+
+#. The name of an action in the undo history.
+msgid "Delete Vanishing Point"
+msgstr "消失点を削除"
+
+#. The name of an action in the undo history.
+msgid "Delete layer effect"
+msgstr "レイヤーエフェクトを削除"
+
+#. The name of an action in the undo history.
+msgid "Delete tile"
+msgstr "タイルを削除"
+
+#. The name of an action in the undo history.
+msgid "Delete tileset"
+msgstr "タイルセットを削除"
+
+#. The name of an action in the undo history.
+msgid "Draw Shape"
+msgstr "図形の描画"
+
+#. The name of an action in the undo history.
+msgid "Duplicate tile"
+msgstr "タイルを複製"
+
+#. The name of an action in the undo history.
+msgid "Duplicate tileset"
+msgstr "タイルセットを複製"
+
+#. The name of an action in the undo history.
+msgid "Edit Properties"
+msgstr "プロパティの変更"
+
+#. The name of an action in the undo history.
+msgid "Flatten layers"
+msgstr "レイヤーの統合"
+
+#. The name of an action in the undo history.
+msgid "Link Cel"
+msgstr "セルを共有"
+
+#. The name of an action in the undo history.
+msgid "Modify Selection"
+msgstr "選択範囲の調整"
+
+#. The name of an action in the undo history.
+msgid "Move Selection"
+msgstr "選択範囲の移動"
+
+#. The name of an action in the undo history.
+msgid "Move keyframe(s)"
+msgstr "キーフレームを移動"
+
+#. The name of an action in the undo history.
+msgid "Re-arrange layer effect"
+msgstr "レイヤーエフェクトの並べ替え"
+
+#. The name of an action in the undo history.
+msgid "Reference Image Changed"
+msgstr "参照画像の変更"
+
+#. The name of an action in the undo history.
+msgid "Remove 3D object"
+msgstr "3Dオブジェクトを削除"
+
+#. The name of an action in the undo history.
+msgid "Remove palette color"
+msgstr "パレットの色を削除"
+
+#. The name of an action in the undo history.
+msgid "Remove project palette"
+msgstr "プロジェクトのパレットを削除"
+
+#. The name of an action in the undo history.
+msgid "Rename tileset"
+msgstr "タイルセット名の変更"
+
+#. The name of an action in the undo history.
+msgid "Reorder Reference Image"
+msgstr "参照画像の並べ替え"
+
+#. The name of an action in the undo history.
+msgid "Replace keyframe"
+msgstr "キーフレームの置き換え"
+
+#. The name of an action in the undo history.
+msgid "Replaced Cel"
+msgstr "セルの置き換え"
+
+#. The name of an action in the undo history.
+msgid "Reset Reference Image Position"
+msgstr "参照画像の位置をリセット"
+
+#. The name of an action in the undo history.
+msgid "Resize Frame Tag"
+msgstr "フレームタグの範囲の変更"
+
+#. The name of an action in the undo history.
+msgid "Set Blend Mode"
+msgstr "描画モードの変更"
+
+#. The name of an action in the undo history.
+msgid "Set Tileset"
+msgstr "タイルセットの変更"
+
+#. The name of an action in the undo history.
+msgid "Set place-only mode"
+msgstr "配置専用モードの変更"
+
+#. The name of an action in the undo history.
+msgid "Transform Content"
+msgstr "変形"
+
+#. The name of an action in the undo history.
+msgid "Unlink Cel"
+msgstr "セル共有を解除"

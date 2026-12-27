@@ -44,6 +44,31 @@ static func add_submenu(menu: PopupMenu, text: String, submenu: PopupMenu) -> vo
 	menu.add_submenu_node_item(text, submenu, FIRST_SUBMENU_ID + menu.item_count)
 
 
+## Shows the names of the actions that can be undone and redone while [param menu] is open.
+static func show_undo_names(menu: PopupMenu, undo_id: int, redo_id: int) -> void:
+	menu.about_to_popup.connect(
+		func():
+			var names := Global.current_project.file.get_undo_redo_names()
+			menu.set_item_text(menu.get_item_index(undo_id), get_undo_text("Undo", names[0]))
+			menu.set_item_text(menu.get_item_index(redo_id), get_undo_text("Redo", names[1]))
+	)
+
+
+## Returns the translated text of [param command], which is "Undo" or "Redo", with the name of its
+## action.
+static func get_undo_text(command: String, action_name: String) -> String:
+	if action_name.is_empty():
+		return command
+	var text := "%s: %s" % [command, action_name]
+	var translation := TranslationServer.translate(text)
+	if translation != text:
+		return translation
+	# Only the most common actions have a translation of the whole text.
+	return (
+		"%s: %s" % [TranslationServer.translate(command), TranslationServer.translate(action_name)]
+	)
+
+
 static func _finish_item(menu: PopupMenu, text: String, icon: Texture2D = null) -> void:
 	var index := menu.item_count - 1
 	menu.set_item_text(index, text)

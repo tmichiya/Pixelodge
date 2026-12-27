@@ -1382,14 +1382,14 @@ func notification_label(text: String) -> void:
 ## Performs the general, bare minimum stuff needed after an undo is done.
 func general_undo(project := current_project) -> void:
 	var action_name := project.undo_redo.get_current_action_name()
-	notification_label("Undo: %s" % action_name)
+	notification_label(MenuBuilder.get_undo_text("Undo", action_name))
 
 
 ## Performs the general, bare minimum stuff needed after a redo is done.
 func general_redo(project := current_project) -> void:
 	if control.redone:
 		var action_name := project.undo_redo.get_current_action_name()
-		notification_label("Redo: %s" % action_name)
+		notification_label(MenuBuilder.get_undo_text("Redo", action_name))
 
 
 ## Performs actions done after an undo or redo is done. this takes [member general_undo] and
