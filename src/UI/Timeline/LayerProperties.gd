@@ -8,6 +8,7 @@ var layer_indices: PackedInt32Array
 @onready var name_line_edit: LineEdit = $GridContainer/NameLineEdit
 @onready var opacity_slider: ValueSlider = $GridContainer/OpacitySlider
 @onready var blend_modes_button: OptionButton = $GridContainer/BlendModeOptionButton
+@onready var layer_mask_button: OptionButton = $GridContainer/LayerMaskOptionButton
 @onready var ignore_onion_check_button: CheckButton = $GridContainer/OnionIgnoreButton
 @onready var use_cel_image_button: CheckButton = $GridContainer/UseCelImageButton
 @onready var play_at_frame_slider: ValueSlider = $GridContainer/PlayAtFrameSlider
@@ -31,6 +32,9 @@ func _ready() -> void:
 		if dialog_child is Window:
 			dialog_child.always_on_top = audio_file_dialog.always_on_top
 
+	for option in LayerMaskMenu.OPTION_NAMES:
+		layer_mask_button.add_item(LayerMaskMenu.OPTION_NAMES[option], option)
+
 
 func _on_visibility_changed() -> void:
 	if layer_indices.size() == 0:
@@ -44,6 +48,9 @@ func _on_visibility_changed() -> void:
 		opacity_slider.value = first_layer.opacity * 100.0
 		var blend_mode_index := blend_modes_button.get_item_index(first_layer.blend_mode)
 		blend_modes_button.selected = blend_mode_index
+		layer_mask_button.select(
+			layer_mask_button.get_item_index(LayerMaskMenu.get_option(first_layer))
+		)
 		ignore_onion_check_button.set_pressed_no_signal(first_layer.ignore_onion)
 		use_cel_image_button.set_pressed_no_signal(first_layer.use_cel_image_for_effects)
 		if first_layer is AudioLayer:
@@ -178,6 +185,13 @@ func _on_blend_mode_option_button_item_selected(index: BaseLayer.BlendModes) -> 
 	project.undo_redo.add_undo_method(Global.canvas.draw_layers)
 	project.undo_redo.add_undo_method(_emit_layer_property_signal)
 	project.undo_redo.commit_action()
+
+
+func _on_layer_mask_option_button_item_selected(index: int) -> void:
+	var layers: Array[BaseLayer] = []
+	for layer_index in layer_indices:
+		layers.append(Global.current_project.layers[layer_index])
+	LayerMaskMenu.set_option(layers, layer_mask_button.get_item_id(index))
 
 
 func _on_onion_ignore_button_toggled(toggled_on: bool) -> void:

@@ -1,7 +1,7 @@
 class_name LayerButton
 extends HBoxContainer
 
-enum MenuOptions { PROPERTIES, CLIPPING_MASK, FLATTEN, FLATTEN_VISIBLE, MASK_SHOW, MASK_HIDE }
+enum MenuOptions { PROPERTIES, MASK, FLATTEN, FLATTEN_VISIBLE }
 
 const CLIPPING_MASK_ICON := preload("res://assets/graphics/layers/clipping_mask.png")
 const MASK_SHOW_ICON := preload("res://assets/graphics/layers/mask_show.png")
@@ -97,6 +97,11 @@ func _ready() -> void:
 			continue
 		texture.modulate = Global.modulate_icon_color
 	# Visualize how deep into the hierarchy the layer is
+	var mask_index := popup_menu.get_item_index(MenuOptions.MASK)
+	if LayerMaskMenu.can_have_mask(layer):
+		popup_menu.set_item_submenu_node(mask_index, LayerMaskMenu.new(_get_layers_to_change))
+	else:
+		popup_menu.remove_item(mask_index)
 	hierarchy_spacer.layer_index = layer_index
 	update_buttons()
 
@@ -424,37 +429,8 @@ func _select_current_layer() -> void:
 	Global.current_project.change_cel(-1, layer_index)
 
 
-## A layer can only either be clipped or be a mask, not both.
-func change_mask(clipping_mask: bool, mask_mode: BaseLayer.MaskModes) -> void:
-	var project := Global.current_project
-	var layer := project.layers[layer_index]
-	project.undo_redo.create_action("Change layer mask")
-	project.undo_redo.add_do_property(layer, "clipping_mask", clipping_mask)
-	project.undo_redo.add_do_property(layer, "mask_mode", mask_mode)
-	project.undo_redo.add_undo_property(layer, "clipping_mask", layer.clipping_mask)
-	project.undo_redo.add_undo_property(layer, "mask_mode", layer.mask_mode)
-	for is_undo: bool in [false, true]:
-		var add_method := (
-			project.undo_redo.add_undo_method if is_undo else project.undo_redo.add_do_method
-		)
-		# The layer buttons may have been re-created by the time this gets called.
-		add_method.call(func(): layer.visibility_changed.emit())
-		add_method.call(Global.canvas.queue_redraw_all_layers)
-		add_method.call(Global.undo_or_redo.bind(is_undo))
-	project.undo_redo.commit_action()
-
-
 func _update_mask_ui() -> void:
 	var layer := Global.current_project.layers[layer_index]
-	for option: MenuOptions in [
-		MenuOptions.CLIPPING_MASK, MenuOptions.MASK_SHOW, MenuOptions.MASK_HIDE
-	]:
-		var checked := layer.clipping_mask
-		if option == MenuOptions.MASK_SHOW:
-			checked = layer.mask_mode == BaseLayer.MaskModes.SHOW
-		elif option == MenuOptions.MASK_HIDE:
-			checked = layer.mask_mode == BaseLayer.MaskModes.HIDE
-		popup_menu.set_item_checked(popup_menu.get_item_index(option), checked)
 	clipping_mask_icon.visible = (
 		layer.clipping_mask or layer.mask_mode != BaseLayer.MaskModes.NONE
 	)
@@ -468,26 +444,25 @@ func _update_mask_ui() -> void:
 
 
 func _on_popup_menu_id_pressed(id: int) -> void:
-	var project := Global.current_project
-	var layer := project.layers[layer_index]
 	if id == MenuOptions.PROPERTIES:
 		properties.layer_indices = _get_layer_indices()
 		properties.popup_centered_clamped()
-	elif id == MenuOptions.CLIPPING_MASK:
-		change_mask(not layer.clipping_mask, BaseLayer.MaskModes.NONE)
-	elif id == MenuOptions.MASK_SHOW or id == MenuOptions.MASK_HIDE:
-		var mask_mode := BaseLayer.MaskModes.SHOW
-		if id == MenuOptions.MASK_HIDE:
-			mask_mode = BaseLayer.MaskModes.HIDE
-		if layer.mask_mode == mask_mode:
-			mask_mode = BaseLayer.MaskModes.NONE
-		change_mask(false, mask_mode)
 	elif id == MenuOptions.FLATTEN:
 		var indices := _get_layer_indices()
 		Global.animation_timeline.flatten_layers.call_deferred(indices, false)
 	elif id == MenuOptions.FLATTEN_VISIBLE:
 		var indices := _get_layer_indices()
 		Global.animation_timeline.flatten_layers.call_deferred(indices, true)
+
+
+## Returns the layer of this button first, followed by the other selected ones if it is one of them.
+func _get_layers_to_change() -> Array[BaseLayer]:
+	var project := Global.current_project
+	var layers: Array[BaseLayer] = [project.layers[layer_index]]
+	for index in _get_layer_indices():
+		if index != layer_index:
+			layers.append(project.layers[index])
+	return layers
 
 
 func _get_layer_indices() -> PackedInt32Array:

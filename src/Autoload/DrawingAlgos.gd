@@ -163,6 +163,72 @@ func set_layer_metadata_image(
 		image.set_pixel(index, 2, Color(0.2, 0.0, 0.0, 0.0))
 
 
+## Blends the layers with the given [param indices] into a single image. Groups need to be there
+## together with all of their children. If [param include_hidden] is [code]true[/code],
+## hidden layers are blended as if they were visible, except for hidden masks, which have no effect.
+func flatten_layers(
+	project: Project, frame: Frame, indices: PackedInt32Array, include_hidden: bool
+) -> ImageExtended:
+	var shown_layers: Array[BaseLayer] = []
+	if include_hidden:
+		for i in indices:
+			var hierarchy: Array[BaseLayer] = [project.layers[i]]
+			hierarchy.append_array(project.layers[i].get_ancestors())
+			for layer in hierarchy:
+				var is_mask := layer.mask_mode != BaseLayer.MaskModes.NONE and layer.get_sibling(-1)
+				if not layer.visible and not is_mask:
+					_set_visible_silently(layer, true)
+					shown_layers.append(layer)
+	var textures: Array[Image] = []
+	var metadata_image := Image.create(indices.size(), 4, false, Image.FORMAT_R8)
+	for i in indices.size():
+		var layer := project.layers[indices[i]]
+		var cel := frame.cels[indices[i]]
+		var is_blended := layer.get_ancestors().any(
+			func(ancestor: BaseLayer): return ancestor.is_blender() and indices.has(ancestor.index)
+		)
+		if layer.is_blender() and not is_blended:
+			textures.append((layer as GroupLayer).blend_children(frame))
+		else:
+			textures.append(layer.display_effects(cel))
+		set_layer_metadata_image(layer, cel, metadata_image, i, not is_blended, true, true)
+		if is_blended:
+			# The image is already a part of the one of the group, so it has to be skipped.
+			metadata_image.set_pixel(i, 2, Color(0.2, 0.0, 0.0, 0.0))
+			continue
+		# Masks do not have an effect without the layer that they belong to.
+		var masked_layer := layer.get_sibling(-1) if layer.is_active_mask() else null
+		if masked_layer and not indices.has(masked_layer.index):
+			metadata_image.set_pixel(i, 3, Color.BLACK)
+			if not masked_layer.visible:
+				metadata_image.set_pixel(i, 1, Color.BLACK)
+		var clipping_base := layer.get_clipping_base()
+		if clipping_base and clipping_base.visible and not indices.has(clipping_base.index):
+			metadata_image.set_pixel(i, 1, Color(cel.get_final_opacity(layer), 0.0, 0.0, 0.0))
+			metadata_image.set_pixel(i, 2, Color.BLACK)
+	for layer in shown_layers:
+		_set_visible_silently(layer, false)
+	var texture_array := Texture2DArray.new()
+	texture_array.create_from_images(textures)
+	var params := {
+		"layers": texture_array, "metadata": ImageTexture.create_from_image(metadata_image)
+	}
+	var image := ImageExtended.create_custom(
+		project.size.x, project.size.y, false, project.get_image_format(), project.is_indexed()
+	)
+	var gen := ShaderImageEffect.new()
+	gen.generate_image(image, blend_layers_shader, params, project.size)
+	image.convert_rgb_to_indexed()
+	return image
+
+
+## Changes the visibility without updating the user interface.
+func _set_visible_silently(layer: BaseLayer, visible: bool) -> void:
+	layer.set_block_signals(true)
+	layer.visible = visible
+	layer.set_block_signals(false)
+
+
 ## Returns an area that contains all of the pixels that are different in two RGBA8 images of the
 ## same size. It can be up to [param step] - 1 pixels larger than necessary on every side.
 func get_changed_rect(

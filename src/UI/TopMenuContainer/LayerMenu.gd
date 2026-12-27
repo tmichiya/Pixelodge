@@ -30,13 +30,12 @@ enum Options {
 	SELECT_FROM_CURSOR,
 	AUTO_SELECT,
 }
-enum MaskOptions { NONE, CLIPPING, SHOW, HIDE }
 
 const MoveTool := preload("res://src/Tools/UtilityTools/Move.gd")
 
 var other_layers_submenu := PopupMenu.new()
 var blend_mode_submenu := PopupMenu.new()
-var mask_submenu := PopupMenu.new()
+var mask_submenu := LayerMaskMenu.new(_get_selected_layers)
 var select_submenu := PopupMenu.new()
 
 
@@ -60,12 +59,6 @@ func _ready() -> void:
 	blend_mode_submenu.about_to_popup.connect(_update_blend_mode_submenu)
 	blend_mode_submenu.index_pressed.connect(_on_blend_mode_index_pressed)
 	MenuBuilder.add_submenu(self, "Blend mode", blend_mode_submenu)
-	mask_submenu.add_radio_check_item("None", MaskOptions.NONE)
-	mask_submenu.add_separator()
-	mask_submenu.add_radio_check_item("Clip to the layer below", MaskOptions.CLIPPING)
-	mask_submenu.add_radio_check_item("Mask: Show the layer below only here", MaskOptions.SHOW)
-	mask_submenu.add_radio_check_item("Mask: Hide the layer below here", MaskOptions.HIDE)
-	mask_submenu.id_pressed.connect(_on_mask_id_pressed)
 	MenuBuilder.add_submenu(self, "Layer mask", mask_submenu)
 	var label_color_menu := LabelColorMenu.new(_get_selected_layers, "Change Layer Color")
 	label_color_menu.other_selected.connect(_on_id_pressed.bind(Options.PROPERTIES))
@@ -171,15 +164,6 @@ func _update_items() -> void:
 		set_item_disabled(get_item_index(option), buttons[option].disabled)
 	set_item_disabled(get_item_index(Options.COPY), not LayerClipboard.can_copy(layer))
 	set_item_disabled(get_item_index(Options.PASTE), not LayerClipboard.can_paste(project))
-	var mask := MaskOptions.NONE
-	if layer.clipping_mask:
-		mask = MaskOptions.CLIPPING
-	elif layer.mask_mode == BaseLayer.MaskModes.SHOW:
-		mask = MaskOptions.SHOW
-	elif layer.mask_mode == BaseLayer.MaskModes.HIDE:
-		mask = MaskOptions.HIDE
-	for option: MaskOptions in MaskOptions.values():
-		mask_submenu.set_item_checked(mask_submenu.get_item_index(option), option == mask)
 
 
 ## Shows the same blend modes as the timeline.
@@ -200,15 +184,6 @@ func _on_blend_mode_index_pressed(index: int) -> void:
 	var button: OptionButton = Global.animation_timeline.blend_modes_button
 	button.select(index)
 	button.item_selected.emit(index)
-
-
-func _on_mask_id_pressed(id: int) -> void:
-	var mask_modes: Dictionary[int, BaseLayer.MaskModes] = {
-		MaskOptions.SHOW: BaseLayer.MaskModes.SHOW, MaskOptions.HIDE: BaseLayer.MaskModes.HIDE
-	}
-	_get_layer_button().change_mask(
-		id == MaskOptions.CLIPPING, mask_modes.get(id, BaseLayer.MaskModes.NONE)
-	)
 
 
 func _on_id_pressed(id: int) -> void:

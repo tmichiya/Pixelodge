@@ -1296,33 +1296,10 @@ func flatten_layers(
 	project.undo_redo.create_action("Flatten layers")
 	for frame_index in project.frames.size():
 		var frame := project.frames[frame_index]
-		var textures: Array[Image] = []
-		var metadata_image := Image.create(indices.size(), 4, false, Image.FORMAT_R8)
 		for i in indices.size():
-			var layer_index := indices[i]
-			var current_layer := project.layers[layer_index]
-			prev_layers.append(current_layer)  # Store for undo purposes
-			var current_cel := frame.cels[layer_index]
-			prev_cels[i].append(current_cel)  # Store for undo purposes
-			var current_image := current_layer.display_effects(current_cel)
-			textures.append(current_image)
-			DrawingAlgos.set_layer_metadata_image(current_layer, current_cel, metadata_image, i)
-			if not only_visible:
-				# Ensure that non-visible layers are still flattened.
-				var opacity := current_cel.get_final_opacity(current_layer)
-				metadata_image.set_pixel(i, 1, Color(opacity, 0.0, 0.0, 0.0))
-		var texture_array := Texture2DArray.new()
-		texture_array.create_from_images(textures)
-		var params := {
-			"layers": texture_array, "metadata": ImageTexture.create_from_image(metadata_image)
-		}
-		var new_image := ImageExtended.create_custom(
-			project.size.x, project.size.y, false, project.get_image_format(), project.is_indexed()
-		)
-		# Flatten the image.
-		var gen := ShaderImageEffect.new()
-		gen.generate_image(new_image, DrawingAlgos.blend_layers_shader, params, project.size)
-		new_image.convert_rgb_to_indexed()
+			prev_layers.append(project.layers[indices[i]])  # Store for undo purposes
+			prev_cels[i].append(frame.cels[indices[i]])  # Store for undo purposes
+		var new_image := DrawingAlgos.flatten_layers(project, frame, indices, not only_visible)
 		var new_cel := new_layer.new_cel_from_image(new_image)
 		new_cel.shrink_to_content()
 		if new_cel is CelTileMap:
