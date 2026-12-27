@@ -8,6 +8,7 @@ signal floating_changed
 const SplitHandle := preload("split_handle.gd")
 const DockablePanel := preload("dockable_panel.gd")
 const DragNDropPanel := preload("drag_n_drop_panel.gd")
+const BottomArea := preload("bottom_area.gd")
 
 @export var tab_alignment := TabBar.ALIGNMENT_CENTER:
 	get:
@@ -71,6 +72,7 @@ var _current_panel_index := 0
 var _current_split_index := 0
 var _children_names := {}
 var _layout_dirty := false
+var _bottom_area: BottomArea
 
 
 func _init() -> void:
@@ -139,14 +141,14 @@ func _input(event: InputEvent) -> void:
 
 
 func _child_entered_tree(node: Node) -> void:
-	if node == _panel_container or node == _drag_n_drop_panel:
+	if node == _panel_container or node == _drag_n_drop_panel or _is_bottom_control(node):
 		return
 	_drag_n_drop_panel.move_to_front()
 	_track_and_add_node(node)
 
 
 func _child_exiting_tree(node: Node) -> void:
-	if node == _panel_container or node == _drag_n_drop_panel:
+	if node == _panel_container or node == _drag_n_drop_panel or _is_bottom_control(node):
 		return
 	_untrack_node(node)
 
@@ -372,6 +374,18 @@ func is_control_hidden(child: Control) -> bool:
 	return _layout.is_node_hidden(child)
 
 
+## Places [param control] below the column of panels that contains the first of
+## [param main_names]. The other names are panels that can be beside it in the same column.
+func set_bottom_control(control: Control, main_names: PackedStringArray) -> void:
+	_bottom_area = BottomArea.new(control, main_names)
+	add_child(control, false, Node.INTERNAL_MODE_BACK)
+	queue_sort()
+
+
+func _is_bottom_control(node: Node) -> bool:
+	return _bottom_area != null and node == _bottom_area.control
+
+
 func get_tabs() -> Array[Control]:
 	var tabs: Array[Control] = []
 	for i in get_child_count():
@@ -406,6 +420,7 @@ func _is_managed_node(node: Node) -> bool:
 		node.get_parent() == self
 		and node != _panel_container
 		and node != _drag_n_drop_panel
+		and not _is_bottom_control(node)
 		and node is Control
 		and not node.top_level
 	)
@@ -474,11 +489,33 @@ func _resort() -> void:
 	_current_split_index = 0
 
 	var children_list := []
+	if _bottom_area:
+		_bottom_area.update_column(_layout.root, _has_visible_panels)
 	_calculate_panel_and_split_list(children_list, _layout.root)
+	if _bottom_area and children_list.is_empty():
+		children_list.append(_bottom_area)
 	_fit_panel_and_split_list_to_rect(children_list, rect)
 
 	_untrack_children_after(_panel_container, _current_panel_index)
 	_untrack_children_after(_split_container, _current_split_index)
+
+
+func _has_visible_panels(layout_node: DockableLayoutNode) -> bool:
+	for node_name in layout_node.get_names():
+		var node: Control = _children_names.get(node_name)
+		if node and not is_control_hidden(node):
+			return true
+	return false
+
+
+## Adds the bottom area to the result of [method _calculate_node], if it belongs to the node.
+func _calculate_panel_and_split_list(result: Array, layout_node: DockableLayoutNode):
+	var control = _calculate_node(result, layout_node)
+	if control and _bottom_area and layout_node == _bottom_area.column:
+		_bottom_area.content_minimum_size = control.get_layout_minimum_size()
+		result.append(_bottom_area)
+		return _bottom_area
+	return control
 
 
 ## Calculate DockablePanel and SplitHandle minimum sizes, skipping empty
@@ -489,7 +526,7 @@ func _resort() -> void:
 ##
 ## `result` will be filled with the non-empty nodes in this post-order tree
 ## traversal.
-func _calculate_panel_and_split_list(result: Array, layout_node: DockableLayoutNode):
+func _calculate_node(result: Array, layout_node: DockableLayoutNode):
 	if layout_node is DockableLayoutPanel:
 		var nodes: Array[Control] = []
 		for n in layout_node.names:
@@ -545,6 +582,11 @@ func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2)
 		_split_container.fit_child_in_rect(control, split_rects["self"])
 		_fit_panel_and_split_list_to_rect(panel_and_split_list, split_rects["first"])
 		_fit_panel_and_split_list_to_rect(panel_and_split_list, split_rects["second"])
+	elif control is BottomArea:
+		var bottom_rect: Rect2 = control.get_control_rect(rect)
+		fit_child_in_rect(control.control, bottom_rect)
+		rect.size.y -= bottom_rect.size.y
+		_fit_panel_and_split_list_to_rect(panel_and_split_list, rect)
 
 
 ## Get the idx'th DockablePanel, reusing an instanced one if possible

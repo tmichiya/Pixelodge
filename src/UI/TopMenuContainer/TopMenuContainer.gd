@@ -43,6 +43,7 @@ const BAR_CONFIG_KEYS: Dictionary[int, String] = {
 	Bars.STATUS: "show_status_bar",
 	Bars.DITHERING: "show_dithering",
 }
+const CANVAS_PANELS: PackedStringArray = ["Main Canvas", "Second Canvas", "Perspective Editor"]
 ## The first id of the open files in the window menu.
 const FIRST_WINDOW_ID := 100
 ## The order of the tools in the menu. The empty names are separators.
@@ -893,16 +894,17 @@ func _setup_toolbars_submenu() -> void:
 	MenuBuilder.add_submenu(view_menu, "Toolbars", toolbars_submenu)
 
 
-## The bars are above and below the panels.
+## The main and status bars are above and below the panels, and the others are below the canvas.
 func _setup_bars() -> void:
 	add_sibling(main_toolbar)
-	var parent := get_parent()
-	parent.add_child(dithering_toolbar)
-	parent.add_child(brush_size_toolbar)
-	parent.add_child(window_bar)
+	var canvas_bars := VBoxContainer.new()
+	canvas_bars.add_theme_constant_override("separation", 0)
+	for bar: Control in [dithering_toolbar, brush_size_toolbar, window_bar]:
+		canvas_bars.add_child(bar)
+	main_ui.set_bottom_control(canvas_bars, CANVAS_PANELS)
 	window_bar.name = "WindowBar"
 	Global.tabs.reparent(window_bar)
-	parent.add_child(status_bar)
+	get_parent().add_child(status_bar)
 	main_toolbar.items_changed.connect(_update_bars)
 	_update_bars()
 
