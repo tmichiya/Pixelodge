@@ -282,7 +282,10 @@ var default_layouts: Array[DockableLayout] = [
 ]
 var layouts: Array[DockableLayout] = []
 var loaded_fonts: Array[Font] = [
-	ThemeDB.fallback_font, InterfaceFont.ROBOTO, InterfaceFont.BUNDLED_FONT
+	ThemeDB.fallback_font,
+	InterfaceFont.ROBOTO,
+	InterfaceFont.BUNDLED_FONT,
+	InterfaceFont.JAPANESE_FONT
 ]
 
 # Canvas related stuff
@@ -346,7 +349,7 @@ var theme_font: Font = InterfaceFont.ROBOTO:
 	set(value):
 		theme_font = value
 		if is_instance_valid(control) and is_instance_valid(control.theme):
-			control.theme.default_font = theme_font
+			Themes.apply_fonts(control.theme)
 ## Found in Preferences. The name of the font used by the interface.
 ## If it is empty, the font is chosen automatically.
 var theme_font_name := InterfaceFont.AUTOMATIC:
@@ -354,7 +357,7 @@ var theme_font_name := InterfaceFont.AUTOMATIC:
 		theme_font_name = value
 		theme_font = InterfaceFont.get_font(theme_font_name)
 ## Found in Preferences. The font size used by the interface.
-var font_size := 14
+var font_size := 13
 ## Found in Preferences. The orientation of the screen, used by mobile devices.
 var screen_orientation := DisplayServer.SCREEN_SENSOR:
 	set(value):
@@ -466,7 +469,7 @@ var share_options_between_tools := false:
 		share_options_between_tools_changed.emit(share_options_between_tools)
 		Tools.attempt_config_share(MOUSE_BUTTON_LEFT)
 ## Found in Preferences. The left tool color.
-var left_tool_color := Color("0086cf"):
+var left_tool_color := DesignColors.LEFT_TOOL:
 	set(value):
 		if value == left_tool_color:
 			return
@@ -478,7 +481,7 @@ var left_tool_color := Color("0086cf"):
 			background.modulate = value
 		Tools._slots[MOUSE_BUTTON_LEFT].tool_node.color_rect.color = value
 ## Found in Preferences. The right tool color.
-var right_tool_color := Color("fd6d14"):
+var right_tool_color := DesignColors.RIGHT_TOOL:
 	set(value):
 		if value == right_tool_color:
 			return

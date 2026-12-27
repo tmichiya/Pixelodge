@@ -372,8 +372,7 @@ func _setup_application_window_size() -> void:
 		return
 	set_display_scale()
 	if Global.font_size != theme.default_font_size:
-		theme.default_font_size = Global.font_size
-		theme.set_font_size("font_size", "HeaderSmall", Global.font_size + 2)
+		Themes.apply_font_size(theme)
 
 	if OS.get_name() == "Web":
 		return
