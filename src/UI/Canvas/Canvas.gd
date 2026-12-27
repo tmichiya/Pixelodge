@@ -263,8 +263,8 @@ func _on_multi_tap(fingers: int, event_pos: Vector2):
 	if not get_viewport_rect().has_point(event_pos):
 		return
 	if fingers == 2 and Global.undo_with_tap:
-		Global.current_project.commit_undo()
+		Global.current_project.file.undo()
 	elif fingers == 3 and Global.redo_with_tap:
-		Global.current_project.commit_redo()
+		Global.current_project.file.redo()
 	elif fingers == 4 and Global.zen_with_tap:
 		Global.zen_mode_toggled.emit()

@@ -847,9 +847,9 @@ func _on_recent_projects_submenu_id_pressed(id: int) -> void:
 func edit_menu_id_pressed(id: int) -> void:
 	match id:
 		Global.EditMenu.UNDO:
-			Global.current_project.commit_undo()
+			Global.current_project.file.undo()
 		Global.EditMenu.REDO:
-			Global.current_project.commit_redo()
+			Global.current_project.file.redo()
 		Global.EditMenu.UNDO_HISTORY:
 			undo_history_dialog.popup_centered_clamped()
 		Global.EditMenu.COPY:
@@ -1034,6 +1034,8 @@ func _panels_submenu_id_pressed(id: int) -> void:
 	var index := panels_submenu.get_item_index(id)
 	var element_visible := panels_submenu.is_item_checked(index)
 	main_ui.set_control_hidden(ui_elements[id], element_visible)
+	if not element_visible:
+		main_ui.set_control_as_current_tab.call_deferred(ui_elements[id])
 	panels_submenu.set_item_checked(index, !element_visible)
 
 
@@ -1059,6 +1061,8 @@ func set_layout(id: int) -> void:
 	var layout := Global.layouts[id]
 	_add_missing_panel(layout, "Magnifier", "Canvas Preview")
 	_add_missing_panel(layout, "Assets", "Canvas Preview")
+	_add_missing_panel(layout, "Sprite Clips", "Animation Timeline")
+	_add_missing_panel(layout, "Sprite Frame", "Canvas Preview")
 	main_ui.layout = layout
 	var layout_name := layout.resource_path.get_basename().get_file()
 	layouts_submenu.set_item_text(layouts_submenu.item_count - 2, tr("Delete %s") % layout_name)

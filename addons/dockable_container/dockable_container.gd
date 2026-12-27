@@ -239,7 +239,11 @@ func set_control_as_current_tab(control: Control) -> void:
 			break
 	if not panel:
 		return
-	panel.current_tab = clampi(position_in_leaf, 0, panel.get_tab_count() - 1)
+	# The hidden controls of the leaf do not have a tab.
+	for i in panel.get_tab_count():
+		if panel.get_tab_title(i) == control.name:
+			panel.current_tab = i
+			break
 
 
 func set_layout(value: DockableLayout) -> void:

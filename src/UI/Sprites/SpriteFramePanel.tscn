@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bspriteframe1e"]
+
+[ext_resource type="Script" path="res://src/UI/Sprites/SpriteFramePanel.gd" id="1"]
+
+[node name="Sprite Frame" type="VBoxContainer"]
+custom_minimum_size = Vector2(160, 160)
+script = ExtResource("1")

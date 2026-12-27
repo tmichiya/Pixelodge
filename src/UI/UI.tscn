@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" uid="uid://dvpfnxblh1n3n" path="res://src/UI/3DObjectTree.tscn" id="24_bf5mq"]
 [ext_resource type="PackedScene" uid="uid://bmagn1f1edge3" path="res://src/UI/Magnifier/Magnifier.tscn" id="25_magni"]
 [ext_resource type="PackedScene" uid="uid://bassetpane1e3" path="res://src/UI/Assets/AssetPanel.tscn" id="26_assets"]
+[ext_resource type="PackedScene" uid="uid://bspritepane1e3" path="res://src/UI/Sprites/SpritePanel.tscn" id="27_sprites"]
+[ext_resource type="PackedScene" uid="uid://bspriteframe1e" path="res://src/UI/Sprites/SpriteFramePanel.tscn" id="28_sframe"]
 [ext_resource type="Script" path="res://src/UI/Views/ViewArea.gd" id="27_views"]
 [ext_resource type="Script" uid="uid://bvvbi3x82xnut" path="res://addons/dockable_container/layout_split.gd" id="27"]
 [ext_resource type="Script" uid="uid://bfi1mm158ge5l" path="res://addons/dockable_container/dockable_container.gd" id="35"]
@@ -66,7 +68,7 @@ second = SubResource("Resource_k7omi")
 [sub_resource type="Resource" id="Resource_wobi1"]
 resource_name = "Tabs"
 script = ExtResource("36")
-names = PackedStringArray("Animation Timeline")
+names = PackedStringArray("Animation Timeline", "Sprite Clips")
 
 [sub_resource type="Resource" id="Resource_85y6p"]
 resource_name = "Split"
@@ -79,7 +81,7 @@ second = SubResource("Resource_wobi1")
 [sub_resource type="Resource" id="Resource_4egp5"]
 resource_name = "Tabs"
 script = ExtResource("36")
-names = PackedStringArray("Canvas Preview", "Magnifier", "Assets")
+names = PackedStringArray("Canvas Preview", "Magnifier", "Assets", "Sprite Frame")
 
 [sub_resource type="Resource" id="Resource_fcw5v"]
 resource_name = "Tabs"
@@ -177,6 +179,8 @@ hidden_tabs = {
 "Canvas Preview": true,
 "Color Picker Sliders": true,
 "Assets": true,
+"Sprite Clips": true,
+"Sprite Frame": true,
 "Magnifier": true,
 "Perspective Editor": true,
 "Recorder": true,
@@ -352,6 +356,14 @@ layout_mode = 2
 [node name="Magnifier" parent="DockableContainer" unique_id=1284471920 instance=ExtResource("25_magni")]
 
 [node name="Assets" parent="DockableContainer" unique_id=1284471921 instance=ExtResource("26_assets")]
+visible = false
+layout_mode = 2
+
+[node name="Sprite Clips" parent="DockableContainer" unique_id=1284471924 instance=ExtResource("27_sprites")]
+visible = false
+layout_mode = 2
+
+[node name="Sprite Frame" parent="DockableContainer" unique_id=1284471925 instance=ExtResource("28_sframe")]
 visible = false
 layout_mode = 2
 

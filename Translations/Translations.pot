@@ -3939,6 +3939,390 @@ msgstr ""
 msgid "Label color"
 msgstr ""
 
+#. Found in the panels for sprite animation.
+msgid "Sprite Clips"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Sprite Frame"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Clip %s"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Parts %s"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Group %s"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Register parts"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Choose the areas of the canvas that become sprite parts"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "+ Layer"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "+ Group"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "+ Frame"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Add clip"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Duplicate clip"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Remove clip"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Move clip left"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Move clip right"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Clip properties"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Add layer"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Add group"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Duplicate layers"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Remove layers"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Show layer"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Empty cells show the previous part"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Add frame"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Duplicate frames"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Remove frames"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Change the duration"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Include in the animation"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Copy parts"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Paste parts"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Insert parts as new frames"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Paste parts at the end"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Remove parts"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Register the next areas…"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Register the next frames…"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Same size as the first part"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Drag every time"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Same size as the clip"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Fixed size…"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Layer order"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Top to bottom"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Bottom to top"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Only the current layer"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Pivot:"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Top left"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Bottom center"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Size of the parts"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Number of parts:"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Previous frame"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Next frame"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Play the sprite clip"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Play once from the beginning"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Speed:"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Fit"
+msgstr ""
+
+#. Found in the panels for sprite animation.
+msgid "Fit the clip to the panel"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Add clip"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Add clip"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Duplicate clip"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Duplicate clip"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Remove clip"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Remove clip"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Move clip"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Move clip"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change clip properties"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change clip properties"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Add frame"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Add frame"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Duplicate frames"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Duplicate frames"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Remove frames"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Remove frames"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Move frames"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Move frames"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change frame properties"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change frame properties"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Add layer"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Add layer"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Add group"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Add group"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Duplicate layers"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Duplicate layers"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Remove layers"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Remove layers"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Move layers"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Move layers"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change layer properties"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change layer properties"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Remove parts"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Remove parts"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Move parts"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Move parts"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Duplicate parts"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Duplicate parts"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Paste parts"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Paste parts"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Undo: Register part"
+msgstr ""
+
+#. A notification when undoing or redoing.
+msgid "Redo: Register part"
+msgstr ""
+
 #. Found in the Window menu. A view is one of the parts that the canvas area is split into, which can show different frames.
 msgid "Views"
 msgstr ""
