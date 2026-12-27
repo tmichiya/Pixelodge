@@ -6927,3 +6927,11 @@ msgstr "パレットの色を移動"
 #. Found in the palette.
 msgid "Remove the selected colors"
 msgstr "選択した色を削除"
+
+#. Tooltip of a button of the palette.
+msgid "Also change the image\nWhen a color of the palette is edited, the same color changes in all layers and frames."
+msgstr "絵にも反映\nパレットの色を直すと、すべてのレイヤーとフレームにある同じ色も一緒に変わります。"
+
+#. Tooltip of a button of the palette.
+msgid "The image always changes together with the palette in indexed mode."
+msgstr "インデックスカラーでは、パレットの色を直すと絵の色も必ず変わります。"

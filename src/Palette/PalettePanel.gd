@@ -3,6 +3,7 @@ extends Container
 # search for palette_focus_local
 const CREATE_PALETTE_SCENE_PATH := "res://src/Palette/CreatePaletteDialog.tscn"
 const EDIT_PALETTE_SCENE_PATH := "res://src/Palette/EditPaletteDialog.tscn"
+const APPLY_TO_IMAGE_ICON := preload("res://assets/graphics/palette/apply_to_image.svg")
 
 var palettes_name_id := {}
 var palettes_id_name := {}
@@ -13,6 +14,7 @@ var cleanup_submenu := PopupMenu.new()
 var select_submenu := PopupMenu.new()
 var gradient_submenu := PopupMenu.new()
 var context_menu := PaletteContextMenu.new()
+var apply_to_image_button := Button.new()
 
 var create_palette_dialog: ConfirmationDialog:
 	get:
@@ -65,6 +67,7 @@ func _ready() -> void:
 	_setup_cleanup_menus()
 	Palettes.editor.lock_changed.connect(_update_lock_button)
 	_update_lock_button()
+	_setup_apply_to_image_button()
 
 	Palettes.palette_selected.connect(select_palette)
 	Palettes.new_palette_created.connect(_new_palette_created)
@@ -337,6 +340,41 @@ func _on_select_submenu_id_pressed(id: int) -> void:
 
 func _on_lock_grid_toggled(toggled_on: bool) -> void:
 	Palettes.editor.is_locked = toggled_on
+
+
+func _setup_apply_to_image_button() -> void:
+	var texture_rect := TextureRect.new()
+	texture_rect.texture = APPLY_TO_IMAGE_ICON
+	texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	texture_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	texture_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_rect.modulate = Global.modulate_icon_color
+	apply_to_image_button.add_child(texture_rect)
+	apply_to_image_button.custom_minimum_size = Vector2(24, 24)
+	apply_to_image_button.toggle_mode = true
+	apply_to_image_button.button_pressed = Palettes.editor.is_applied_to_image
+	apply_to_image_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	apply_to_image_button.add_to_group(&"UIButtons")
+	apply_to_image_button.toggled.connect(
+		func(toggled_on: bool): Palettes.editor.is_applied_to_image = toggled_on
+	)
+	lock_grid.add_sibling(apply_to_image_button)
+	Global.project_color_mode_changed.connect(_update_apply_to_image_button)
+	Global.project_switched.connect(_update_apply_to_image_button)
+	_update_apply_to_image_button()
+
+
+func _update_apply_to_image_button() -> void:
+	var is_indexed := Global.current_project != null and Global.current_project.is_indexed()
+	apply_to_image_button.disabled = is_indexed
+	apply_to_image_button.tooltip_text = (
+		"The image always changes together with the palette in indexed mode."
+		if is_indexed
+		else (
+			"Also change the image\nWhen a color of the palette is edited, "
+			+ "the same color changes in all layers and frames."
+		)
+	)
 
 
 func _update_lock_button() -> void:
