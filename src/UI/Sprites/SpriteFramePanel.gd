@@ -5,11 +5,11 @@ extends ScrollContainer
 enum OnionOption { PREVIOUS, NEXT, BOTH, LOOP, IN_FRONT, TINT, OPACITY }
 
 const ONION_OPACITIES: PackedInt32Array = [30, 50, 70]
-const ONION_ICON := preload("res://assets/graphics/timeline/onion_skinning.png")
-const PLAY_ICON := preload("res://assets/graphics/timeline/play.png")
-const PAUSE_ICON := preload("res://assets/graphics/timeline/pause.png")
-const NEXT_ICON := preload("res://assets/graphics/timeline/next_frame.png")
-const PREVIOUS_ICON := preload("res://assets/graphics/timeline/previous_frame.png")
+const ONION_ICON := preload("res://assets/graphics/timeline/onion_skinning.svg")
+const PLAY_ICON := preload("res://assets/graphics/timeline/play.svg")
+const PAUSE_ICON := preload("res://assets/graphics/timeline/pause.svg")
+const NEXT_ICON := preload("res://assets/graphics/timeline/next_frame.svg")
+const PREVIOUS_ICON := preload("res://assets/graphics/timeline/previous_frame.svg")
 
 var view := SpriteFrameView.new()
 var part_toolbar := PartToolbar.new()

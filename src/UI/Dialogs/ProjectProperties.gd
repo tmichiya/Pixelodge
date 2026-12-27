@@ -3,8 +3,8 @@ extends AcceptDialog
 enum Tabs { GENERAL, TILESETS, AUTHOR }
 
 const SAVE_TEXTURE := preload("uid://cvc120a27s57m")
-const DUPLICATE_TEXTURE := preload("res://assets/graphics/timeline/copy_frame.png")
-const REMOVE_TEXTURE := preload("res://assets/graphics/misc/close.png")
+const DUPLICATE_TEXTURE := preload("res://assets/graphics/timeline/copy_frame.svg")
+const REMOVE_TEXTURE := preload("res://assets/graphics/misc/close.svg")
 
 var _selected_tileset: TileSetCustom
 var _current_tileset_name_filter: String

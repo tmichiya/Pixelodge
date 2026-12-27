@@ -334,25 +334,25 @@ func _on_start_recording_toggled(button_pressed: bool) -> void:
 		if start_after_delay_seconds > 0:
 			await get_tree().create_timer(start_after_delay_seconds).timeout
 		recorded_projects[Global.current_project] = Recorder.new(Global.current_project, self)
-		Global.change_button_texturerect(start_button.get_child(0), "stop.png")
+		Global.change_button_texturerect(start_button.get_child(0), "stop.svg")
 	else:
 		if recorded_projects.has(Global.current_project):  # prevents reaching here during await
 			finalize_recording()
-			Global.change_button_texturerect(start_button.get_child(0), "start.png")
+			Global.change_button_texturerect(start_button.get_child(0), "start.svg")
 
 
 func _on_project_switched() -> void:
 	if recorded_projects.has(Global.current_project):
 		initialize_recording()
 		start_button.set_pressed_no_signal(true)
-		Global.change_button_texturerect(start_button.get_child(0), "stop.png")
+		Global.change_button_texturerect(start_button.get_child(0), "stop.svg")
 		captured_label.text = str(
 			"Saved: ", recorded_projects[Global.current_project].frames_captured
 		)
 	else:
 		finalize_recording()
 		start_button.set_pressed_no_signal(false)
-		Global.change_button_texturerect(start_button.get_child(0), "start.png")
+		Global.change_button_texturerect(start_button.get_child(0), "start.svg")
 
 
 # Option Dialog methods & Signals

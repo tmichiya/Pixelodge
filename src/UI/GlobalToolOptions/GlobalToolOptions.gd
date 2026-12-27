@@ -60,9 +60,9 @@ func _on_Horizontal_toggled(toggled_on: bool) -> void:
 	)
 
 	var texture_button: TextureRect = horizontal_mirror.get_node("TextureRect")
-	var file_name := "horizontal_mirror_on.png"
+	var file_name := "horizontal_mirror_on.svg"
 	if not toggled_on:
-		file_name = "horizontal_mirror_off.png"
+		file_name = "horizontal_mirror_off.svg"
 	Global.change_button_texturerect(texture_button, file_name)
 
 
@@ -76,9 +76,9 @@ func _on_Vertical_toggled(toggled_on: bool) -> void:
 	)
 
 	var texture_button: TextureRect = vertical_mirror.get_node("TextureRect")
-	var file_name := "vertical_mirror_on.png"
+	var file_name := "vertical_mirror_on.svg"
 	if not toggled_on:
-		file_name = "vertical_mirror_off.png"
+		file_name = "vertical_mirror_off.svg"
 	Global.change_button_texturerect(texture_button, file_name)
 
 
@@ -92,9 +92,9 @@ func _on_diagonal_xy_toggled(toggled_on: bool) -> void:
 	)
 
 	var texture_button: TextureRect = diagonal_xy_mirror.get_node("TextureRect")
-	var file_name := "xy_mirror_on.png"
+	var file_name := "xy_mirror_on.svg"
 	if not toggled_on:
-		file_name = "xy_mirror_off.png"
+		file_name = "xy_mirror_off.svg"
 	Global.change_button_texturerect(texture_button, file_name)
 
 
@@ -108,9 +108,9 @@ func _on_diagonal_x_minus_y_toggled(toggled_on: bool) -> void:
 	)
 
 	var texture_button: TextureRect = diagonal_x_minus_y_mirror.get_node("TextureRect")
-	var file_name := "x_minus_y_mirror_on.png"
+	var file_name := "x_minus_y_mirror_on.svg"
 	if not toggled_on:
-		file_name = "x_minus_y_mirror_off.png"
+		file_name = "x_minus_y_mirror_off.svg"
 	Global.change_button_texturerect(texture_button, file_name)
 
 
@@ -118,9 +118,9 @@ func _on_PixelPerfect_toggled(button_pressed: bool) -> void:
 	Tools.pixel_perfect = button_pressed
 	Global.config_cache.set_value("tools", "pixel_perfect", button_pressed)
 	var texture_button: TextureRect = pixel_perfect.get_node("TextureRect")
-	var file_name := "pixel_perfect_on.png"
+	var file_name := "pixel_perfect_on.svg"
 	if !button_pressed:
-		file_name = "pixel_perfect_off.png"
+		file_name = "pixel_perfect_off.svg"
 	Global.change_button_texturerect(texture_button, file_name)
 
 
@@ -128,9 +128,9 @@ func _on_alpha_lock_toggled(toggled_on: bool) -> void:
 	Tools.alpha_locked = toggled_on
 	Global.config_cache.set_value("tools", "alpha_locked", toggled_on)
 	var texture_button: TextureRect = alpha_lock.get_node("TextureRect")
-	var file_name := "alpha_lock_on.png"
+	var file_name := "alpha_lock_on.svg"
 	if not toggled_on:
-		file_name = "alpha_lock_off.png"
+		file_name = "alpha_lock_off.svg"
 	Global.change_button_texturerect(texture_button, file_name)
 
 
@@ -138,9 +138,9 @@ func _on_hidden_area_lock_toggled(toggled_on: bool) -> void:
 	Tools.hidden_area_lock.enabled = toggled_on
 	Global.config_cache.set_value("tools", "hidden_area_lock", toggled_on)
 	var texture_button: TextureRect = hidden_area_lock.get_node("TextureRect")
-	var file_name := "hidden_area_lock_on.png"
+	var file_name := "hidden_area_lock_on.svg"
 	if not toggled_on:
-		file_name = "hidden_area_lock_off.png"
+		file_name = "hidden_area_lock_off.svg"
 	Global.change_button_texturerect(texture_button, file_name)
 
 
@@ -169,7 +169,7 @@ func _update_edit_unit() -> void:
 	edit_unit.set_pressed_no_signal(active > 0)
 	var state := "on" if active > 0 else "off"
 	Global.change_button_texturerect(
-		edit_unit.get_node("TextureRect"), "edit_unit_%s_%s.png" % [_last_edit_unit, state]
+		edit_unit.get_node("TextureRect"), "edit_unit_%s_%s.svg" % [_last_edit_unit, state]
 	)
 	for number in range(1, EditUnit.UNIT_COUNT + 1):
 		var popup := edit_unit_options.get_popup()

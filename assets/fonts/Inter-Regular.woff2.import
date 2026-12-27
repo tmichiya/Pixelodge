@@ -2,10 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
+uid="uid://bc0je84wh4t8j"
+path="res://.godot/imported/Inter-Regular.woff2-49c5f720682b7816c9ac4cc62b4151f0.fontdata"
 
 [deps]
 
 source_file="res://assets/fonts/Inter-Regular.woff2"
+dest_files=["res://.godot/imported/Inter-Regular.woff2-49c5f720682b7816c9ac4cc62b4151f0.fontdata"]
 
 [params]
 

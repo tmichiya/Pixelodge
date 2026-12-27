@@ -329,6 +329,7 @@ func _ready() -> void:
 	third_party_license_tabs.add_tab("Pixelodge UI JP font")
 	third_party_license_tabs.add_tab("Inter font")
 	third_party_license_tabs.add_tab("JetBrains Mono font")
+	third_party_license_tabs.add_tab("Lucide icons")
 	third_party_license_text.text = licenses[0]
 
 

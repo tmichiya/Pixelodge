@@ -68,6 +68,10 @@ enabled=PackedStringArray("res://addons/aimg_io/plugin.cfg", "res://addons/appli
 CanvasCameras=""
 CanvasPreviews=""
 
+[gui]
+
+common/swap_cancel_ok=1
+
 [importer_defaults]
 
 texture={
@@ -90,10 +94,6 @@ texture={
 "stream": false,
 "svg/scale": 1.0
 }
-
-[gui]
-
-common/swap_cancel_ok=1
 
 [input]
 

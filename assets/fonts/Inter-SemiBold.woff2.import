@@ -2,10 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
+uid="uid://bovcpidq2m7nf"
+path="res://.godot/imported/Inter-SemiBold.woff2-81f8dceac77756e7c802de962e13567a.fontdata"
 
 [deps]
 
 source_file="res://assets/fonts/Inter-SemiBold.woff2"
+dest_files=["res://.godot/imported/Inter-SemiBold.woff2-81f8dceac77756e7c802de962e13567a.fontdata"]
 
 [params]
 

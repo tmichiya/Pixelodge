@@ -22,10 +22,10 @@ const VISIBILITY_WIDTH := 22
 const GROUP_HEIGHT := 22
 const INDENT := 10
 const DRAG_THRESHOLD := 6.0
-const VISIBLE_ICON := preload("res://assets/graphics/layers/layer_visible.png")
-const INVISIBLE_ICON := preload("res://assets/graphics/layers/layer_invisible.png")
-const EXPANDED_ICON := preload("res://assets/graphics/layers/group_expanded.png")
-const COLLAPSED_ICON := preload("res://assets/graphics/layers/group_collapsed.png")
+const VISIBLE_ICON := preload("res://assets/graphics/layers/layer_visible.svg")
+const INVISIBLE_ICON := preload("res://assets/graphics/layers/layer_invisible.svg")
+const EXPANDED_ICON := preload("res://assets/graphics/layers/group_expanded.svg")
+const COLLAPSED_ICON := preload("res://assets/graphics/layers/group_collapsed.svg")
 
 var cell_size := 48
 var layer_width := 110

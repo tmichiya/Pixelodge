@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cnomk15kl7go0" path="res://assets/graphics/tools/tool_background.png" id="1_voklp"]
 [ext_resource type="Texture2D" uid="uid://4h6t2v7tf6r2" path="res://assets/graphics/tools/tool_background_right.png" id="2_v8t3o"]
-[ext_resource type="Texture2D" uid="uid://chg3ejelsgcwm" path="res://assets/graphics/tools/rectselect.png" id="3_hl32r"]
+[ext_resource type="Texture2D" uid="uid://chg3ejelsgcwm" path="res://assets/graphics/tools/rectselect.svg" id="3_hl32r"]
 [ext_resource type="Script" path="res://src/UI/ToolsPanel/ToolButton.gd" id="4_toolb"]
 
 [node name="Tool" type="Button" unique_id=1471247105 groups=["UIButtons"]]
