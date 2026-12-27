@@ -150,6 +150,14 @@ func _ready() -> void:
 			profiles.append(profile)
 
 	profile_index = config_file.get_value("shortcuts", "shortcuts_profile", 0)
+	# The index is not the same if there are more or fewer profiles than the last time.
+	var profile_name: String = config_file.get_value("shortcuts", "shortcuts_profile_name", "")
+	profiles.append(DEFAULT_PROFILE)
+	profiles.append(Edge3ShortcutProfile.create())
+	for i in profiles.size():
+		if profiles[i].name == profile_name:
+			profile_index = i
+			break
 	change_profile(profile_index)
 
 

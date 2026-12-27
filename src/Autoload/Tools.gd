@@ -457,6 +457,8 @@ func _ready() -> void:
 		var quick_tool_shortcut := "quick_%s_tool" % tool_shortcut
 		if InputMap.has_action(quick_tool_shortcut):
 			Keychain.actions[quick_tool_shortcut] = Keychain.InputAction.new("", "Quick tools")
+	for action: StringName in [&"left_filled_rectangle_tool", &"left_filled_ellipse_tool"]:
+		Keychain.actions[action] = Keychain.InputAction.new("", "Left")
 	_sort_tool_buttons(Global.config_cache.get_value("toolbars", "tools", PackedStringArray()))
 
 	_slots[MOUSE_BUTTON_LEFT] = Slot.new("Left tool")

@@ -296,6 +296,9 @@ func _input(event: InputEvent) -> void:
 		Global.canvas.queue_redraw()
 	if is_writing_text and event is InputEventKey and is_instance_valid(Global.main_viewport):
 		Global.main_viewport.get_child(0).push_input(event)
+		if event.unicode != 0 and not (event.is_command_or_control_pressed() or event.alt_pressed):
+			# Otherwise, the shortcuts that are a single letter would run while writing.
+			get_viewport().set_input_as_handled()
 	left_cursor.position = get_global_mouse_position() + Vector2(-32, 32)
 	right_cursor.position = get_global_mouse_position() + Vector2(32, 32)
 

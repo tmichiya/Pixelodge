@@ -1,6 +1,8 @@
 class_name ShortcutProfile
 extends Resource
 
+const MODIFIER_KEYS: Array[Key] = [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
+
 @export var name := ""
 @export var customizable := true
 @export var bindings: Dictionary[StringName, Array] = {}
@@ -14,14 +16,30 @@ func _init() -> void:
 
 func fill_bindings(should_save := true) -> void:
 	var unnecessary_actions = bindings.duplicate()  # Checks if the profile has any unused actions
+	var used_keys := _get_used_keys()
 	for action in InputMap.get_actions():
 		if not action in bindings:
-			bindings[action] = InputMap.action_get_events(action)
+			# A new action must not take a key that the user already uses for something else.
+			bindings[action] = InputMap.action_get_events(action).filter(
+				func(event: InputEvent): return event != null and not event.as_text() in used_keys
+			)
 		unnecessary_actions.erase(action)
 	for action in unnecessary_actions:
 		bindings.erase(action)
 	if should_save:
 		save()
+
+
+func _get_used_keys() -> PackedStringArray:
+	var used_keys := PackedStringArray()
+	for action in bindings:
+		# The keys of Godot's own actions, such as the arrows, are shared with other actions.
+		if action.begins_with("ui_"):
+			continue
+		for event in bindings[action]:
+			if event is InputEventKey and event.keycode not in MODIFIER_KEYS:
+				used_keys.append(event.as_text())
+	return used_keys
 
 
 func copy_bindings_from(other_profile: ShortcutProfile) -> void:

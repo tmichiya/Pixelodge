@@ -33,6 +33,10 @@ func _on_FillCheckbox_toggled(button_pressed: bool) -> void:
 	save_config()
 
 
+func set_fill_inside(fill_inside: bool) -> void:
+	_on_FillCheckbox_toggled(fill_inside)
+
+
 func get_config() -> Dictionary:
 	var config := super()
 	config["fill_inside"] = _fill_inside

@@ -88,6 +88,8 @@ func _input(event: InputEvent) -> void:
 	mouse_pos = viewport_container.get_local_mouse_position()
 	if Global.edge3_canvas_scroll and _handle_edge3_input(event):
 		return
+	if event is InputEventKey and Global.is_writing_text():
+		return
 	if event.is_action_pressed(&"pan"):
 		drag = true
 	elif event.is_action_released(&"pan"):
