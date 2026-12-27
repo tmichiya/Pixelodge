@@ -28,6 +28,7 @@ func _ready() -> void:
 	Palettes.palette_selected.connect(select_palette)
 	Tools.color_changed.connect(find_and_select_color)
 	resized.connect(_on_resized)
+	Global.project_color_mode_changed.connect(update_transparent_index)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -82,7 +83,22 @@ func init_swatch(swatch: PaletteSwatch) -> void:
 	else:
 		swatch.set_swatch_color(PaletteSwatch.DEFAULT_COLOR)
 		swatch.empty = true
+	swatch.is_transparent_index = _is_transparent_index(swatch.index)
 	swatch.set_swatch_size(swatch_size)
+
+
+## Marks the swatch that is shown as transparent. Only does so in indexed mode.
+func update_transparent_index() -> void:
+	for swatch in swatches:
+		swatch.is_transparent_index = _is_transparent_index(swatch.index)
+
+
+func _is_transparent_index(palette_index: int) -> bool:
+	return (
+		Global.current_project.is_indexed()
+		and is_instance_valid(current_palette)
+		and current_palette.transparent_index == palette_index
+	)
 
 
 ## Called when the color changes, either the left or the right, determined by [param mouse_button].

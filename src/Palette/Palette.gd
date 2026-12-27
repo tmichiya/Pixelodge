@@ -26,6 +26,8 @@ var height := DEFAULT_HEIGHT
 var colors: Dictionary[int, PaletteColor] = {}
 ## How many colors fit in palette grid.
 var colors_max := 0
+## The index of the color that is shown as transparent in indexed mode. -1 means there is none.
+var transparent_index := -1
 
 
 class PaletteColor:
@@ -85,6 +87,7 @@ func edit(new_name: String, new_width: int, new_height: int, new_comment: String
 func duplicate() -> Palette:
 	var new_palette := Palette.new(name, width, height, comment)
 	new_palette.set_color_data(colors)
+	new_palette.transparent_index = transparent_index
 	return new_palette
 
 
@@ -107,6 +110,8 @@ func serialize() -> String:
 	var serialize_data := {"comment": comment, "colors": [], "width": width, "height": height}
 	for color in colors:
 		serialize_data.colors.push_back(colors[color].serialize())
+	if transparent_index >= 0:
+		serialize_data["transparent_index"] = transparent_index
 
 	return JSON.stringify(serialize_data, " ")
 
@@ -150,6 +155,7 @@ func deserialize_from_dictionary(data: Dictionary) -> void:
 	if data.has("height"):
 		height = data.height
 	colors_max = width * height
+	transparent_index = int(data.get("transparent_index", -1))
 
 
 func save_to_file(custom_path: String = path) -> Error:
@@ -230,6 +236,14 @@ func set_color(index: int, new_color: Color) -> void:
 	if colors.has(index):
 		colors[index].color = new_color
 		data_changed.emit()
+
+
+## Changes which index is shown as transparent in indexed mode. -1 means none.
+func set_transparent_index(index: int) -> void:
+	if transparent_index == index:
+		return
+	transparent_index = index
+	data_changed.emit()
 
 
 ## Removes a color at the specified index

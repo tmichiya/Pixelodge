@@ -6,11 +6,17 @@ signal double_clicked(mouse_button: int, position: Vector2)
 signal dropped(source_index: int, new_index: int)
 
 const DEFAULT_COLOR := Color(0.0, 0.0, 0.0, 0.0)
+const TRANSPARENT_INDEX_COLOR := Color(0.1, 0.9, 0.2)
 
 var index := -1
 var color_index := -1
 var show_left_highlight := false
 var show_right_highlight := false
+## If [code]true[/code], this swatch is the one shown as transparent in indexed mode.
+var is_transparent_index := false:
+	set(value):
+		is_transparent_index = value
+		queue_redraw()
 var empty := true:
 	set(value):
 		empty = value
@@ -72,6 +78,9 @@ func _draw() -> void:
 		draw_rect(
 			Rect2(margin - Vector2.ONE, size - margin * 2 + Vector2(2, 2)), Color.WHITE, false, 1
 		)
+	if is_transparent_index:
+		# Green frame, like in Edge3
+		draw_rect(Rect2(Vector2.ONE, size), TRANSPARENT_INDEX_COLOR, false, 2)
 	if Global.show_pixel_indices:
 		var text := str(color_index + 1)
 		var font := Themes.get_font()
@@ -109,6 +118,7 @@ func _get_drag_data(_position: Vector2) -> Variant:
 	var drag_icon: PaletteSwatch = duplicate()
 	drag_icon.show_left_highlight = false
 	drag_icon.show_right_highlight = false
+	drag_icon.is_transparent_index = false
 	drag_icon.empty = false
 	set_drag_preview(drag_icon)
 	return ["Swatch", {source_index = index}]
@@ -130,10 +140,10 @@ func _on_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if not get_global_rect().has_point(event.global_position):
 			return
-		if event.double_click and not empty:
+		if event.double_click and not empty and event.button_index != MOUSE_BUTTON_MIDDLE:
 			double_clicked.emit(event.button_index, get_global_rect().position)
 		if event.is_released():
-			if event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT:
+			if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 				pressed.emit(event.button_index)
 		elif event.is_pressed():
 			if DisplayServer.is_touchscreen_available() and show_left_highlight:

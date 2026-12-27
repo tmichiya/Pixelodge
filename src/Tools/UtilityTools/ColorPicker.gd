@@ -138,4 +138,8 @@ func _pick_color(pos: Vector2i) -> void:
 				if current_cel is PixelCel:
 					if image.is_indexed:
 						palette_index = image.indices_image.get_pixel(pos.x, pos.y).r8 - 1
+						var palette := image.current_palette
+						if palette_index >= 0 and palette_index == palette.transparent_index:
+							# The pixel looks transparent, but it still has a color.
+							color = image.palette[palette_index]
 	Tools.assign_color(color, _get_color_button(), false, palette_index)
