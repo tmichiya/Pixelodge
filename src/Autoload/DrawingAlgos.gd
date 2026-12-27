@@ -163,6 +163,38 @@ func set_layer_metadata_image(
 		image.set_pixel(index, 2, Color(0.2, 0.0, 0.0, 0.0))
 
 
+## Returns an area that contains all of the pixels that are different in two RGBA8 images of the
+## same size. It can be up to [param step] - 1 pixels larger than necessary on every side.
+func get_changed_rect(
+	old: PackedByteArray, new: PackedByteArray, size: Vector2i, step := 64
+) -> Rect2i:
+	var stride := size.x * 4
+	var is_changed := func(y: int) -> bool:
+		var end := mini(y + step, size.y) * stride
+		return old.slice(y * stride, end) != new.slice(y * stride, end)
+	var rows := range(0, size.y, step)
+	while not rows.is_empty() and not is_changed.call(rows[0]):
+		rows.pop_front()
+	if rows.is_empty():
+		return Rect2i()
+	while not is_changed.call(rows[-1]):
+		rows.pop_back()
+	var top: int = rows[0]
+	var height := mini(rows[-1] + step, size.y) - top
+	var images: Array[Image] = []
+	for data: PackedByteArray in [old, new]:
+		var part := data.slice(top * stride, (top + height) * stride)
+		images.append(Image.create_from_data(size.x, height, false, Image.FORMAT_RGBA8, part))
+	var left := size.x
+	var right := 0
+	for x in range(0, size.x, step):
+		var column := Rect2i(x, 0, mini(step, size.x - x), height)
+		if images[0].get_region(column).get_data() != images[1].get_region(column).get_data():
+			left = mini(left, x)
+			right = column.end.x
+	return Rect2i(left, top, right - left, height)
+
+
 func blend_layers_headless(
 	image: Image, project: Project, layer: BaseLayer, cel: BaseCel, origin: Vector2i
 ) -> void:

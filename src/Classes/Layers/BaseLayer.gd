@@ -309,6 +309,23 @@ func get_opacity(frame_index := -1) -> float:
 	return get_animated_property(frame_index, "opacity")
 
 
+## Returns [code]false[/code] if [method display_effects] does not change the image of the cels.
+func has_visible_effects() -> bool:
+	if not effects_enabled:
+		return false
+	if effects.any(func(effect: LayerEffect): return effect.enabled):
+		return true
+	for ancestor in get_ancestors():
+		if ancestor.blend_mode != BlendModes.PASS_THROUGH:
+			break
+		if (
+			ancestor.effects_enabled
+			and ancestor.effects.any(func(effect: LayerEffect): return effect.enabled)
+		):
+			return true
+	return false
+
+
 ## Returns a copy of the [param cel]'s [Image] with all of the effects applied to it.
 ## This method is not destructive as it does NOT change the data of the image,
 ## it just returns a copy.
