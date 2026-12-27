@@ -338,11 +338,14 @@ static func generate_theme(theme_var: Themes.ThemeVariation) -> Theme:
 		i += 1
 	if fixed_colors.has("canvas"):
 		theme.set_color(&"clear_color", &"Misc", fixed_colors["canvas"])
+	var pressed: Color = fixed_colors.get("pressed", palette[0].lerp(palette[3], 0.45))
 	if fixed_colors.has("pressed"):
-		for type: StringName in [&"Button", &"CelButton"]:
-			ThemeProperty.new(&"pressed", type, Theme.DATA_TYPE_STYLEBOX).set_color(
-				theme, fixed_colors["pressed"]
-			)
+		ThemeProperty.new(&"pressed", &"CelButton", Theme.DATA_TYPE_STYLEBOX).set_color(
+			theme, pressed
+		)
+	if theme_var.theme == Themes.MAIN_THEME:
+		var frame: Color = fixed_colors.get("frame", palette[1].darkened(0.2))
+		ThemeShapes.apply(theme, palette, frame, pressed)
 	return theme
 
 

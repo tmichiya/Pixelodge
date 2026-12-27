@@ -182,7 +182,7 @@ offset_bottom = 10.0
 grow_vertical = 2
 texture = ExtResource("6_sw8fy")
 
-[node name="MirrorOptions" type="MenuButton" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=1991402163]
+[node name="MirrorOptions" type="MenuButton" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=1991402163 groups=["UIButtons"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
@@ -251,7 +251,7 @@ offset_right = 11.0
 offset_bottom = 10.0
 texture = ExtResource("5_jv20x")
 
-[node name="HiddenAreaLock" type="Button" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=911600001]
+[node name="HiddenAreaLock" type="Button" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=911600001 groups=["UIButtons"]]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Do not draw on areas hidden by the layers above"
@@ -271,7 +271,7 @@ offset_right = 11.0
 offset_bottom = 10.0
 texture = ExtResource("20_hidden")
 
-[node name="EditUnit" type="Button" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=911700001]
+[node name="EditUnit" type="Button" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=911700001 groups=["UIButtons"]]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Edit unit
@@ -292,7 +292,7 @@ offset_right = 11.0
 offset_bottom = 10.0
 texture = ExtResource("21_unit")
 
-[node name="EditUnitOptions" type="MenuButton" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=911700003]
+[node name="EditUnitOptions" type="MenuButton" parent="ScrollContainer/CenterContainer/GridContainer" unique_id=911700003 groups=["UIButtons"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2

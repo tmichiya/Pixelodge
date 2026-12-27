@@ -231,7 +231,7 @@ size_flags_vertical = 0
 texture = ExtResource("2")
 stretch_mode = 3
 
-[node name="AddLayerList" type="MenuButton" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/AddLayer" unique_id=671265698]
+[node name="AddLayerList" type="MenuButton" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/AddLayer" unique_id=671265698 groups=["UIButtons"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 0

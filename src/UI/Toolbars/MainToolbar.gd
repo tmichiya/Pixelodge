@@ -198,6 +198,7 @@ func _add_button(command: Command) -> void:
 		texture_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		texture_rect.modulate = Global.modulate_icon_color
 		button.add_child(texture_rect)
+		button.theme_type_variation = &"IconButton"
 		button.add_to_group(&"UIButtons")
 	else:
 		button.text = command.get_text()

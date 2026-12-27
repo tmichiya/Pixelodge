@@ -362,7 +362,7 @@ var theme_font_index := 1:
 			else:
 				theme_font = loaded_fonts[1]  # Fall back to Roboto if out of bounds
 ## Found in Preferences. The font size used by the interface.
-var font_size := 16
+var font_size := 14
 ## Found in Preferences. The orientation of the screen, used by mobile devices.
 var screen_orientation := DisplayServer.SCREEN_SENSOR:
 	set(value):
