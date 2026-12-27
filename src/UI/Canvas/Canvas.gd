@@ -114,6 +114,8 @@ func camera_zoom(project := Global.current_project) -> void:
 	await get_tree().process_frame
 	for camera: CanvasCamera in get_tree().get_nodes_in_group("CanvasCameras"):
 		camera.fit_to_frame(project.size)
+		if camera.index != CanvasCamera.Cameras.SMALL and ZoomMenu.default_zoom > 0.0:
+			camera.zoom = Vector2.ONE * ZoomMenu.default_zoom
 	Global.transparent_checker.update_rect()
 
 
