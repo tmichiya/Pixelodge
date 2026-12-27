@@ -537,6 +537,7 @@ func update_recent_projects_submenu() -> void:
 func _setup_edit_menu() -> void:
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.UNDO, "Undo", &"undo", UNDO_ICON, true)
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.REDO, "Redo", &"redo", REDO_ICON, true)
+	MenuBuilder.show_undo_names(edit_menu, Global.EditMenu.UNDO, Global.EditMenu.REDO)
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.UNDO_HISTORY, "Undo History", &"undo_history")
 	edit_menu.add_separator()
 	MenuBuilder.add_labeled_item(

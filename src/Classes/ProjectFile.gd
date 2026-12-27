@@ -171,3 +171,24 @@ func restore_missing_palettes() -> void:
 			if is_instance_valid(palette) and not palette in asset.palettes.values():
 				palette.name = Palettes.get_valid_name(palette.name, asset)
 				asset.palettes[palette.name] = palette
+
+
+## Returns the names of the actions that [method undo] and [method redo] would affect.
+## They are empty if there is nothing to undo or redo.
+func get_undo_redo_names() -> PackedStringArray:
+	var project_undo_redo := get_active_asset().undo_redo
+	var sprites_undo_redo := sprites.undo_redo
+	var undo_source := project_undo_redo
+	if sprites_undo_redo.has_undo():
+		if sprites.was_edited_last or not project_undo_redo.has_undo():
+			undo_source = sprites_undo_redo
+	var redo_source := project_undo_redo
+	if sprites_undo_redo.has_redo():
+		if sprites.was_edited_last or not project_undo_redo.has_redo():
+			redo_source = sprites_undo_redo
+	var names: PackedStringArray = ["", ""]
+	if undo_source.has_undo():
+		names[0] = undo_source.get_current_action_name()
+	if redo_source.has_redo():
+		names[1] = redo_source.get_action_name(redo_source.get_current_action() + 1)
+	return names

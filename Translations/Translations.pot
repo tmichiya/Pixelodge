@@ -6368,3 +6368,191 @@ msgstr ""
 #. Found in the dialog that scales the selection.
 msgid "Scale Selection"
 msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Add 3D object"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Add Spritesheet Layer"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Add Vanishing Point"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Add keyframe"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Add layer effect"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Add palette color"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Adding a Tag"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Apply layer effect"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Cancel Transform Content"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Center Cels"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Change Cel Opacity"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Change Layer Effect Image Using Status"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Change color mode"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Change layer mask"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Change swatch color"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Change tilemap settings"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Change transparent index"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Create new palette"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Delete Vanishing Point"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Delete layer effect"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Delete tile"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Delete tileset"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Draw Shape"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Duplicate tile"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Duplicate tileset"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Edit Properties"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Flatten layers"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Link Cel"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Modify Selection"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Move Selection"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Move keyframe(s)"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Re-arrange layer effect"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Reference Image Changed"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Remove 3D object"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Remove palette color"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Remove project palette"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Rename tileset"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Reorder Reference Image"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Replace keyframe"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Replaced Cel"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Reset Reference Image Position"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Resize Frame Tag"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Set Blend Mode"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Set Tileset"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Set place-only mode"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Transform Content"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Unlink Cel"
+msgstr ""
