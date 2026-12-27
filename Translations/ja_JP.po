@@ -6267,3 +6267,7 @@ msgstr "先頭から一回再生"
 #. Found in the Frame menu.
 msgid "Play Once"
 msgstr "先頭から一回再生"
+
+#. Found in the Frame menu.
+msgid "Playback speed"
+msgstr "再生速度"

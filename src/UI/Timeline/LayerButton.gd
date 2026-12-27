@@ -162,6 +162,8 @@ func _play_audio(single_frame: bool) -> void:
 	var frame := project.frames[project.current_frame]
 	var frame_pos := frame.position_in_seconds(project, layer.playback_frame)
 	if frame_pos >= 0 and frame_pos < audio_length:
+		# This also changes the pitch, but the sound stays in time with the frames.
+		audio_player.pitch_scale = 1.0 if single_frame else PlaybackSpeedMenu.speed
 		audio_player.play(frame_pos)
 		audio_playing_at_frame = project.current_frame
 		if single_frame:
