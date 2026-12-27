@@ -24,6 +24,10 @@ const ACTIONS: Dictionary[String, Array] = {
 		&"dithering_increment",
 		&"dithering_decrement",
 		&"dithering_mix_colors",
+		&"cycle_tools_1",
+		&"cycle_tools_2",
+		&"cycle_tools_3",
+		&"cycle_tools_4",
 	],
 	"Select menu":
 	[
