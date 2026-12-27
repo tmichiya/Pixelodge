@@ -92,8 +92,7 @@ class Recorder:
 	var actions_done := -1
 	var frames_captured := 0
 	var save_directory := ""
-	var cursor_image: Image
-	var mouse_sprite := preload("res://assets/graphics/cursor.png")
+	var cursor_image := CrossCursor.create_image(1)
 	var _last_mouse_position := Vector2i.MAX
 	var _start_size := Vector2i.ZERO
 
@@ -109,7 +108,6 @@ class Recorder:
 		save_directory = recorder_panel.chosen_dir.path_join(folder)
 		dir.make_dir_recursive(save_directory)
 		project.removed.connect(recorder_panel.finalize_recording.bind(project))
-		cursor_image = mouse_sprite.get_image()
 		update_settings()
 		recorder_panel.captured_label.text = ""
 		_start_size = recorder_panel.record_area.size

@@ -3,6 +3,7 @@ extends Control
 ## Needed because it is not possible to detect if a native file dialog is open or not.
 signal save_file_dialog_opened(opened: bool)
 
+const TOOL_ICON_OFFSET := Vector2(18, 18)  ## The position of the tool icon next to the mouse.
 const SPLASH_DIALOG_SCENE_PATH := "res://src/UI/Dialogs/SplashDialog.tscn"
 
 var opensprite_file_selected := false
@@ -10,7 +11,6 @@ var redone := false
 var is_quitting_on_save := false
 var is_writing_text := false
 var changed_projects_on_quit: Array[Project]
-var cursor_image := preload("res://assets/graphics/cursor.png")
 ## Used to download an image when dragged and dropped directly from a browser into Pixelorama
 var url_to_download := ""
 var splash_dialog: AcceptDialog:
@@ -299,8 +299,8 @@ func _input(event: InputEvent) -> void:
 		if event.unicode != 0 and not (event.is_command_or_control_pressed() or event.alt_pressed):
 			# Otherwise, the shortcuts that are a single letter would run while writing.
 			get_viewport().set_input_as_handled()
-	left_cursor.position = get_global_mouse_position() + Vector2(-32, 32)
-	right_cursor.position = get_global_mouse_position() + Vector2(32, 32)
+	left_cursor.position = get_global_mouse_position() + TOOL_ICON_OFFSET
+	right_cursor.position = get_global_mouse_position() + TOOL_ICON_OFFSET * Vector2(-1, 1)
 
 
 func _project_switched() -> void:
@@ -437,16 +437,12 @@ func set_mobile_fullscreen_safe_area() -> void:
 func set_custom_cursor() -> void:
 	if Global.native_cursors:
 		return
-	if Global.shrink == 1.0:
-		Input.set_custom_mouse_cursor(cursor_image, Input.CURSOR_CROSS, Vector2(15, 15))
-	else:
-		var cursor_data := cursor_image.get_image()
-		var cursor_size := cursor_data.get_size() * Global.shrink
-		cursor_data.resize(cursor_size.x, cursor_size.y, Image.INTERPOLATE_NEAREST)
-		var cursor_tex := ImageTexture.create_from_image(cursor_data)
-		Input.set_custom_mouse_cursor(
-			cursor_tex, Input.CURSOR_CROSS, Vector2(15, 15) * Global.shrink
-		)
+	var cursor_image := CrossCursor.create_image(maxi(roundi(Global.shrink), 1))
+	Input.set_custom_mouse_cursor(
+		ImageTexture.create_from_image(cursor_image),
+		Input.CURSOR_CROSS,
+		Vector2(cursor_image.get_size() / 2)
+	)
 
 
 func _show_splash_screen() -> void:

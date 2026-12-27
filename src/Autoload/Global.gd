@@ -727,7 +727,7 @@ var default_licence := ""
 ## Found in Preferences. If [code]true[/code], the cursor's left tool icon is visible.
 var show_left_tool_icon := true
 ## Found in Preferences. If [code]true[/code], the cursor's right tool icon is visible.
-var show_right_tool_icon := true
+var show_right_tool_icon := false
 ## Found in Preferences. If [code]true[/code], the left tool's brush indicator is visible.
 var left_square_indicator_visible := true
 ## Found in Preferences. If [code]true[/code], the right tool's brush indicator is visible.
@@ -741,7 +741,7 @@ var native_cursors := false:
 			return
 		native_cursors = value
 		if native_cursors:
-			Input.set_custom_mouse_cursor(null, Input.CURSOR_CROSS, Vector2(15, 15))
+			Input.set_custom_mouse_cursor(null, Input.CURSOR_CROSS)
 		else:
 			control.set_custom_cursor()
 ## Found in Preferences. If [code]true[/code], cursor becomes cross shaped when hovering the canvas.
