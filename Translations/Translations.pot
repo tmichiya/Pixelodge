@@ -6632,3 +6632,11 @@ msgstr ""
 #. Found in the edit menu.
 msgid "Customize..."
 msgstr ""
+
+#. Found in the paste special menu.
+msgid "Paste color indices"
+msgstr ""
+
+#. Found in the paste special menu.
+msgid "Color indices can only be pasted between indexed images"
+msgstr ""

@@ -4438,6 +4438,10 @@ cycle_tools_4={
 "deadzone": 0.2,
 "events": []
 }
+paste_color_indices={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 
