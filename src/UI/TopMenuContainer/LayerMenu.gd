@@ -59,6 +59,9 @@ func _ready() -> void:
 	mask_submenu.add_radio_check_item("Mask: Hide the layer below here", MaskOptions.HIDE)
 	mask_submenu.id_pressed.connect(_on_mask_id_pressed)
 	MenuBuilder.add_submenu(self, "Layer mask", mask_submenu)
+	var label_color_menu := LabelColorMenu.new(_get_selected_layers)
+	label_color_menu.other_selected.connect(_on_id_pressed.bind(Options.PROPERTIES))
+	MenuBuilder.add_submenu(self, "Label color", label_color_menu)
 	MenuBuilder.add_check_item(self, Options.VISIBLE, "Show layer")
 	MenuBuilder.add_check_item(self, Options.LOCKED, "Lock layer")
 	MenuBuilder.add_check_item(self, Options.LINK_NEW_CELS, "Share cels when adding frames")
@@ -195,6 +198,15 @@ func _on_id_pressed(id: int) -> void:
 			select_adjacent_layer(1)
 		Options.SELECT_BELOW:
 			select_adjacent_layer(-1)
+
+
+func _get_selected_layers() -> Array[BaseLayer]:
+	var project := Global.current_project
+	var layers: Array[BaseLayer] = [project.layers[project.current_layer]]
+	for cel_index in project.selected_cels:
+		if project.layers[cel_index[1]] not in layers:
+			layers.append(project.layers[cel_index[1]])
+	return layers
 
 
 func _get_layer_button() -> LayerButton:

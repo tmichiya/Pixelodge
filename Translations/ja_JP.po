@@ -6307,3 +6307,7 @@ msgstr "レイヤーをコピー"
 #. Found in the Layer menu.
 msgid "Paste Layer"
 msgstr "レイヤーを貼り付け"
+
+#. Found in the menu of the label colors.
+msgid "Other..."
+msgstr "その他..."
