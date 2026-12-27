@@ -4446,6 +4446,10 @@ unify_hue={
 "deadzone": 0.2,
 "events": []
 }
+check_lower_layers={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 
