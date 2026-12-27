@@ -65,12 +65,31 @@ static func rotate_90(direction: ClockDirection) -> void:
 	if project.has_selection:
 		_transform_selection("Rotate Image", rotate)
 		return
-	var new_size := Vector2i(project.size.y, project.size.x)
+	rotate_canvas(1 if direction == CLOCKWISE else 3)
+
+
+## Rotates the entire canvas, and the selection with it, clockwise by 90 degrees for each of the
+## [param quarter_turns], which can be from 1 to 3.
+static func rotate_canvas(quarter_turns: int) -> void:
+	var project := Global.current_project
+	Global.transform_content_confirmed.emit(project)
+	var new_size := project.size
+	if quarter_turns != 2:
+		new_size = Vector2i(project.size.y, project.size.x)
+	var rotate := func(image: Image) -> void:
+		if quarter_turns == 2:
+			image.rotate_180()
+		else:
+			image.rotate_90(CLOCKWISE if quarter_turns == 1 else COUNTERCLOCKWISE)
 	var get_offset := func(cel: PixelCel) -> Vector2i:
 		var rect := cel.get_cel_rect()
-		if direction == CLOCKWISE:
-			return Vector2i(project.size.y - rect.end.y, rect.position.x)
-		return Vector2i(rect.position.y, project.size.x - rect.end.x)
+		match quarter_turns:
+			1:
+				return Vector2i(project.size.y - rect.end.y, rect.position.x)
+			2:
+				return project.size - rect.end
+			_:
+				return Vector2i(rect.position.y, project.size.x - rect.end.x)
 	_transform_canvas(new_size, rotate, get_offset)
 
 
@@ -318,6 +337,10 @@ static func _transform_canvas(
 			undo_data[cel] = {"offset": cel.offset}
 		new_image.add_data_to_dictionary(redo_data, cel_image)
 		cel_image.add_data_to_dictionary(undo_data)
+	if project.has_selection:
+		var selection := project.selection_map.return_cropped_copy(project, project.size)
+		transform.call(selection)
+		redo_data[project.selection_map] = selection.data
 	DrawingAlgos.general_do_and_undo_scale(new_size.x, new_size.y, redo_data, undo_data)
 
 

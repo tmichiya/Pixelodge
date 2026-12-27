@@ -1048,6 +1048,7 @@ func _setup_project_menu() -> void:
 	MenuBuilder.add_item(
 		project_menu, Global.ProjectMenu.SCALE_IMAGE, "Scale Image", &"scale_image"
 	)
+	MenuBuilder.add_submenu(project_menu, "Rotate canvas", CanvasRotationMenu.new())
 	MenuBuilder.add_item(
 		project_menu,
 		Global.ProjectMenu.CROP_TO_SELECTION,

@@ -1080,7 +1080,8 @@ func general_do_and_undo_scale(
 	var selection_map_copy := SelectionMap.new()
 	selection_map_copy.copy_from(project.selection_map)
 	selection_map_copy.crop(size.x, size.y)
-	redo_data[project.selection_map] = selection_map_copy.data
+	if not redo_data.has(project.selection_map):
+		redo_data[project.selection_map] = selection_map_copy.data
 	undo_data[project.selection_map] = project.selection_map.data
 
 	var new_x_symmetry_point := project.x_symmetry_point / x_ratio
