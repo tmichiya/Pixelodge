@@ -536,6 +536,14 @@ func _on_PreferencesDialog_about_to_show() -> void:
 	list.grab_focus.call_deferred()
 
 
+## Shows the category that has the name of [param category_name].
+func select_category(category_name: String) -> void:
+	var index := content_list.find(category_name)
+	if index != -1:
+		list.select(index)
+		_on_List_item_selected(index)
+
+
 func add_tabs(changed_language := false) -> void:
 	for item in content_list:
 		list.add_item(" " + tr(item))

@@ -423,7 +423,7 @@ func _select_current_layer() -> void:
 
 
 ## A layer can only either be clipped or be a mask, not both.
-func _change_mask(clipping_mask: bool, mask_mode: BaseLayer.MaskModes) -> void:
+func change_mask(clipping_mask: bool, mask_mode: BaseLayer.MaskModes) -> void:
 	var project := Global.current_project
 	var layer := project.layers[layer_index]
 	project.undo_redo.create_action("Change layer mask")
@@ -472,14 +472,14 @@ func _on_popup_menu_id_pressed(id: int) -> void:
 		properties.layer_indices = _get_layer_indices()
 		properties.popup_centered_clamped()
 	elif id == MenuOptions.CLIPPING_MASK:
-		_change_mask(not layer.clipping_mask, BaseLayer.MaskModes.NONE)
+		change_mask(not layer.clipping_mask, BaseLayer.MaskModes.NONE)
 	elif id == MenuOptions.MASK_SHOW or id == MenuOptions.MASK_HIDE:
 		var mask_mode := BaseLayer.MaskModes.SHOW
 		if id == MenuOptions.MASK_HIDE:
 			mask_mode = BaseLayer.MaskModes.HIDE
 		if layer.mask_mode == mask_mode:
 			mask_mode = BaseLayer.MaskModes.NONE
-		_change_mask(false, mask_mode)
+		change_mask(false, mask_mode)
 	elif id == MenuOptions.FLATTEN:
 		var indices := _get_layer_indices()
 		Global.animation_timeline.flatten_layers.call_deferred(indices, false)

@@ -40,7 +40,7 @@ func _ready() -> void:
 	popup_menu.add_item("Move motion right", MenuOptions.MOVE_RIGHT)
 	popup_menu.add_separator()
 	popup_menu.add_item("Motion properties", MenuOptions.PROPERTIES)
-	popup_menu.id_pressed.connect(_on_popup_menu_id_pressed)
+	popup_menu.id_pressed.connect(func(id: int): run_command(id, _menu_motion))
 	add_child(popup_menu)
 	_setup_properties_dialog()
 
@@ -226,6 +226,23 @@ func move_motion(motion: Motion, to: int) -> void:
 	_commit_frame_change(project, new_tags, new_current_frame)
 
 
+## Runs the command [param id] of [enum MenuOptions] on [param motion].
+func run_command(id: int, motion: Motion) -> void:
+	match id:
+		MenuOptions.ADD:
+			add_motion(motion)
+		MenuOptions.DUPLICATE:
+			duplicate_motion(motion)
+		MenuOptions.REMOVE:
+			remove_motion(motion)
+		MenuOptions.MOVE_LEFT:
+			move_motion(motion, _motions.find(motion) - 1)
+		MenuOptions.MOVE_RIGHT:
+			move_motion(motion, _motions.find(motion) + 1)
+		MenuOptions.PROPERTIES:
+			show_properties(motion)
+
+
 func show_properties(motion: Motion) -> void:
 	_menu_motion = motion
 	name_edit.text = motion.name
@@ -304,22 +321,6 @@ func _on_tab_bar_gui_input(event: InputEvent) -> void:
 			var tab := tab_bar.get_tab_idx_at_point(event.position)
 			if tab != -1:
 				show_properties(_motions[tab])
-
-
-func _on_popup_menu_id_pressed(id: int) -> void:
-	match id:
-		MenuOptions.ADD:
-			add_motion(_menu_motion)
-		MenuOptions.DUPLICATE:
-			duplicate_motion(_menu_motion)
-		MenuOptions.REMOVE:
-			remove_motion(_menu_motion)
-		MenuOptions.MOVE_LEFT:
-			move_motion(_menu_motion, _motions.find(_menu_motion) - 1)
-		MenuOptions.MOVE_RIGHT:
-			move_motion(_menu_motion, _motions.find(_menu_motion) + 1)
-		MenuOptions.PROPERTIES:
-			show_properties(_menu_motion)
 
 
 func _on_properties_dialog_confirmed() -> void:

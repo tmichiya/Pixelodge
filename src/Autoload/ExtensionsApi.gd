@@ -205,21 +205,23 @@ class MenuAPI:
 	## [br][param item_metadata] is usually a window node you want to appear when you click the
 	## [param item_name]. That window node should also have a [param menu_item_clicked]
 	## function inside its script.[br]
-	## Index of the added item is returned (which can be used to remove menu item later on).
+	## The id of the added item is returned (which can be used to remove menu item later on).
 	func add_menu_item(menu_type: int, item_name: String, item_metadata, item_id := -1) -> int:
 		var popup_menu := _get_popup_menu(menu_type)
 		if not popup_menu:
 			push_error("Menu of type: ", menu_type, " does not exist.")
 			return -1
-		popup_menu.add_item(item_name, item_id)
 		var true_id := item_id
 		if true_id == -1:
-			true_id = popup_menu.get_item_count() - 1
-		popup_menu.set_item_metadata(true_id, item_metadata)
+			true_id = MenuBuilder.FIRST_EXTENSION_ID
+			while popup_menu.get_item_index(true_id) != -1:
+				true_id += 1
+		popup_menu.add_item(item_name, true_id)
+		popup_menu.set_item_metadata(popup_menu.item_count - 1, item_metadata)
 		ExtensionsApi.add_action("MenuAPI", "add_menu")
 		return true_id
 
-	## Removes a menu item at index [param item_idx] from the [param menu_type] defined by
+	## Removes the menu item with the id [param item_id] from the [param menu_type] defined by
 	## [enum @unnamed_enums].
 	func remove_menu_item(menu_type: int, item_id: int) -> void:
 		var popup_menu := _get_popup_menu(menu_type)

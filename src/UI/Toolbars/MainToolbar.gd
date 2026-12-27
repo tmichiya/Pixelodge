@@ -89,10 +89,12 @@ static func find_commands() -> Dictionary[String, Command]:
 	for menu: PopupMenu in [
 		top.file_menu,
 		top.edit_menu,
-		top.select_menu,
-		top.project_menu,
-		top.effects_menu,
 		top.view_menu,
+		top.project_menu,
+		top.layer_menu,
+		top.frame_menu,
+		top.select_menu,
+		top.zoom_menu,
 		top.window_menu,
 		top.help_menu
 	]:

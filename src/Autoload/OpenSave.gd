@@ -359,10 +359,10 @@ func open_pxo_file(path: String, is_backup := false, replace_empty := true) -> v
 		Global.config_cache.set_value("data", "last_project_path", path)
 		Global.config_cache.save(Global.CONFIG_PATH)
 		new_project.was_exported = false
-		Global.top_menu_container.file_menu.set_item_text(
+		Global.top_menu_container.set_file_item_text(
 			Global.FileMenu.SAVE, tr("Save") + " %s" % path.uri_decode().get_file()
 		)
-		Global.top_menu_container.file_menu.set_item_text(Global.FileMenu.EXPORT, tr("Export"))
+		Global.top_menu_container.set_file_item_text(Global.FileMenu.EXPORT, tr("Export"))
 
 	if saved_asset_index > 0 and saved_asset_index < new_project.file.assets.size():
 		new_project.file.set_active_asset(new_project.file.assets[saved_asset_index])
@@ -641,7 +641,7 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 		Global.config_cache.save(Global.CONFIG_PATH)
 		if project.export_profile.directory_path.is_empty():
 			project.export_profile.directory_path = path.get_base_dir()
-		Global.top_menu_container.file_menu.set_item_text(
+		Global.top_menu_container.set_file_item_text(
 			Global.FileMenu.SAVE, tr("Save") + " %s" % path.uri_decode().get_file()
 		)
 		project_saved.emit()
