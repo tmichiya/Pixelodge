@@ -22,6 +22,8 @@ func _init(menu: PopupMenu) -> void:
 	MenuBuilder.add_item(menu, Options.LOAD, "Load selection...", &"load_selection")
 	MenuBuilder.add_item(menu, Options.SAVE, "Save selection...", &"save_selection")
 	menu.add_separator()
+	MenuBuilder.add_submenu(menu, "Copy the coordinates as text", SelectionTextMenu.new())
+	menu.add_separator()
 	menu.id_pressed.connect(_on_id_pressed)
 	menu.about_to_popup.connect(_update_items)
 	menu.add_child(self)
