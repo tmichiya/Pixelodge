@@ -135,7 +135,7 @@ func move_node_to_leaf(node: Node, leaf: DockableLayoutPanel, relative_position:
 		if previous_leaf.is_empty():
 			_remove_leaf(previous_leaf)
 
-	leaf.insert_node(relative_position, node)
+	leaf.insert_node(mini(relative_position, leaf.names.size()), node)
 	_leaf_by_node_name[node_name] = leaf
 	_on_root_changed()
 
@@ -144,29 +144,35 @@ func get_leaf_for_node(node: Node) -> DockableLayoutPanel:
 	return _leaf_by_node_name.get(node.name)
 
 
-func split_leaf_with_node(leaf: DockableLayoutPanel, node: Node, margin: int) -> void:
-	var root_branch := leaf.parent
+## Places [param node] beside [param target], which can also be a split of the layout.
+## [param percent] is the position of the border between them.
+func split_with_node(target: DockableLayoutNode, node: Node, margin: int, percent := 0.5) -> void:
+	move_node_to_leaf(node, split_with_leaf(target, margin, percent), 0)
+
+
+## Creates an empty leaf beside [param target].
+func split_with_leaf(
+	target: DockableLayoutNode, margin: int, percent := 0.5
+) -> DockableLayoutPanel:
+	var root_branch := target.parent
 	var new_leaf := DockableLayoutPanel.new()
 	var new_branch := DockableLayoutSplit.new()
+	new_branch.percent = percent
 	if margin == MARGIN_LEFT or margin == MARGIN_RIGHT:
 		new_branch.direction = DockableLayoutSplit.Direction.HORIZONTAL
 	else:
 		new_branch.direction = DockableLayoutSplit.Direction.VERTICAL
-	if margin == MARGIN_LEFT or margin == MARGIN_TOP:
-		new_branch.first = new_leaf
-		new_branch.second = leaf
-	else:
-		new_branch.first = leaf
-		new_branch.second = new_leaf
-	if _root == leaf:
+	var is_first := margin == MARGIN_LEFT or margin == MARGIN_TOP
+	var was_first: bool = root_branch != null and root_branch.first == target
+	new_branch.first = new_leaf if is_first else target
+	new_branch.second = target if is_first else new_leaf
+	if _root == target:
 		set_root(new_branch, false)
+	elif root_branch and was_first:
+		root_branch.first = new_branch
 	elif root_branch:
-		if leaf == root_branch.first:
-			root_branch.first = new_branch
-		else:
-			root_branch.second = new_branch
-
-	move_node_to_leaf(node, new_leaf, 0)
+		root_branch.second = new_branch
+	return new_leaf
 
 
 func add_node(node: Node) -> void:

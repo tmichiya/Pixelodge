@@ -8,8 +8,11 @@ const MAX_SIZE := 15
 var _container := HFlowContainer.new()
 
 
+func _init() -> void:
+	name = "Brush size"
+
+
 func _ready() -> void:
-	name = "BrushSizeToolbar"
 	_container.add_theme_constant_override("h_separation", 2)
 	add_child(_container)
 	for brush_size in range(1, MAX_SIZE + 1):

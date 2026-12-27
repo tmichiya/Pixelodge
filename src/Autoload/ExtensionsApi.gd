@@ -267,6 +267,11 @@ class PanelAPI:
 		var top_menu_container := Global.top_menu_container
 		# adding the node to the first tab we find, it'll be re-ordered by layout anyway
 		var tabs := _get_tabs_in_root(dockable.layout.root)
+		# The toolbars are too small for other panels.
+		tabs = tabs.filter(
+			func(tab: DockableLayoutPanel) -> bool:
+				return Array(tab.names).any(func(n: String): return n not in dockable.toolbar_names)
+		)
 		if tabs.size() != 0:
 			dockable.add_child(node)
 			tabs[0].insert_node(0, node)  # Insert at the beginning
@@ -299,7 +304,11 @@ class PanelAPI:
 			return
 		# remove node from that tab
 		tab.remove_node(node)
-		node.get_parent().remove_child(node)
+		var window := dockable.get_floating_window(node)
+		if window:
+			window.take_content(node)
+		else:
+			node.get_parent().remove_child(node)
 		top_menu_container.ui_elements.erase(node)
 		node.queue_free()
 		# refreshing Panels submenu

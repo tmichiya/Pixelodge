@@ -6881,8 +6881,8 @@ msgid "Drag Swap"
 msgstr "ドラッグで入れ替え"
 
 #. Tooltip of the thin title above a panel.
-msgid "Drag this title to move the panel to its own window"
-msgstr "このタイトルをドラッグすると、パネルを別ウィンドウにできます"
+msgid "Drag to move the panel. Right-click for more options."
+msgstr "ドラッグでパネルを移動できます。右クリックでほかの操作を選べます。"
 
 #. Tooltip of the palette and the color picker.
 msgid "The colors are locked. Choosing a new color does not change the palette."
@@ -7025,3 +7025,11 @@ msgstr "レイヤーをグループ化"
 #. An option for the font of the interface.
 msgid "Automatic"
 msgstr "自動"
+
+#. An option in the menu of a panel.
+msgid "Hide"
+msgstr "非表示"
+
+#. An option in the menu of a panel.
+msgid "Move back to the main window"
+msgstr "メインウィンドウに戻す"
