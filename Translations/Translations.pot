@@ -2893,6 +2893,14 @@ msgstr ""
 msgid "Clipping mask"
 msgstr ""
 
+#. Found in the layer menu which appears when right clicking on a layer button in the timeline.
+msgid "Mask: Show the layer below only here"
+msgstr ""
+
+#. Found in the layer menu which appears when right clicking on a layer button in the timeline.
+msgid "Mask: Hide the layer below here"
+msgstr ""
+
 #. Found in the layer menu which appears when right clicking on a layer button in the timeline. When clicked, the selected layers are being flattened into a single layer.
 msgid "Flatten"
 msgstr ""

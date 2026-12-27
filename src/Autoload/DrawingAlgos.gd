@@ -61,8 +61,8 @@ func blend_layers(
 	project.order_layers(frame_index)
 	var textures: Array[Image] = []
 	# Nx4 texture, where N is the number of layers and the first row are the blend modes,
-	# the second are the opacities, the third are the origins and the fourth are the
-	# clipping mask booleans.
+	# the second are the opacities, the third are the clipping mask booleans and the
+	# fourth are the mask modes.
 	var metadata_image := Image.create(project.layers.size(), 4, false, Image.FORMAT_R8)
 	for i in project.layers.size():
 		var ordered_index := project.ordered_layers[i]
@@ -99,7 +99,7 @@ func blend_layers(
 				and not only_selected_layers
 			):
 				include = false
-			set_layer_metadata_image(layer, cel, metadata_image, ordered_index, include)
+			set_layer_metadata_image(layer, cel, metadata_image, i, include)
 	if DisplayServer.get_name() != "headless":
 		var texture_array := Texture2DArray.new()
 		texture_array.create_from_images(textures)
@@ -115,23 +115,38 @@ func blend_layers(
 	project.ordered_layers = previous_ordered_layers
 
 
+## Stores the information that BlendLayers.gdshader needs about [param layer] in the column
+## [param index] of [param image]. Set [param inside_group] to [code]true[/code] if the layer is
+## being blended together with the rest of the children of its group.
 func set_layer_metadata_image(
-	layer: BaseLayer, cel: BaseCel, image: Image, index: int, include := true, anim_opacity := true
+	layer: BaseLayer,
+	cel: BaseCel,
+	image: Image,
+	index: int,
+	include := true,
+	anim_opacity := true,
+	inside_group := false
 ) -> void:
 	# Store the blend mode.
 	image.set_pixel(index, 0, Color(layer.blend_mode / 255.0, 0.0, 0.0, 0.0))
 	# Store the opacity.
+	var clipping_base := layer.get_clipping_base()
+	if clipping_base and not clipping_base.visible:
+		include = false
 	if layer.is_visible_in_hierarchy() and include:
 		var opacity := cel.get_final_opacity(layer, anim_opacity)
 		image.set_pixel(index, 1, Color(opacity, 0.0, 0.0, 0.0))
 	else:
 		image.set_pixel(index, 1, Color())
 	# Store the clipping mask boolean.
-	if layer.clipping_mask:
+	if clipping_base:
 		image.set_pixel(index, 2, Color.RED)
 	else:
 		image.set_pixel(index, 2, Color.BLACK)
-	if layer.is_blended_by_ancestor():
+	# Store the mask mode.
+	var mask_mode := layer.mask_mode if include and layer.is_active_mask() else 0
+	image.set_pixel(index, 3, Color(mask_mode * 0.4, 0.0, 0.0, 0.0))
+	if layer.is_blended_by_ancestor() and not inside_group:
 		# Store a small red value as a way to indicate that this layer should be skipped
 		# Used for layers such as child layers of a group, so that the group layer itself can
 		# successfully be used as a clipping mask with the layer below it.

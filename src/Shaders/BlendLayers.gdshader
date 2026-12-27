@@ -6,8 +6,10 @@ const float HSL_EPSILON = 1e-10;
 
 uniform sampler2DArray layers : filter_nearest;
 // Nx4 texture, where N is the number of layers and the first row are the blend modes,
-// the second are the opacities, the third are the origins and the fourth are the
-// clipping mask booleans.
+// the second are the opacities, the third are the clipping mask booleans, and the fourth are
+// the mask modes. 0 means it's not a mask, ~0.4 only shows the layer below where the mask has been
+// drawn, and ~0.8 hides the layer below where the mask has been drawn.
+// If the third row is ~0.2, the layer has already been blended by its group and has to be skipped.
 uniform sampler2D metadata : filter_nearest;
 
 // Conversion functions from
@@ -185,16 +187,41 @@ float border_trim(vec4 color, vec2 uv) {
 }
 
 
-int find_previous_opaque_layer(int index) {
+bool is_blended_by_group(int index) {
+	return abs(texelFetch(metadata, ivec2(index, 2), 0).r - 0.2) < 0.05;
+}
+
+
+bool is_mask(int index) {
+	return texelFetch(metadata, ivec2(index, 3), 0).r > 0.2;
+}
+
+
+// Returns the closest lower layer that is not clipped and is not a mask.
+int find_clipping_base(int index) {
 	for (int i = index - 1; i > 0; i--) {
-		float clipping_mask = texelFetch(metadata, ivec2(i, 3), 0).r;
-		// If the red value is ~0.2, it means that it should be skipped.
-		// Otherwise, return the index.
-		if (clipping_mask > 0.25 || clipping_mask < 0.15) {
+		float clipping_mask = texelFetch(metadata, ivec2(i, 2), 0).r;
+		if (clipping_mask < 0.15 && !is_mask(i)) {
 			return i;
 		}
 	}
 	return 0;
+}
+
+
+// Returns how visible a layer is because of the mask that is directly above it.
+float get_mask_alpha(int index, int layer_count, vec2 uv) {
+	int mask_index = index + 1;
+	while (mask_index < layer_count && is_blended_by_group(mask_index)) {
+		mask_index++;
+	}
+	if (mask_index >= layer_count || !is_mask(mask_index)) {
+		return 1.0;
+	}
+	float alpha = border_trim(texture(layers, vec3(uv, float(mask_index))), uv);
+	alpha *= texelFetch(metadata, ivec2(mask_index, 1), 0).r;
+	float mask_mode = texelFetch(metadata, ivec2(mask_index, 3), 0).r;
+	return mask_mode < 0.6 ? alpha : 1.0 - alpha;
 }
 
 
@@ -204,21 +231,27 @@ void fragment() {
 	vec4 result_color = texture(layers, vec3(UV, 0.0));
 	result_color.a = border_trim(result_color, UV);
 	result_color.a *= first_opacity;
+	result_color.a *= get_mask_alpha(0, metadata_size.x, UV);
 	for(int i = 1; i < metadata_size.x; i++) // Loops through every layer
 	{
+		if (is_mask(i)) {
+			continue;
+		}
 		float blend_mode_float = texelFetch(metadata, ivec2(i, 0), 0).r;
 		// Blend modes are being stored as integers divided by 255, so convert them back to
 		// their integer form
 		int current_blend_mode = int(floor(blend_mode_float * 255.0));
 		// get origin of previous layer (used for clipping masks to work correctly)
-		int clipping_i = find_previous_opaque_layer(i);
+		int clipping_i = find_clipping_base(i);
 		float current_opacity = texelFetch(metadata, ivec2(i, 1), 0).r;
 		vec2 uv = UV;
 		vec4 layer_color = texture(layers, vec3(uv, float(i)));
 		vec4 prev_layer_color = texture(layers, vec3(UV, float(clipping_i)));
+		prev_layer_color.a *= get_mask_alpha(clipping_i, metadata_size.x, UV);
 		float clipping_mask = texelFetch(metadata, ivec2(i, 2), 0).r;
 		layer_color.a *= prev_layer_color.a * step(0.5, clipping_mask) + 1.0 * step(clipping_mask, 0.5);
 		layer_color.a = border_trim(layer_color, uv);
+		layer_color.a *= get_mask_alpha(i, metadata_size.x, UV);
 		result_color = blend(current_blend_mode, layer_color, result_color, current_opacity);
 	}
 	COLOR = result_color;
