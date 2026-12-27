@@ -117,6 +117,14 @@ func _on_Brush_selected(brush: Brushes.Brush) -> void:
 	save_config()
 
 
+func get_brush_size() -> int:
+	return _brush_size
+
+
+func set_brush_size(brush_size: int) -> void:
+	$Brush/BrushSize.value = brush_size
+
+
 func _on_BrushSize_value_changed(value: float) -> void:
 	_brush_size = int(value)
 	_brush_size_dynamics = _brush_size

@@ -4051,6 +4051,14 @@ left_filled_ellipse_tool={
 "script": null
 )]
 }
+tile_horizontally={
+"deadzone": 0.2,
+"events": []
+}
+tile_vertically={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

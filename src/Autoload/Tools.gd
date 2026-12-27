@@ -459,7 +459,7 @@ func _ready() -> void:
 			Keychain.actions[quick_tool_shortcut] = Keychain.InputAction.new("", "Quick tools")
 	for action: StringName in [&"left_filled_rectangle_tool", &"left_filled_ellipse_tool"]:
 		Keychain.actions[action] = Keychain.InputAction.new("", "Left")
-	_sort_tool_buttons(Global.config_cache.get_value("toolbars", "tools", PackedStringArray()))
+	_sort_tool_buttons(Global.config_cache.get_value("toolbars", "tools", get_default_tool_order()))
 
 	_slots[MOUSE_BUTTON_LEFT] = Slot.new("Left tool")
 	_slots[MOUSE_BUTTON_RIGHT] = Slot.new("Right tool")
@@ -571,6 +571,17 @@ func add_tool_button(t: Tool, insert_pos := -1) -> void:
 
 
 ## Returns the names of all tools in the order in which their buttons are shown.
+func get_default_tool_order() -> PackedStringArray:
+	var order := PackedStringArray()
+	for tool_name in TopMenuContainer.TOOLS:
+		if tool_name in tools:
+			order.append(tool_name)
+	for tool_name: String in tools:
+		if not tool_name in order:
+			order.append(tool_name)
+	return order
+
+
 func get_tool_order() -> PackedStringArray:
 	var order := PackedStringArray()
 	for button in _tool_buttons.get_children():

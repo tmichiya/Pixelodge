@@ -1104,6 +1104,8 @@ func _initialize_keychain() -> void:
 		&"pixelize": Keychain.InputAction.new("", "Effects menu", true),
 		&"posterize": Keychain.InputAction.new("", "Effects menu", true),
 		&"shift_color_indices": Keychain.InputAction.new("", "Effects menu", true),
+		&"tile_horizontally": Keychain.InputAction.new("", "View menu", true),
+		&"tile_vertically": Keychain.InputAction.new("", "View menu", true),
 		&"zoom_100": Keychain.InputAction.new("", "View menu", true),
 		&"zoom_fit_to_frame": Keychain.InputAction.new("", "View menu", true),
 		&"center_canvas": Keychain.InputAction.new("", "View menu", true),
