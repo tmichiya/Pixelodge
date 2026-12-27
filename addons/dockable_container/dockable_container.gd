@@ -230,6 +230,14 @@ func _get_foreign_tab(data) -> Control:
 	)
 
 
+## Returns the visible panel at a global position.
+func get_panel_at(global_point: Vector2) -> DockablePanel:
+	for panel in _get_panels():
+		if panel.is_visible_in_tree() and panel.get_full_rect().has_point(global_point):
+			return panel
+	return null
+
+
 func _get_panels() -> Array[DockablePanel]:
 	var panels: Array[DockablePanel] = []
 	for i in _panel_container.get_child_count():

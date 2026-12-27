@@ -18,6 +18,7 @@ var _menu_motion: Motion
 
 func _ready() -> void:
 	add_button.text = "+"
+	add_button.theme_type_variation = &"IconButton"
 	add_button.tooltip_text = "Add a new motion"
 	add_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	add_button.pressed.connect(func(): add_motion(Global.current_project.get_motions()[-1]))

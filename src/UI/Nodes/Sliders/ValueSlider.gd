@@ -20,16 +20,19 @@ const VALUE_ARROW_PRESS_ICON := preload("uid://hhxenhteahv6")
 const VALUE_SLIDER_ICON := preload("uid://c7u0yofrpm50a")
 ## The space of the arrow buttons, which the text does not use.
 const ARROW_WIDTH := 14
+const MINIMUM_HEIGHT := 26
+const SPACE := 8.0
+const LINE_WIDTH := 2.0
+const GRABBER_RADIUS := 4.0
+## If there is less space between the name and the value, the line is drawn below them.
+const SMALLEST_LINE_LENGTH := 32.0
+## Smaller sliders only show the value. They can still be dragged.
+const SMALLEST_WIDTH_WITH_LINE := 80.0
 
 @export var editable := true:
 	set(v):
 		editable = v
-		var line_edit_color := get_theme_color(&"font_color", &"ValueSlider")
-		var line_edit_disabled_col := get_theme_color("font_uneditable_color", "LineEdit")
-		if editable:
-			_line_edit.add_theme_color_override("font_uneditable_color", line_edit_color)
-		else:
-			_line_edit.add_theme_color_override("font_uneditable_color", line_edit_disabled_col)
+		queue_redraw()
 @export var prefix: String:
 	set(v):
 		prefix = v
@@ -73,6 +76,7 @@ var _line_edit := LineEdit.new()
 var _value_up_button := TextureButton.new()
 var _value_down_button := TextureButton.new()
 var _timer := Timer.new()
+var _is_hovered := false
 
 
 func _init() -> void:
@@ -107,6 +111,65 @@ func _notification(what: int) -> void:
 			fill_mode = FILL_RIGHT_TO_LEFT
 		else:
 			fill_mode = FILL_LEFT_TO_RIGHT
+	elif what == NOTIFICATION_MOUSE_ENTER or what == NOTIFICATION_MOUSE_EXIT:
+		_is_hovered = what == NOTIFICATION_MOUSE_ENTER
+		queue_redraw()
+
+
+## Draws the name on the left, the value on the right, and a line with a grabber between them.
+func _draw() -> void:
+	if state == TYPING or Engine.is_editor_hint():
+		return
+	if _is_hovered and editable:
+		var hover := get_theme_stylebox(&"hover", &"IconButton")
+		draw_style_box(hover, Rect2(Vector2.ZERO, size))
+	var name_color := &"text_sub" if editable else &"text_disabled"
+	var value_color := &"value" if editable else &"text_disabled"
+	var area := _get_text_area()
+	var value_line := _create_value_line(value)
+	var value_width := value_line.get_line_width()
+	var name_line := TextLine.new()
+	name_line.add_string(
+		tr(prefix).trim_suffix(":").trim_suffix("："),
+		get_theme_font(&"font", &"Label"),
+		get_theme_font_size(&"font_size", &"Label")
+	)
+	name_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_line.width = clampf(area.size.x - value_width - SPACE, 1.0, name_line.get_line_width() + 1)
+	var y := area.get_center().y
+	var has_line := show_progress and area.size.x >= SMALLEST_WIDTH_WITH_LINE
+	if has_line and _get_line_rect().position.y > y:
+		y -= GRABBER_RADIUS - 1
+	_draw_line(
+		name_line, area.position.x, y, name_line.width, get_theme_color(name_color, &"Design")
+	)
+	_draw_line(
+		value_line,
+		area.end.x - value_width,
+		y,
+		value_width,
+		get_theme_color(value_color, &"Design")
+	)
+	if not has_line:
+		return
+	var line := _get_line_rect()
+	var grabber := Vector2(line.position.x + line.size.x * ratio, line.position.y)
+	_draw_rect_mirrored(
+		line.grow_side(SIDE_BOTTOM, LINE_WIDTH), get_theme_color(&"border", &"Design")
+	)
+	var progress := Rect2(line.position, Vector2(line.size.x * ratio, LINE_WIDTH))
+	_draw_rect_mirrored(progress, get_theme_color(name_color, &"Design"))
+	grabber.y += LINE_WIDTH / 2
+	if is_layout_rtl():
+		grabber.x = size.x - grabber.x
+	draw_circle(
+		grabber,
+		GRABBER_RADIUS,
+		get_theme_color(&"text" if editable else &"text_disabled", &"Design"),
+		true,
+		-1.0,
+		true
+	)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -138,6 +201,7 @@ func _gui_input(event: InputEvent) -> void:
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				state = HELD
 				set_meta("mouse_start_position", get_local_mouse_position())
+				set_meta("drag_length", _get_drag_length())
 			elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 				drag_started.emit()
 				_start_value = value
@@ -191,7 +255,7 @@ func _gui_input(event: InputEvent) -> void:
 			if show_progress:
 				# NOTE: changing ratio can only happen between [0,1]. We need to increment value
 				# even when the bounds have reached
-				var new_ratio: float = get_meta("start_ratio") + x_delta / size.x
+				var new_ratio: float = get_meta("start_ratio") + x_delta / get_meta("drag_length")
 				value = (
 					_start_value + (max_value - min_value) * (new_ratio - get_meta("start_ratio"))
 				)
@@ -210,16 +274,13 @@ func _gui_input(event: InputEvent) -> void:
 ## Only called once on _ready().
 func _setup_nodes() -> void:
 	focus_mode = Control.FOCUS_NONE
-	_line_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if not Engine.is_editor_hint():
+		custom_minimum_size.y = maxf(custom_minimum_size.y, MINIMUM_HEIGHT)
+	_line_edit.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_line_edit.self_modulate.a = 0.0
 	_line_edit.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_line_edit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_line_edit.focus_mode = Control.FOCUS_ALL
-	var line_edit_style_box := StyleBoxEmpty.new()
-	line_edit_style_box.content_margin_top = 1
-	if show_arrows:
-		line_edit_style_box.content_margin_right = ARROW_WIDTH
-	_line_edit.add_theme_stylebox_override("read_only", line_edit_style_box)
-	_line_edit.add_theme_stylebox_override("normal", line_edit_style_box)
 	_line_edit.text_submitted.connect(_on_line_edit_text_entered)
 	_line_edit.focus_entered.connect(_on_line_edit_focus_entered)
 	_line_edit.focus_exited.connect(_confirm_text)
@@ -288,7 +349,8 @@ func _on_line_edit_focus_entered() -> void:
 	_line_edit.selecting_enabled = true
 	_line_edit.select_all()
 	_line_edit.caret_column = _line_edit.text.length()
-	tint_progress = Color.TRANSPARENT
+	_line_edit.self_modulate.a = 1.0
+	queue_redraw()
 
 
 ## Called on LineEdit's focus_exited signal
@@ -320,6 +382,8 @@ func set_value_no_signal_update_display(new_value: float) -> void:
 func _reset_display(theme_has_changed := false) -> void:
 	_line_edit.selecting_enabled = false  # Remove the selection
 	_line_edit.editable = false
+	_line_edit.self_modulate.a = 0.0
+	queue_redraw()
 	if theme_has_changed and not Engine.is_editor_hint():
 		if has_theme_icon(&"texture_under", &"ValueSlider"):
 			texture_under = get_theme_icon(&"texture_under", &"ValueSlider")
@@ -355,16 +419,93 @@ func _reset_display(theme_has_changed := false) -> void:
 			&"font_size", get_theme_font_size(&"font_size", &"ValueSlider")
 		)
 		editable = editable  # Call the setter
-		tint_under = get_theme_color(&"under_color", &"ValueSlider")
-		if show_progress:
-			tint_progress = get_theme_color(&"progress_color", &"ValueSlider")
-		else:
-			tint_progress = Color.TRANSPARENT
+		# Everything is drawn by this class.
+		tint_under = Color.TRANSPARENT
+		tint_progress = Color.TRANSPARENT
+		var line_edit_style_box := get_theme_stylebox(&"normal", &"LineEdit").duplicate()
+		line_edit_style_box.content_margin_top = 0
+		line_edit_style_box.content_margin_bottom = 0
+		line_edit_style_box.content_margin_left = 4
+		line_edit_style_box.content_margin_right = ARROW_WIDTH + 2 if show_arrows else 4
+		for item: StringName in [&"normal", &"read_only"]:
+			_line_edit.add_theme_stylebox_override(item, line_edit_style_box)
 	_line_edit.text = _format_float_string()
+
+
+func _get_text_area() -> Rect2:
+	var width := size.x - (ARROW_WIDTH if show_arrows else 0) - 4.0
+	return Rect2(2.0, 0.0, maxf(width, 1.0), size.y)
+
+
+## Returns the area of the line, without its thickness.
+func _get_line_rect() -> Rect2:
+	var area := _get_text_area()
+	var name_width := 0.0
+	var display_name := tr(prefix).trim_suffix(":").trim_suffix("：")
+	if not display_name.is_empty():
+		var font := get_theme_font(&"font", &"Label")
+		var font_size := get_theme_font_size(&"font_size", &"Label")
+		name_width = font.get_string_size(display_name, 0, -1, font_size).x + SPACE
+	var value_width := 0.0
+	for number: float in [min_value, max_value, value]:
+		value_width = maxf(value_width, _create_value_line(number).get_line_width())
+	var start := area.position.x + name_width + GRABBER_RADIUS
+	var length := area.end.x - value_width - SPACE - GRABBER_RADIUS - start
+	if length >= SMALLEST_LINE_LENGTH:
+		return Rect2(start, (size.y - LINE_WIDTH) / 2, length, 0)
+	start = area.position.x + GRABBER_RADIUS
+	return Rect2(
+		start, size.y - GRABBER_RADIUS - 1, maxf(area.end.x - GRABBER_RADIUS - start, 1), 0
+	)
+
+
+## The grabber follows the mouse if the line is being dragged.
+## Dragging the texts needs longer movements, which is more precise.
+func _get_drag_length() -> float:
+	var line := _get_line_rect()
+	var x := get_local_mouse_position().x
+	if is_layout_rtl():
+		x = size.x - x
+	if (
+		x >= line.position.x - SPACE
+		and x <= line.end.x + SPACE
+		and line.size.x > SMALLEST_LINE_LENGTH
+	):
+		return line.size.x
+	return size.x
+
+
+func _create_value_line(number: float) -> TextLine:
+	var line := TextLine.new()
+	line.add_string(
+		(_format_number(number) + " " + tr(suffix)).strip_edges(),
+		get_theme_font(&"font", &"ValueSlider"),
+		get_theme_font_size(&"font_size", &"ValueSlider")
+	)
+	return line
+
+
+func _draw_line(line: TextLine, x: float, center_y: float, width: float, color: Color) -> void:
+	if is_layout_rtl():
+		x = size.x - x - width
+	line.draw(get_canvas_item(), Vector2(x, center_y - line.get_size().y / 2).round(), color)
+
+
+func _draw_rect_mirrored(rect: Rect2, color: Color) -> void:
+	if is_layout_rtl():
+		rect.position.x = size.x - rect.end.x
+	draw_rect(rect, color)
 
 
 ## Format the value string so that integers won't appear as floats.
 func _format_float_string(is_typing := false) -> String:
+	var float_str := _format_number(value)
+	if is_typing:
+		return float_str
+	return str(tr(prefix), " ", float_str, " ", tr(suffix)).strip_edges()
+
+
+func _format_number(number: float) -> String:
 	var format_string := "%*.*f"
 	var split_str := str(minf(step, snap_step)).split(".")
 	var n_of_decimals := 0
@@ -372,12 +513,10 @@ func _format_float_string(is_typing := false) -> String:
 		var decimal_str := split_str[1]
 		if str_to_var(decimal_str) != 0:
 			n_of_decimals = split_str[1].length()
-	var float_str := format_string % [0, n_of_decimals, value]
+	var float_str := format_string % [0, n_of_decimals, number]
 	if localize_numeral_system:
 		float_str = text_server.format_number(float_str)
-	if is_typing:
-		return float_str
-	return str(tr(prefix), " ", float_str, " ", tr(suffix)).strip_edges()
+	return float_str
 
 
 func _on_value_button_down(direction: int) -> void:

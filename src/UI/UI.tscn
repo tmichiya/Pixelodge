@@ -242,6 +242,7 @@ size_flags_vertical = 3
 theme_override_constants/separation = 0
 
 [node name="TabBar" type="TabBar" parent="DockableContainer/Main Canvas" unique_id=1847331174]
+theme_type_variation = &"FileTabBar"
 auto_translate_mode = 2
 layout_mode = 2
 tab_close_display_policy = 2
@@ -353,11 +354,11 @@ layout_mode = 2
 
 [node name="Magnifier" parent="DockableContainer" unique_id=1284471920 instance=ExtResource("25_magni")]
 
-[node name="Assets" parent="DockableContainer" unique_id=1284471921 instance=ExtResource("26_assets")]
+[node name="Assets" parent="DockableContainer" unique_id=1284471921 groups=["PaddedPanels"] instance=ExtResource("26_assets")]
 visible = false
 layout_mode = 2
 
-[node name="Sprite Clips" parent="DockableContainer" unique_id=1284471924 instance=ExtResource("27_sprites")]
+[node name="Sprite Clips" parent="DockableContainer" unique_id=1284471924 groups=["PaddedPanels"] instance=ExtResource("27_sprites")]
 visible = false
 layout_mode = 2
 
@@ -365,13 +366,13 @@ layout_mode = 2
 visible = false
 layout_mode = 2
 
-[node name="Color Picker" parent="DockableContainer" unique_id=1359696669 instance=ExtResource("17")]
+[node name="Color Picker" parent="DockableContainer" unique_id=1359696669 groups=["PaddedPanels"] instance=ExtResource("17")]
 layout_mode = 2
 
-[node name="Global Tool Options" parent="DockableContainer" unique_id=187407303 instance=ExtResource("10")]
+[node name="Global Tool Options" parent="DockableContainer" unique_id=187407303 groups=["PaddedPanels"] instance=ExtResource("10")]
 layout_mode = 2
 
-[node name="Left Tool Options" type="ScrollContainer" parent="DockableContainer" unique_id=1020831561]
+[node name="Left Tool Options" type="ScrollContainer" parent="DockableContainer" unique_id=1020831561 groups=["PaddedPanels"]]
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 
@@ -381,7 +382,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Right Tool Options" type="ScrollContainer" parent="DockableContainer" unique_id=2060219285]
+[node name="Right Tool Options" type="ScrollContainer" parent="DockableContainer" unique_id=2060219285 groups=["PaddedPanels"]]
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 
@@ -391,30 +392,30 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Palettes" parent="DockableContainer" unique_id=1759517791 instance=ExtResource("20")]
+[node name="Palettes" parent="DockableContainer" unique_id=1759517791 groups=["PaddedPanels"] instance=ExtResource("20")]
 layout_mode = 2
 
-[node name="Layer FX" parent="DockableContainer" unique_id=2107963552 instance=ExtResource("21_1236t")]
+[node name="Layer FX" parent="DockableContainer" unique_id=2107963552 groups=["PaddedPanels"] instance=ExtResource("21_1236t")]
 visible = false
 layout_mode = 2
 
-[node name="Tiles" parent="DockableContainer" unique_id=1039496240 instance=ExtResource("23_wyr78")]
+[node name="Tiles" parent="DockableContainer" unique_id=1039496240 groups=["PaddedPanels"] instance=ExtResource("23_wyr78")]
 visible = false
 layout_mode = 2
 
-[node name="3D Object Tree" parent="DockableContainer" unique_id=1457458732 instance=ExtResource("24_bf5mq")]
+[node name="3D Object Tree" parent="DockableContainer" unique_id=1457458732 groups=["PaddedPanels"] instance=ExtResource("24_bf5mq")]
 visible = false
 layout_mode = 2
 
-[node name="Reference Images" parent="DockableContainer" unique_id=116474698 instance=ExtResource("11")]
+[node name="Reference Images" parent="DockableContainer" unique_id=116474698 groups=["PaddedPanels"] instance=ExtResource("11")]
 visible = false
 layout_mode = 2
 
-[node name="Perspective Editor" parent="DockableContainer" unique_id=1383565198 instance=ExtResource("12")]
+[node name="Perspective Editor" parent="DockableContainer" unique_id=1383565198 groups=["PaddedPanels"] instance=ExtResource("12")]
 visible = false
 layout_mode = 2
 
-[node name="Recorder" parent="DockableContainer" unique_id=184365863 instance=ExtResource("13")]
+[node name="Recorder" parent="DockableContainer" unique_id=184365863 groups=["PaddedPanels"] instance=ExtResource("13")]
 visible = false
 layout_mode = 2
 

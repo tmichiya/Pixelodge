@@ -13,6 +13,7 @@ var transparency_material: ShaderMaterial
 
 
 func _ready() -> void:
+	add_child(ActivePanelFrame.new(dockable_container))
 	Global.cel_switched.connect(_on_cel_switched)
 	Global.single_tool_mode_changed.connect(_on_single_tool_mode_changed)
 	if Global.window_transparency:

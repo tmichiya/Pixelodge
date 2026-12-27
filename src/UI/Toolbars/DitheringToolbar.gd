@@ -9,6 +9,7 @@ var _mix_button := CheckBox.new()
 
 
 func _init() -> void:
+	theme_type_variation = &"ToolbarPanel"
 	name = "Dithering"
 
 

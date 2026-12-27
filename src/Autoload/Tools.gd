@@ -378,13 +378,13 @@ func _ready() -> void:
 	var tool_name: String = Global.config_cache.get_value(
 		_slots[MOUSE_BUTTON_LEFT].kname, "tool", default_left_tool
 	)
-	if not tool_name in tools or not _is_tool_available(Global.LayerTypes.PIXEL, tools[tool_name]):
+	if not tool_name in tools or not is_tool_available(Global.LayerTypes.PIXEL, tools[tool_name]):
 		tool_name = default_left_tool
 	set_tool(tool_name, MOUSE_BUTTON_LEFT)
 	tool_name = Global.config_cache.get_value(
 		_slots[MOUSE_BUTTON_RIGHT].kname, "tool", default_right_tool
 	)
-	if not tool_name in tools or not _is_tool_available(Global.LayerTypes.PIXEL, tools[tool_name]):
+	if not tool_name in tools or not is_tool_available(Global.LayerTypes.PIXEL, tools[tool_name]):
 		tool_name = default_right_tool
 	set_tool(tool_name, MOUSE_BUTTON_RIGHT)
 	update_tool_buttons()
@@ -819,12 +819,10 @@ func snap_to_guide(
 	return snap_to
 
 
-func set_button_size(button_size: int) -> void:
-	var size := Vector2(24, 24) if button_size == Global.ButtonSize.SMALL else Vector2(32, 32)
+func set_button_size(_button_size: int) -> void:
 	if not is_instance_valid(_tool_buttons):
 		await get_tree().process_frame
-	for t in _tool_buttons.get_children():
-		t.custom_minimum_size = size
+	_tool_buttons.update_button_size()
 
 
 func update_tool_buttons() -> void:
@@ -1055,7 +1053,7 @@ func show_relevant_tools(layer_type: Global.LayerTypes) -> void:
 	for button in _tool_buttons.get_children():
 		var tool_name: String = button.name
 		var t: Tool = tools[tool_name]
-		var can_show_tool := _is_tool_available(layer_type, t)
+		var can_show_tool := is_tool_available(layer_type, t)
 		if can_show_tool:
 			fallback_available_tool = tool_name
 		button.visible = can_show_tool
@@ -1069,7 +1067,7 @@ func show_relevant_tools(layer_type: Global.LayerTypes) -> void:
 	assign_tool(new_tool_name, MOUSE_BUTTON_RIGHT)
 
 
-func _is_tool_available(layer_type: int, t: Tool) -> bool:
+func is_tool_available(layer_type: int, t: Tool) -> bool:
 	return (t.layer_types.is_empty() or layer_type in t.layer_types) and not t.is_hidden
 
 

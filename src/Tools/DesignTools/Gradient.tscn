@@ -26,6 +26,7 @@ text = "Shape:"
 
 [node name="ShapeOptionButton" type="OptionButton" parent="GradientOptions" index="1" unique_id=2126698017 groups=["gradient_common"]]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -42,6 +43,7 @@ text = "Dithering pattern:"
 
 [node name="DitheringOptionButton" type="OptionButton" parent="GradientOptions" index="3" unique_id=733272890 groups=["gradient_common"]]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 selected = 0
@@ -55,6 +57,7 @@ text = "Repeat:"
 
 [node name="RepeatOptionButton" type="OptionButton" parent="GradientOptions" index="5" unique_id=895875958 groups=["gradient_common"]]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 selected = 0
@@ -76,6 +79,7 @@ text = "Fill area:"
 
 [node name="FillAreaOptions" type="OptionButton" parent="GradientOptions" index="7" unique_id=248210037]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -95,7 +99,7 @@ text = "Tolerance:"
 
 [node name="ToleranceSlider" type="TextureProgressBar" parent="GradientOptions" index="9" unique_id=771107859]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 24)
+custom_minimum_size = Vector2(32, 28)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ValueSlider"
