@@ -11,6 +11,11 @@ uniform sampler2DArray layers : filter_nearest;
 // drawn, and ~0.8 hides the layer below where the mask has been drawn.
 // If the third row is ~0.2, the layer has already been blended by its group and has to be skipped.
 uniform sampler2D metadata : filter_nearest;
+// If it is not negative, this layer is displayed as it is on top of the blended layers,
+// even if it is hidden or behind other layers. Only used while drawing on the canvas.
+uniform int direct_layer = -1;
+// The opacity of the blended layers that are behind the direct layer.
+uniform float background_opacity : hint_range(0.0, 1.0) = 0.0;
 
 // Conversion functions from
 // https://gist.github.com/unitycoder/aaf94ddfe040ec2da93b58d3c65ab9d9
@@ -253,6 +258,12 @@ void fragment() {
 		layer_color.a = border_trim(layer_color, uv);
 		layer_color.a *= get_mask_alpha(i, metadata_size.x, UV);
 		result_color = blend(current_blend_mode, layer_color, result_color, current_opacity);
+	}
+	if (direct_layer >= 0 && direct_layer < metadata_size.x) {
+		vec4 direct_color = texture(layers, vec3(UV, float(direct_layer)));
+		direct_color.a = border_trim(direct_color, UV);
+		result_color.a *= background_opacity;
+		result_color = blend(0, direct_color, result_color, 1.0);
 	}
 	COLOR = result_color;
 }

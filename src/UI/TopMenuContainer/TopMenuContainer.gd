@@ -662,6 +662,7 @@ func _setup_view_menu() -> void:
 		func(): set_view_item_checked(Global.ViewMenu.ONION_SKINNING, Global.onion_skinning)
 	)
 	_setup_grid_submenu()
+	LayerDisplayAid.new(layer_display_submenu)
 	MenuBuilder.add_check_item(
 		layer_display_submenu,
 		Global.ViewMenu.DISPLAY_LAYER_EFFECTS,

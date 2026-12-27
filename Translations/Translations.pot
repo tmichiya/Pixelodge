@@ -6340,3 +6340,15 @@ msgstr ""
 #. Found in the Select menu.
 msgid "left, top, right, bottom"
 msgstr ""
+
+#. Found in the View menu.
+msgid "Show the active layer directly"
+msgstr ""
+
+#. Found in the View menu.
+msgid "Composite image in the background"
+msgstr ""
+
+#. Found in the View menu.
+msgid "Show Layer Directly"
+msgstr ""
