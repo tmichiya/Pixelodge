@@ -3,12 +3,14 @@ extends PanelContainer
 ## A row of buttons below the main menu, that run commands of the menus.
 ## Which ones are shown, and in which order, can be changed with [ToolbarDialog].
 
+signal items_changed
+
 const SEPARATOR := "|"
+const ZOOM_LEVEL := "zoom_level"  ## The button that shows the zoom level and a list of others.
 const DEFAULT_ITEMS: PackedStringArray = [
 	"new_file",
 	"open_file",
 	"save_file",
-	"export_file",
 	SEPARATOR,
 	"undo",
 	"redo",
@@ -16,19 +18,31 @@ const DEFAULT_ITEMS: PackedStringArray = [
 	"cut",
 	"copy",
 	"paste",
-	"delete",
 	SEPARATOR,
-	"preferences",
+	"zoom_in",
+	"zoom_out",
+	ZOOM_LEVEL,
+	SEPARATOR,
+	"onion_skinning_toggle",
+	"show_grid",
+	"mirror_view",
+	"flip_view_vertically",
+	"rotate_view_counterclockwise",
+	"rotate_view_clockwise",
+	"tile_horizontally",
+	"tile_vertically",
 ]
 const CONFIG_SECTION := "toolbars"
 const CONFIG_KEY := "main"
 
-## The names of the input actions of the commands, or [constant SEPARATOR].
+## The names of the input actions of the commands, [constant SEPARATOR]
+## or [constant ZOOM_LEVEL].
 var items: PackedStringArray
 
 var _container := HFlowContainer.new()
 var _commands: Dictionary[String, Command] = {}
 var _buttons: Dictionary[String, Button] = {}
+var _zoom_button: MenuButton
 
 
 ## An item of one of the menus.
@@ -133,14 +147,34 @@ func refresh() -> void:
 		_container.remove_child(child)
 		child.queue_free()
 	_buttons.clear()
+	_zoom_button = null
 	_commands = find_commands()
 	for item in items:
 		if item == SEPARATOR:
 			_container.add_child(VSeparator.new())
+		elif item == ZOOM_LEVEL:
+			_add_zoom_button()
 		elif item in _commands and not item in _buttons:
 			_add_button(_commands[item])
-	visible = not _buttons.is_empty()
+	items_changed.emit()
 	_update_states()
+
+
+func is_empty() -> bool:
+	return _buttons.is_empty() and not is_instance_valid(_zoom_button)
+
+
+func _add_zoom_button() -> void:
+	_zoom_button = MenuButton.new()
+	_zoom_button.custom_minimum_size = Vector2(64, 24)
+	_zoom_button.flat = false
+	_zoom_button.tooltip_text = "Zoom level"
+	_zoom_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var popup := _zoom_button.get_popup()
+	for level in ZoomMenu.LEVELS:
+		popup.add_item("%s %%" % (level * 100), level)
+	popup.id_pressed.connect(func(id: int): Global.top_menu_container.zoom_menu.set_level(id))
+	_container.add_child(_zoom_button)
 
 
 func _add_button(command: Command) -> void:
@@ -170,6 +204,8 @@ func _add_button(command: Command) -> void:
 
 ## Shows the same state as the menus, which can change at any time.
 func _update_states() -> void:
+	if is_instance_valid(_zoom_button) and Global.camera:
+		_zoom_button.text = "%s %%" % roundi(Global.camera.zoom.x * 100)
 	for action in _buttons:
 		var command := _commands[action]
 		if not is_instance_valid(command.menu) or command.get_index() == -1:

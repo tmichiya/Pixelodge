@@ -1,6 +1,9 @@
+class_name TopMenuContainer
 extends Panel
 
 enum ColorModes { RGBA, INDEXED }
+## The ids of the menu items that show or hide a bar.
+enum Bars { MAIN = 200, BRUSH_SIZE, WINDOW, STATUS }
 
 const DOCS_URL := "https://www.pixelorama.org/Introduction/"
 const ISSUES_URL := "https://github.com/Orama-Interactive/Pixelorama/issues"
@@ -24,6 +27,21 @@ const PROJECT_SETTINGS_ICON := preload("uid://c7giae1xrn4wa")
 const EXTERNAL_LINK_ICON := preload("res://assets/graphics/misc/external_link.svg")
 const PIXELORAMA_ICON := preload("res://assets/graphics/icons/icon_16x16.png")
 const HEART_ICON := preload("res://assets/graphics/menus/heart.svg")
+const FLIP_HORIZONTAL_ICON := preload("res://assets/graphics/toolbar/flip_horizontal.svg")
+const FLIP_VERTICAL_ICON := preload("res://assets/graphics/toolbar/flip_vertical.svg")
+const ROTATE_LEFT_ICON := preload("res://assets/graphics/toolbar/rotate_left.svg")
+const ROTATE_RIGHT_ICON := preload("res://assets/graphics/toolbar/rotate_right.svg")
+const TILE_HORIZONTAL_ICON := preload("res://assets/graphics/toolbar/tile_horizontal.svg")
+const TILE_VERTICAL_ICON := preload("res://assets/graphics/toolbar/tile_vertical.svg")
+const GRID_ICON := preload("res://assets/graphics/toolbar/grid.svg")
+const ONION_SKINNING_ICON := preload("res://assets/graphics/timeline/onion_skinning.png")
+## The names of the settings that store if the bars are shown.
+const BAR_CONFIG_KEYS: Dictionary[int, String] = {
+	Bars.MAIN: "show_main",
+	Bars.BRUSH_SIZE: "show_brush_size",
+	Bars.WINDOW: "show_window_bar",
+	Bars.STATUS: "show_status_bar",
+}
 ## The first id of the open files in the window menu.
 const FIRST_WINDOW_ID := 100
 ## The order of the tools in the menu. The empty names are separators.
@@ -86,6 +104,9 @@ var layouts_submenu := PopupMenu.new()
 var export_sprites_submenu := PopupMenu.new()
 var recent_projects_submenu := PopupMenu.new()
 var main_toolbar := MainToolbar.new()
+var brush_size_toolbar := BrushSizeToolbar.new()
+var window_bar := PanelContainer.new()  ## Contains the tabs of the open files.
+var status_bar := StatusBar.new()
 var toolbar_dialog := ToolbarDialog.new(main_toolbar)
 var icon_pack_dialog := IconPackDialog.new()
 var export_submenu := PopupMenu.new()
@@ -232,7 +253,7 @@ func _ready() -> void:
 		layout_from_option_button.add_item(layout.resource_path.get_basename().get_file())
 	add_child(toolbar_dialog)
 	add_child(icon_pack_dialog)
-	add_sibling.call_deferred(main_toolbar)
+	_setup_bars.call_deferred()
 
 
 func _input(event: InputEvent) -> void:
@@ -536,7 +557,8 @@ func _setup_view_menu() -> void:
 		onion_skinning_submenu,
 		Global.ViewMenu.ONION_SKINNING,
 		"Show onion skinning",
-		&"onion_skinning_toggle"
+		&"onion_skinning_toggle",
+		ONION_SKINNING_ICON
 	)
 	onion_skinning_submenu.set_item_as_checkable(0, true)
 	MenuBuilder.add_labeled_item(
@@ -559,18 +581,31 @@ func _setup_view_menu() -> void:
 	MenuBuilder.add_submenu(view_menu, "Layer display", layer_display_submenu)
 	view_menu.add_separator()
 	MenuBuilder.add_check_item(
-		view_menu, Global.ViewMenu.MIRROR_VIEW, "Mirror View", &"mirror_view"
+		view_menu, Global.ViewMenu.MIRROR_VIEW, "Mirror View", &"mirror_view", FLIP_HORIZONTAL_ICON
 	)
 	MenuBuilder.add_check_item(
 		view_menu,
 		Global.ViewMenu.FLIP_VIEW_VERTICALLY,
 		"Flip View Vertically",
-		&"flip_view_vertically"
+		&"flip_view_vertically",
+		FLIP_VERTICAL_ICON
 	)
 	_setup_rotation_submenu()
 	view_menu.add_separator()
-	view_menu.add_check_item("Tile horizontally", Global.ViewMenu.TILE_HORIZONTALLY)
-	view_menu.add_check_item("Tile vertically", Global.ViewMenu.TILE_VERTICALLY)
+	MenuBuilder.add_check_item(
+		view_menu,
+		Global.ViewMenu.TILE_HORIZONTALLY,
+		"Tile horizontally",
+		&"tile_horizontally",
+		TILE_HORIZONTAL_ICON
+	)
+	MenuBuilder.add_check_item(
+		view_menu,
+		Global.ViewMenu.TILE_VERTICALLY,
+		"Tile vertically",
+		&"tile_vertically",
+		TILE_VERTICAL_ICON
+	)
 	view_menu.add_item("Tile Mode Offsets", Global.ViewMenu.TILE_MODE_OFFSETS)
 	view_menu.add_separator()
 	MenuBuilder.add_item(
@@ -579,6 +614,8 @@ func _setup_view_menu() -> void:
 	view_menu.add_separator()
 	_setup_toolbars_submenu()
 	_setup_panels_submenu()
+	view_menu.add_check_item("Window bar", Bars.WINDOW)
+	view_menu.add_check_item("Status bar", Bars.STATUS)
 	_setup_layouts_submenu()
 	_setup_window_mode_submenu()
 
@@ -598,12 +635,12 @@ func _setup_view_menu() -> void:
 
 func _setup_grid_submenu() -> void:
 	var items := {
-		Global.ViewMenu.SHOW_GRID: ["Show Grid", &"show_grid"],
-		Global.ViewMenu.SHOW_PIXEL_GRID: ["Show Pixel Grid", &"show_pixel_grid"],
-		Global.ViewMenu.SHOW_PIXEL_INDICES: ["Show Pixel Indices", &"show_pixel_indices"],
+		Global.ViewMenu.SHOW_GRID: ["Show Grid", &"show_grid", GRID_ICON],
+		Global.ViewMenu.SHOW_PIXEL_GRID: ["Show Pixel Grid", &"show_pixel_grid", null],
+		Global.ViewMenu.SHOW_PIXEL_INDICES: ["Show Pixel Indices", &"show_pixel_indices", null],
 	}
 	for id: int in items:
-		MenuBuilder.add_check_item(grid_submenu, id, items[id][0], items[id][1])
+		MenuBuilder.add_check_item(grid_submenu, id, items[id][0], items[id][1], items[id][2])
 	grid_submenu.add_item("Grid settings...", Global.ViewMenu.GRID_SETTINGS)
 	MenuBuilder.add_submenu(view_menu, "Grid", grid_submenu)
 
@@ -641,13 +678,15 @@ func _setup_rotation_submenu() -> void:
 		rotation_submenu,
 		Global.ViewMenu.ROTATE_VIEW_CLOCKWISE,
 		"Rotate View Clockwise",
-		&"rotate_view_clockwise"
+		&"rotate_view_clockwise",
+		ROTATE_RIGHT_ICON
 	)
 	MenuBuilder.add_item(
 		rotation_submenu,
 		Global.ViewMenu.ROTATE_VIEW_COUNTERCLOCKWISE,
 		"Rotate View Counterclockwise",
-		&"rotate_view_counterclockwise"
+		&"rotate_view_counterclockwise",
+		ROTATE_LEFT_ICON
 	)
 	MenuBuilder.add_item(
 		rotation_submenu,
@@ -734,9 +773,62 @@ func _load_view_settings() -> void:
 
 
 func _setup_toolbars_submenu() -> void:
+	toolbars_submenu.add_check_item("Main toolbar", Bars.MAIN)
+	toolbars_submenu.add_check_item("Brush size", Bars.BRUSH_SIZE)
+	toolbars_submenu.add_separator()
 	toolbars_submenu.add_item("Customize toolbars", Global.WindowMenu.TOOLBARS)
-	toolbars_submenu.id_pressed.connect(window_menu_id_pressed)
+	toolbars_submenu.hide_on_checkable_item_selection = false
+	toolbars_submenu.id_pressed.connect(
+		func(id: int):
+			if id in Bars.values():
+				_toggle_bar(id as Bars)
+			else:
+				window_menu_id_pressed(id)
+	)
 	MenuBuilder.add_submenu(view_menu, "Toolbars", toolbars_submenu)
+
+
+## The bars are above and below the panels.
+func _setup_bars() -> void:
+	add_sibling(main_toolbar)
+	var parent := get_parent()
+	parent.add_child(brush_size_toolbar)
+	parent.add_child(window_bar)
+	window_bar.name = "WindowBar"
+	Global.tabs.reparent(window_bar)
+	parent.add_child(status_bar)
+	main_toolbar.items_changed.connect(_update_bars)
+	_update_bars()
+
+
+func _get_bars() -> Dictionary[Bars, Control]:
+	return {
+		Bars.MAIN: main_toolbar,
+		Bars.BRUSH_SIZE: brush_size_toolbar,
+		Bars.WINDOW: window_bar,
+		Bars.STATUS: status_bar,
+	}
+
+
+func _is_bar_enabled(bar: Bars) -> bool:
+	return Global.config_cache.get_value("toolbars", BAR_CONFIG_KEYS[bar], true)
+
+
+func _toggle_bar(bar: Bars) -> void:
+	Global.config_cache.set_value("toolbars", BAR_CONFIG_KEYS[bar], not _is_bar_enabled(bar))
+	Global.config_cache.save(Global.CONFIG_PATH)
+	_update_bars()
+
+
+func _update_bars() -> void:
+	var bars := _get_bars()
+	for bar in bars:
+		var is_enabled := _is_bar_enabled(bar)
+		var menu := view_menu if bar in [Bars.WINDOW, Bars.STATUS] else toolbars_submenu
+		menu.set_item_checked(menu.get_item_index(bar), is_enabled)
+		bars[bar].visible = is_enabled and not zen_mode
+	if main_toolbar.is_empty():
+		main_toolbar.hide()
 
 
 ## The settings of the main window, which EDGE3 does not have.
@@ -790,7 +882,7 @@ func _update_window_list() -> void:
 	var file_count := mini(Global.projects.size(), MenuBuilder.FIRST_SUBMENU_ID - FIRST_WINDOW_ID)
 	for i in file_count:
 		var project := Global.projects[i]
-		var text := "%s: %s%s" % [i + 1, project.name, " (*)" if project.has_changed else ""]
+		var text := "%s: %s%s" % [i + 1, "●" if project.has_changed else "", project.name]
 		window_menu.add_radio_check_item(text, FIRST_WINDOW_ID + i)
 		var index := window_menu.item_count - 1
 		window_menu.set_item_auto_translate_mode(index, Node.AUTO_TRANSLATE_MODE_DISABLED)
@@ -1068,7 +1160,7 @@ func file_menu_id_pressed(id: int) -> void:
 		Global.FileMenu.EXPORT_EDG3:
 			_show_edg3_dialog()
 		Global.FileMenu.CLOSE:
-			var tab_bar: TabBar = main.find_child("TabBar")
+			var tab_bar := Global.tabs
 			tab_bar.tab_close_pressed.emit(tab_bar.current_tab)
 		Global.FileMenu.OPEN_IN_NEW_VIEW_WINDOW:
 			_run_view_command(ViewArea.MenuOptions.NEW_WINDOW)
@@ -1194,6 +1286,9 @@ func _open_preferences(category_name: String) -> void:
 
 
 func view_menu_id_pressed(id: int) -> void:
+	if id in Bars.values():
+		_toggle_bar(id as Bars)
+		return
 	if id in VIEW_ROTATIONS:
 		get_hovered_camera().camera_angle = deg_to_rad(VIEW_ROTATIONS[id])
 		return
@@ -1270,13 +1365,13 @@ func window_menu_id_pressed(id: int) -> void:
 		Global.WindowMenu.PREVIOUS_PROJECT:
 			_switch_project(-1)
 		_ when id >= FIRST_WINDOW_ID and id < MenuBuilder.FIRST_SUBMENU_ID:
-			main.find_child("TabBar").current_tab = id - FIRST_WINDOW_ID
+			Global.tabs.current_tab = id - FIRST_WINDOW_ID
 		_:
 			_handle_metadata(id, window_menu)
 
 
 func _switch_project(direction: int) -> void:
-	var tab_bar: TabBar = main.find_child("TabBar")
+	var tab_bar := Global.tabs
 	tab_bar.current_tab = posmod(tab_bar.current_tab + direction, tab_bar.tab_count)
 
 
@@ -1448,8 +1543,8 @@ func set_layout(id: int) -> void:
 		panels_submenu.set_item_checked(index, !is_hidden)
 
 	if zen_mode:  # Turn zen mode off
-		main.find_child("TabBar").visible = true
 		zen_mode = false
+		_update_bars()
 		_set_window_item_checked(Global.WindowMenu.ZEN_MODE, false)
 
 
@@ -1596,9 +1691,8 @@ func _toggle_zen_mode() -> void:
 		if !panels_submenu.is_item_checked(index):
 			continue
 		main_ui.set_control_hidden(ui_elements[i], !zen_mode)
-	main.find_child("TabBar").visible = zen_mode
-	main_toolbar.visible = zen_mode and not main_toolbar.items.is_empty()
 	zen_mode = !zen_mode
+	_update_bars()
 	_set_window_item_checked(Global.WindowMenu.ZEN_MODE, zen_mode)
 
 

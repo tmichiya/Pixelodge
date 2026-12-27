@@ -5816,3 +5816,23 @@ msgstr ""
 #. An item of the menu bar.
 msgid "Fit to window"
 msgstr ""
+
+#. Refers to the bars above and below the panels.
+msgid "Brush size"
+msgstr ""
+
+#. Refers to the bars above and below the panels.
+msgid "Brush size: %s px"
+msgstr ""
+
+#. Refers to the bars above and below the panels.
+msgid "Window bar"
+msgstr ""
+
+#. Refers to the bars above and below the panels.
+msgid "Status bar"
+msgstr ""
+
+#. Refers to the bars above and below the panels.
+msgid "Zoom level"
+msgstr ""

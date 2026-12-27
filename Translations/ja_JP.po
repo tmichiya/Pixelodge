@@ -5907,3 +5907,23 @@ msgstr "等倍に切り替え"
 #. An item of the menu bar.
 msgid "Fit to window"
 msgstr "ウィンドウに合わせる"
+
+#. Refers to the bars above and below the panels.
+msgid "Brush size"
+msgstr "ペン幅"
+
+#. Refers to the bars above and below the panels.
+msgid "Brush size: %s px"
+msgstr "ペン幅: %s px"
+
+#. Refers to the bars above and below the panels.
+msgid "Window bar"
+msgstr "ウィンドウバー"
+
+#. Refers to the bars above and below the panels.
+msgid "Status bar"
+msgstr "ステータスバー"
+
+#. Refers to the bars above and below the panels.
+msgid "Zoom level"
+msgstr "表示倍率"

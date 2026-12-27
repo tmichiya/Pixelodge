@@ -51,7 +51,7 @@ var has_changed := false:
 			return
 		if value:
 			Global.project_data_changed.emit(self)
-			Global.tabs.set_tab_title(tab_index, name + "(*)")
+			Global.tabs.set_tab_title(tab_index, "●" + name)
 			JavaScriptBridge.eval("setUnsavedChanges(true);")
 		else:
 			Global.tabs.set_tab_title(tab_index, name)

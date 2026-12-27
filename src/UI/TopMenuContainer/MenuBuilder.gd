@@ -21,12 +21,14 @@ static func add_item(
 	_finish_item(menu, text, icon)
 
 
-static func add_check_item(menu: PopupMenu, id: int, text: String, action := &"") -> void:
+static func add_check_item(
+	menu: PopupMenu, id: int, text: String, action := &"", icon: Texture2D = null
+) -> void:
 	if action.is_empty():
 		menu.add_check_item(text, id)
 	else:
 		menu.add_check_shortcut(_create_shortcut(action), id)
-	_finish_item(menu, text)
+	_finish_item(menu, text, icon)
 
 
 ## Adds an item that only displays the shortcut of [param action],
