@@ -1,6 +1,17 @@
 extends Button
 
-enum { PROPERTIES, REMOVE, CLONE, MOVE_LEFT, MOVE_RIGHT, NEW_TAG, IMPORT_TAG, REVERSE, CENTER }
+enum {
+	PROPERTIES,
+	REMOVE,
+	CLONE,
+	MOVE_LEFT,
+	MOVE_RIGHT,
+	NEW_TAG,
+	IMPORT_TAG,
+	REVERSE,
+	CENTER,
+	FRAME_PALETTE
+}
 
 var frame := 0
 
@@ -15,6 +26,7 @@ func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_PASS
 	Global.cel_switched.connect(func(): z_index = 1 if button_pressed else 0)
 	custom_minimum_size.x = Global.animation_timeline.cel_size
+	popup_menu.add_check_item("Specify a palette per frame", FRAME_PALETTE)
 	update_text()
 	pressed.connect(_button_pressed)
 	mouse_entered.connect(_update_tooltip)
@@ -38,6 +50,8 @@ func _update_tooltip() -> void:
 	if "." in duration_str:  # If its a decimal value
 		duration_str = "%.2f" % duration_sec  # Up to 2 decimal places
 	tooltip_text = "%s: %sx (%s sec)" % [tr("Duration"), str(duration), duration_str]
+	if Global.current_project.uses_frame_palettes():
+		tooltip_text += "\n%s: %s" % [tr("Palette"), frame_class.palette.name]
 
 
 func _button_pressed() -> void:
@@ -81,6 +95,9 @@ func _button_pressed() -> void:
 				popup_menu.set_item_disabled(REVERSE, true)
 			popup_menu.set_item_disabled(MOVE_LEFT, frame == motion_range.x)
 			popup_menu.set_item_disabled(MOVE_RIGHT, frame == motion_range.y)
+		var palette_item := popup_menu.get_item_index(FRAME_PALETTE)
+		popup_menu.set_item_checked(palette_item, Global.current_project.per_frame_palette)
+		popup_menu.set_item_disabled(palette_item, not Global.current_project.is_indexed())
 		popup_menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
 		button_pressed = !button_pressed
 	elif Input.is_action_just_released("middle_mouse"):
@@ -114,6 +131,8 @@ func _on_PopupMenu_id_pressed(id: int) -> void:
 			Global.animation_timeline.reverse_frames(indices)
 		CENTER:
 			DrawingAlgos.center_frames(indices)
+		FRAME_PALETTE:
+			FramePaletteButton.toggle_per_frame_palette()
 
 
 func _get_drag_data(_position: Vector2) -> Variant:

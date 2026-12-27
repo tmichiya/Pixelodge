@@ -317,11 +317,13 @@ func display_effects(cel: BaseCel, animate_params := true, image_override: Image
 	if is_instance_valid(image_override):
 		if image_override is ImageExtended:
 			image.is_indexed = image_override.is_indexed
+			image.frame_palette = image_override.frame_palette
 		image.copy_from_custom(image_override)
 	else:
 		var cel_image := cel.get_image()
 		if cel_image is ImageExtended:
 			image.is_indexed = cel_image.is_indexed
+			image.frame_palette = cel_image.frame_palette
 		if use_cel_image_for_effects:
 			image.copy_from_custom(cel_image)
 		else:

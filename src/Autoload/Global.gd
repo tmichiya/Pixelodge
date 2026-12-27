@@ -1307,6 +1307,14 @@ func undo_or_redo(
 		general_undo(project)
 	else:
 		general_redo(project)
+	if project.per_frame_palette:
+		project.apply_frame_palettes()
+		# The undo data of linked cels may have the colors of another frame.
+		var linked_images: Dictionary[ImageExtended, bool] = {}
+		for cel in project.get_all_pixel_cels():
+			if cel.link_set != null and not linked_images.has(cel.image):
+				linked_images[cel.image] = true
+				cel.image.refresh_colors()
 	var action_name := project.undo_redo.get_current_action_name()
 	if (
 		action_name

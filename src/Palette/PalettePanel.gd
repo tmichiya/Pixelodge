@@ -299,6 +299,14 @@ func clean_up_palette(mode: PaletteColorTools.Cleanup) -> void:
 	var project := Global.current_project
 	if mode == PaletteColorTools.Cleanup.REDUCE and not project.is_indexed():
 		return
+	if (
+		mode != PaletteColorTools.Cleanup.CLEAR_UNUSED
+		and project.shares_images_with_other_palettes(palette)
+	):
+		Global.popup_error(
+			tr("This palette is used by cels that are linked to frames with another palette.")
+		)
+		return
 	var result := PaletteColorTools.calculate(mode, project, palette)
 	replace_palette_contents("Clean up palette", result)
 
@@ -375,10 +383,12 @@ func replace_palette_contents(action_name: String, result: PaletteColorTools.Res
 		undo_redo.add_do_method(Palettes.save_palette.bind(palette))
 		undo_redo.add_undo_method(Palettes.save_palette.bind(palette))
 	if project.is_indexed():
-		undo_redo.add_do_method(PaletteColorTools.remap_images.bind(project, result.index_map))
+		undo_redo.add_do_method(
+			PaletteColorTools.remap_images.bind(project, palette, result.index_map)
+		)
 		undo_redo.add_undo_method(
 			PaletteColorTools.restore_image_indices.bind(
-				project, PaletteColorTools.save_image_indices(project)
+				project, PaletteColorTools.save_image_indices(project, palette)
 			)
 		)
 	undo_redo.add_do_method(redraw_current_palette)
@@ -594,6 +604,11 @@ func _on_colorpicker_visibility_changed() -> void:
 
 
 func _on_edit_palette_dialog_deleted(permanent: bool) -> void:
+	var project := Global.current_project
+	if project.per_frame_palette:
+		if project.frames.any(func(f: Frame): return f.palette == Palettes.current_palette):
+			Global.popup_error(tr("This palette can't be deleted, because some frames use it."))
+			return
 	if Palettes.current_palette.is_project_palette:
 		var undo_redo = Global.current_project.undo_redo
 		undo_redo.create_action("Remove project palette")
@@ -620,6 +635,7 @@ func _project_switched() -> void:
 	# Switch to the recent active project palette if it exists
 	if proj_palette_name != "":
 		Palettes.select_palette(proj_palette_name)
+	Global.current_project.select_frame_palette()
 	redraw_current_palette()
 
 

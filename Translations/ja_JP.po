@@ -3999,6 +3999,42 @@ msgstr "モーションを右へ移動"
 msgid "Motion properties"
 msgstr "モーションのプロパティ"
 
+#. Found in the menu of a frame button in the timeline, only in indexed mode.
+msgid "Specify a palette per frame"
+msgstr "フレームごとにパレットを指定する"
+
+#. Tooltip of a button in the timeline.
+msgid "The palette of the selected frames"
+msgstr "選択したフレームのパレット"
+
+#. Shown after the name of a palette that is not part of the project.
+msgid "global palette"
+msgstr "共通パレット"
+
+#. Shown when an action is undone or redone.
+msgid "Undo: Change frame palette"
+msgstr "元に戻す: フレームのパレットを変更"
+
+#. Shown when an action is undone or redone.
+msgid "Redo: Change frame palette"
+msgstr "やり直し: フレームのパレットを変更"
+
+#. Shown when an action is undone or redone.
+msgid "Undo: Change palette per frame"
+msgstr "元に戻す: フレームごとのパレット指定を変更"
+
+#. Shown when an action is undone or redone.
+msgid "Redo: Change palette per frame"
+msgstr "やり直し: フレームごとのパレット指定を変更"
+
+#. An error message.
+msgid "This palette is used by cels that are linked to frames with another palette."
+msgstr "このパレットを使うセルが、別のパレットのフレームとリンクしています。"
+
+#. An error message.
+msgid "This palette can't be deleted, because some frames use it."
+msgstr "フレームが使っているため、このパレットは削除できません。"
+
 #. Shown when an action is redone.
 msgid "Redo: Change motion properties"
 msgstr "やり直し: モーションのプロパティを変更"

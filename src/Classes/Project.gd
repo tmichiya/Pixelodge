@@ -78,6 +78,9 @@ var brushes: Array[Image] = []
 var palettes: Dictionary[String, Palette] = {}
 ## Name of selected palette (for "project" palettes only)
 var project_current_palette_name: String = ""
+## If [code]true[/code], every frame has its own palette in indexed mode.
+## See [member Frame.palette].
+var per_frame_palette := false
 var reference_images: Array[ReferenceImage] = []
 var reference_index: int = -1  ## The currently selected index ReferenceImage
 var vanishing_points: Array[Dictionary] = []  ## Array of Vanishing Points data.
@@ -306,6 +309,8 @@ func serialize() -> Dictionary:
 		}
 		if not frame.user_data.is_empty():
 			current_frame_data["user_data"] = frame.user_data
+		if per_frame_palette:
+			current_frame_data["palette"] = palettes.values().find(frame.palette)
 		frame_data.append(current_frame_data)
 	var motion_data := []
 	for motion in get_motions():
@@ -353,6 +358,7 @@ func serialize() -> Dictionary:
 		"current_layer": current_layer,
 		"brushes": brush_data,
 		"palettes": palette_data,
+		"per_frame_palette": per_frame_palette,
 		"project_current_palette_name": project_current_palette_name,
 		"reference_images": reference_image_data,
 		"tilesets": tileset_data,
@@ -527,6 +533,9 @@ func deserialize(dict: Dictionary, zip_reader: ZIPReader = null, file: FileAcces
 
 			var frame_class := Frame.new(cels, duration)
 			frame_class.user_data = frame.get("user_data", "")
+			var palette_index: int = frame.get("palette", -1)
+			if palette_index >= 0 and palette_index < palettes.size():
+				frame_class.palette = palettes.values()[palette_index]
 			_deserialize_metadata(frame_class, frame)
 			frames.append(frame_class)
 			frame_i += 1
@@ -552,6 +561,8 @@ func deserialize(dict: Dictionary, zip_reader: ZIPReader = null, file: FileAcces
 						if cel_i == layer_i:
 							# Call deferred to ensure the tileset has been loaded first
 							layer.pass_variables_to_cel.call_deferred(frame.cels[cel_i])
+	per_frame_palette = dict.get("per_frame_palette", false)
+	apply_frame_palettes()
 	if dict.has("motions"):
 		var motion_frame_i := 0
 		for saved_motion: Dictionary in dict.motions:
@@ -782,6 +793,62 @@ func _assign_motion(frame: Frame, index: int) -> void:
 	frame.motion = next if next == current_motion else previous
 
 
+## Returns [code]true[/code] if every frame is currently shown with its own palette.
+func uses_frame_palettes() -> bool:
+	return per_frame_palette and is_indexed()
+
+
+## Tells all cels which palette they should use.
+## Has to be called when frames, cels or their palettes have changed.
+func apply_frame_palettes() -> void:
+	for i in frames.size():
+		var frame := frames[i]
+		if per_frame_palette and not is_instance_valid(frame.palette):
+			frame.palette = frames[i - 1].palette if i > 0 else null
+			if not is_instance_valid(frame.palette) and not palettes.is_empty():
+				frame.palette = palettes.values()[0]
+		for cel in frame.cels:
+			# The images of tilemaps are made of tiles, which are shared by all frames.
+			if cel is not PixelCel or cel is CelTileMap:
+				continue
+			var pixel_cel := cel as PixelCel
+			var new_palette := frame.palette if per_frame_palette else null
+			if pixel_cel.frame_palette != new_palette:
+				pixel_cel.frame_palette = new_palette
+				pixel_cel.update_texture()
+
+
+## Selects the palette of the current frame, and keeps the selected swatches.
+func select_frame_palette() -> void:
+	if not uses_frame_palettes() or self != Global.current_project:
+		return
+	var palette := frames[current_frame].palette
+	if not is_instance_valid(palette) or palette == Palettes.current_palette:
+		return
+	var selected_colors: Dictionary[int, int] = {
+		MOUSE_BUTTON_LEFT: Palettes.left_selected_color,
+		MOUSE_BUTTON_RIGHT: Palettes.right_selected_color
+	}
+	Palettes.select_palette(palette.name)
+	for button in selected_colors:
+		if palette.colors.has(selected_colors[button]):
+			Palettes.current_palette_select_color(button, selected_colors[button])
+
+
+## Returns [code]true[/code] if there are linked cels in both a frame with [param palette]
+## and a frame with another palette.
+func shares_images_with_other_palettes(palette: Palette) -> bool:
+	if not uses_frame_palettes():
+		return false
+	var palette_of_image: Dictionary[ImageExtended, Palette] = {}
+	for cel in get_all_pixel_cels():
+		var other: Palette = palette_of_image.get(cel.image, cel.frame_palette)
+		if other != cel.frame_palette and palette in [other, cel.frame_palette]:
+			return true
+		palette_of_image[cel.image] = cel.frame_palette
+	return false
+
+
 func change_cel(new_frame: int, new_layer := -1) -> void:
 	if new_frame < 0:
 		new_frame = current_frame
@@ -794,6 +861,7 @@ func change_cel(new_frame: int, new_layer := -1) -> void:
 
 	if new_frame != current_frame:  # If the frame has changed
 		current_frame = new_frame
+		select_frame_palette()
 
 	if new_layer != current_layer:  # If the layer has changed
 		current_layer = new_layer
@@ -979,6 +1047,8 @@ func add_frames(new_frames: Array, indices: PackedInt32Array) -> void:
 				cel.link_set["cels"].append(cel)
 		# Add frame
 		_assign_motion(new_frames[i], indices[i])
+		if per_frame_palette and not is_instance_valid(new_frames[i].palette):
+			new_frames[i].palette = frames[current_frame].palette
 		frames.insert(indices[i], new_frames[i])
 		Global.animation_timeline.project_frame_added(indices[i])
 	frames_updated.emit()

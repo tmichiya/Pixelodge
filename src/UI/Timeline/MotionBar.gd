@@ -30,6 +30,7 @@ func _ready() -> void:
 	tab_bar.active_tab_rearranged.connect(_on_active_tab_rearranged)
 	tab_bar.gui_input.connect(_on_tab_bar_gui_input)
 	add_child(tab_bar)
+	add_child(FramePaletteButton.new())
 
 	popup_menu.add_item("Add a new motion", MenuOptions.ADD)
 	popup_menu.add_item("Duplicate motion", MenuOptions.DUPLICATE)
@@ -134,6 +135,7 @@ func duplicate_motion(motion: Motion) -> void:
 		var new_frame := Frame.new()
 		new_frame.duration = frame.duration
 		new_frame.user_data = frame.user_data
+		new_frame.palette = frame.palette
 		new_frame.motion = new_motion
 		for cel in frame.cels:
 			var new_cel := cel.duplicate_cel()
