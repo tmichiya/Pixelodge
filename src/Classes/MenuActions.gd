@@ -20,6 +20,7 @@ const ACTIONS: Dictionary[String, Array] = {
 		&"paste_in_new_layer",
 		&"paste_in_new_window",
 		&"paste_in_new_asset",
+		&"fill_with_color",
 	],
 	"Image menu":
 	[

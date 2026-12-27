@@ -11,6 +11,7 @@ class Pixels:
 	var image: Image
 	var indices: Image  ## Is [code]null[/code] if the cel is not indexed.
 	var area: Rect2i
+	var frame_palette: Palette
 
 	func _init(cel: PixelCel, canvas_size: Vector2i) -> void:
 		var source := cel.get_image()
@@ -19,6 +20,7 @@ class Pixels:
 		var margin := (-cel_rect.position).max(cel_rect.end - canvas_size).max(Vector2i.ZERO)
 		area = Rect2i(-margin, canvas_size + margin * 2)
 		image = _get_area(source, cel_rect)
+		frame_palette = source.frame_palette
 		if source.is_indexed:
 			indices = _get_area(source.indices_image, cel_rect)
 
@@ -105,6 +107,38 @@ static func scale(factor: float) -> void:
 		return
 	var canvas_size: Vector2i = get_size.call(project.size)
 	DrawingAlgos.scale_project(canvas_size.x, canvas_size.y, Image.INTERPOLATE_NEAREST)
+
+
+## Fills the selected pixels, or the entire canvas if there is no selection.
+static func fill(color: Color, all_selected_cels := true, clears_selection := false) -> void:
+	var project := Global.current_project
+	Global.transform_content_confirmed.emit(project)
+	var mask := project.selection_map.return_cropped_copy(project, project.size)
+	if not project.has_selection:
+		mask.select_all()
+	var change := func(pixels: Pixels) -> void:
+		var pixel := ImageExtended.create_custom(1, 1, false, pixels.image.get_format())
+		if is_instance_valid(pixels.indices):
+			pixel.frame_palette = pixels.frame_palette
+			pixel.is_indexed = true
+			pixel.select_palette("", false)
+			pixel.set_pixelv_custom(Vector2i.ZERO, color)
+			color = pixel.get_pixelv(Vector2i.ZERO)
+			_fill_image(pixels.indices, pixel.indices_image.get_pixel(0, 0), mask, pixels.area)
+		_fill_image(pixels.image, color, mask, pixels.area)
+	var change_selection := func() -> void:
+		if clears_selection and project.has_selection:
+			project.selection_map.crop(project.size.x, project.size.y)
+			project.selection_map.clear()
+			project.selection_offset = Vector2i.ZERO
+	_change_pixels("Fill", change, change_selection, all_selected_cels)
+
+
+static func _fill_image(image: Image, color: Color, mask: Image, area: Rect2i) -> void:
+	var filled := Image.create_empty(mask.get_width(), mask.get_height(), false, image.get_format())
+	filled.fill(color)
+	var mask_rect := Rect2i(Vector2i.ZERO, mask.get_size())
+	image.blit_rect_mask(filled, mask, mask_rect, -area.position)
 
 
 ## Every channel gets the luminance of the color.
@@ -326,12 +360,14 @@ static func _paste_pixels(
 
 ## Calls [param change] with the [ImageCommands.Pixels] of each selected cel, as one undo step.
 static func _change_pixels(
-	action: String, change: Callable, change_selection := Callable()
+	action: String, change: Callable, change_selection := Callable(), all_selected_cels := true
 ) -> void:
 	var project := Global.current_project
 	var cels: Array[BaseCel] = []
 	var changed_images: Array[Image] = []
 	for cel in Global.canvas.selection.get_selected_draw_cels():
+		if not all_selected_cels and cel != project.get_current_cel():
+			continue
 		if cel is CelTileMap and (cel as CelTileMap).place_only_mode:
 			continue
 		if cel.get_image() in changed_images:

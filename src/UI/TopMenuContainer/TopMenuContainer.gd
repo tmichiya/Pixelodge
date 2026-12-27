@@ -587,7 +587,10 @@ func _setup_edit_menu() -> void:
 	paste_special_submenu.id_pressed.connect(edit_menu_id_pressed)
 	MenuBuilder.add_submenu(edit_menu, "Paste special", paste_special_submenu)
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.DELETE, "Delete", &"delete", REMOVE_ICON)
+	MenuBuilder.add_submenu(edit_menu, "Erase color", EraseColorMenu.new())
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.NEW_BRUSH, "New Brush", &"new_brush")
+	edit_menu.add_separator()
+	MenuBuilder.add_item(edit_menu, Global.EditMenu.FILL, "Fill", &"fill_with_color")
 	edit_menu.add_separator()
 	_setup_tools_submenu()
 	edit_menu.add_separator()
@@ -1420,6 +1423,8 @@ func edit_menu_id_pressed(id: int) -> void:
 			Global.canvas.selection.paste_from_clipboard()
 		Global.EditMenu.DELETE:
 			Global.canvas.selection.delete()
+		Global.EditMenu.FILL:
+			ImageCommands.fill(Tools.get_assigned_color(MOUSE_BUTTON_LEFT))
 		Global.EditMenu.NEW_BRUSH:
 			Global.canvas.selection.new_brush()
 		Global.EditMenu.PREFERENCES:

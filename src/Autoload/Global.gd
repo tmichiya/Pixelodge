@@ -98,6 +98,7 @@ enum EditMenu {
 	PASTE_IN_NEW_LAYER,
 	PASTE_IN_NEW_WINDOW,
 	PASTE_IN_NEW_ASSET,
+	FILL,
 }
 ## Enumeration of items present in the View Menu.
 enum ViewMenu {
@@ -1425,6 +1426,7 @@ func undo_or_redo(
 			"Flip Image",
 			"Scale Image",
 			"Shift",
+			"Fill",
 			"Grayscale",
 			"Swap Channels",
 			"Merge Layer",

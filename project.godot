@@ -4259,6 +4259,10 @@ paste_in_new_asset={
 "deadzone": 0.2,
 "events": []
 }
+fill_with_color={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 
