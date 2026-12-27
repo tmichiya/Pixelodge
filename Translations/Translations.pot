@@ -3040,7 +3040,7 @@ msgid "Move down the current layer"
 msgstr ""
 
 #: src/UI/Timeline/AnimationTimeline.tscn
-msgid "Clone current layer"
+msgid "Duplicate the selected layers"
 msgstr ""
 
 #: src/UI/Timeline/AnimationTimeline.tscn
@@ -6919,4 +6919,13 @@ msgstr ""
 
 #. An option in the layer properties.
 msgid "Layer mask:"
+msgstr ""
+
+#. A button of the timeline.
+msgid "Create a new group\n"
+"Drop layers here to group them"
+msgstr ""
+
+#. An action of the undo history.
+msgid "Group layers"
 msgstr ""

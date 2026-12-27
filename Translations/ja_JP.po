@@ -3130,8 +3130,8 @@ msgid "Move down the current layer"
 msgstr "現在のレイヤーを下に移動"
 
 #: src/UI/Timeline/AnimationTimeline.tscn
-msgid "Clone current layer"
-msgstr "現在のレイヤーを複製"
+msgid "Duplicate the selected layers"
+msgstr "選択中のレイヤーを複製"
 
 #: src/UI/Timeline/AnimationTimeline.tscn
 msgid "Merge current layer with the one below"
@@ -7011,3 +7011,13 @@ msgstr "パレットを削除しますか?"
 #. An option in the layer properties.
 msgid "Layer mask:"
 msgstr "レイヤーマスク:"
+
+#. A button of the timeline.
+msgid "Create a new group\n"
+"Drop layers here to group them"
+msgstr "新しいグループを作成\n"
+"レイヤーをここにドロップすると、まとめてグループに入れます"
+
+#. An action of the undo history.
+msgid "Group layers"
+msgstr "レイヤーをグループ化"
