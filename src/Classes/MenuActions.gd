@@ -21,6 +21,9 @@ const ACTIONS: Dictionary[String, Array] = {
 		&"paste_in_new_window",
 		&"paste_in_new_asset",
 		&"fill_with_color",
+		&"dithering_increment",
+		&"dithering_decrement",
+		&"dithering_mix_colors",
 	],
 	"Select menu":
 	[

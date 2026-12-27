@@ -6687,3 +6687,31 @@ msgstr "2色を混ぜる"
 #. Found in the dithering toolbar.
 msgid "Draws the other pixels with the color of the other mouse button"
 msgstr "残りのドットを、反対のマウスボタンの色で描きます"
+
+#. Found in the edit menu.
+msgid "Tool options"
+msgstr "ツールオプション"
+
+#. Found in the edit menu.
+msgid "Increase the brush size"
+msgstr "ペン幅を増やす"
+
+#. Found in the edit menu.
+msgid "Decrease the brush size"
+msgstr "ペン幅を減らす"
+
+#. Found in the edit menu.
+msgid "Denser dithering"
+msgstr "ディザを濃くする"
+
+#. Found in the edit menu.
+msgid "Sparser dithering"
+msgstr "ディザを薄くする"
+
+#. Found in the edit menu.
+msgid "Horizontal mirroring"
+msgstr "左右対称"
+
+#. Found in the edit menu.
+msgid "Vertical mirroring"
+msgstr "上下対称"

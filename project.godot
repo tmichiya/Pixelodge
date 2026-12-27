@@ -4410,6 +4410,18 @@ left_filled_polygon_tool={
 "script": null
 )]
 }
+dithering_increment={
+"deadzone": 0.2,
+"events": []
+}
+dithering_decrement={
+"deadzone": 0.2,
+"events": []
+}
+dithering_mix_colors={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

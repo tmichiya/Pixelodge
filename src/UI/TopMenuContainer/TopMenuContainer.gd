@@ -598,6 +598,7 @@ func _setup_edit_menu() -> void:
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.FILL, "Fill", &"fill_with_color")
 	edit_menu.add_separator()
 	_setup_tools_submenu()
+	MenuBuilder.add_submenu(edit_menu, "Tool options", ToolOptionsMenu.new())
 	edit_menu.add_separator()
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.BACKUP_SETTINGS, "Backup settings...")
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.KEYBOARD_SHORTCUTS, "Keyboard shortcuts...")

@@ -6596,3 +6596,31 @@ msgstr ""
 #. Found in the dithering toolbar.
 msgid "Draws the other pixels with the color of the other mouse button"
 msgstr ""
+
+#. Found in the edit menu.
+msgid "Tool options"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Increase the brush size"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Decrease the brush size"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Denser dithering"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Sparser dithering"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Horizontal mirroring"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Vertical mirroring"
+msgstr ""
