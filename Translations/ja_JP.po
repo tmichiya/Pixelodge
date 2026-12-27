@@ -2422,6 +2422,50 @@ msgstr "ピクセルパーフェクト\n"
 msgid "Lock alpha"
 msgstr "アルファをロック"
 
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Follow the second grid"
+msgstr "2つ目のグリッドに合わせる"
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Follow the first grid"
+msgstr "1つ目のグリッドに合わせる"
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Divisions of the canvas"
+msgstr "キャンバスの分割数"
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Size in pixels"
+msgstr "大きさ(ピクセル)"
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Edit unit 2:"
+msgstr "編集単位2:"
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Edit unit 1:"
+msgstr "編集単位1:"
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Edit unit settings"
+msgstr "編集単位の設定"
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Use edit unit 2"
+msgstr "編集単位2を使う"
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Use edit unit 1"
+msgstr "編集単位1を使う"
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Edit unit"
+msgstr "編集単位"
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Edit unit\nMakes shapes, lines and selections use blocks of a certain size"
+msgstr "編集単位\n図形・直線・選択範囲を、決まった大きさのブロック単位で扱います"
+
 #. The name of a shortcut.
 msgid "Hidden area lock"
 msgstr "上のレイヤーに隠れた部分には描画しない"

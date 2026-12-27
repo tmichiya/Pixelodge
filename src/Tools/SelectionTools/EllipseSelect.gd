@@ -145,6 +145,9 @@ func set_ellipse(selection_map: SelectionMap, pos: Vector2i) -> void:
 # Given an origin point and destination point, returns a rect representing
 # where the shape will be drawn and what is its size
 func _get_result_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
+	var corners := Tools.edit_unit.expand(origin, dest)
+	origin = corners[0]
+	dest = corners[1]
 	if Tools.is_placing_tiles():
 		var cel := Global.current_project.get_current_cel() as CelTileMap
 		var grid_size := cel.get_tile_size()

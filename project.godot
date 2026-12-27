@@ -3453,6 +3453,10 @@ right_curve_tool={
 "script": null
 )]
 }
+edit_unit={
+"deadzone": 0.5,
+"events": []
+}
 hidden_area_lock={
 "deadzone": 0.5,
 "events": []

@@ -155,6 +155,9 @@ func _draw_shape(origin: Vector2i, dest: Vector2i) -> void:
 ## Given an origin point and destination point, returns a rect representing
 ## where the shape will be drawn and what is its size
 func _get_result_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
+	var corners := Tools.edit_unit.expand(origin, dest)
+	origin = corners[0]
+	dest = corners[1]
 	var rect := Rect2i()
 
 	# Center the rect on the mouse

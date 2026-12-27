@@ -2335,6 +2335,50 @@ msgstr ""
 msgid "Lock alpha"
 msgstr ""
 
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Follow the second grid"
+msgstr ""
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Follow the first grid"
+msgstr ""
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Divisions of the canvas"
+msgstr ""
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Size in pixels"
+msgstr ""
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Edit unit 2:"
+msgstr ""
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Edit unit 1:"
+msgstr ""
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Edit unit settings"
+msgstr ""
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Use edit unit 2"
+msgstr ""
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Use edit unit 1"
+msgstr ""
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Edit unit"
+msgstr ""
+
+#. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
+msgid "Edit unit\nMakes shapes, lines and selections use blocks of a certain size"
+msgstr ""
+
 #. The name of a shortcut.
 msgid "Hidden area lock"
 msgstr ""
