@@ -21,6 +21,13 @@ var grid_locked := true:
 		else:
 			_on_resized()
 var swatch_size := DEFAULT_SWATCH_SIZE
+## The palette indices of the colors that are selected together, by holding Shift or from the menu.
+## They are independent of the left and right colors.
+var selected_indices := PackedInt32Array():
+	set(value):
+		selected_indices = value
+		for swatch in swatches:
+			swatch.is_selected = swatch.index in selected_indices
 
 
 func _ready() -> void:
@@ -47,6 +54,7 @@ func select_palette(_new_palette_name: String) -> void:
 	var new_palette := Palettes.current_palette
 	if current_palette != new_palette:
 		current_palette = new_palette
+		selected_indices = []
 		grid_window_origin = Vector2.ZERO
 	resize_grid()
 	find_and_select_color({"color": Tools._slots[MOUSE_BUTTON_LEFT].color}, MOUSE_BUTTON_LEFT)
@@ -84,6 +92,7 @@ func init_swatch(swatch: PaletteSwatch) -> void:
 		swatch.set_swatch_color(PaletteSwatch.DEFAULT_COLOR)
 		swatch.empty = true
 	swatch.is_transparent_index = _is_transparent_index(swatch.index)
+	swatch.is_selected = swatch.index in selected_indices
 	swatch.set_swatch_size(swatch_size)
 
 
@@ -160,6 +169,17 @@ func select_swatch(mouse_button: int, palette_index: int, old_palette_index: int
 			# Old index could be undefined when no swatch was previously selected
 			swatches[old_index].show_selected_highlight(false, mouse_button)
 		swatches[index].show_selected_highlight(true, mouse_button)
+
+
+## Selects all swatches from [param from_index] to [param to_index].
+## If both are in the same column, only the swatches of that column are selected.
+func select_range(from_index: int, to_index: int) -> void:
+	var step := 1
+	if from_index % current_palette.width == to_index % current_palette.width:
+		step = current_palette.width
+	var first := mini(from_index, to_index)
+	var last := maxi(from_index, to_index)
+	selected_indices = PackedInt32Array(range(first, last + 1, step))
 
 
 func unselect_swatch(mouse_button: int, palette_index: int) -> void:

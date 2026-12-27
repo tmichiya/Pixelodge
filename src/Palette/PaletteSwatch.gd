@@ -7,6 +7,7 @@ signal dropped(source_index: int, new_index: int)
 
 const DEFAULT_COLOR := Color(0.0, 0.0, 0.0, 0.0)
 const TRANSPARENT_INDEX_COLOR := Color(0.1, 0.9, 0.2)
+const SELECTION_COLOR := Color(1.0, 0.65, 0.0)
 
 var index := -1
 var color_index := -1
@@ -16,6 +17,11 @@ var show_right_highlight := false
 var is_transparent_index := false:
 	set(value):
 		is_transparent_index = value
+		queue_redraw()
+## If [code]true[/code], this swatch is part of the color selection of the palette.
+var is_selected := false:
+	set(value):
+		is_selected = value
 		queue_redraw()
 var empty := true:
 	set(value):
@@ -78,6 +84,8 @@ func _draw() -> void:
 		draw_rect(
 			Rect2(margin - Vector2.ONE, size - margin * 2 + Vector2(2, 2)), Color.WHITE, false, 1
 		)
+	if is_selected:
+		draw_rect(Rect2(Vector2.ONE, size), SELECTION_COLOR, false, 3)
 	if is_transparent_index:
 		# Green frame, like in Edge3
 		draw_rect(Rect2(Vector2.ONE, size), TRANSPARENT_INDEX_COLOR, false, 2)
@@ -119,6 +127,7 @@ func _get_drag_data(_position: Vector2) -> Variant:
 	drag_icon.show_left_highlight = false
 	drag_icon.show_right_highlight = false
 	drag_icon.is_transparent_index = false
+	drag_icon.is_selected = false
 	drag_icon.empty = false
 	set_drag_preview(drag_icon)
 	return ["Swatch", {source_index = index}]

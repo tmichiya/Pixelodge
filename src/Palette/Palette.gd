@@ -300,6 +300,21 @@ func swap_colors(from_index: int, to_index: int) -> void:
 	data_changed.emit()
 
 
+## Replaces the colors, the size and the transparent index at once.
+func replace_contents(
+	new_colors: Dictionary[int, PaletteColor],
+	new_width: int,
+	new_height: int,
+	new_transparent_index: int
+) -> void:
+	set_color_data(new_colors)
+	width = new_width
+	height = new_height
+	colors_max = width * height
+	transparent_index = new_transparent_index
+	data_changed.emit()
+
+
 ## Copies color
 func copy_colors(from_index: int, to_index: int) -> void:
 	# Only allow copy of existing colors
