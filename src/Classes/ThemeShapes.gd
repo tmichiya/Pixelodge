@@ -1,0 +1,230 @@
+class_name ThemeShapes
+## Gives all controls of the main theme the same corners, margins and borders.
+##
+## [ThemeUtils] only decides the colors. Everything else that makes the interface look consistent
+## is in this class, so that it can be changed in one place.
+
+const CONTROL_RADIUS := 4
+const PANEL_RADIUS := 6
+const WINDOW_RADIUS := 8
+## The horizontal and vertical distance between the border of a control and its content.
+const CONTROL_MARGIN := Vector2i(8, 4)
+const PANEL_MARGIN := Vector2i(4, 4)
+const POPUP_MARGIN := Vector2i(6, 6)
+
+const CHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+<rect x="1" y="1" width="14" height="14" rx="3" fill="%s"/>
+<path d="M4.5 8.2 7 10.7 11.6 5.6" fill="none" stroke="%s" stroke-width="2"
+stroke-linecap="round" stroke-linejoin="round"/></svg>"""
+const UNCHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+<rect x="1.75" y="1.75" width="12.5" height="12.5" rx="2.5" fill="none" stroke="%s"
+stroke-width="1.5"/></svg>"""
+const RADIO_CHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+<circle cx="8" cy="8" r="7" fill="%s"/><circle cx="8" cy="8" r="3" fill="%s"/></svg>"""
+const RADIO_UNCHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+<circle cx="8" cy="8" r="6.25" fill="none" stroke="%s" stroke-width="1.5"/></svg>"""
+const CLOSE_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+<path d="M4 4 12 12M12 4 4 12" stroke="%s" stroke-width="2" stroke-linecap="round"/></svg>"""
+const UP_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8">
+<path d="M3 5.5 6 2.5 9 5.5" fill="none" stroke="%s" stroke-width="1.5"
+stroke-linecap="round"/></svg>"""
+const DOWN_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8">
+<path d="M3 2.5 6 5.5 9 2.5" fill="none" stroke="%s" stroke-width="1.5"
+stroke-linecap="round"/></svg>"""
+const SLIDER_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8">
+<rect width="8" height="8" rx="3" fill="#fff"/></svg>"""
+
+
+## [param frame] is the color of the area around the panels,
+## and [param pressed] that of buttons that are turned on.
+static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed: Color) -> void:
+	var background := palette[0]
+	var primary := palette[1]
+	var secondary := palette[2]
+	var accent := palette[3]
+	var text := palette[5]
+	var strong_text := Color.WHITE if primary.get_luminance() < 0.5 else Color.BLACK
+	var pressed_text := Color.WHITE if pressed.get_luminance() < 0.5 else Color.BLACK
+	var outline := Color(secondary, 0.6)
+
+	_set_buttons(theme, background, secondary, accent, pressed)
+	for type: StringName in [&"Button", &"MenuButton", &"MenuBar", &"PopupMenu", &"OptionButton"]:
+		theme.set_color(&"font_hover_color", type, strong_text)
+	theme.set_color(&"font_focus_color", &"Button", text)
+	theme.set_color(&"font_pressed_color", &"Button", pressed_text)
+	theme.set_color(&"font_hover_pressed_color", &"Button", pressed_text)
+	for type: StringName in [&"CheckBox", &"CheckButton"]:
+		for item: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
+			theme.set_color(item, type, text)
+		theme.set_color(&"font_hover_color", type, strong_text)
+	theme.set_color(&"font_hovered_color", &"ItemList", strong_text)
+
+	# Panels
+	theme.set_stylebox(&"panel", &"Panel", _create(frame, 0, Vector2i.ZERO))
+	theme.set_stylebox(&"panel", &"PanelContainer", _create(primary, PANEL_RADIUS, PANEL_MARGIN))
+	_set_radius(theme, &"panel", &"FoldableContainer", CONTROL_RADIUS)
+	var popup := _create(background, PANEL_RADIUS, POPUP_MARGIN, 1, outline)
+	theme.set_stylebox(&"panel", &"PopupMenu", popup)
+	theme.set_stylebox(&"panel", &"PopupPanel", popup.duplicate())
+	theme.set_stylebox(
+		&"panel", &"TooltipPanel", _create(background, CONTROL_RADIUS, CONTROL_MARGIN, 1, outline)
+	)
+	theme.set_stylebox(&"hover", &"PopupMenu", _create(pressed, CONTROL_RADIUS, CONTROL_MARGIN))
+	theme.set_color(&"font_hover_color", &"PopupMenu", pressed_text)
+	for item: StringName in [&"embedded_border", &"embedded_unfocused_border"]:
+		_set_radius(theme, item, &"Window", WINDOW_RADIUS)
+
+	# Text fields and lists
+	for type: StringName in [&"LineEdit", &"TextEdit"]:
+		theme.set_stylebox(
+			&"normal", type, _create(background, CONTROL_RADIUS, CONTROL_MARGIN, 1, outline)
+		)
+		theme.set_stylebox(
+			&"read_only", type, _create(primary, CONTROL_RADIUS, CONTROL_MARGIN, 1, outline)
+		)
+		theme.set_stylebox(
+			&"focus", type, _create(background, CONTROL_RADIUS, CONTROL_MARGIN, 1, accent)
+		)
+	var selected := _create(pressed, CONTROL_RADIUS, Vector2i(6, 2))
+	for type: StringName in [&"ItemList", &"Tree"]:
+		theme.set_stylebox(
+			&"panel", type, _create(primary.lerp(frame, 0.5), CONTROL_RADIUS, PANEL_MARGIN)
+		)
+		theme.set_stylebox(&"focus", type, _create_focus(accent))
+		theme.set_stylebox(&"cursor", type, _create_focus(Color(accent, 0.6)))
+		theme.set_stylebox(&"cursor_unfocused", type, StyleBoxEmpty.new())
+		theme.set_stylebox(&"selected", type, selected)
+		theme.set_stylebox(&"selected_focus", type, selected)
+		theme.set_color(&"font_selected_color", type, pressed_text)
+	theme.set_stylebox(&"focus", &"ScrollContainer", _create_focus(accent))
+
+	_set_tabs(theme, primary, accent, text, strong_text)
+	_set_icons(theme, text, accent)
+
+
+static func _set_buttons(
+	theme: Theme, background: Color, secondary: Color, accent: Color, pressed: Color
+) -> void:
+	var hover := background.lerp(secondary, 0.6)
+	var styles: Dictionary[StringName, Color] = {
+		&"normal": background,
+		&"hover": hover,
+		&"pressed": pressed,
+		&"hover_pressed": pressed.lerp(accent, 0.2),
+		&"disabled": Color(background, 0.5),
+	}
+	for item in styles:
+		theme.set_stylebox(item, &"Button", _create(styles[item], CONTROL_RADIUS, CONTROL_MARGIN))
+	theme.set_stylebox(&"focus", &"Button", _create_focus(accent))
+
+	# Buttons that only have an icon do not need a background until they are being used.
+	theme.set_type_variation(&"IconButton", &"Button")
+	for item: StringName in [&"normal", &"disabled"]:
+		var stylebox := _create(Color.TRANSPARENT, CONTROL_RADIUS, CONTROL_MARGIN)
+		theme.set_stylebox(item, &"IconButton", stylebox)
+
+	for type: StringName in [&"CheckBox", &"CheckButton"]:
+		for item: StringName in [&"normal", &"pressed", &"disabled"]:
+			theme.set_stylebox(
+				item, type, _create(Color.TRANSPARENT, CONTROL_RADIUS, Vector2i(4, 2))
+			)
+		for item: StringName in [&"hover", &"hover_pressed"]:
+			var stylebox := _create(Color(hover, 0.5), CONTROL_RADIUS, Vector2i(4, 2))
+			theme.set_stylebox(item, type, stylebox)
+
+	# The buttons of the timeline touch each other, so they only have small corners.
+	for type: StringName in [&"CelButton", &"LayerFrameButton"]:
+		for item in theme.get_stylebox_list(type):
+			var stylebox := theme.get_stylebox(item, type) as StyleBoxFlat
+			if not stylebox:
+				continue
+			stylebox.set_corner_radius_all(2)
+			if item == &"pressed":
+				stylebox.set_border_width_all(2)
+				stylebox.set_expand_margin_all(0)
+
+
+static func _set_tabs(
+	theme: Theme, primary: Color, accent: Color, text: Color, strong_text: Color
+) -> void:
+	for type: StringName in [&"TabBar", &"TabContainer"]:
+		for item: StringName in [
+			&"tab_unselected", &"tab_disabled", &"tab_hovered", &"tab_selected"
+		]:
+			var color := Color.TRANSPARENT
+			if item == &"tab_selected":
+				color = primary
+			elif item == &"tab_hovered":
+				color = Color(primary, 0.5)
+			var stylebox := _create(color, 0, Vector2i(12, 5))
+			stylebox.corner_radius_top_left = CONTROL_RADIUS
+			stylebox.corner_radius_top_right = CONTROL_RADIUS
+			if item == &"tab_selected":
+				stylebox.border_width_top = 2
+				stylebox.border_color = accent
+			theme.set_stylebox(item, type, stylebox)
+		theme.set_stylebox(&"tab_focus", type, _create_focus(accent))
+		theme.set_color(&"font_selected_color", type, strong_text)
+		theme.set_color(&"font_hovered_color", type, strong_text)
+		theme.set_color(&"font_unselected_color", type, Color(text, text.a * 0.8))
+	var panel := _create(primary, PANEL_RADIUS, Vector2i.ZERO)
+	panel.corner_radius_top_left = 0
+	theme.set_stylebox(&"panel", &"TabContainer", panel)
+
+
+static func _set_icons(theme: Theme, text: Color, accent: Color) -> void:
+	var line := "#" + Color(text, 1.0).lerp(Color.GRAY, 0.4).to_html(false)
+	var fill := "#" + accent.to_html(false)
+	var mark := "#fff" if accent.get_luminance() < 0.4 else "#1b1b1b"
+	var icons: Dictionary[StringName, DPITexture] = {
+		&"checked": DPITexture.create_from_string(CHECKED_SVG % [fill, mark]),
+		&"unchecked": DPITexture.create_from_string(UNCHECKED_SVG % line),
+		&"radio_checked": DPITexture.create_from_string(RADIO_CHECKED_SVG % [fill, mark]),
+		&"radio_unchecked": DPITexture.create_from_string(RADIO_UNCHECKED_SVG % line),
+	}
+	for icon in icons:
+		for type: StringName in [&"CheckBox", &"PopupMenu", &"Tree"]:
+			theme.set_icon(icon, type, icons[icon])
+	# The icons of the engine are always white, which makes them invisible in light themes.
+	var close := DPITexture.create_from_string(CLOSE_SVG % line)
+	theme.set_icon(&"close", &"TabBar", close)
+	theme.set_icon(&"close", &"Window", close)
+	theme.set_icon(&"close_pressed", &"Window", close)
+	theme.set_constant(&"modulate_arrow", &"OptionButton", 1)
+	for direction: String in ["up", "down"]:
+		var svg := UP_SVG if direction == "up" else DOWN_SVG
+		var arrow := DPITexture.create_from_string(svg % line)
+		for state: String in ["", "_hover", "_pressed", "_disabled"]:
+			theme.set_icon(direction + state, &"SpinBox", arrow)
+			theme.set_color("%s%s_icon_modulate" % [direction, state], &"SpinBox", Color.WHITE)
+	var slider := DPITexture.create_from_string(SLIDER_SVG)
+	theme.set_icon(&"texture_under", &"ValueSlider", slider)
+	theme.set_icon(&"texture_progress", &"ValueSlider", slider)
+
+
+static func _create(
+	color: Color, radius: int, margin: Vector2i, border := 0, border_color := Color.TRANSPARENT
+) -> StyleBoxFlat:
+	var stylebox := StyleBoxFlat.new()
+	stylebox.bg_color = color
+	stylebox.set_corner_radius_all(radius)
+	stylebox.set_border_width_all(border)
+	stylebox.border_color = border_color
+	stylebox.content_margin_left = margin.x
+	stylebox.content_margin_right = margin.x
+	stylebox.content_margin_top = margin.y
+	stylebox.content_margin_bottom = margin.y
+	return stylebox
+
+
+## Only an outline, which is drawn over the control that has the focus.
+static func _create_focus(color: Color) -> StyleBoxFlat:
+	var stylebox := _create(Color.TRANSPARENT, CONTROL_RADIUS, CONTROL_MARGIN, 1, color)
+	stylebox.draw_center = false
+	return stylebox
+
+
+static func _set_radius(theme: Theme, item: StringName, type: StringName, radius: int) -> void:
+	var stylebox := theme.get_stylebox(item, type) as StyleBoxFlat
+	if stylebox:
+		stylebox.set_corner_radius_all(radius)

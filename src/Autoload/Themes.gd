@@ -39,6 +39,7 @@ var themes: Array[ThemeVariation] = [
 				"window_border": Color("181818"),
 				"canvas": Color("1f1f1f"),
 				"pressed": Color("255d89"),
+				"frame": Color("232323"),
 			}
 		)
 	),
@@ -56,6 +57,7 @@ var themes: Array[ThemeVariation] = [
 				"window_border": Color("a0a0a0"),
 				"canvas": Color("808080"),
 				"pressed": Color("b9d6f0"),
+				"frame": Color("cbcbcb"),
 			}
 		)
 	),
@@ -69,7 +71,8 @@ class ThemeVariation:
 	var accent_color: Color
 	var contrast := 0.3
 	## Replaces colors that are otherwise determined by the base and the accent color.
-	## Can contain "primary", "secondary", "window_border", "canvas" and "pressed".
+	## Can contain "primary", "secondary", "window_border", "canvas", "pressed" and "frame",
+	## which is the color of the area around the panels.
 	var fixed_colors: Dictionary[String, Color] = {}
 
 	func _init(
@@ -232,6 +235,8 @@ func change_icon_colors() -> void:
 					texture = child
 					break
 			if is_instance_valid(texture):
+				if node.theme_type_variation.is_empty():
+					node.theme_type_variation = &"IconButton"
 				texture.modulate = Global.modulate_icon_color
 				if node.disabled:
 					texture.modulate.a = 0.5

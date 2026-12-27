@@ -15,6 +15,7 @@ func _ready() -> void:
 	for level in range(1, PenDithering.MAX_LEVEL + 1):
 		var button := Button.new()
 		button.toggle_mode = true
+		button.theme_type_variation = &"IconButton"
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.tooltip_text = tr("Dithering: %s") % ("%s/%s" % [level, PenDithering.MAX_LEVEL])

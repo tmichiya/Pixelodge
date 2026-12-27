@@ -224,7 +224,7 @@ offset_right = 13.0
 offset_bottom = 13.0
 mouse_filter = 2
 
-[node name="HidePickerButton" type="Button" parent="ScrollContainer/VerticalContainer/ColorButtons" unique_id=1273793545]
+[node name="HidePickerButton" type="Button" parent="ScrollContainer/VerticalContainer/ColorButtons" unique_id=1273793545 groups=["UIButtons"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
