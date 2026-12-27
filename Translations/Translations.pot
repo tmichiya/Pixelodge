@@ -6056,3 +6056,19 @@ msgstr ""
 #. Found in the edit menu.
 msgid "Paste in a new asset"
 msgstr ""
+
+#. Found in the edit menu.
+msgid "Erase color"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Transparent color"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Secondary color"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Fill"
+msgstr ""

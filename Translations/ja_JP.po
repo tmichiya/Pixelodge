@@ -6147,3 +6147,19 @@ msgstr "新しいウィンドウに貼り付け"
 #. Found in the edit menu.
 msgid "Paste in a new asset"
 msgstr "新しいアセットに貼り付け"
+
+#. Found in the edit menu.
+msgid "Erase color"
+msgstr "消去色"
+
+#. Found in the edit menu.
+msgid "Transparent color"
+msgstr "透過色"
+
+#. Found in the edit menu.
+msgid "Secondary color"
+msgstr "サブカラー"
+
+#. Found in the edit menu.
+msgid "Fill"
+msgstr "塗りつぶし"

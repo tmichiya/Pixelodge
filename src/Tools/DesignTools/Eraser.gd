@@ -11,6 +11,11 @@ class EraseOp:
 
 	func process(_src: Color, dst: Color) -> Color:
 		changed = true
+		if EraseColorMenu.is_secondary():
+			var color := EraseColorMenu.get_color()
+			if is_zero_approx(dst.a):
+				return Color(color, color.a * strength)
+			return dst.lerp(color, strength)
 		dst.a -= strength
 		if dst.a <= 0:
 			dst = Color(0, 0, 0, 0)
@@ -98,12 +103,15 @@ func _draw_brush_image(image: Image, src_rect: Rect2i, dst: Vector2i, _overwrite
 		var brush_size := image.get_size()
 		if _clear_image.get_size() != brush_size:
 			_clear_image.resize(brush_size.x, brush_size.y, Image.INTERPOLATE_NEAREST)
+		_clear_image.fill(EraseColorMenu.get_color())
 
 		var images := _get_selected_draw_images()
 		for draw_image in images:
 			var final_dst := dst
 			var variant = images[draw_image]
 			if variant is PixelCel:
+				if EraseColorMenu.is_secondary():
+					variant.ensure_canvas_rect_in_bounds(dst, image.get_size())
 				final_dst -= variant.offset
 			var before := Image.new()
 			if Tools.hidden_area_lock.enabled:

@@ -629,6 +629,9 @@ func delete(selected_cels := true) -> void:
 			commit_undo("Draw", undo_data)
 			return
 
+	if EraseColorMenu.is_secondary() and not Tools.is_placing_tiles():
+		ImageCommands.fill(EraseColorMenu.get_color(), selected_cels, true)
+		return
 	var undo_data_tmp := get_undo_data(true)
 	if project.has_selection:
 		var blank := project.new_empty_image()
