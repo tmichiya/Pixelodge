@@ -6624,3 +6624,11 @@ msgstr ""
 #. Found in the edit menu.
 msgid "Vertical mirroring"
 msgstr ""
+
+#. Found in the edit menu.
+msgid "Tool cycles"
+msgstr ""
+
+#. Found in the edit menu.
+msgid "Customize..."
+msgstr ""

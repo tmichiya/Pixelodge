@@ -6715,3 +6715,11 @@ msgstr "左右対称"
 #. Found in the edit menu.
 msgid "Vertical mirroring"
 msgstr "上下対称"
+
+#. Found in the edit menu.
+msgid "Tool cycles"
+msgstr "ツール順次切り替え"
+
+#. Found in the edit menu.
+msgid "Customize..."
+msgstr "カスタマイズ..."
