@@ -80,11 +80,27 @@ const TOOL_MODIFIERS: Dictionary[String, StringName] = {
 	"ShapeAspectRatioSnap": &"shape_perfect",
 	"ResizingSelectionAspectRatioSnap": &"shape_perfect",
 	"ShapeFromCenter": &"shape_center",
+	"ShapeEditUnit1": &"shape_edit_unit_1",
+	"ShapeEditUnit2": &"shape_edit_unit_2",
+	"MovingSelectionEditUnit1": &"move_edit_unit_1",
+	"MovingSelectionEditUnit2": &"move_edit_unit_2",
+	"RotatingSelectionAngleSnap": &"rotation_snap_90",
+	"RotatingSelectionAngleIntegerSnap": &"rotation_snap_1",
+	"DragDuplicate": &"drag_duplicate",
+	"FrameDuplicateShare": &"drag_duplicate_linked",
 	"SelectModeAdd": &"selection_add",
 	"SelectModeSubtract": &"selection_subtract",
 	"SelectModeIntersect": &"selection_intersect",
 	"SelectModeMoveEdges": &"transform_move_selection_only",
 	"SelectModeDuplicate": &"transform_copy_selection_content",
+}
+## Actions EDGE3 does not have, which are used at the same time as some of its modifiers.
+## They lose the keys that a file gives to one of those.
+const OTHER_MODIFIERS: Dictionary[StringName, Array] = {
+	&"shape_displace": [&"shape_edit_unit_1", &"shape_edit_unit_2"],
+	&"transform_snap_grid": [&"move_edit_unit_1", &"move_edit_unit_2", &"transform_snap_axis"],
+	&"rotation_snap_22": [&"rotation_snap_90", &"rotation_snap_1"],
+	&"drag_swap": [&"drag_duplicate", &"drag_duplicate_linked"],
 }
 ## The keys whose names are not the same as those of Godot.
 const KEY_NAMES: Dictionary[String, Key] = {
@@ -132,6 +148,13 @@ static func create_profile(data: Dictionary, profile_name: String) -> ShortcutPr
 			continue
 		profile.bindings[action] = profile.bindings[action].filter(
 			func(event: InputEvent) -> bool: return not _get_key_code(event) in used_keys
+		)
+	for action in OTHER_MODIFIERS:
+		var codes := []
+		for imported_action in OTHER_MODIFIERS[action]:
+			codes.append_array(_get_key_codes(imported.get(imported_action, [])))
+		profile.bindings[action] = profile.bindings.get(action, []).filter(
+			func(event: InputEvent) -> bool: return not _get_key_code(event) in codes
 		)
 	for action in imported:
 		var other_events: Array = profile.bindings.get(action, []).filter(

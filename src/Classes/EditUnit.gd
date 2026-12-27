@@ -9,6 +9,11 @@ enum Mode { SIZE, DIVISIONS, FIRST_GRID, SECOND_GRID }
 
 const UNIT_COUNT := 2
 
+## The actions that change the unit while a shape is being drawn, one for each unit.
+const SHAPE_ACTIONS: Array[StringName] = [&"shape_edit_unit_1", &"shape_edit_unit_2"]
+## The actions that change the unit while something is being moved.
+const MOVE_ACTIONS: Array[StringName] = [&"move_edit_unit_1", &"move_edit_unit_2"]
+
 ## The unit that is being used. 0 means that pixels are being edited normally.
 var active := 0:
 	set(value):
@@ -19,6 +24,8 @@ var modes: Array[Mode] = [Mode.FIRST_GRID, Mode.SECOND_GRID]
 ## The size in pixels, or the number of divisions of the canvas. Also used as the size when there
 ## is no second grid.
 var values: Array[Vector2i] = [Vector2i(16, 16), Vector2i(32, 32)]
+## Actions that have no effect until their keys have been released.
+var _ignored_actions: Array[StringName] = []
 
 
 func load_config() -> void:
@@ -58,17 +65,41 @@ func get_block(number := active) -> Rect2i:
 	return Rect2i(Vector2i.ZERO, value)
 
 
-func is_active() -> bool:
-	return get_block().has_area() and not Tools.is_placing_tiles()
+## Returns the unit that is being used while the keys of [param actions] are taken into account.
+## They turn on their unit, or turn it off if it is already the active one.
+func get_active(actions: Array[StringName]) -> int:
+	for i in actions.size():
+		if Input.is_action_pressed(actions[i]) and actions[i] not in _ignored_actions:
+			return 0 if active == i + 1 else i + 1
+	return active
+
+
+## Makes the keys that are being held not change the unit until they are pressed again.
+## Used when they have already done something else, such as duplicating the selection.
+func ignore_held_actions(actions: Array[StringName]) -> void:
+	for action in actions:
+		if Input.is_action_pressed(action) and action not in _ignored_actions:
+			_ignored_actions.append(action)
+
+
+func handle_input(event: InputEvent) -> void:
+	for action: StringName in _ignored_actions.duplicate():
+		if event.is_action_released(action):
+			_ignored_actions.erase(action)
+
+
+func is_active(number := active) -> bool:
+	return get_block(number).has_area() and not Tools.is_placing_tiles()
 
 
 ## Moves two points to the corners of the blocks they are in, so that the area between them
 ## covers both of the blocks. If both of them are in the same row or column of blocks,
 ## [param is_line] makes them stay on the same row or column of pixels.
 func expand(origin: Vector2i, dest: Vector2i, is_line := false) -> Array[Vector2i]:
-	if not is_active():
+	var number := get_active(SHAPE_ACTIONS)
+	if not is_active(number):
 		return [origin, dest]
-	var block := get_block()
+	var block := get_block(number)
 	for axis in 2:
 		var size := block.size[axis]
 		var offset := block.position[axis]
@@ -87,9 +118,10 @@ func expand(origin: Vector2i, dest: Vector2i, is_line := false) -> Array[Vector2
 
 ## Snaps [param pos] so that its distance from [param start] is a multiple of the unit.
 func snap_distance(start: Vector2i, pos: Vector2i) -> Vector2i:
-	if not is_active():
+	var number := get_active(MOVE_ACTIONS)
+	if not is_active(number):
 		return pos
-	return start + Vector2i(Vector2(pos - start).snapped(get_block().size))
+	return start + Vector2i(Vector2(pos - start).snapped(get_block(number).size))
 
 
 ## Returns the index of the block that contains [param pos], from left to right and from top to

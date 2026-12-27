@@ -147,7 +147,8 @@ func _get_result_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
 	var snaps_to_grid := (
 		Global.snap_to_rectangular_grid_boundary or Global.snap_to_rectangular_grid_center
 	)
-	if Tools.edit_unit.is_active() or (not Tools.is_placing_tiles() and not snaps_to_grid):
+	var edit_unit := Tools.edit_unit.get_active(EditUnit.SHAPE_ACTIONS)
+	if Tools.edit_unit.is_active(edit_unit) or (not Tools.is_placing_tiles() and not snaps_to_grid):
 		rect.size += Vector2i.ONE
 
 	return rect

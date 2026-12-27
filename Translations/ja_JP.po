@@ -6839,3 +6839,43 @@ msgstr "次の項目は対応する機能がありませんが、書き出すと
 #. Found in the shortcuts of the preferences. %s is a name.
 msgid "The shortcuts have been imported as the profile \"%s\"."
 msgstr "「%s」というプロファイルとして読み込みました。"
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Shape Edit Unit 1"
+msgstr "図形: 編集単位1を切り替え"
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Shape Edit Unit 2"
+msgstr "図形: 編集単位2を切り替え"
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Move Edit Unit 1"
+msgstr "移動: 編集単位1を切り替え"
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Move Edit Unit 2"
+msgstr "移動: 編集単位2を切り替え"
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Rotation Snap 90"
+msgstr "回転を90度単位にする"
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Rotation Snap 22"
+msgstr "回転を22.5度単位にする"
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Rotation Snap 1"
+msgstr "回転を1度単位にする"
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Drag Duplicate"
+msgstr "ドラッグで複製"
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Drag Duplicate Linked"
+msgstr "ドラッグで複製(セルを共有)"
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Drag Swap"
+msgstr "ドラッグで入れ替え"

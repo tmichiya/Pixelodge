@@ -38,6 +38,20 @@ const KEYS: Dictionary[StringName, Array] = {
 	&"show_guides": [],
 	&"flip_image_horizontally": ["Shift+H", "Shift+Q"],
 	&"flip_image_vertically": ["Shift+V"],
+	&"camera_left": [],
+	&"camera_right": [],
+	&"camera_up": [],
+	&"camera_down": [],
+	&"move_image_left": ["Left"],
+	&"move_image_right": ["Right"],
+	&"move_image_up": ["Up"],
+	&"move_image_down": ["Down"],
+	&"draw_snap_angle": ["Shift+Ctrl", "Ctrl+Shift"],
+	&"shape_displace": [],
+	&"shape_edit_unit_2": ["Alt"],
+	&"transform_snap_grid": [],
+	&"move_edit_unit_1": ["Ctrl"],
+	&"move_edit_unit_2": ["Alt"],
 }
 
 
@@ -65,8 +79,9 @@ static func _create_key_event(key: String) -> InputEventKey:
 	var event := InputEventKey.new()
 	var parts := key.split("+")
 	event.keycode = OS.find_keycode_from_string(parts[-1])
-	event.alt_pressed = "Alt" in parts
-	event.shift_pressed = "Shift" in parts
-	if "Ctrl" in parts:
+	var modifiers := parts.slice(0, -1)
+	event.alt_pressed = "Alt" in modifiers
+	event.shift_pressed = "Shift" in modifiers
+	if "Ctrl" in modifiers:
 		event.command_or_control_autoremap = true
 	return event

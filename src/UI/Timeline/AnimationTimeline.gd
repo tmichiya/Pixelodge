@@ -563,8 +563,15 @@ func _on_CopyFrame_pressed() -> void:
 ## get selected. if [param tag_name_from] holds an animation tag then a tag of it's name will be
 ## created over the new frames.
 ## [br]Note: [param indices] must be in ascending order
+## If [param share_cels] is [code]true[/code], the new cels are linked with the original ones.
+## [param destination] is the frame after which the copies are inserted. They are inserted after
+## the last one of [param indices] if it is -1, and before the first frame if it is -2.
 func copy_frames(
-	indices := [], destination := -1, select_all_cels := true, tag_name_from: AnimationTag = null
+	indices := [],
+	destination := -1,
+	select_all_cels := true,
+	tag_name_from: AnimationTag = null,
+	share_cels := false
 ) -> void:
 	Global.transform_content_confirmed.emit()
 	var project := Global.current_project
@@ -579,7 +586,9 @@ func copy_frames(
 	var copied_frames: Array[Frame] = []
 	var copied_indices := PackedInt32Array()  # the indices of newly copied frames
 
-	if destination != -1:
+	if destination == -2:
+		copied_indices = range(indices.size())
+	elif destination != -1:
 		copied_indices = range(destination + 1, (destination + 1) + indices.size())
 	else:
 		copied_indices = range(indices[-1] + 1, indices[-1] + 1 + indices.size())
@@ -603,7 +612,8 @@ func copy_frames(
 				last_focus_cels.append([copied_indices[indices.find(f)], l])
 			var src_cel := project.frames[f].cels[l]  # Cel we're copying from, the source
 			var new_cel := src_cel.duplicate_cel()
-			if project.layers[l].new_cels_linked:
+			var share := share_cels and project.layers[l] is PixelLayer
+			if project.layers[l].new_cels_linked or share:
 				if src_cel.link_set == null:
 					src_cel.link_set = {}
 					project.undo_redo.add_do_method(
@@ -1117,81 +1127,12 @@ func add_layer(layer: BaseLayer, project: Project) -> void:
 
 
 func _on_CloneLayer_pressed() -> void:
-	Global.transform_content_confirmed.emit()
 	var project := Global.current_project
-	var source_layers := project.layers[project.current_layer].get_children(true)
-	source_layers.append(project.layers[project.current_layer])
-
-	var clones: Array[BaseLayer] = []
-	var cels := []  # 2D Array of Cels
-	for src_layer in source_layers:
-		var cl_layer: BaseLayer
-		if src_layer is LayerTileMap:
-			cl_layer = LayerTileMap.new(project, src_layer.tileset)
-			cl_layer.place_only_mode = src_layer.place_only_mode
-			cl_layer.tile_size = src_layer.tile_size
-			cl_layer.tile_shape = src_layer.tile_shape
-			cl_layer.tile_layout = src_layer.tile_layout
-			cl_layer.tile_offset_axis = src_layer.tile_offset_axis
-		else:
-			cl_layer = src_layer.get_script().new(project)
-			if src_layer is AudioLayer:
-				cl_layer.audio = src_layer.audio
-		cl_layer.project = project
-		cl_layer.index = src_layer.index
-		var src_layer_data: Dictionary = src_layer.serialize()
-		for link_set in src_layer_data.get("link_sets", []):
-			link_set["cels"].clear()  # Clear away the indices
-		cl_layer.deserialize(src_layer_data)
-		clones.append(cl_layer)
-
-		cels.append([])
-
-		for frame in project.frames:
-			var src_cel := frame.cels[src_layer.index]
-			var new_cel := src_cel.duplicate_cel()
-
-			if src_cel.link_set == null:
-				new_cel.set_content(src_cel.copy_content())
-			else:
-				new_cel.link_set = cl_layer.cel_link_sets[src_layer.cel_link_sets.find(
-					src_cel.link_set
-				)]
-				# Make the cels share the same image resource if the cels are linked,
-				# Else copy the corresponding contents
-				if new_cel.link_set["cels"].size() > 0:
-					var linked_cel: BaseCel = new_cel.link_set["cels"][0]
-					new_cel.set_content(linked_cel.get_content(), linked_cel.image_texture)
-					# Each cel has its own offset, the offset of src_cel should be used here
-					# instead of linked_cel's offset (which was set by linked_cel.get_content()).
-					new_cel.offset = src_cel.offset
-				else:
-					new_cel.set_content(src_cel.copy_content())
-				new_cel.link_set["cels"].append(new_cel)
-
-			cels[-1].append(new_cel)
-
-	for cl_layer in clones:
-		var p := source_layers.find(cl_layer.parent)
-		if p > -1:  # Swap parent with clone if the parent is one of the source layers
-			cl_layer.parent = clones[p]
-		else:  # Add (Copy) to the name if its not a child of another copied layer
-			cl_layer.name = str(cl_layer.name, " (", tr("copy"), ")")
-
-	var indices: PackedInt32Array = range(
-		project.current_layer + 1, project.current_layer + clones.size() + 1
-	)
-
-	project.undo_redo.create_action("Add Layer")
-	project.undo_redo.add_do_method(project.add_layers.bind(clones, indices, cels))
-	project.undo_redo.add_undo_method(project.remove_layers.bind(indices))
-	project.undo_redo.add_do_method(
-		project.change_cel.bind(-1, project.current_layer + clones.size())
-	)
-	project.undo_redo.add_undo_method(project.change_cel.bind(-1, project.current_layer))
-	project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
-	project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
-	project.undo_redo.commit_action()
+	var source_indices := PackedInt32Array()
+	for child in project.layers[project.current_layer].get_children(true):
+		source_indices.append(child.index)
+	source_indices.append(project.current_layer)
+	LayerDuplicator.duplicate_layers(project, source_indices, project.current_layer + 1)
 
 
 func _on_RemoveLayer_pressed() -> void:

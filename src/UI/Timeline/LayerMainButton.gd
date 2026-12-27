@@ -59,14 +59,14 @@ func _can_drop_data(pos: Vector2, data) -> bool:
 	var drop_layers: PackedInt32Array = data[1]
 	# Can't move to the same layer
 	for drop_layer in drop_layers:
-		if drop_layer == layer_index:
+		if drop_layer == layer_index and not DragModifiers.is_duplicating():
 			Global.animation_timeline.drag_highlight.visible = false
 			return false
 
 	var region: Rect2
 	var depth := curr_layer.get_hierarchy_depth()
 	var last_layer := Global.current_project.layers[drop_layers[-1]]
-	if Global.is_ctrl_or_cmd_pressed() and drop_layers.size() == 1:  # Swap layers
+	if DragModifiers.is_swapping() and drop_layers.size() == 1:  # Swap layers
 		if last_layer.is_ancestor_of(curr_layer) or curr_layer.is_ancestor_of(last_layer):
 			Global.animation_timeline.drag_highlight.visible = false
 			return false
@@ -124,12 +124,15 @@ func _drop_data(pos: Vector2, data) -> void:
 	drop_from_indices.sort()
 	children_indices.sort()
 
+	if DragModifiers.is_duplicating():
+		_duplicate_layers(pos, drop_from_indices)
+		return
 	var drop_from_parents := []
 	for i in range(drop_from_indices.size()):
 		drop_from_parents.append(layers[drop_from_indices[i]].parent)
 
 	project.undo_redo.create_action("Change Layer Order")
-	if Global.is_ctrl_or_cmd_pressed() and initial_drop_layers.size() == 1:  # Swap layers
+	if DragModifiers.is_swapping() and initial_drop_layers.size() == 1:  # Swap layers
 		# a and b both need "from", "to", and "to_parents"
 		# a is this layer (and children), b is the dropped layers
 		var a := {"from": range(layer_index - curr_layer.get_child_count(true), layer_index + 1)}
@@ -214,6 +217,24 @@ func _drop_data(pos: Vector2, data) -> void:
 	project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
 	project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
 	project.undo_redo.commit_action()
+
+
+func _duplicate_layers(pos: Vector2, indices: PackedInt32Array) -> void:
+	var project := Global.current_project
+	var curr_layer := project.layers[layer_index]
+	var to_index := layer_index
+	var to_parent := curr_layer.parent
+	if (
+		curr_layer.accepts_child(project.layers[indices[-1]])
+		and pos.y > size.y / 4.0
+		and pos.y < 3.0 * size.y / 4.0
+	):
+		to_parent = curr_layer
+	elif pos.y < size.y / 2.0:  # Top region
+		to_index = layer_index + 1
+	elif curr_layer.has_children():  # Bottom region of a group, place after its lowest child
+		to_index = curr_layer.get_children(true)[0].index
+	LayerDuplicator.duplicate_layers(project, indices, to_index, true, to_parent)
 
 
 func _get_region_rect(y_begin: float, y_end: float) -> Rect2:
