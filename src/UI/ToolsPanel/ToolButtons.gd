@@ -4,6 +4,7 @@ extends FlowContainer
 const FILLED_SHAPE_TOOLS: Dictionary[StringName, String] = {
 	&"left_filled_rectangle_tool": "RectangleTool",
 	&"left_filled_ellipse_tool": "EllipseTool",
+	&"left_filled_polygon_tool": "PolygonTool",
 }
 
 var pen_inverted := false

@@ -56,6 +56,7 @@ const TOOLS: PackedStringArray = [
 	"LineTool",
 	"RectangleTool",
 	"EllipseTool",
+	"PolygonTool",
 	"CurveTool",
 	"SplineTool",
 	"Blur",

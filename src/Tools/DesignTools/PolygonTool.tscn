@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bghnyhyd0mk6l"]
+
+[ext_resource type="PackedScene" uid="uid://n40lhf8hm7o1" path="res://src/Tools/BaseShapeDrawer.tscn" id="1"]
+[ext_resource type="Script" uid="uid://bxmwllv6dn4x7" path="res://src/Tools/DesignTools/PolygonTool.gd" id="2"]
+
+[node name="ToolOptions" unique_id=1190247731 instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="CloseCheckbox" type="CheckBox" parent="." index="7" unique_id=802551946]
+layout_mode = 2
+tooltip_text = "Connects the last point to the first one"
+mouse_default_cursor_shape = 2
+text = "Close Shape"
+
+[node name="DoubleClickTimer" type="Timer" parent="." index="8" unique_id=618340275]
+wait_time = 0.2
+one_shot = true
+
+[connection signal="toggled" from="CloseCheckbox" to="." method="_on_close_checkbox_toggled"]
