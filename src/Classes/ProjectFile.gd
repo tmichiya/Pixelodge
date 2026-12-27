@@ -9,7 +9,14 @@ extends RefCounted
 
 signal assets_changed
 
+## The limit of both sides of [member pixel_aspect_ratio], which is the same as in EDGE3.
+const MAX_PIXEL_ASPECT := 8
+
 var assets: Array[Project] = []
+## The width and the height that the pixels appear to have. The images themselves do not change.
+var pixel_aspect_ratio := Vector2i.ONE:
+	set(value):
+		pixel_aspect_ratio = value.clampi(1, MAX_PIXEL_ASPECT)
 ## Created when needed, since every new project has its own file until it is added to another.
 var sprites: SpriteClips:
 	get:
@@ -20,6 +27,11 @@ var sprites: SpriteClips:
 
 func _init(first_asset: Project) -> void:
 	assets = [first_asset]
+
+
+## Returns how much the canvas is enlarged on each axis to display [member pixel_aspect_ratio].
+func get_pixel_stretch() -> Vector2:
+	return Vector2(pixel_aspect_ratio) / pixel_aspect_ratio[pixel_aspect_ratio.min_axis_index()]
 
 
 ## Returns the asset that is shown in the tab of the file.

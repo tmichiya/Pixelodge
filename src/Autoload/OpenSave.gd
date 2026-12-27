@@ -337,6 +337,8 @@ func open_pxo_file(
 		_read_project_data(zip_reader, new_project, result)
 		_read_assets(zip_reader, new_project, result)
 		new_project.file.sprites.deserialize(result.get("sprites", {}))
+		var pixel_aspect_ratio: Array = result.get("pixel_aspect_ratio", [1, 1])
+		new_project.file.pixel_aspect_ratio = Vector2i(pixel_aspect_ratio[0], pixel_aspect_ratio[1])
 		saved_asset_index = result.get("current_asset", 0)
 		zip_reader.close()
 	if new_project.export_profile.directory_path.is_empty():
@@ -551,6 +553,9 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 		)
 	serialized_data["assets"] = asset_data
 	serialized_data["current_asset"] = assets.find(project)
+	if project.file.pixel_aspect_ratio != Vector2i.ONE:
+		var pixel_aspect_ratio := project.file.pixel_aspect_ratio
+		serialized_data["pixel_aspect_ratio"] = [pixel_aspect_ratio.x, pixel_aspect_ratio.y]
 	if not project.file.sprites.is_empty():
 		serialized_data["sprites"] = project.file.sprites.serialize()
 	var to_save := JSON.stringify(serialized_data)

@@ -42,10 +42,8 @@ static func limit_offset(offset: Vector2, camera: CanvasCamera) -> Vector2:
 	var angle := camera.camera_angle
 	var cosine := absf(cos(angle))
 	var sine := absf(sin(angle))
-	var canvas_size := Vector2(
-		project.size.x * cosine + project.size.y * sine,
-		project.size.x * sine + project.size.y * cosine
-	)
+	var size := Vector2(project.size) * camera.get_pixel_stretch()
+	var canvas_size := Vector2(size.x * cosine + size.y * sine, size.x * sine + size.y * cosine)
 	var distance := camera.canvas_to_screen_direction(offset - center)
 	for axis in 2:
 		var hidden_size := canvas_size[axis] - view_size[axis]

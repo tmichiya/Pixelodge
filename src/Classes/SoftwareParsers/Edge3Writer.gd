@@ -60,7 +60,8 @@ func write(file: ProjectFile) -> PackedByteArray:
 	var per_frame_palette := file.assets.any(
 		func(asset: Project): return asset.uses_frame_palettes()
 	)
-	header.append_array([_transparent_index, int(per_frame_palette and _is_indexed), 0, 1, 1, 0])
+	header.append_array([_transparent_index, int(per_frame_palette and _is_indexed), 0])
+	header.append_array([file.pixel_aspect_ratio.x, file.pixel_aspect_ratio.y, 0])
 
 	var asset_count := file.assets.size() + 1
 	var assets: Array[PackedByteArray] = [

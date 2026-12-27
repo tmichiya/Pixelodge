@@ -74,8 +74,11 @@ func _gui_input(event: InputEvent) -> void:
 ## It follows the rotation and the flip of the main canvas.
 func get_view_transform() -> Transform2D:
 	var main_transform := Global.canvas.get_viewport().canvas_transform
+	var stretch := zoom * Global.current_project.file.get_pixel_stretch()
 	var xform := Transform2D(
-		main_transform.x.normalized() * zoom, main_transform.y.normalized() * zoom, Vector2.ZERO
+		main_transform.x.normalized() * stretch.x,
+		main_transform.y.normalized() * stretch.y,
+		Vector2.ZERO
 	)
 	xform.origin = (Vector2(viewport.size) * 0.5).floor() - xform.basis_xform(center)
 	return xform

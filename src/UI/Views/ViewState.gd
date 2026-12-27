@@ -78,9 +78,10 @@ func apply() -> void:
 ## Returns the transform from canvas pixels to a view with the size of [param view_size].
 ## See [method CanvasCamera.screen_to_canvas_direction].
 func get_view_transform(view_size: Vector2) -> Transform2D:
+	var stretch := project.file.get_pixel_stretch()
 	var xform := Transform2D(
-		Vector2.RIGHT.rotated(angle) * flip / zoom.x,
-		Vector2.DOWN.rotated(angle) * flip / zoom.y,
+		Vector2.RIGHT.rotated(angle) * flip / stretch / zoom.x,
+		Vector2.DOWN.rotated(angle) * flip / stretch / zoom.y,
 		offset
 	)
 	xform.origin -= xform.basis_xform(view_size * 0.5)
