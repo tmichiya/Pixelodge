@@ -133,12 +133,6 @@ var preferences: Array[Preference] = [
 		"rotate_canvas_with_twist", "Touch/TouchOptions/RotateCanvasTwist", "button_pressed", false
 	),
 	Preference.new(
-		"global_palettes_readonly",
-		"Palettes/PaletteOptions/GlobalPalettesReadonly",
-		"button_pressed",
-		true
-	),
-	Preference.new(
 		"tool_button_size",
 		"Interface/InterfaceOptions/ToolButtonSizeOptionButton",
 		"selected",

@@ -9,22 +9,18 @@ signal exported(path: String)
 
 const EXPORT_ACTION := &"export"
 const DELETE_ACTION := &"delete"
-const BIN_ACTION := &"trash"
 
 # Keeps original size of edited palette
 var origin_width := 0
 var origin_height := 0
 
 var old_name := ""
-var trash_button: Button
-var is_proj_palette := false
+var delete_button: Button
 
 @onready var name_input := $VBoxContainer/PaletteMetadata/Name
 @onready var comment_input := $VBoxContainer/PaletteMetadata/Comment
 @onready var width_input := $VBoxContainer/PaletteMetadata/Width
 @onready var height_input := $VBoxContainer/PaletteMetadata/Height
-@onready var path_input := $VBoxContainer/PaletteMetadata/Path
-@onready var type_checkbox: CheckBox = $VBoxContainer/PaletteTypeSettings/TypeCheckBox
 
 @onready var size_reduced_warning := $VBoxContainer/SizeReducedWarning
 @onready var already_exists_warning := $VBoxContainer/AlreadyExistsWarning
@@ -35,25 +31,17 @@ var is_proj_palette := false
 func _ready() -> void:
 	export_file_dialog.use_native_dialog = Global.use_native_file_dialogs
 	# Add delete and export buttons to edit palette dialog
-	add_button("Delete", false, DELETE_ACTION)
+	delete_button = add_button("Delete", false, DELETE_ACTION)
 	add_button("Export", false, EXPORT_ACTION)
-	trash_button = delete_confirmation.add_button("Move to Trash", false, BIN_ACTION)
 
 
 func open(current_palette: Palette) -> void:
 	if current_palette:
-		is_proj_palette = current_palette.is_project_palette
-		var type := "global" if current_palette.is_project_palette else "project wide"
-		type_checkbox.text = "Create a %s copy when confirming the dialog." % type
-		type_checkbox.button_pressed = false
-		trash_button.visible = !current_palette.is_project_palette
-		path_input.visible = !current_palette.is_project_palette
-		$VBoxContainer/PaletteMetadata/PathLabel.visible = path_input.visible
+		delete_button.disabled = Global.current_project.palettes.size() <= 1
 		name_input.text = current_palette.name
 		comment_input.text = current_palette.comment
 		width_input.value = current_palette.width
 		height_input.value = current_palette.height
-		path_input.text = current_palette.path
 		export_file_dialog.current_file = current_palette.name
 
 		# Store original size so it can be compared with changed values
@@ -94,11 +82,7 @@ func _on_EditPaletteDialog_visibility_changed() -> void:
 
 
 func _on_EditPaletteDialog_confirmed() -> void:
-	if type_checkbox.button_pressed:
-		is_proj_palette = !is_proj_palette
-	saved.emit(
-		name_input.text, comment_input.text, width_input.value, height_input.value, !is_proj_palette
-	)
+	saved.emit(name_input.text, comment_input.text, width_input.value, height_input.value)
 
 
 func _on_EditPaletteDialog_custom_action(action: StringName) -> void:
@@ -112,16 +96,9 @@ func _on_EditPaletteDialog_custom_action(action: StringName) -> void:
 
 
 func _on_delete_confirmation_confirmed() -> void:
-	deleted.emit(true)
+	deleted.emit()
 	delete_confirmation.hide()
 	hide()
-
-
-func _on_delete_confirmation_custom_action(action: StringName) -> void:
-	if action == BIN_ACTION:
-		deleted.emit(false)
-		delete_confirmation.hide()
-		hide()
 
 
 func _on_size_value_changed(_value: int):

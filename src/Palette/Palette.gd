@@ -91,6 +91,23 @@ func duplicate() -> Palette:
 	return new_palette
 
 
+func has_same_contents(palette: Palette) -> bool:
+	if (
+		width != palette.width
+		or height != palette.height
+		or transparent_index != palette.transparent_index
+		or colors.size() != palette.colors.size()
+	):
+		return false
+	return colors.keys().all(
+		func(index: int) -> bool:
+			return (
+				palette.colors.has(index)
+				and palette.colors[index].color.to_rgba32() == colors[index].color.to_rgba32()
+			)
+	)
+
+
 ## Sets data without referencing the new_colors dictionary. Useful for undo/redo.
 func set_color_data(new_colors: Dictionary[int, PaletteColor]):
 	colors.clear()

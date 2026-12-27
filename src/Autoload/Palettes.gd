@@ -1,9 +1,8 @@
 extends Node
 
 signal palette_selected(palette_name: String)
-signal new_palette_created
-signal palette_removed
-signal new_palette_imported
+## Emitted when palettes are added to the current file, removed or renamed.
+signal file_palettes_changed
 
 enum SortOptions {NEW_PALETTE, REVERSE, HUE, SATURATION, VALUE, LIGHTNESS, RED, GREEN, BLUE, ALPHA}
 ## Presets for creating a new palette
@@ -16,9 +15,10 @@ const EMPTY_SLOT_TAG := "PixeloramaEmptySlot"
 ## Maximum allowed width of imported palettes.
 const MAX_IMPORT_PAL_WIDTH := 1 << 14
 var palettes_write_path := Global.home_data_directory.path_join("Palettes")
-## All available palettes
+## The registered palettes. They are saved in [member palettes_write_path], and can be used in every
+## file. A file never changes them, since it has its own palettes in [member Project.palettes].
 var palettes: Dictionary[String, Palette] = {}
-## Currently displayed palette
+## Currently displayed palette. It is one of [member Project.palettes].
 var current_palette: Palette = null
 var auto_add_colors := false
 var editor := PaletteEditor.new()
@@ -32,45 +32,137 @@ var right_selected_color := -1
 func _ready() -> void:
 	add_child(editor)
 	_load_palettes()
+	select_file_palette()
+	# This class is connected before the interface, so that the palettes are up to date there.
+	Global.project_switched.connect(select_file_palette)
 
 
-func does_palette_exist(palette_name: String, in_project := Global.current_project) -> bool:
-	var keys = palettes.keys()
-	if in_project:
-		keys.append_array(in_project.palettes.keys())
-	for name_to_test: String in keys:
-		if name_to_test == palette_name:
-			return true
-	return false
+## Looks for the name in the palettes of the file of [param project],
+## or if it is [code]null[/code], in the registered palettes.
+func does_palette_exist(palette_name: String, project := Global.current_project) -> bool:
+	return palette_name in (project.palettes if is_instance_valid(project) else palettes)
 
 
+## Selects a palette of the current file.
 func select_palette(palette_name: String) -> void:
 	editor.finish_editing()
-	var project: Project = Global.current_project
-	project.project_current_palette_name = ""
-	current_palette = null
-	if palettes.has(palette_name):
-		current_palette = palettes.get(palette_name, null)
-	elif project.palettes.has(palette_name):
-		current_palette = project.palettes.get(palette_name, null)
-		if current_palette:
-			project.project_current_palette_name = palette_name
-	else:
-		# Attempt to find the last used palette (select if it's a global palette)
-		var last_active_palette: String = Global.config_cache.get_value(
-			"data", "last_palette", DEFAULT_PALETTE_NAME
-		)
-		current_palette = palettes.get(last_active_palette, null)
-		if !current_palette:  # Fallback to the palette that the last palette is derived from
-			current_palette = palettes.get(get_name_without_suffix(last_active_palette), null)
-			if !current_palette:  # Fallback to default palette
-				current_palette = palettes.get(DEFAULT_PALETTE_NAME, null)
-		if current_palette:
-			palette_name = current_palette.name
+	var project := Global.current_project
+	if not project.palettes.has(palette_name):
+		palette_name = "" if project.palettes.is_empty() else project.palettes.keys()[0]
+	project.project_current_palette_name = palette_name
+	current_palette = project.palettes.get(palette_name)
 	_clear_selected_colors()
-	if is_instance_valid(current_palette):
-		Global.config_cache.set_value("data", "last_palette", current_palette.name)
 	palette_selected.emit(palette_name)
+
+
+## Selects the palette that has been used the last time in the current file.
+## A file without any palettes starts with a copy of a registered palette.
+func select_file_palette() -> void:
+	var project := Global.current_project
+	if not is_instance_valid(project):
+		return
+	if project.palettes.is_empty():
+		var palette := _create_default_palette()
+		project.palettes[palette.name] = palette
+		project.project_current_palette_name = palette.name
+	select_palette(project.project_current_palette_name)
+
+
+## Returns [code]false[/code] if the file only has the palette that new files start with.
+func has_changed_palettes(project: Project) -> bool:
+	if project.palettes.size() != 1:
+		return not project.palettes.is_empty()
+	var palette: Palette = project.palettes.values()[0]
+	var registered_palette: Palette = palettes.get(palette.name)
+	if is_instance_valid(registered_palette):
+		return not palette.has_same_contents(registered_palette)
+	return not palette.is_empty()
+
+
+## Returns a copy of the registered palette that has been used the last time.
+func _create_default_palette() -> Palette:
+	var last_name: String = Global.config_cache.get_value(
+		"data", "last_palette", DEFAULT_PALETTE_NAME
+	)
+	var palette_names := [last_name, get_name_without_suffix(last_name), DEFAULT_PALETTE_NAME]
+	palette_names.append_array(palettes.keys())
+	for palette_name: String in palette_names:
+		if palettes.has(palette_name):
+			return copy_palette(palettes[palette_name], palette_name)
+	var palette := Palette.new(DEFAULT_PALETTE_NAME)
+	palette.is_project_palette = true
+	return palette
+
+
+## Returns a copy that can be added to a file.
+func copy_palette(palette: Palette, palette_name := palette.name) -> Palette:
+	var new_palette := palette.duplicate()
+	new_palette.name = palette_name
+	new_palette.is_project_palette = true
+	return new_palette
+
+
+## Copies a registered palette to the current file and selects it.
+## If the file already has exactly the same palette, it only gets selected.
+func use_registered_palette(palette_name: String) -> void:
+	var registered_palette: Palette = palettes.get(palette_name)
+	if not is_instance_valid(registered_palette):
+		return
+	Global.config_cache.set_value("data", "last_palette", palette_name)
+	var file_palette: Palette = Global.current_project.palettes.get(palette_name)
+	if is_instance_valid(file_palette):
+		if file_palette.has_same_contents(registered_palette):
+			select_palette(palette_name)
+			return
+	add_palette(copy_palette(registered_palette, palette_name), "Use registered palette")
+
+
+## Saves a copy of [param palette], so that it can be used in other files.
+## A registered palette with the same name is replaced.
+func register_palette(palette: Palette, palette_name: String, action_name: String) -> void:
+	editor.finish_editing()
+	var new_palette := palette.duplicate()
+	new_palette.name = palette_name
+	_change_registered_palette(palette_name, new_palette, action_name)
+	Global.config_cache.set_value("data", "last_palette", palette_name)
+
+
+## The files that use copies of the palette do not change.
+func unregister_palette(palette_name: String) -> void:
+	_change_registered_palette(palette_name, null, "Delete registered palette")
+
+
+func _change_registered_palette(
+	palette_name: String, new_palette: Palette, action_name: String
+) -> void:
+	var undo_redo := Global.current_project.undo_redo
+	undo_redo.create_action(action_name)
+	undo_redo.add_do_method(_set_registered_palette.bind(palette_name, new_palette))
+	undo_redo.add_undo_method(
+		_set_registered_palette.bind(palette_name, palettes.get(palette_name), false)
+	)
+	undo_redo.add_do_method(Global.undo_or_redo.bind(false))
+	undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
+	undo_redo.commit_action()
+
+
+func _set_registered_palette(palette_name: String, palette: Palette, use_trash := true) -> void:
+	if is_instance_valid(palette):
+		palettes[palette_name] = palette
+		save_palette(palette)
+	elif palettes.has(palette_name):
+		var path := palettes[palette_name].path
+		if FileAccess.file_exists(path):
+			var err := OS.move_to_trash(path) if use_trash else DirAccess.remove_absolute(path)
+			if err != OK:
+				Global.popup_error(
+					(
+						tr("Failed to delete the palette. Error code %s (%s)")
+						% [err, error_string(err)]
+					)
+				)
+				return
+		palettes.erase(palette_name)
 
 
 func is_any_palette_selected() -> bool:
@@ -93,7 +185,7 @@ func save_palette(palette: Palette = current_palette) -> void:
 		return
 	var old_name := palette.path.get_basename().get_file()
 	# If the palette's name has changed, remove the old palette file
-	if old_name != palette.name:
+	if not old_name.is_empty() and old_name != palette.name:
 		DirAccess.remove_absolute(palette.path)
 		palettes.erase(old_name)
 
@@ -105,59 +197,95 @@ func save_palette(palette: Palette = current_palette) -> void:
 		Global.popup_error("Failed to save palette. Error code %s (%s)" % [err, error_string(err)])
 
 
-## Copies the current_palette and assigns it as the new current palette. Note that if
-## [param is_global] is set to false, a project.undo_redo action has to be created prior.
-func copy_current_palette(is_global := true, new_palette_name := current_palette.name) -> void:
-	new_palette_name = get_valid_name(new_palette_name)
-	var comment := current_palette.comment
-	_create_new_palette_from_current_palette(new_palette_name, comment, is_global)
+## Adds [param new_palette] to the current file as one step of the undo history.
+func add_palette(new_palette: Palette, action_name: String) -> void:
+	editor.finish_editing()
+	var undo_redo := Global.current_project.undo_redo
+	undo_redo.create_action(action_name)
+	undo_redo_add_palette(new_palette)
+	undo_redo.add_do_method(Global.undo_or_redo.bind(false))
+	undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
+	undo_redo.commit_action()
 
 
-## De-lists the palette from the project and global palette dictionaries
-func unparent_palette(palette: Palette):
-	if palette.name in palettes:
-		palettes.erase(palette.name)
-		return
-	if Global.current_project:
-		if palette.name in Global.current_project.palettes:
-			Global.current_project.palettes.erase(palette.name)
-
-
-## Adds the given palette as a new project palette
-func add_palette_as_project_palette(new_palette: Palette) -> void:
+## Adds the given palette to the current file, after the current palette, and selects it.
+## An undo action must be created before calling this.
+func undo_redo_add_palette(new_palette: Palette) -> void:
+	var project := Global.current_project
 	new_palette.is_project_palette = true
 	new_palette.name = get_valid_name(new_palette.name)
-	Global.current_project.palettes[new_palette.name] = new_palette
-	current_palette = new_palette
-	# Project.project_current_palette_name will update when new_palette_created is emitted
-	# which redraws palette UI
-	new_palette_created.emit()
+	var index := project.palettes.values().find(current_palette) + 1
+	project.undo_redo.add_do_method(_insert_palette.bind(project, new_palette, index))
+	project.undo_redo.add_undo_method(_remove_palette.bind(project, new_palette, current_palette))
 
 
-## Adds the given palette as either the project or a global palette, Depending on
-## the value of [param is_global]. Note that for adding a project palette an undo action
-## must be created before calling it.
-func undo_redo_add_palette(new_palette: Palette, is_global: bool):
-	if is_global:
-		new_palette.name = get_valid_name(new_palette.name)
-		save_palette(new_palette)
-		palettes[new_palette.name] = new_palette
-		current_palette = new_palette
-		# Project.project_current_palette_name will update when new_palette_created is emitted
-		# which redraws palette UI
-		new_palette_created.emit()
-	else:
-		var undo_redo := Global.current_project.undo_redo
-		# it gets done in add_do_method as well but setting it here makes it immediately available
-		# for other methods in current stack frame
-		new_palette.is_project_palette = true
-		undo_redo.add_do_method(add_palette_as_project_palette.bind(new_palette))
-		undo_redo.add_undo_method(palette_delete_and_reselect.bind(true, new_palette))
-		if is_instance_valid(current_palette):
-			undo_redo.add_undo_method(select_palette.bind(current_palette.name))
+## Removes a palette from the current file.
+func delete_palette(palette: Palette) -> void:
+	editor.finish_editing()
+	var project := Global.current_project
+	if project.palettes.size() <= 1:
+		Global.popup_error(tr("This is the only palette of the file, so it can't be deleted."))
+		return
+	for asset in project.file.assets:
+		if asset.per_frame_palette:
+			if asset.frames.any(func(f: Frame): return f.palette == palette):
+				Global.popup_error(tr("This palette can't be deleted, because some frames use it."))
+				return
+	var file_palettes := _get_file_palettes(project)
+	var index := file_palettes.find(palette)
+	var next_palette := file_palettes[index - 1 if index > 0 else 1]
+	var undo_redo := project.undo_redo
+	undo_redo.create_action("Delete palette")
+	undo_redo.add_do_method(_remove_palette.bind(project, palette, next_palette))
+	undo_redo.add_undo_method(_insert_palette.bind(project, palette, index))
+	undo_redo.add_do_method(Global.undo_or_redo.bind(false))
+	undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
+	undo_redo.commit_action()
+
+
+func _get_file_palettes(project: Project) -> Array[Palette]:
+	var file_palettes: Array[Palette] = []
+	file_palettes.assign(project.palettes.values())
+	return file_palettes
+
+
+func _insert_palette(project: Project, palette: Palette, index: int) -> void:
+	var file_palettes := _get_file_palettes(project)
+	if not palette in file_palettes:
+		file_palettes.insert(mini(index, file_palettes.size()), palette)
+	_set_file_palettes(project, file_palettes, palette)
+
+
+func _remove_palette(project: Project, palette: Palette, next_palette: Palette) -> void:
+	var file_palettes := _get_file_palettes(project)
+	if file_palettes.size() > 1:
+		file_palettes.erase(palette)
+	_set_file_palettes(project, file_palettes, next_palette)
+
+
+## Changes the palettes of a file, and updates their names in all of its image assets.
+func _set_file_palettes(
+	project: Project, file_palettes: Array[Palette], selected_palette: Palette
+) -> void:
+	var asset_palettes: Dictionary[Project, Palette] = {}
+	for asset in project.file.assets:
+		asset_palettes[asset] = asset.palettes.get(asset.project_current_palette_name)
+	project.palettes.clear()
+	for palette in file_palettes:
+		palette.name = get_valid_name(palette.name, project)
+		project.palettes[palette.name] = palette
+	for asset in asset_palettes:
+		if asset_palettes[asset] in file_palettes:
+			asset.project_current_palette_name = asset_palettes[asset].name
+	if Global.current_project.file != project.file:
+		return
+	select_palette(selected_palette.name if is_instance_valid(selected_palette) else "")
+	file_palettes_changed.emit()
 
 
 func get_valid_name(initial_palette_name: String, project := Global.current_project) -> String:
+	if not does_palette_exist(initial_palette_name, project):
+		return initial_palette_name
 	var copies := 0
 	# Remove any previous suffixes
 	initial_palette_name = get_name_without_suffix(initial_palette_name)
@@ -188,51 +316,38 @@ func create_new_palette(
 	width: int,
 	height: int,
 	add_alpha_colors: bool,
-	get_colors_from: int,
-	is_global: bool
+	get_colors_from: int
 ) -> void:
-	if !is_global:
-		Global.current_project.undo_redo.create_action("Create new palette")
+	editor.finish_editing()
 	_check_palette_settings_values(palette_name, width, height)
 	match preset:
 		NewPalettePresetType.EMPTY:
-			_create_new_empty_palette(palette_name, comment, width, height, is_global)
+			_create_new_empty_palette(palette_name, comment, width, height)
 		NewPalettePresetType.FROM_CURRENT_PALETTE:
-			_create_new_palette_from_current_palette(palette_name, comment, is_global)
+			_create_new_palette_from_current_palette(palette_name, comment)
 		NewPalettePresetType.FROM_CURRENT_SPRITE:
 			_create_new_palette_from_current_sprite(
-				palette_name, comment, width, height, add_alpha_colors, get_colors_from, is_global
+				palette_name, comment, width, height, add_alpha_colors, get_colors_from
 			)
 		NewPalettePresetType.FROM_CURRENT_SELECTION:
 			_create_new_palette_from_current_selection(
-				palette_name, comment, width, height, add_alpha_colors, get_colors_from, is_global
+				palette_name, comment, width, height, add_alpha_colors, get_colors_from
 			)
-	if !is_global:
-		Global.current_project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
-		Global.current_project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
-		Global.current_project.undo_redo.commit_action()
-	else:
-		new_palette_created.emit()
 
 
 func _create_new_empty_palette(
-	palette_name: String, comment: String, width: int, height: int, is_global: bool
+	palette_name: String, comment: String, width: int, height: int
 ) -> void:
 	var new_palette := Palette.new(palette_name, width, height, comment)
-	undo_redo_add_palette(new_palette, is_global)
+	add_palette(new_palette, "Create new palette")
 
 
-func _create_new_palette_from_current_palette(
-	palette_name: String, comment: String, is_global: bool
-) -> void:
+func _create_new_palette_from_current_palette(palette_name: String, comment: String) -> void:
 	if !current_palette:
 		return
-	var new_palette := current_palette.duplicate()
-	new_palette.name = palette_name
+	var new_palette := copy_palette(current_palette, palette_name)
 	new_palette.comment = comment
-	new_palette.is_project_palette = false
-	new_palette.path = palettes_write_path.path_join(new_palette.name) + ".json"
-	undo_redo_add_palette(new_palette, is_global)
+	add_palette(new_palette, "Create new palette")
 
 
 func _create_new_palette_from_current_selection(
@@ -241,8 +356,7 @@ func _create_new_palette_from_current_selection(
 	width: int,
 	height: int,
 	add_alpha_colors: bool,
-	get_colors_from: int,
-	is_global: bool
+	get_colors_from: int
 ) -> void:
 	var new_palette := Palette.new(palette_name, width, height, comment)
 	var current_project := Global.current_project
@@ -252,7 +366,7 @@ func _create_new_palette_from_current_selection(
 			var pos := Vector2i(x, y)
 			if current_project.selection_map.is_pixel_selected(pos):
 				pixels.append(pos)
-	_fill_new_palette_with_colors(pixels, new_palette, add_alpha_colors, get_colors_from, is_global)
+	_fill_new_palette_with_colors(pixels, new_palette, add_alpha_colors, get_colors_from)
 
 
 func _create_new_palette_from_current_sprite(
@@ -261,8 +375,7 @@ func _create_new_palette_from_current_sprite(
 	width: int,
 	height: int,
 	add_alpha_colors: bool,
-	get_colors_from: int,
-	is_global: bool
+	get_colors_from: int
 ) -> void:
 	var new_palette := Palette.new(palette_name, width, height, comment)
 	var current_project := Global.current_project
@@ -270,17 +383,13 @@ func _create_new_palette_from_current_sprite(
 	for x in current_project.size.x:
 		for y in current_project.size.y:
 			pixels.append(Vector2i(x, y))
-	_fill_new_palette_with_colors(pixels, new_palette, add_alpha_colors, get_colors_from, is_global)
+	_fill_new_palette_with_colors(pixels, new_palette, add_alpha_colors, get_colors_from)
 
 
 ## Fills [param new_palette] with the colors of the [param pixels] of the current sprite.
 ## Used when creating a new palette from the UI.
 func _fill_new_palette_with_colors(
-	pixels: Array[Vector2i],
-	new_palette: Palette,
-	add_alpha_colors: bool,
-	get_colors_from: int,
-	is_global: bool
+	pixels: Array[Vector2i], new_palette: Palette, add_alpha_colors: bool, get_colors_from: int
 ) -> void:
 	var current_project := Global.current_project
 	var cels: Array[BaseCel] = []
@@ -314,92 +423,39 @@ func _fill_new_palette_with_colors(
 				if not new_palette.has_theme_color(color):
 					new_palette.add_color(color, start_index)
 					start_index += 1
-	undo_redo_add_palette(new_palette, is_global)
+	add_palette(new_palette, "Create new palette")
 
 
-func current_palette_edit(
-	palette_name: String, comment: String, width: int, height: int, is_global: bool
-) -> void:
+func current_palette_edit(palette_name: String, comment: String, width: int, height: int) -> void:
+	editor.finish_editing()
 	_check_palette_settings_values(palette_name, width, height)
-	if is_global:  # Create a global copy
-		var palette_to_edit := current_palette
-		if current_palette.is_project_palette:  # Create a global copy of the local palette
-			palette_name = get_valid_name(palette_name)
-			palette_to_edit = current_palette.duplicate()
-		palette_to_edit.edit(palette_name, width, height, comment)
-		save_palette(palette_to_edit)
-		palettes[palette_name] = palette_to_edit
-		select_palette(palette_name)
-	else:
-		# track old data
-		var old_name = current_palette.name
-		var old_width = current_palette.width
-		var old_height = current_palette.height
-		var old_comment = current_palette.comment
-		var undo_redo := Global.current_project.undo_redo
-		undo_redo.create_action("Edit Properties")
-		# track the palette to edit
-		var palette_to_edit := current_palette
-		var palette_just_added := false
-		if not current_palette.is_project_palette:  # Create a local copy of the global palette
-			palette_to_edit = current_palette.duplicate()
-			palette_just_added = true
-		else:
-			# unparent palette so that it can be manipulated without consequences
-			undo_redo.add_do_method(unparent_palette.bind(palette_to_edit))
-			undo_redo.add_undo_method(unparent_palette.bind(palette_to_edit))
-		# Edit the data and re-parent the palette. Note that the conflicts in name will be auto
-		# resolved when [method add_palette_as_project_palette] is called.
-		undo_redo.add_do_method(palette_to_edit.edit.bind(palette_name, width, height, comment))
-		undo_redo_add_palette(palette_to_edit, false)
-		if not palette_just_added:
-			# if the palette was already existing then re-set old data. Note that the conflicts in
-			# name will be auto resolved when [method add_palette_as_project_palette] is called.
-			undo_redo.add_undo_method(
-				palette_to_edit.edit.bind(old_name, old_width, old_height, old_comment)
-			)
-			undo_redo.add_undo_method(add_palette_as_project_palette.bind(palette_to_edit))
-		undo_redo.add_do_method(Global.undo_or_redo.bind(false))
-		undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
-		undo_redo.commit_action()
+	var project := Global.current_project
+	var palette := current_palette
+	var undo_redo := project.undo_redo
+	undo_redo.create_action("Edit Palette")
+	undo_redo.add_do_method(palette.edit.bind(palette_name, width, height, comment))
+	undo_redo.add_undo_method(
+		palette.edit.bind(palette.name, palette.width, palette.height, palette.comment)
+	)
+	# Making the palette smaller moves or removes colors.
+	undo_redo.add_undo_method(
+		palette.replace_contents.bind(
+			palette.get_color_data(), palette.width, palette.height, palette.transparent_index
+		)
+	)
+	undo_redo.add_do_method(_update_palette_names.bind(project, palette))
+	undo_redo.add_undo_method(_update_palette_names.bind(project, palette))
+	undo_redo.add_do_method(Global.undo_or_redo.bind(false))
+	undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
+	undo_redo.commit_action()
 
 
-## Deletes palette but does not reselect
-func _delete_palette(palette: Palette, permanent := true) -> void:
-	if not palette.path.is_empty() and not palette.is_project_palette:
-		if permanent:
-			DirAccess.remove_absolute(palette.path)
-		else:
-			OS.move_to_trash(palette.path)
-	unparent_palette(palette)
-	palette_removed.emit()
-
-
-## Deletes palette and reselects some other palette
-func palette_delete_and_reselect(permanent := true, palette := current_palette) -> void:
-	# NOTE: The undo redo for deletion is handled in
-	# [method _on_edit_palette_dialog_deleted] of PalettePanel.gd
-	_delete_palette(palette, permanent)
-	if palettes.size() > 0:
-		select_palette(palettes.keys()[0])
-	else:
-		if palette == current_palette:
-			current_palette = null
-		select_palette("")
+func _update_palette_names(project: Project, selected_palette: Palette) -> void:
+	_set_file_palettes(project, _get_file_palettes(project), selected_palette)
 
 
 func current_palette_get_color(index: int) -> Color:
 	return current_palette.get_color(index)
-
-
-func sort_colors(id: SortOptions, palette := current_palette) -> void:
-	if id == SortOptions.NEW_PALETTE:
-		return
-	if id == SortOptions.REVERSE:
-		palette.reverse_colors()
-	else:
-		palette.sort(id)
-	save_palette()
 
 
 func current_palette_get_selected_color_index(mouse_button: int) -> int:
@@ -465,9 +521,6 @@ func _load_palettes() -> void:
 			var path := base_directory.path_join(file_name)
 			import_palette_from_path(path, false, true)
 
-	if not current_palette && palettes.size() > 0:
-		select_palette(palettes.keys()[0])
-
 
 ## This returns an array of arrays, with priorities.
 ## In particular, it takes an array of paths to look for
@@ -499,9 +552,11 @@ func _get_palette_priority_file_map(looking_paths: PackedStringArray) -> Array[P
 	return final_list
 
 
+## Adds a palette file to the registered palettes. Unless [param is_initialising] is
+## [code]true[/code], the palette is also added to the current file.
 func import_palette_from_path(path: String, make_copy := false, is_initialising := false) -> void:
 	var is_duplicate := false
-	if does_palette_exist(path.get_basename().get_file()):
+	if does_palette_exist(path.get_basename().get_file(), null):
 		is_duplicate = true
 
 	var palette: Palette = null
@@ -529,18 +584,11 @@ func import_palette_from_path(path: String, make_copy := false, is_initialising 
 			# Change name for duplicate entries
 			palette.name = get_valid_name(palette.name, null)
 		if make_copy:
+			palette.path = ""  # Do not change the original file
 			save_palette(palette)  # Makes a copy of the palette
 		palettes[palette.name] = palette
-		var default_palette_name: String = Global.config_cache.get_value(
-			"data", "last_palette", DEFAULT_PALETTE_NAME
-		)
-		if is_initialising:
-			# Store index of the default palette
-			if palette.name == default_palette_name:
-				select_palette(palette.name)
-		else:
-			new_palette_imported.emit()
-			select_palette(palette.name)
+		if not is_initialising:
+			use_registered_palette(palette.name)
 	else:
 		Global.popup_error(tr("Can't load file '%s'.\nThis is not a valid palette file.") % [path])
 
@@ -742,5 +790,4 @@ func _on_lospec_palette_downloaded(
 	var palette := fill_imported_palette_with_colors(data["name"], colors, data["author"])
 	save_palette(palette)
 	palettes[palette.name] = palette
-	select_palette(palette.name)
-	new_palette_created.emit()
+	use_registered_palette(palette.name)

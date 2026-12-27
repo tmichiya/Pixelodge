@@ -49,7 +49,7 @@ func validate() -> void:
 		frame = project.frames[project.current_frame]
 	if not layer in project.layers:
 		layer = project.layers[project.current_layer]
-	if not is_instance_valid(palette) or not palette in _get_available_palettes():
+	if not is_instance_valid(palette) or not palette in project.palettes.values():
 		palette = Palettes.current_palette
 
 
@@ -86,7 +86,3 @@ func get_view_transform(view_size: Vector2) -> Transform2D:
 	)
 	xform.origin -= xform.basis_xform(view_size * 0.5)
 	return xform.affine_inverse()
-
-
-func _get_available_palettes() -> Array:
-	return Palettes.palettes.values() + project.palettes.values()

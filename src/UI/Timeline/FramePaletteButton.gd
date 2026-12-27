@@ -44,10 +44,10 @@ func update() -> void:
 	for palette: Palette in project.palettes.values():
 		_palettes.append(palette)
 		add_item(palette.name)
-	# These become project palettes once they are chosen.
+	# These are copied to the file once they are chosen.
 	for palette: Palette in Palettes.palettes.values():
 		_palettes.append(palette)
-		add_item("%s (%s)" % [palette.name, tr("global palette")])
+		add_item("%s (%s)" % [palette.name, tr("registered palette")])
 	select(_palettes.find(project.frames[project.current_frame].palette))
 
 
@@ -80,7 +80,7 @@ static func _add_palette_change(project: Project, frames: Array[Frame], palette:
 	if not palette.is_project_palette:
 		# The frames can only use palettes that are saved together with them.
 		palette = palette.duplicate()
-		Palettes.undo_redo_add_palette(palette, false)
+		Palettes.undo_redo_add_palette(palette)
 	for frame in frames:
 		undo_redo.add_do_property(frame, "palette", palette)
 		undo_redo.add_undo_property(frame, "palette", frame.palette)

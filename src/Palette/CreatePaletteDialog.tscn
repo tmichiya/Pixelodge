@@ -52,13 +52,6 @@ custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PaletteTypeLabel" type="Label" parent="VBoxContainer/PaletteMetadata" unique_id=2013798205]
-layout_mode = 2
-text = "Type:"
-
-[node name="PaletteTypeOption" type="OptionButton" parent="VBoxContainer/PaletteMetadata" unique_id=66072679]
-layout_mode = 2
-
 [node name="CommentLabel" type="Label" parent="VBoxContainer/PaletteMetadata" unique_id=327247049]
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
@@ -130,7 +123,7 @@ visible = false
 layout_mode = 2
 size_flags_vertical = 7
 theme_override_colors/font_color = Color(1, 0.603922, 0.603922, 1)
-text = "Palette with the same name and path already exists!"
+text = "This file already has a palette with the same name!"
 horizontal_alignment = 1
 vertical_alignment = 2
 

@@ -6844,3 +6844,75 @@ msgstr ""
 #. Tooltip of a button of the palette.
 msgid "The image always changes together with the palette in indexed mode."
 msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Registered palettes"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Palettes that can be used in every file"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "registered palette"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Register this palette"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Replace registered palette \"%s\""
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Delete registered palette"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Use in this file"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Delete the registered palette \"%s\"?\nThe files that use it keep their own copies."
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Failed to delete the palette. Error code %s (%s)"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "This is the only palette of the file, so it can't be deleted."
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "This file already has a palette with the same name!"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Use registered palette"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Register palette"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Replace registered palette"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Duplicate palette"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Delete palette"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Sort Palette"
+msgstr ""
+
+#. Palettes of a file and registered palettes.
+msgid "Delete Palette?"
+msgstr ""

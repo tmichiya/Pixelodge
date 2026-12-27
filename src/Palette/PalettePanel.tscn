@@ -130,17 +130,6 @@ size_flags_horizontal = 0
 size_flags_vertical = 0
 texture = ExtResource("5_unk2t")
 
-[node name="PaletteSelect" type="OptionButton" parent="PaletteVBoxContainer/PaletteButtons" unique_id=837684490]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 24)
-layout_mode = 2
-tooltip_text = "Choose a palette"
-mouse_default_cursor_shape = 2
-alignment = 1
-clip_text = true
-fit_to_longest_item = false
-search_bar_enabled = true
-
 [node name="AddPalette" type="Button" parent="PaletteVBoxContainer/PaletteButtons" unique_id=10393364 groups=["UIButtons"]]
 custom_minimum_size = Vector2(22, 24)
 layout_mode = 2
@@ -179,9 +168,6 @@ size_flags_vertical = 0
 texture = ExtResource("2")
 stretch_mode = 3
 
-[node name="HSeparator" type="HSeparator" parent="PaletteVBoxContainer" unique_id=1598266660]
-layout_mode = 2
-
 [node name="ScrollContainer" type="ScrollContainer" parent="PaletteVBoxContainer" unique_id=1411394111]
 unique_name_in_owner = true
 layout_mode = 2
@@ -205,7 +191,6 @@ layout_mode = 2
 [connection signal="pressed" from="PaletteVBoxContainer/PaletteButtons/AddColor" to="." method="_on_add_color_pressed"]
 [connection signal="pressed" from="PaletteVBoxContainer/PaletteButtons/DeleteColor" to="." method="remove_selected_colors"]
 [connection signal="toggled" from="PaletteVBoxContainer/PaletteButtons/LockGrid" to="." method="_on_lock_grid_toggled"]
-[connection signal="item_selected" from="PaletteVBoxContainer/PaletteButtons/PaletteSelect" to="." method="_on_PaletteSelect_item_selected"]
 [connection signal="pressed" from="PaletteVBoxContainer/PaletteButtons/AddPalette" to="." method="_on_AddPalette_pressed"]
 [connection signal="pressed" from="PaletteVBoxContainer/PaletteButtons/EditPalette" to="." method="_on_EditPalette_pressed"]
 [connection signal="swatch_double_clicked" from="PaletteVBoxContainer/ScrollContainer/PaletteGrid" to="." method="_on_PaletteGrid_swatch_double_clicked"]
