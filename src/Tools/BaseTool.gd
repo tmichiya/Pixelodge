@@ -117,6 +117,15 @@ func manage_undo_redo_palettes() -> void:
 			undo_redo.add_undo_method(func(): Global.palette_panel_updated.emit())
 
 
+## Replaces the contents of [param cel] with [param image], which has the size of the project.
+## Respects [member Tools.hidden_area_lock].
+func _blit_to_cel(cel: PixelCel, image: Image) -> void:
+	if Tools.hidden_area_lock.enabled:
+		var before := Global.current_project.crop_image_to_project_size(cel.image, cel.offset)
+		Tools.hidden_area_lock.restore(cel, image, before)
+	cel.blit_image_to_cel(image)
+
+
 ## Called when the button of the other tool gets pressed while this tool is not being dragged.
 ## Returns [code]true[/code] if the click has been used by this tool.
 func handle_opposite_click() -> bool:

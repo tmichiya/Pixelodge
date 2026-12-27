@@ -27,6 +27,7 @@ var diagonal_xy_mirror := false
 var diagonal_x_minus_y_mirror := false
 var pixel_perfect := false
 var alpha_locked := false
+var hidden_area_lock := HiddenAreaLock.new()
 var prev_tool_names: Dictionary[int, String] = {
 	MOUSE_BUTTON_LEFT: "",
 	MOUSE_BUTTON_RIGHT: "",
@@ -484,6 +485,7 @@ func _ready() -> void:
 	)
 	pixel_perfect = Global.config_cache.get_value("tools", "pixel_perfect", false)
 	alpha_locked = Global.config_cache.get_value("tools", "alpha_locked", false)
+	hidden_area_lock.enabled = Global.config_cache.get_value("tools", "hidden_area_lock", false)
 
 	# Await is necessary for the color picker nodes to update their color values
 	await get_tree().process_frame
@@ -934,6 +936,7 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 		if _cancel_with_opposite_button(event, button):
 			return
 		if not _is_dragging():
+			hidden_area_lock.clear_cache()
 			_drag_button = button
 			var other_button := (
 				MOUSE_BUTTON_RIGHT if button == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_LEFT

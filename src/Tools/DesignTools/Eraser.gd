@@ -105,7 +105,12 @@ func _draw_brush_image(image: Image, src_rect: Rect2i, dst: Vector2i, _overwrite
 			var variant = images[draw_image]
 			if variant is PixelCel:
 				final_dst -= variant.offset
+			var before := Image.new()
+			if Tools.hidden_area_lock.enabled:
+				before.copy_from(draw_image)
 			draw_image.blit_rect_mask(_clear_image, image, src_rect, final_dst)
+			if variant is PixelCel and Tools.hidden_area_lock.enabled:
+				Tools.hidden_area_lock.restore(variant, draw_image, before, variant.offset)
 			draw_image.convert_rgb_to_indexed()
 	else:
 		for xx in image.get_size().x:

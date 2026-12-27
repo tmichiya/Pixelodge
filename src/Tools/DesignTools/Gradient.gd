@@ -201,7 +201,7 @@ func apply_gradient(pos: Vector2) -> void:
 		var image := project.crop_image_to_project_size(cel.get_image(), cel.offset)
 		var gen := ShaderImageEffect.new()
 		gen.generate_image(image, gradient_shader, params, project.size)
-		cel.blit_image_to_cel(image)
+		_blit_to_cel(cel, image)
 
 
 func commit_undo() -> void:

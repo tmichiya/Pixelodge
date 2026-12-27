@@ -2422,6 +2422,14 @@ msgstr "ピクセルパーフェクト\n"
 msgid "Lock alpha"
 msgstr "アルファをロック"
 
+#. The name of a shortcut.
+msgid "Hidden area lock"
+msgstr "上のレイヤーに隠れた部分には描画しない"
+
+#. The tooltip of a button in the global tool options.
+msgid "Do not draw on areas hidden by the layers above"
+msgstr "上のレイヤーに隠れた部分には描画しない"
+
 msgid "Fill inside"
 msgstr "中を塗りつぶす"
 

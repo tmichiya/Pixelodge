@@ -285,6 +285,7 @@ func update_line_polylines(start: Vector2i, end: Vector2i) -> void:
 
 
 func prepare_undo() -> void:
+	Tools.hidden_area_lock.clear_cache()
 	_undo_data = _get_undo_data()
 
 
@@ -798,12 +799,16 @@ func _drawer_set_pixel(
 		if variant is PixelCel:
 			pixel_cel = variant
 		var mirrored_positions := Tools.get_mirrored_positions(pos, _stroke_project)
-		var local_pos := pos if not pixel_cel else pixel_cel.ensure_canvas_point_in_bounds(pos)
-
-		_drawer.set_pixel(image, local_pos, tool_slot.color)
+		if not Tools.hidden_area_lock.is_hidden(pixel_cel, pos):
+			var local_pos := pos
+			if pixel_cel:
+				local_pos = pixel_cel.ensure_canvas_point_in_bounds(pos)
+			_drawer.set_pixel(image, local_pos, tool_slot.color)
 		if not ignore_mirroring:
 			for i in mirrored_positions.size():
 				var mirror_pos := mirrored_positions[i]
+				if Tools.hidden_area_lock.is_hidden(pixel_cel, mirror_pos):
+					continue
 				if _stroke_project.can_pixel_get_drawn(mirror_pos):
 					# If cel is a PixelCel, convert coordinates relative to project to be now
 					# relative to cel's image coordinates.
@@ -822,6 +827,9 @@ func _draw_brush_image(
 		if variant is PixelCel:
 			variant.ensure_canvas_rect_in_bounds(dst, brush_image.get_size())
 			final_dst -= variant.offset
+		var before := Image.new()
+		if Tools.hidden_area_lock.enabled:
+			before.copy_from(draw_image)
 		if Tools.alpha_locked:
 			var mask := draw_image.get_region(Rect2i(final_dst, brush_image.get_size()))
 			if overwrite:
@@ -833,6 +841,8 @@ func _draw_brush_image(
 				draw_image.blit_rect(brush_image, src_rect, final_dst)
 			else:
 				draw_image.blend_rect(brush_image, src_rect, final_dst)
+		if variant is PixelCel and Tools.hidden_area_lock.enabled:
+			Tools.hidden_area_lock.restore(variant, draw_image, before, variant.offset)
 		draw_image.convert_rgb_to_indexed()
 	update_materials(images)
 

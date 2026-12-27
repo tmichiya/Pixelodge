@@ -317,7 +317,7 @@ func fill_in_color(pos: Vector2i) -> void:
 			)
 		var gen := ShaderImageEffect.new()
 		gen.generate_image(image, COLOR_REPLACE_SHADER, params, project.size)
-		cel.blit_image_to_cel(image)
+		_blit_to_cel(cel, image)
 
 
 func fill_in_area(pos: Vector2i) -> void:
@@ -347,13 +347,13 @@ func fill_in_selection() -> void:
 			for cel: PixelCel in cels:
 				var image := project.crop_image_to_project_size(cel.get_image(), cel.offset)
 				image.blit_rect_mask(filler, selection_map_copy, rect, rect.position)
-				cel.blit_image_to_cel(image)
+				_blit_to_cel(cel, image)
 				#image.convert_rgb_to_indexed()
 		else:
 			for cel: PixelCel in cels:
 				var image := project.crop_image_to_project_size(cel.get_image(), cel.offset)
 				image.fill(color)
-				cel.blit_image_to_cel(image)
+				_blit_to_cel(cel, image)
 				#image.convert_rgb_to_indexed()
 	else:
 		# End early if we are filling with an empty pattern
@@ -393,7 +393,7 @@ func fill_in_selection() -> void:
 			var image := project.crop_image_to_project_size(cel.get_image(), cel.offset)
 			var gen := ShaderImageEffect.new()
 			gen.generate_image(image, PATTERN_FILL_SHADER, params, project.size)
-			cel.blit_image_to_cel(image)
+			_blit_to_cel(cel, image)
 
 
 func _flood_fill(pos: Vector2i) -> void:
@@ -452,12 +452,12 @@ func _flood_fill(pos: Vector2i) -> void:
 					)
 					var rect := selection_map_copy.get_used_rect()
 					image.blit_rect_mask(filler, selection_map_copy, rect, rect.position)
-					cel.blit_image_to_cel(image)
+					_blit_to_cel(cel, image)
 					#image.convert_rgb_to_indexed()
 					continue
 				else:
 					image.fill(tool_slot.color)
-					cel.blit_image_to_cel(image)
+					_blit_to_cel(cel, image)
 					#image.convert_rgb_to_indexed()
 					continue
 		else:
@@ -474,7 +474,7 @@ func _flood_fill(pos: Vector2i) -> void:
 		flood_fill_object.tolerance = _tolerance
 		flood_fill_object.selection_matters = true
 		flood_fill_object.flood_fill(pos, source_image, image, project, _color_segments)
-		cel.blit_image_to_cel(image)
+		_blit_to_cel(cel, image)
 	if project.has_selection:
 		project.selection_map.lock_selection_rect(project, false)
 

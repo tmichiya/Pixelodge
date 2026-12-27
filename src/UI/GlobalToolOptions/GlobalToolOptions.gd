@@ -8,6 +8,7 @@ extends PanelContainer
 @onready var mirror_options: MenuButton = %MirrorOptions
 @onready var pixel_perfect: BaseButton = grid_container.get_node("PixelPerfect")
 @onready var alpha_lock: BaseButton = grid_container.get_node("AlphaLock")
+@onready var hidden_area_lock: BaseButton = grid_container.get_node("HiddenAreaLock")
 @onready var dynamics: Button = $"%Dynamics"
 @onready var dynamics_panel: PopupPanel = $DynamicsPanel
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 	diagonal_x_minus_y_mirror.button_pressed = Tools.diagonal_x_minus_y_mirror
 	pixel_perfect.button_pressed = Tools.pixel_perfect
 	alpha_lock.button_pressed = Tools.alpha_locked
+	hidden_area_lock.button_pressed = Tools.hidden_area_lock.enabled
 
 
 func reset_options() -> void:
@@ -30,6 +32,7 @@ func reset_options() -> void:
 	vertical_mirror.button_pressed = false
 	pixel_perfect.button_pressed = false
 	alpha_lock.button_pressed = false
+	hidden_area_lock.button_pressed = false
 
 
 func _on_resized() -> void:
@@ -119,6 +122,16 @@ func _on_alpha_lock_toggled(toggled_on: bool) -> void:
 	var file_name := "alpha_lock_on.png"
 	if not toggled_on:
 		file_name = "alpha_lock_off.png"
+	Global.change_button_texturerect(texture_button, file_name)
+
+
+func _on_hidden_area_lock_toggled(toggled_on: bool) -> void:
+	Tools.hidden_area_lock.enabled = toggled_on
+	Global.config_cache.set_value("tools", "hidden_area_lock", toggled_on)
+	var texture_button: TextureRect = hidden_area_lock.get_node("TextureRect")
+	var file_name := "hidden_area_lock_on.png"
+	if not toggled_on:
+		file_name = "hidden_area_lock_off.png"
 	Global.change_button_texturerect(texture_button, file_name)
 
 
