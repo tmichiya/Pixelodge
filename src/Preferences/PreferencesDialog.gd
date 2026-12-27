@@ -149,7 +149,7 @@ var preferences: Array[Preference] = [
 		"show_right_tool_icon",
 		"Cursors/CursorsContainer/RightToolIconCheckbox",
 		"button_pressed",
-		true
+		false
 	),
 	Preference.new(
 		"left_square_indicator_visible",
