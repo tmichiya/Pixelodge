@@ -104,6 +104,97 @@ static func scale(factor: float) -> void:
 	DrawingAlgos.scale_project(canvas_size.x, canvas_size.y, Image.INTERPOLATE_NEAREST)
 
 
+## Moves the pixels inside of the selection, or of the canvas if there is no selection.
+## The pixels that leave this area return from its other side if [param cyclic] is
+## [code]true[/code], otherwise they are deleted.
+static func shift(offset: Vector2i, cyclic: bool) -> void:
+	if offset == Vector2i.ZERO:
+		return
+	var project := Global.current_project
+	Global.transform_content_confirmed.emit(project)
+	var selection := project.selection_map.return_cropped_copy(project, project.size)
+	if not project.has_selection:
+		selection.select_all()
+	var rect := selection.get_used_rect()
+	if not rect.has_area():
+		return
+	var mask := selection.get_region(rect)
+	_change_pixels(
+		"Shift",
+		func(pixels: Pixels) -> void:
+			var content := _cut_pixels(pixels, rect, mask)
+			for image in content:
+				_shift_image(image, offset, cyclic, mask)
+			_paste_pixels(pixels, content, content[0], rect.position)
+	)
+
+
+## Moves the selection with its pixels, or the selected cels if there is no selection.
+static func move(offset: Vector2i) -> void:
+	var project := Global.current_project
+	if project.has_selection:
+		if not project.layers[project.current_layer].can_layer_get_drawn():
+			return
+		var handles := Global.canvas.selection.transformation_handles
+		handles.begin_transform()
+		handles.move_transform(offset)
+		return
+	var cels := _get_movable_cels()
+	if cels.is_empty():
+		return
+	project.undo_redo.create_action("Move Cels")
+	for cel in cels:
+		project.undo_redo.add_do_method(cel.change_offset.bind(cel.offset + offset))
+		project.undo_redo.add_undo_method(cel.change_offset.bind(cel.offset))
+	project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
+	project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
+	project.undo_redo.commit_action()
+
+
+static func move_to_center() -> void:
+	var project := Global.current_project
+	if project.has_selection:
+		var handles := Global.canvas.selection.transformation_handles
+		var size := Vector2(handles.transformed_selection_map.get_size())
+		var target := ((Vector2(project.size) - size) / 2.0).floor()
+		move(Vector2i(target - handles.preview_transform.origin))
+		return
+	var indices := []
+	for cel_index in project.selected_cels:
+		if project.layers[cel_index[1]].can_layer_get_drawn():
+			indices.append(cel_index)
+	if not indices.is_empty():
+		DrawingAlgos.center_cels(indices)
+
+
+## Linked cels always have the same offset, so only one of them is returned.
+static func _get_movable_cels() -> Array[BaseCel]:
+	var cels: Array[BaseCel] = []
+	var link_sets := []
+	for cel in Global.canvas.selection.get_selected_draw_cels():
+		if cel.link_set != null:
+			if link_sets.any(func(link_set): return is_same(link_set, cel.link_set)):
+				continue
+			link_sets.append(cel.link_set)
+		cels.append(cel)
+	return cels
+
+
+static func _shift_image(image: Image, offset: Vector2i, cyclic: bool, mask: Image) -> void:
+	var size := image.get_size()
+	var rect := Rect2i(Vector2i.ZERO, size)
+	var shifted := Image.create_empty(size.x, size.y, false, image.get_format())
+	if cyclic:
+		var start := Vector2i(posmod(offset.x, size.x), posmod(offset.y, size.y))
+		for x: int in [start.x - size.x, start.x]:
+			for y: int in [start.y - size.y, start.y]:
+				shifted.blit_rect(image, rect, Vector2i(x, y))
+	else:
+		shifted.blit_rect(image, rect, offset)
+	image.fill(Color.TRANSPARENT)
+	image.blit_rect_mask(shifted, mask, rect, Vector2i.ZERO)
+
+
 static func _transform_canvas(
 	new_size: Vector2i, transform: Callable, get_offset: Callable
 ) -> void:

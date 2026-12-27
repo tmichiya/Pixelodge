@@ -5947,3 +5947,43 @@ msgstr "1/2に縮小"
 #. Found in the image menu.
 msgid "Flip Image"
 msgstr "画像の反転"
+
+#. Found in the image menu.
+msgid "Move 1 pixel up"
+msgstr "1ドット上へ移動"
+
+#. Found in the image menu.
+msgid "Move 1 pixel down"
+msgstr "1ドット下へ移動"
+
+#. Found in the image menu.
+msgid "Move 1 pixel left"
+msgstr "1ドット左へ移動"
+
+#. Found in the image menu.
+msgid "Move 1 pixel right"
+msgstr "1ドット右へ移動"
+
+#. Found in the image menu.
+msgid "Enter the amount..."
+msgstr "数値入力..."
+
+#. Found in the image menu.
+msgid "Move to the center"
+msgstr "中央へ移動"
+
+#. Found in the image menu.
+msgid "Shift"
+msgstr "シフト"
+
+#. Found in the image menu.
+msgid "Shift (cyclic)"
+msgstr "シフト(循環)"
+
+#. Found in the image menu.
+msgid "Cyclic shift"
+msgstr "シフト(循環)"
+
+#. Found in the image menu.
+msgid "Move Cels"
+msgstr "セルの移動"
