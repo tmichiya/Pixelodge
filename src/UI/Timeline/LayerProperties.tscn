@@ -55,6 +55,16 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 
+[node name="LayerMaskLabel" type="Label" parent="GridContainer" unique_id=1846203517 groups=["VisualLayers"]]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Layer mask:"
+
+[node name="LayerMaskOptionButton" type="OptionButton" parent="GridContainer" unique_id=593817264 groups=["VisualLayers"]]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+
 [node name="OnionIgnoreLabel" type="Label" parent="GridContainer" unique_id=1250619841 groups=["VisualLayers"]]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -249,6 +259,7 @@ dialog_autowrap = true
 [connection signal="text_changed" from="GridContainer/NameLineEdit" to="." method="_on_name_line_edit_text_changed"]
 [connection signal="value_changed" from="GridContainer/OpacitySlider" to="." method="_on_opacity_slider_value_changed"]
 [connection signal="item_selected" from="GridContainer/BlendModeOptionButton" to="." method="_on_blend_mode_option_button_item_selected"]
+[connection signal="item_selected" from="GridContainer/LayerMaskOptionButton" to="." method="_on_layer_mask_option_button_item_selected"]
 [connection signal="toggled" from="GridContainer/OnionIgnoreButton" to="." method="_on_onion_ignore_button_toggled"]
 [connection signal="toggled" from="GridContainer/UseCelImageButton" to="." method="_on_use_cel_image_button_toggled"]
 [connection signal="pressed" from="GridContainer/AudioFileButton" to="." method="_on_audio_file_button_pressed"]

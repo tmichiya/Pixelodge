@@ -3072,12 +3072,12 @@ msgid "Clipping mask"
 msgstr "クリッピングマスク"
 
 #. Found in the layer menu which appears when right clicking on a layer button in the timeline.
-msgid "Mask: Show the layer below only here"
-msgstr "マスク: 描画部分を通す"
+msgid "Show the layer below only here"
+msgstr "描画部分を通す"
 
 #. Found in the layer menu which appears when right clicking on a layer button in the timeline.
-msgid "Mask: Hide the layer below here"
-msgstr "マスク: 描画部分を遮断"
+msgid "Hide the layer below here"
+msgstr "描画部分を遮断"
 
 #. Found in the layer menu which appears when right clicking on a layer button in the timeline. When clicked, the selected layers are being flattened into a single layer.
 msgid "Flatten"
@@ -7007,3 +7007,7 @@ msgstr "パレットの並べ替え"
 #. Palettes of a file and registered palettes.
 msgid "Delete Palette?"
 msgstr "パレットを削除しますか?"
+
+#. An option in the layer properties.
+msgid "Layer mask:"
+msgstr "レイヤーマスク:"

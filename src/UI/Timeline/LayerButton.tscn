@@ -195,22 +195,15 @@ layout_mode = 2
 
 [node name="PopupMenu" type="PopupMenu" parent="." unique_id=767376756]
 disable_3d = true
-item_count = 6
+item_count = 4
 item_0/text = "Properties"
 item_0/id = 0
-item_1/text = "Clipping mask"
-item_1/checkable = 1
+item_1/text = "Layer mask"
 item_1/id = 1
-item_2/text = "Mask: Show the layer below only here"
-item_2/checkable = 1
-item_2/id = 4
-item_3/text = "Mask: Hide the layer below here"
-item_3/checkable = 1
-item_3/id = 5
-item_4/text = "Flatten"
-item_4/id = 2
-item_5/text = "Flatten visible"
-item_5/id = 3
+item_2/text = "Flatten"
+item_2/id = 2
+item_3/text = "Flatten visible"
+item_3/id = 3
 
 [connection signal="pressed" from="HBoxContainer/VisibilityButton" to="." method="_on_visibility_button_pressed"]
 [connection signal="pressed" from="HBoxContainer/LockButton" to="." method="_on_lock_button_pressed"]
