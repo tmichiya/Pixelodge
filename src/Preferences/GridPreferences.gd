@@ -104,6 +104,19 @@ func _ready() -> void:
 					_on_grid_pref_value_changed.bind(pref, restore_default_button)
 				)
 	grid_selected = 0
+	Global.grids_replaced.connect(_reload)
+
+
+## Shows the settings of the configuration file again, after all grids have been replaced.
+func _reload() -> void:
+	var grids: Dictionary = Global.config_cache.get_value("preferences", "grids")
+	for button in grids_select_container.get_children():
+		grids_select_container.remove_child(button)
+		button.queue_free()
+	for grid_index in grids.size():
+		add_remove_select_button(grid_index)
+	grids_count_slider.set_value_no_signal_update_display(grids.size())
+	grid_selected = 0
 
 
 func _on_grid_pref_value_changed(value, pref: GridPreference, button: RestoreDefaultButton) -> void:

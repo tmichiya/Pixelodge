@@ -745,6 +745,7 @@ func _setup_grid_submenu() -> void:
 	for id: int in items:
 		MenuBuilder.add_check_item(grid_submenu, id, items[id][0], items[id][1], items[id][2])
 	grid_submenu.add_item("Grid settings...", Global.ViewMenu.GRID_SETTINGS)
+	MenuBuilder.add_submenu(grid_submenu, "Grid presets", GridPresetsMenu.new())
 	MenuBuilder.add_submenu(view_menu, "Grid", grid_submenu)
 
 	items = {
