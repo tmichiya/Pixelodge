@@ -6431,3 +6431,15 @@ msgstr "x, y, 幅, 高さ"
 #. Found in the Select menu.
 msgid "left, top, right, bottom"
 msgstr "左, 上, 右, 下"
+
+#. Found in the View menu.
+msgid "Show the active layer directly"
+msgstr "アクティブレイヤーを直接表示"
+
+#. Found in the View menu.
+msgid "Composite image in the background"
+msgstr "背景に合成画像を重ねる"
+
+#. Found in the View menu.
+msgid "Show Layer Directly"
+msgstr "アクティブレイヤーを直接表示"

@@ -4352,6 +4352,10 @@ save_selection={
 "deadzone": 0.2,
 "events": []
 }
+show_layer_directly={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 
