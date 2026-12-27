@@ -131,6 +131,7 @@ func _ready() -> void:
 	)
 	## Wait so that extensions are loaded
 	await Global.pixelorama_opened
+	IconPack.load_active()
 	if theme_id >= themes.size():
 		theme_id = DEFAULT_THEME_INDEX
 	Global.theme_preset_index = theme_id
@@ -188,12 +189,9 @@ func apply_theme(base_theme_var: ThemeVariation) -> void:
 		theme.default_font = Global.theme_font
 	theme.default_font_size = Global.font_size
 	theme.set_font_size("font_size", "HeaderSmall", Global.font_size + 2)
-	var icon_color := theme.get_color("modulate_color", "Icons")
-	Global.modulate_icon_color = icon_color
-
 	Global.control.theme = theme
 	change_clear_color()
-	change_icon_colors()
+	update_icon_color()
 	Global.config_cache.save(Global.CONFIG_PATH)
 	theme_switched.emit()
 
@@ -208,6 +206,15 @@ func change_clear_color() -> void:
 			clear_color = Color.GRAY
 	Global.modulate_clear_color = clear_color
 	RenderingServer.set_default_clear_color(Global.modulate_clear_color)
+
+
+## Icon packs can have icons that are supposed to keep their own colors.
+func update_icon_color() -> void:
+	var icon_color: Color = Global.control.theme.get_color("modulate_color", "Icons")
+	if IconPack.current and IconPack.current.is_colored:
+		icon_color = Color.WHITE
+	Global.modulate_icon_color = icon_color
+	change_icon_colors()
 
 
 func change_icon_colors() -> void:

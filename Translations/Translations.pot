@@ -3947,6 +3947,58 @@ msgstr ""
 msgid "Sprite Frame"
 msgstr ""
 
+#. Used in the dialog that changes the icons of the application.
+msgid "Icon pack"
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Install an icon pack..."
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Use the standard icons"
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Create a folder with the standard icons..."
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Use the icons in a folder..."
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Load the folder again"
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Save the folder as icon pack..."
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "The standard icons are in use."
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Author: %s"
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Changed icons: %s"
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "Folder: %s"
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "This is not an icon pack."
+msgstr ""
+
+#. Used in the dialog that changes the icons of the application.
+msgid "The icon pack could not be saved."
+msgstr ""
+
 #. Used in the dialog that changes the buttons of the toolbars.
 msgid "Customize toolbars"
 msgstr ""
