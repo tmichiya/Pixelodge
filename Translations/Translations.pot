@@ -6664,3 +6664,39 @@ msgstr ""
 #. Found in the image menu.
 msgid "Rotate canvas"
 msgstr ""
+
+#. Found in the asset export dialog.
+msgid "Export assets as PNG..."
+msgstr ""
+
+#. Found in the asset export dialog.
+msgid "Export assets as PNG"
+msgstr ""
+
+#. Found in the asset export dialog.
+msgid "Deselect all"
+msgstr ""
+
+#. Found in the asset export dialog.
+msgid "Output folder"
+msgstr ""
+
+#. Found in the asset export dialog.
+msgid "No image asset is selected."
+msgstr ""
+
+#. Found in the asset export dialog.
+msgid "This name can't be used for a file: %s"
+msgstr ""
+
+#. Found in the asset export dialog.
+msgid "Several image assets have this name: %s"
+msgstr ""
+
+#. Found in the asset export dialog.
+msgid "This folder does not exist."
+msgstr ""
+
+#. Found in the asset export dialog.
+msgid "Replace these files?"
+msgstr ""

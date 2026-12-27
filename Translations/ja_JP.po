@@ -6755,3 +6755,39 @@ msgstr "下絵を確認"
 #. Found in the image menu.
 msgid "Rotate canvas"
 msgstr "キャンバスの回転"
+
+#. Found in the asset export dialog.
+msgid "Export assets as PNG..."
+msgstr "アセットPNG一括書き出し..."
+
+#. Found in the asset export dialog.
+msgid "Export assets as PNG"
+msgstr "アセットPNG一括書き出し"
+
+#. Found in the asset export dialog.
+msgid "Deselect all"
+msgstr "すべて解除"
+
+#. Found in the asset export dialog.
+msgid "Output folder"
+msgstr "出力フォルダー"
+
+#. Found in the asset export dialog.
+msgid "No image asset is selected."
+msgstr "画像アセットが選択されていません。"
+
+#. Found in the asset export dialog.
+msgid "This name can't be used for a file: %s"
+msgstr "ファイル名に使えない名前です: %s"
+
+#. Found in the asset export dialog.
+msgid "Several image assets have this name: %s"
+msgstr "同じ名前の画像アセットがあります: %s"
+
+#. Found in the asset export dialog.
+msgid "This folder does not exist."
+msgstr "このフォルダーは存在しません。"
+
+#. Found in the asset export dialog.
+msgid "Replace these files?"
+msgstr "次のファイルを上書きしますか?"

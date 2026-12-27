@@ -11,6 +11,7 @@ const ACTIONS: Dictionary[String, Array] = {
 		&"show_in_file_manager",
 		&"copy_file_path",
 		&"duplicate_file",
+		&"export_assets",
 		&"import_spritesheet",
 		&"import_image_sequence",
 	],
