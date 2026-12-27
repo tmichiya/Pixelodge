@@ -531,11 +531,69 @@ func open_v0_pxo_file(path: String, empty_project: bool) -> Project:
 	return new_project
 
 
+## Saves the file of [param project] in the format that belongs to the extension of [param path].
+## Copies do not change anything of the project itself.
+func save_project_file(path: String, is_copy: bool, project := Global.current_project) -> bool:
+	var format := SaveFormats.get_format(path)
+	if format in ["", SaveFormats.PXO]:
+		return save_pxo_file(path, is_copy, project)
+	if not is_copy:
+		Palettes.editor.finish_editing()
+	project.file.restore_missing_palettes()
+	var bytes := SaveFormats.get_file_bytes(project.file, format)
+	var temp_path := _get_temp_path(path)
+	var file := FileAccess.open(temp_path, FileAccess.WRITE)
+	var err := FileAccess.get_open_error()
+	if is_instance_valid(file):
+		file.store_buffer(bytes)
+		file.flush()
+		err = file.get_error()
+		if err == OK and file.get_length() != bytes.size():
+			err = ERR_FILE_CANT_WRITE
+		file.close()
+	if not _finish_writing(temp_path, path, err):
+		return false
+	if not is_copy:
+		_on_project_saved(path, project)
+	persist_file_read_write_permissions(path)
+	return true
+
+
+## Existing files are only replaced after everything has been written, so that they are not lost
+## if that fails.
+## NOTE: This cannot work in the case of Android, because SAF only allows a file
+## to be saved if it has the exact same path as the one the user defined.
+func _get_temp_path(path: String) -> String:
+	if FileAccess.file_exists(path) and OS.get_name() != "Android":
+		return path + "1"
+	return path
+
+
+## Moves the written file to its place, unless there was an error.
+func _finish_writing(temp_path: String, path: String, err: Error) -> bool:
+	if err == OK and temp_path != path:
+		err = DirAccess.rename_absolute(temp_path, path)
+	if err == OK:
+		return true
+	if temp_path != path and FileAccess.file_exists(path) and FileAccess.file_exists(temp_path):
+		DirAccess.remove_absolute(temp_path)
+	Global.popup_error(tr("File failed to save. Error code %s (%s)") % [err, error_string(err)])
+	return false
+
+
+func _is_pxo_file(path: String) -> bool:
+	var zip_reader := ZIPReader.new()
+	if zip_reader.open(path) != OK:
+		return false
+	var is_valid := not zip_reader.read_file("data.json").is_empty()
+	zip_reader.close()
+	return is_valid
+
+
 func save_pxo_file(path: String, autosave: bool, project := Global.current_project) -> bool:
 	project.initialize_attribution_data()
 	if not autosave:
 		Palettes.editor.finish_editing()
-		project.name = path.uri_decode().get_file().trim_suffix(".pxo")
 	project.file.restore_missing_palettes()
 	var assets := project.file.assets
 	var serialized_data := assets[0].serialize()
@@ -564,13 +622,7 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 		Global.popup_error(tr("File failed to save. Converting dictionary to JSON failed."))
 		return false
 
-	# Check if a file with the same name exists. If it does, rename the new file temporarily.
-	# Needed in case of a crash, so that the old file won't be replaced with an empty one.
-	# NOTE: This cannot work in the case of Android, because SAF only allows a file
-	# to be saved if it has the exact same path as the one the user defined.
-	var temp_path := path
-	if FileAccess.file_exists(path) and not OS.get_name() == "Android":
-		temp_path = path + "1"
+	var temp_path := _get_temp_path(path)
 	var zip_packer := ZIPPacker.new()
 	var err := zip_packer.open(temp_path)
 	if err != OK:
@@ -605,9 +657,6 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 	zip_packer.write_file(scaled_preview.save_png_to_buffer())
 	zip_packer.close_file()
 
-	if not autosave:
-		project.save_path = path
-
 	for i in assets.size():
 		var folder: String = asset_data[i].folder
 		if not autosave:
@@ -619,11 +668,11 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 			folder,
 			not autosave
 		)
-	zip_packer.close()
-
-	if temp_path != path:
-		# Rename the new file to its proper name and remove the old file, if it exists.
-		DirAccess.rename_absolute(temp_path, path)
+	err = zip_packer.close()
+	if err == OK and not _is_pxo_file(temp_path):
+		err = ERR_FILE_CANT_WRITE
+	if not _finish_writing(temp_path, path, err):
+		return false
 
 	if OS.has_feature("web") and not autosave:
 		var file := FileAccess.open(path, FileAccess.READ)
@@ -637,27 +686,32 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 	if autosave:
 		Global.notification_label("Backup saved")
 	else:
-		# First remove backup then set current save path
-		for asset in assets:
-			if asset.has_changed:
-				asset.has_changed = false
-		Global.notification_label("File saved")
-		get_window().title = project.name + " - Pixelorama " + Global.current_version
-
-		# Set last opened project path and save
-		Global.config_cache.set_value("data", "current_dir", path.get_base_dir())
-		Global.config_cache.set_value("data", "last_project_path", path)
-		Global.config_cache.save(Global.CONFIG_PATH)
-		if project.export_profile.directory_path.is_empty():
-			project.export_profile.directory_path = path.get_base_dir()
-		Global.top_menu_container.set_file_item_text(
-			Global.FileMenu.SAVE, tr("Save") + " %s" % path.uri_decode().get_file()
-		)
-		project_saved.emit()
-		SteamManager.set_achievement("ACH_SAVE")
-		save_project_to_recent_list(path)
+		_on_project_saved(path, project)
 	persist_file_read_write_permissions(path)
 	return true
+
+
+func _on_project_saved(path: String, project: Project) -> void:
+	project.name = SaveFormats.get_project_name(path)
+	project.save_path = path
+	for asset in project.file.assets:
+		if asset.has_changed:
+			asset.has_changed = false
+	Global.notification_label("File saved")
+	get_window().title = project.name + " - Pixelorama " + Global.current_version
+
+	# Set last opened project path and save
+	Global.config_cache.set_value("data", "current_dir", path.get_base_dir())
+	Global.config_cache.set_value("data", "last_project_path", path)
+	Global.config_cache.save(Global.CONFIG_PATH)
+	if project.export_profile.directory_path.is_empty():
+		project.export_profile.directory_path = path.get_base_dir()
+	Global.top_menu_container.set_file_item_text(
+		Global.FileMenu.SAVE, tr("Save") + " %s" % path.uri_decode().get_file()
+	)
+	project_saved.emit()
+	SteamManager.set_achievement("ACH_SAVE")
+	save_project_to_recent_list(path)
 
 
 func _serialize_additional_asset(asset: Project) -> String:
@@ -1195,6 +1249,20 @@ func set_new_imported_tab(project: Project, path: String) -> void:
 
 	if prev_project_empty:
 		Global.tabs.delete_tab(prev_project_pos)
+
+
+## Shows a project that was opened from a file that it can also be saved to.
+func set_new_project_tab(project: Project, path: String) -> void:
+	set_new_imported_tab(project, path)
+	project.save_path = path
+	project.was_exported = false
+	project.has_changed = false
+	get_window().title = project.name + " - Pixelorama " + Global.current_version
+	Global.config_cache.set_value("data", "current_dir", path.get_base_dir())
+	Global.config_cache.set_value("data", "last_project_path", path)
+	Global.config_cache.save(Global.CONFIG_PATH)
+	Global.top_menu_container.update_file_menu_buttons(project)
+	save_project_to_recent_list(path)
 
 
 func open_3d_scene_file(path: String) -> void:

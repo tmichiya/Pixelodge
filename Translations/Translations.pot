@@ -4032,10 +4032,6 @@ msgid "EDGE3 Classic"
 msgstr ""
 
 #. Used when saving a file of EDGE3.
-msgid "Export as EDGE3 project..."
-msgstr ""
-
-#. Used when saving a file of EDGE3.
 msgid "The images in indexed mode were converted, because not all images use it."
 msgstr ""
 
@@ -6940,4 +6936,152 @@ msgstr ""
 
 #. An option in the menu of a panel.
 msgid "Move back to the main window"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "EDGE3 Project"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Save anyway"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Save as .pxo"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "%s files cannot store:"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Overwriting the file removes what could not be opened:"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "A .pxo file keeps everything that is open."
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Image assets other than the current one"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Sprite clips"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Palettes other than the current one"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Motions"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Indexed mode, because not all image assets use it"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Different transparent colors of the palettes"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Reference images"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Project brushes"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Perspective guides"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Tile mode mask"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Palette colors after the first 256"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "User data"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "3D layers"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Audio layers"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Animated properties of layers"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Tilemap layers"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Some blend modes"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Masks"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Opacity and blend modes of groups"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Tilemap layers where tiles overlap"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Tilesets that are not rectangular"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Frames that are not included in the animation"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Some colors of cels"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Pixels outside of the canvas"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Grayscale mode"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Color profile"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "External files"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Names of palette colors"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Custom properties"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Slices"
+msgstr ""
+
+#. Found in the dialogs for saving a file.
+msgid "Folders of image assets"
 msgstr ""

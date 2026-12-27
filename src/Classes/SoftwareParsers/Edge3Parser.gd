@@ -124,6 +124,8 @@ const CEL_MARK_COLORS: PackedColorArray = [
 
 var error := ""  ## Is not empty if the file could not be read.
 var notes := PackedStringArray()  ## What could not be converted without changing it.
+## What is in the file but not in the project, and would be lost by overwriting the file.
+var unread_contents := PackedStringArray()
 
 var _is_indexed := false
 var _transparent_index := 0
@@ -228,7 +230,8 @@ static func open_edg3_file(path: String) -> void:
 		)
 		return
 	Global.projects.append(project)
-	OpenSave.set_new_imported_tab(project, path)
+	project.file.unread_contents = parser.unread_contents
+	OpenSave.set_new_project_tab(project, path)
 	for note in parser.notes:
 		Global.popup_error(note)
 
@@ -309,6 +312,8 @@ func _find_image_assets(parent: Chunk, depth := 0) -> Array[Chunk]:
 		if chunk.type == ChunkTypes.IMAGE_ASSET:
 			found.append(chunk)
 		elif chunk.type == ChunkTypes.GROUP_ASSET and depth < MAX_CHUNK_DEPTH:
+			if unread_contents.is_empty():
+				unread_contents.append("Folders of image assets")
 			found.append_array(_find_image_assets(chunk, depth + 1))
 	return found
 
