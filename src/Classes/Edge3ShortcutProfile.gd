@@ -31,6 +31,8 @@ const KEYS: Dictionary[StringName, Array] = {
 	&"go_to_previous_frame": ["A"],
 	&"go_to_next_frame": ["D"],
 	&"clone_frame": [],
+	&"flip_image_horizontally": ["Shift+H", "Shift+Q"],
+	&"flip_image_vertically": ["Shift+V"],
 }
 
 

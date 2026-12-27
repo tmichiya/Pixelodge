@@ -145,6 +145,12 @@ enum ProjectMenu {
 	SCALE_IMAGE,
 	CROP_TO_SELECTION,
 	CROP_TO_CONTENT,
+	ROTATE_RIGHT,
+	ROTATE_LEFT,
+	SCALE_DOUBLE,
+	SCALE_HALF,
+	FLIP_HORIZONTALLY,
+	FLIP_VERTICALLY,
 }
 ## Enumeration of items present in the Select Menu.
 enum SelectMenu {
@@ -1083,6 +1089,12 @@ func _initialize_keychain() -> void:
 		&"project_properties": Keychain.InputAction.new("", "Image menu", true),
 		&"scale_image": Keychain.InputAction.new("", "Image menu", true),
 		&"crop_to_selection": Keychain.InputAction.new("", "Image menu", true),
+		&"rotate_image_right": Keychain.InputAction.new("", "Image menu", true),
+		&"rotate_image_left": Keychain.InputAction.new("", "Image menu", true),
+		&"double_image_size": Keychain.InputAction.new("", "Image menu", true),
+		&"halve_image_size": Keychain.InputAction.new("", "Image menu", true),
+		&"flip_image_horizontally": Keychain.InputAction.new("", "Image menu", true),
+		&"flip_image_vertically": Keychain.InputAction.new("", "Image menu", true),
 		&"crop_to_content": Keychain.InputAction.new("", "Image menu", true),
 		&"resize_canvas": Keychain.InputAction.new("", "Image menu", true),
 		&"reapply_last_effect": Keychain.InputAction.new("", "Effects menu", true),
@@ -1402,6 +1414,9 @@ func undo_or_redo(
 			"Select",
 			"Move Selection",
 			"Scale",
+			"Rotate Image",
+			"Flip Image",
+			"Scale Image",
 			"Merge Layer",
 			"Link Cel",
 			"Unlink Cel"

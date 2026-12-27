@@ -955,6 +955,8 @@ func _setup_project_menu() -> void:
 	project_menu.add_separator()
 	_setup_effects_menus()
 	project_menu.add_separator()
+	_setup_image_commands()
+	project_menu.add_separator()
 	MenuBuilder.add_item(
 		project_menu,
 		Global.ProjectMenu.PROJECT_PROPERTIES,
@@ -966,6 +968,36 @@ func _setup_project_menu() -> void:
 		project_menu.get_item_index(Global.ProjectMenu.CROP_TO_SELECTION), true
 	)
 	project_menu.id_pressed.connect(project_menu_id_pressed)
+
+
+## Adds the items that change the pixels directly, without a dialog.
+func _setup_image_commands() -> void:
+	MenuBuilder.add_item(
+		project_menu, Global.ProjectMenu.ROTATE_RIGHT, "Rotate 90° right", &"rotate_image_right"
+	)
+	MenuBuilder.add_item(
+		project_menu, Global.ProjectMenu.ROTATE_LEFT, "Rotate 90° left", &"rotate_image_left"
+	)
+	project_menu.add_separator()
+	MenuBuilder.add_item(
+		project_menu, Global.ProjectMenu.SCALE_DOUBLE, "Enlarge to 2x", &"double_image_size"
+	)
+	MenuBuilder.add_item(
+		project_menu, Global.ProjectMenu.SCALE_HALF, "Reduce to 1/2", &"halve_image_size"
+	)
+	project_menu.add_separator()
+	MenuBuilder.add_item(
+		project_menu,
+		Global.ProjectMenu.FLIP_HORIZONTALLY,
+		"Flip horizontally",
+		&"flip_image_horizontally"
+	)
+	MenuBuilder.add_item(
+		project_menu,
+		Global.ProjectMenu.FLIP_VERTICALLY,
+		"Flip vertically",
+		&"flip_image_vertically"
+	)
 
 
 func _setup_color_mode_submenu() -> void:
@@ -1719,6 +1751,18 @@ func project_menu_id_pressed(id: int) -> void:
 			DrawingAlgos.crop_to_content()
 		Global.ProjectMenu.RESIZE_CANVAS:
 			resize_canvas_dialog.popup()
+		Global.ProjectMenu.ROTATE_RIGHT:
+			ImageCommands.rotate_90(CLOCKWISE)
+		Global.ProjectMenu.ROTATE_LEFT:
+			ImageCommands.rotate_90(COUNTERCLOCKWISE)
+		Global.ProjectMenu.SCALE_DOUBLE:
+			ImageCommands.scale(2.0)
+		Global.ProjectMenu.SCALE_HALF:
+			ImageCommands.scale(0.5)
+		Global.ProjectMenu.FLIP_HORIZONTALLY:
+			ImageCommands.flip(true)
+		Global.ProjectMenu.FLIP_VERTICALLY:
+			ImageCommands.flip(false)
 		_:
 			_handle_metadata(id, project_menu)
 
