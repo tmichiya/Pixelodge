@@ -104,7 +104,9 @@ enum ViewMenu {
 	SNAP_TO,
 }
 ## Enumeration of items present in the Window Menu.
-enum WindowMenu {WINDOW_OPACITY, PANELS, LAYOUTS, MOVABLE_PANELS, ZEN_MODE, FULLSCREEN_MODE, VIEWS}
+enum WindowMenu {
+	WINDOW_OPACITY, PANELS, LAYOUTS, MOVABLE_PANELS, ZEN_MODE, FULLSCREEN_MODE, VIEWS, TOOLBARS
+}
 ## Enumeration of items present in the Image Menu.
 enum ProjectMenu {
 	PROJECT_PROPERTIES,

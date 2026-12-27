@@ -40,6 +40,8 @@ var views_submenu := PopupMenu.new()
 var layouts_submenu := PopupMenu.new()
 var export_sprites_submenu := PopupMenu.new()
 var recent_projects_submenu := PopupMenu.new()
+var main_toolbar := MainToolbar.new()
+var toolbar_dialog := ToolbarDialog.new(main_toolbar)
 var effects_transform_submenu := PopupMenu.new()
 var effects_color_submenu := PopupMenu.new()
 var effects_procedural_submenu := PopupMenu.new()
@@ -149,6 +151,8 @@ func _ready() -> void:
 	# Fill the copy layout from option button with the default layouts
 	for layout in Global.default_layouts:
 		layout_from_option_button.add_item(layout.resource_path.get_basename().get_file())
+	add_child(toolbar_dialog)
+	add_sibling.call_deferred(main_toolbar)
 
 
 func _input(event: InputEvent) -> void:
@@ -503,6 +507,7 @@ func _setup_window_menu() -> void:
 		"Zen Mode": "zen_mode",
 		"Fullscreen Mode": "toggle_fullscreen",
 		"Views": "",
+		"Customize toolbars": "",
 	}
 	var i := 0
 	for item in window_menu_items:
@@ -517,7 +522,7 @@ func _setup_window_menu() -> void:
 			)
 			window_menu.add_child(views_submenu)
 			window_menu.add_submenu_node_item(item, views_submenu, i)
-		elif item == "Window Opacity":
+		elif item in ["Window Opacity", "Customize toolbars"]:
 			window_menu.add_item(item, i)
 		else:
 			_set_menu_shortcut(window_menu_items[item], window_menu, i, item, true)
@@ -965,6 +970,8 @@ func window_menu_id_pressed(id: int) -> void:
 	match id:
 		Global.WindowMenu.WINDOW_OPACITY:
 			window_opacity_dialog.popup()
+		Global.WindowMenu.TOOLBARS:
+			toolbar_dialog.open()
 		Global.WindowMenu.MOVABLE_PANELS:
 			main_ui.hide_single_tab = not main_ui.hide_single_tab
 			window_menu.set_item_checked(id, not main_ui.hide_single_tab)
@@ -1270,6 +1277,7 @@ func _toggle_zen_mode() -> void:
 			continue
 		main_ui.set_control_hidden(ui_elements[i], !zen_mode)
 	main.find_child("TabBar").visible = zen_mode
+	main_toolbar.visible = zen_mode and not main_toolbar.items.is_empty()
 	zen_mode = !zen_mode
 	window_menu.set_item_checked(Global.WindowMenu.ZEN_MODE, zen_mode)
 

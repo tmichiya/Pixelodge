@@ -3947,6 +3947,30 @@ msgstr ""
 msgid "Sprite Frame"
 msgstr ""
 
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Customize toolbars"
+msgstr ""
+
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Main toolbar"
+msgstr ""
+
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Separator"
+msgstr ""
+
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Up"
+msgstr ""
+
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Down"
+msgstr ""
+
+#. Used in the dialog that changes the buttons of the toolbars.
+msgid "Search"
+msgstr ""
+
 #. The name of a theme.
 msgid "EDGE3 Dark"
 msgstr ""

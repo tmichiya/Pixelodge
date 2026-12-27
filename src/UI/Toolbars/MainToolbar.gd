@@ -1,0 +1,182 @@
+class_name MainToolbar
+extends PanelContainer
+## A row of buttons below the main menu, that run commands of the menus.
+## Which ones are shown, and in which order, can be changed with [ToolbarDialog].
+
+const SEPARATOR := "|"
+const DEFAULT_ITEMS: PackedStringArray = [
+	"new_file",
+	"open_file",
+	"save_file",
+	"export_file",
+	SEPARATOR,
+	"undo",
+	"redo",
+	SEPARATOR,
+	"cut",
+	"copy",
+	"paste",
+	"delete",
+	SEPARATOR,
+	"preferences",
+]
+const CONFIG_SECTION := "toolbars"
+const CONFIG_KEY := "main"
+
+## The names of the input actions of the commands, or [constant SEPARATOR].
+var items: PackedStringArray
+
+var _container := HFlowContainer.new()
+var _commands: Dictionary[String, Command] = {}
+var _buttons: Dictionary[String, Button] = {}
+
+
+## An item of one of the menus.
+class Command:
+	var action := ""
+	var menu: PopupMenu
+	var id := 0
+	var category := ""  ## The name of the menu in the menu bar.
+
+	func _init(_action: String, _menu: PopupMenu, _id: int, _category: String) -> void:
+		action = _action
+		menu = _menu
+		id = _id
+		category = _category
+
+	func get_index() -> int:
+		return menu.get_item_index(id)
+
+	func get_text() -> String:
+		return menu.get_item_text(get_index())
+
+	func get_icon() -> Texture2D:
+		return menu.get_item_icon(get_index())
+
+	func is_checkable() -> bool:
+		return menu.is_item_checkable(get_index())
+
+	func is_checked() -> bool:
+		return menu.is_item_checked(get_index())
+
+	func is_disabled() -> bool:
+		return menu.is_item_disabled(get_index())
+
+	func run() -> void:
+		if not is_disabled():
+			menu.id_pressed.emit(id)
+
+
+func _ready() -> void:
+	name = "MainToolbar"
+	_container.add_theme_constant_override("h_separation", 2)
+	add_child(_container)
+	items = Global.config_cache.get_value(CONFIG_SECTION, CONFIG_KEY, DEFAULT_ITEMS)
+	# The menus of extensions are only available after they have been loaded.
+	Global.pixelorama_opened.connect(refresh)
+	refresh()
+
+
+func _process(_delta: float) -> void:
+	if is_visible_in_tree():
+		_update_states()
+
+
+## Returns the commands that can be added to the toolbar, by the name of their action.
+static func find_commands() -> Dictionary[String, Command]:
+	var commands: Dictionary[String, Command] = {}
+	var top := Global.top_menu_container
+	for menu: PopupMenu in [
+		top.file_menu,
+		top.edit_menu,
+		top.select_menu,
+		top.project_menu,
+		top.effects_menu,
+		top.view_menu,
+		top.window_menu,
+		top.help_menu
+	]:
+		_find_commands_in(menu, menu.name, commands)
+	return commands
+
+
+static func _find_commands_in(
+	menu: PopupMenu, category: String, commands: Dictionary[String, Command]
+) -> void:
+	for i in menu.item_count:
+		var submenu := menu.get_item_submenu_node(i)
+		if is_instance_valid(submenu):
+			_find_commands_in(submenu, category, commands)
+			continue
+		var shortcut := menu.get_item_shortcut(i)
+		if shortcut == null or shortcut.events.is_empty():
+			continue
+		var event := shortcut.events[0] as InputEventAction
+		if event and not event.action.is_empty() and not String(event.action) in commands:
+			commands[String(event.action)] = Command.new(
+				event.action, menu, menu.get_item_id(i), category
+			)
+
+
+func set_items(new_items: PackedStringArray) -> void:
+	items = new_items
+	Global.config_cache.set_value(CONFIG_SECTION, CONFIG_KEY, items)
+	Global.config_cache.save(Global.CONFIG_PATH)
+	refresh()
+
+
+## Creates the buttons.
+func refresh() -> void:
+	for child in _container.get_children():
+		_container.remove_child(child)
+		child.queue_free()
+	_buttons.clear()
+	_commands = find_commands()
+	for item in items:
+		if item == SEPARATOR:
+			_container.add_child(VSeparator.new())
+		elif item in _commands and not item in _buttons:
+			_add_button(_commands[item])
+	visible = not _buttons.is_empty()
+	_update_states()
+
+
+func _add_button(command: Command) -> void:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(24, 24)
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.toggle_mode = command.is_checkable()
+	button.tooltip_text = command.get_text()
+	button.shortcut_in_tooltip = false
+	var icon := command.get_icon()
+	if is_instance_valid(icon):
+		var texture_rect := TextureRect.new()
+		texture_rect.texture = icon
+		texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		texture_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		texture_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_rect.modulate = Global.modulate_icon_color
+		button.add_child(texture_rect)
+		button.add_to_group(&"UIButtons")
+	else:
+		button.text = command.get_text()
+	button.pressed.connect(command.run)
+	_buttons[command.action] = button
+	_container.add_child(button)
+
+
+## Shows the same state as the menus, which can change at any time.
+func _update_states() -> void:
+	for action in _buttons:
+		var command := _commands[action]
+		if not is_instance_valid(command.menu) or command.get_index() == -1:
+			continue
+		var button := _buttons[action]
+		var is_disabled := command.is_disabled()
+		if button.disabled != is_disabled:
+			button.disabled = is_disabled
+			if button.get_child_count() > 0:
+				button.get_child(0).modulate.a = 0.5 if is_disabled else 1.0
+		if button.toggle_mode:
+			button.set_pressed_no_signal(command.is_checked())
