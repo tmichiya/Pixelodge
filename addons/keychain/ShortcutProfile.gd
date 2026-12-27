@@ -7,6 +7,8 @@ const MODIFIER_KEYS: Array[Key] = [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
 @export var customizable := true
 @export var bindings: Dictionary[StringName, Array] = {}
 @export var mouse_movement_options: Dictionary[StringName, Dictionary] = {}
+## The file of EDGE3 from which the profile has been imported. See [Edge3KeysFile].
+@export var edge3_keys := ""
 
 
 func _init() -> void:

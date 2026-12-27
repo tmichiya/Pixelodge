@@ -6716,3 +6716,35 @@ msgstr ""
 #. Found under the Window menu.
 msgid "Move all panels back"
 msgstr ""
+
+#. Found in the shortcuts of the preferences.
+msgid "Import or export the keyboard shortcuts of EDGE3 (.edg3keys)"
+msgstr ""
+
+#. Found in the shortcuts of the preferences.
+msgid "Import .edg3keys..."
+msgstr ""
+
+#. Found in the shortcuts of the preferences.
+msgid "Export .edg3keys..."
+msgstr ""
+
+#. Found in the shortcuts of the preferences.
+msgid "The file could not be read."
+msgstr ""
+
+#. Found in the shortcuts of the preferences.
+msgid "The profile could not be saved."
+msgstr ""
+
+#. Found in the shortcuts of the preferences.
+msgid "The file could not be saved."
+msgstr ""
+
+#. Found in the shortcuts of the preferences.
+msgid "These do not exist here, but are kept when exporting again:"
+msgstr ""
+
+#. Found in the shortcuts of the preferences. %s is a name.
+msgid "The shortcuts have been imported as the profile \"%s\"."
+msgstr ""

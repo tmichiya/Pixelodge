@@ -129,6 +129,9 @@ func _ready() -> void:
 	profile_option_button.select(Keychain.profile_index)
 	_on_ProfileOptionButton_item_selected(Keychain.profile_index)
 	mm_top_left.button_group.pressed.connect(_on_mouse_movement_angle_changed)
+	var edge3_keys_menu := Edge3KeysMenu.new()
+	edge3_keys_menu.profile_imported.connect(_on_profile_imported)
+	$VBoxContainer/HBoxContainer.add_child(edge3_keys_menu)
 	if OS.get_name() == "Web":
 		$VBoxContainer/HBoxContainer/OpenProfileFolder.queue_free()
 
@@ -527,6 +530,12 @@ func _on_DeleteProfile_pressed() -> void:
 	delete_confirmation.popup_centered_clamped()
 
 
+func _on_profile_imported(profile: ShortcutProfile) -> void:
+	profile_option_button.add_item(profile.name)
+	profile_option_button.select(Keychain.profiles.size() - 1)
+	_on_ProfileOptionButton_item_selected(Keychain.profiles.size() - 1)
+
+
 func _on_OpenProfileFolder_pressed() -> void:
 	OS.shell_open(ProjectSettings.globalize_path(Keychain.PROFILES_PATH))
 
@@ -536,6 +545,8 @@ func _on_ProfileSettings_confirmed() -> void:
 	var profile := ShortcutProfile.new()
 	profile.name = profile_name.text
 	profile.resource_path = Keychain.PROFILES_PATH.path_join(file_name)
+	if is_editing:
+		profile.edge3_keys = Keychain.selected_profile.edge3_keys
 	var saved := profile.save()
 	if not saved:
 		return
