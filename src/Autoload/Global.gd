@@ -65,6 +65,12 @@ enum FileMenu {
 	QUIT,
 	CLOSE,
 	OPEN_IN_NEW_VIEW_WINDOW,
+	CLOSE_ALL,
+	SAVE_COPY,
+	SAVE_ALL,
+	SHOW_IN_FILE_MANAGER,
+	COPY_PATH,
+	DUPLICATE,
 }
 ## Enumeration of items present in the Edit Menu.
 enum EditMenu {
@@ -1072,6 +1078,12 @@ func _initialize_keychain() -> void:
 		&"open_last_project": Keychain.InputAction.new("", "File menu", true),
 		&"save_file": Keychain.InputAction.new("", "File menu", true),
 		&"save_file_as": Keychain.InputAction.new("", "File menu", true),
+		&"save_file_copy": Keychain.InputAction.new("", "File menu", true),
+		&"save_all_files": Keychain.InputAction.new("", "File menu", true),
+		&"close_all_projects": Keychain.InputAction.new("", "File menu", true),
+		&"show_in_file_manager": Keychain.InputAction.new("", "File menu", true),
+		&"copy_file_path": Keychain.InputAction.new("", "File menu", true),
+		&"duplicate_file": Keychain.InputAction.new("", "File menu", true),
 		&"export_file": Keychain.InputAction.new("", "File menu", true),
 		&"export_file_as": Keychain.InputAction.new("", "File menu", true),
 		&"quit": Keychain.InputAction.new("", "File menu", true),

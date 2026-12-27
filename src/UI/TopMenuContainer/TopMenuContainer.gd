@@ -109,6 +109,7 @@ var main_toolbar := MainToolbar.new()
 var brush_size_toolbar := BrushSizeToolbar.new()
 var window_bar := PanelContainer.new()  ## Contains the tabs of the open files.
 var status_bar := StatusBar.new()
+var file_commands := FileCommands.new()
 var toolbar_dialog := ToolbarDialog.new(main_toolbar)
 var icon_pack_dialog := IconPackDialog.new()
 var export_submenu := PopupMenu.new()
@@ -407,9 +408,12 @@ func _setup_file_menu() -> void:
 		)
 	)
 	MenuBuilder.add_labeled_item(file_menu, Global.FileMenu.CLOSE, "Close", &"close_project")
+	MenuBuilder.add_item(file_menu, Global.FileMenu.CLOSE_ALL, "Close all", &"close_all_projects")
 	file_menu.add_separator()
 	MenuBuilder.add_item(file_menu, Global.FileMenu.SAVE, "Save...", &"save_file", SAVE_ICON)
 	MenuBuilder.add_item(file_menu, Global.FileMenu.SAVE_AS, "Save as...", &"save_file_as")
+	MenuBuilder.add_item(file_menu, Global.FileMenu.SAVE_COPY, "Save a copy...", &"save_file_copy")
+	MenuBuilder.add_item(file_menu, Global.FileMenu.SAVE_ALL, "Save all", &"save_all_files")
 	file_menu.add_separator()
 	MenuBuilder.add_item(
 		export_submenu, Global.FileMenu.EXPORT, "Export...", &"export_file", EXPORT_ICON
@@ -425,25 +429,44 @@ func _setup_file_menu() -> void:
 	export_submenu.id_pressed.connect(file_menu_id_pressed)
 	MenuBuilder.add_submenu(file_menu, "Export", export_submenu)
 	file_menu.add_separator()
+	MenuBuilder.add_item(
+		file_menu,
+		Global.FileMenu.SHOW_IN_FILE_MANAGER,
+		"Show in the file manager",
+		&"show_in_file_manager"
+	)
+	MenuBuilder.add_item(file_menu, Global.FileMenu.COPY_PATH, "Copy path", &"copy_file_path")
 	MenuBuilder.add_labeled_item(
 		file_menu,
 		Global.FileMenu.OPEN_IN_NEW_VIEW_WINDOW,
 		"Open the same file in another window",
 		&"open_view_window"
 	)
+	MenuBuilder.add_item(file_menu, Global.FileMenu.DUPLICATE, "Duplicate", &"duplicate_file")
 	file_menu.add_separator()
 	MenuBuilder.add_item(file_menu, Global.FileMenu.QUIT, "Quit", &"quit", CLOSE_ICON)
 	file_menu.id_pressed.connect(file_menu_id_pressed)
+	file_menu.about_to_popup.connect(_update_file_path_items)
+	add_child(file_commands)
 
 	if OS.get_name() == "Web":
 		set_file_item_disabled(Global.FileMenu.OPEN_LAST_PROJECT, true)
 		set_file_item_disabled(Global.FileMenu.EXPORT_EDG3, true)
+		set_file_item_disabled(Global.FileMenu.SAVE_COPY, true)
+		set_file_item_disabled(Global.FileMenu.SAVE_ALL, true)
 		for i in file_menu.item_count:
 			if file_menu.get_item_submenu_node(i) == recent_projects_submenu:
 				file_menu.set_item_disabled(i, true)
 		for i in export_submenu.item_count:
 			if export_submenu.get_item_submenu_node(i) == export_sprites_submenu:
 				export_submenu.set_item_disabled(i, true)
+
+
+## Files that have not been saved do not have a path yet.
+func _update_file_path_items() -> void:
+	var has_no_path := FileCommands.get_file_path().is_empty()
+	set_file_item_disabled(Global.FileMenu.SHOW_IN_FILE_MANAGER, has_no_path)
+	set_file_item_disabled(Global.FileMenu.COPY_PATH, has_no_path)
 
 
 ## Changes the text of an item of the file menu, or of one of its submenus.
@@ -1231,6 +1254,19 @@ func file_menu_id_pressed(id: int) -> void:
 			tab_bar.tab_close_pressed.emit(tab_bar.current_tab)
 		Global.FileMenu.OPEN_IN_NEW_VIEW_WINDOW:
 			_run_view_command(ViewArea.MenuOptions.NEW_WINDOW)
+		Global.FileMenu.CLOSE_ALL:
+			file_commands.close_all()
+		Global.FileMenu.SAVE_COPY:
+			file_commands.show_save_copy_dialog()
+		Global.FileMenu.SAVE_ALL:
+			file_commands.save_all()
+		Global.FileMenu.SHOW_IN_FILE_MANAGER:
+			file_commands.show_in_file_manager()
+		Global.FileMenu.COPY_PATH:
+			if not FileCommands.get_file_path().is_empty():
+				file_commands.copy_path()
+		Global.FileMenu.DUPLICATE:
+			file_commands.duplicate_file()
 		Global.FileMenu.QUIT:
 			main.show_quit_dialog()
 		_:

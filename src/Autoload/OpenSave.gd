@@ -295,7 +295,9 @@ func handle_loading_video(file: String) -> bool:
 	return true
 
 
-func open_pxo_file(path: String, is_backup := false, replace_empty := true) -> void:
+func open_pxo_file(
+	path: String, is_backup := false, replace_empty := true, add_to_recent_list := true
+) -> void:
 	var empty_project := Global.current_project.is_empty() and replace_empty
 	var new_project: Project
 	var saved_asset_index := 0
@@ -368,7 +370,8 @@ func open_pxo_file(path: String, is_backup := false, replace_empty := true) -> v
 		new_project.file.set_active_asset(new_project.file.assets[saved_asset_index])
 		new_project.file.get_active_asset().has_changed = false
 
-	save_project_to_recent_list(path)
+	if add_to_recent_list:
+		save_project_to_recent_list(path)
 
 
 ## Reads the images that are not part of the frames and layers of [param new_project].
