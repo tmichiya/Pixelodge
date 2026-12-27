@@ -6748,3 +6748,43 @@ msgstr ""
 #. Found in the shortcuts of the preferences. %s is a name.
 msgid "The shortcuts have been imported as the profile \"%s\"."
 msgstr ""
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Shape Edit Unit 1"
+msgstr ""
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Shape Edit Unit 2"
+msgstr ""
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Move Edit Unit 1"
+msgstr ""
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Move Edit Unit 2"
+msgstr ""
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Rotation Snap 90"
+msgstr ""
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Rotation Snap 22"
+msgstr ""
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Rotation Snap 1"
+msgstr ""
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Drag Duplicate"
+msgstr ""
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Drag Duplicate Linked"
+msgstr ""
+
+#. Found in the Preferences, under Shortcuts.
+msgid "Drag Swap"
+msgstr ""

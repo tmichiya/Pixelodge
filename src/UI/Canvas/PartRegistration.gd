@@ -93,7 +93,7 @@ func _update_rect(pos: Vector2i) -> void:
 		var corners := Tools.edit_unit.expand(pos, pos)
 		_rect = Rect2i(corners[0], corners[1] - corners[0] + Vector2i.ONE).intersection(canvas_rect)
 	else:
-		if Tools.edit_unit.is_active():
+		if Tools.edit_unit.is_active(Tools.edit_unit.get_active(EditUnit.SHAPE_ACTIONS)):
 			_rect.position = Tools.edit_unit.expand(pos, pos)[0]
 		else:
 			_rect.position = pos - rect_size / 2

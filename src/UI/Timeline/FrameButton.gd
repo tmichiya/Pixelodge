@@ -171,7 +171,7 @@ func _can_drop_data(pos: Vector2, data) -> bool:
 			frame_container.get_child(get_index() - 1)
 		)
 
-	var is_swapping := Global.is_ctrl_or_cmd_pressed()
+	var is_swapping := DragModifiers.is_swapping()
 	var drop_frames: PackedInt32Array = data[1]
 	# Get offset
 	var offset: int = 0
@@ -179,6 +179,8 @@ func _can_drop_data(pos: Vector2, data) -> bool:
 		offset = frame - Array(drop_frames).min()
 	# Can't move to same frame
 	for drop_frame in drop_frames:
+		if DragModifiers.is_duplicating():
+			break
 		var is_not_valid = (
 			drop_frames.has(drop_frame + offset) if is_swapping else drop_frames.has(frame)
 		)
@@ -200,11 +202,19 @@ func _can_drop_data(pos: Vector2, data) -> bool:
 	return true
 
 
-func _drop_data(_pos: Vector2, data) -> void:
+func _drop_data(pos: Vector2, data) -> void:
 	var drop_frames: PackedInt32Array = data[1]
 	var project := Global.current_project
+	if DragModifiers.is_duplicating():
+		var destination := frame
+		if pos.x < size.x / 2.0:  # Left
+			destination = frame - 1 if frame > 0 else -2
+		Global.animation_timeline.copy_frames(
+			Array(drop_frames), destination, true, null, DragModifiers.is_sharing()
+		)
+		return
 	project.undo_redo.create_action("Change Frame Order")
-	if Global.is_ctrl_or_cmd_pressed():  # Swap frames
+	if DragModifiers.is_swapping():  # Swap frames
 		var swap_frame_positions := []
 		# Get offset
 		var offset: int = 0

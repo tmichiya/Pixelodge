@@ -121,6 +121,8 @@ func draw_start(mouse_pos: Vector2i) -> void:
 			return
 		# Move current selection
 		_move = true
+		# The key that starts the duplication should not change the edit unit by accident.
+		Tools.edit_unit.ignore_held_actions(EditUnit.MOVE_ACTIONS)
 		if quick_copy:  # Move selection without cutting it from the original position (quick copy)
 			if transformation_handles.is_transforming():
 				Global.transform_content_confirmed.emit(project, false)

@@ -266,7 +266,10 @@ func _on_PopupMenu_id_pressed(id: int) -> void:
 
 
 ## Clones the cel content only (skips other properties like duration, opacity etc...)
-static func _clone_cel_content(indices: Array, paste_offset := Vector2i.RIGHT) -> void:
+## If [param share] is [code]true[/code], cels that stay on the same layer are linked instead.
+static func _clone_cel_content(
+	indices: Array, paste_offset := Vector2i.RIGHT, share := false
+) -> void:
 	var project := Global.current_project
 	project.undo_redo.create_action("Draw")
 	var new_selected_cels := []
@@ -304,7 +307,9 @@ static func _clone_cel_content(indices: Array, paste_offset := Vector2i.RIGHT) -
 			next_cel = project.frames[new_frame_layer[0]].cels[new_frame_layer[1]]
 		var old_content = next_cel.get_content()
 		var new_content = selected_cel.copy_content()
-		if next_cel.link_set == null or next_cel.link_set.is_empty():
+		if share and paste_offset.y == 0 and selected_cel is PixelCel:
+			_link_cel(selected_cel, next_cel, project.layers[layer_index])
+		elif next_cel.link_set == null or next_cel.link_set.is_empty():
 			project.undo_redo.add_do_method(next_cel.set_content.bind(new_content))
 			project.undo_redo.add_undo_method(next_cel.set_content.bind(old_content))
 		else:
@@ -318,11 +323,51 @@ static func _clone_cel_content(indices: Array, paste_offset := Vector2i.RIGHT) -
 			project.undo_redo.add_undo_method(
 				Global.undo_or_redo.bind(true, new_frame_layer[0], new_frame_layer[1], project)
 			)
+	if share and paste_offset.y == 0:
+		_update_cel_buttons(filtered_indices, new_frames.size())
 	project.undo_redo.add_do_property(project, "selected_cels", new_selected_cels)
 	project.undo_redo.add_do_method(project.change_cel.bind(new_selected_cels[0][0]))
 	project.undo_redo.add_undo_property(project, "selected_cels", indices)
 	project.undo_redo.add_undo_method(project.change_cel.bind(project.current_frame))
 	project.undo_redo.commit_action()
+
+
+## Makes [param cel] share the content of [param source].
+static func _link_cel(source: BaseCel, cel: BaseCel, on_layer: BaseLayer) -> void:
+	var undo_redo := Global.current_project.undo_redo
+	if source.link_set == null:
+		source.link_set = {}
+		undo_redo.add_do_method(on_layer.link_cel.bind(source, source.link_set))
+		undo_redo.add_undo_method(on_layer.link_cel.bind(source, null))
+	elif is_same(cel.link_set, source.link_set):
+		return
+	undo_redo.add_do_method(on_layer.link_cel.bind(cel, source.link_set))
+	undo_redo.add_undo_method(on_layer.link_cel.bind(cel, cel.link_set))
+	undo_redo.add_do_method(cel.set_content.bind(source.get_content(), source.image_texture))
+	undo_redo.add_undo_method(cel.set_content.bind(cel.get_content(), cel.image_texture))
+
+
+## Creates the buttons of all cels in the layers of [param indices] again, so that they show
+## whether the cels are linked.
+static func _update_cel_buttons(indices: Array, new_frame_count: int) -> void:
+	var project := Global.current_project
+	var layers := {}
+	for cel_index in indices:
+		layers[cel_index[1]] = true
+	for l: int in layers:
+		for f in project.frames.size() + new_frame_count:
+			project.undo_redo.add_do_method(
+				Global.animation_timeline.project_cel_removed.bind(f, l)
+			)
+			project.undo_redo.add_do_method(Global.animation_timeline.project_cel_added.bind(f, l))
+			if f >= project.frames.size():
+				continue
+			project.undo_redo.add_undo_method(
+				Global.animation_timeline.project_cel_removed.bind(f, l)
+			)
+			project.undo_redo.add_undo_method(
+				Global.animation_timeline.project_cel_added.bind(f, l)
+			)
 
 
 func _delete_cel_content() -> void:
@@ -428,7 +473,10 @@ func _can_drop_data(pos: Vector2, data) -> bool:
 		if l != layer:
 			different_layers = true
 	var is_swapping_or_cloning := (
-		Global.is_ctrl_or_cmd_pressed() or different_layers or Input.is_action_pressed(&"shift")
+		DragModifiers.is_swapping()
+		or DragModifiers.is_duplicating()
+		or different_layers
+		or Input.is_action_pressed(&"shift")
 	)
 
 	if is_swapping_or_cloning:
@@ -505,10 +553,13 @@ func _drop_data(_pos: Vector2, data) -> void:
 		offset.x = frame - drop_cels[0][0]  # We don't need a new array for this
 		offset.y = layer - Array(drop_layers).max()
 	var project := Global.current_project
+	if DragModifiers.is_duplicating():
+		_clone_cel_content(drop_cels, offset, DragModifiers.is_sharing())
+		return
 	project.undo_redo.create_action("Move Cels")
 	if Input.is_action_pressed(&"shift"):
 		_clone_cel_content(drop_cels, offset)
-	elif Global.is_ctrl_or_cmd_pressed() or different_layers:  # Swap cels
+	elif DragModifiers.is_swapping() or different_layers:  # Swap cels
 		var swap_cel_positions := []
 		for cel_idx in drop_cels:
 			var drop_point_frame: int = cel_idx[0] + offset.x
