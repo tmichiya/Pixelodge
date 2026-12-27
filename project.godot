@@ -4360,6 +4360,10 @@ scale_selection={
 "deadzone": 0.2,
 "events": []
 }
+include_frame_in_animation={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

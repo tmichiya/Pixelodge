@@ -333,6 +333,8 @@ func serialize() -> Dictionary:
 		}
 		if not frame.user_data.is_empty():
 			current_frame_data["user_data"] = frame.user_data
+		if not frame.is_included:
+			current_frame_data["is_included"] = false
 		if per_frame_palette:
 			current_frame_data["palette"] = palettes.values().find(frame.palette)
 		frame_data.append(current_frame_data)
@@ -557,6 +559,7 @@ func deserialize(dict: Dictionary, zip_reader: ZIPReader = null, file: FileAcces
 
 			var frame_class := Frame.new(cels, duration)
 			frame_class.user_data = frame.get("user_data", "")
+			frame_class.is_included = frame.get("is_included", true)
 			var palette_index: int = frame.get("palette", -1)
 			if palette_index >= 0 and palette_index < palettes.size():
 				frame_class.palette = palettes.values()[palette_index]
@@ -804,7 +807,24 @@ func get_playback_range() -> Vector2i:
 			if tag.has_frame(current_frame):
 				playback_range.x = maxi(playback_range.x, tag.from - 1)
 				playback_range.y = mini(playback_range.y, tag.to - 1)
+	# The range starts and ends with frames that are included in the animation.
+	while playback_range.x < playback_range.y and not frames[playback_range.x].is_included:
+		playback_range.x += 1
+	while playback_range.x < playback_range.y and not frames[playback_range.y].is_included:
+		playback_range.y -= 1
 	return playback_range
+
+
+## Returns the closest frame after or before [param from], depending on [param direction],
+## that is included in the animation.
+func get_next_included_frame(from: int, direction: int) -> int:
+	var playback_range := get_playback_range()
+	var frame_index := from + direction
+	while frame_index > playback_range.x and frame_index < playback_range.y:
+		if frames[frame_index].is_included:
+			break
+		frame_index += direction
+	return clampi(frame_index, playback_range.x, playback_range.y)
 
 
 ## Assigns a motion to a frame that is about to be inserted at [param index],

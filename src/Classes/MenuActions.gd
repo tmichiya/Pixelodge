@@ -41,6 +41,7 @@ const ACTIONS: Dictionary[String, Array] = {
 		&"select_layer_from_cursor",
 		&"toggle_auto_select_layer",
 		&"play_once",
+		&"include_frame_in_animation",
 	],
 	"View menu":
 	[

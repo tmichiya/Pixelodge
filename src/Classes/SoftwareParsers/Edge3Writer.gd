@@ -341,7 +341,12 @@ func _write_motion(
 			)
 		var contents: Array[PackedByteArray] = [
 			_chunk(
-				TYPES.FRAME_HEADER, [_u32(frame_index + 1), _u32(palette_id), PackedByteArray([1])]
+				TYPES.FRAME_HEADER,
+				[
+					_u32(frame_index + 1),
+					_u32(palette_id),
+					PackedByteArray([1 if frame.is_included else 0])
+				]
 			),
 			_duration_chunk(TYPES.DURATION, frame.duration),
 			_chunk(TYPES.FRAME_CEL_REFS, [refs]),
