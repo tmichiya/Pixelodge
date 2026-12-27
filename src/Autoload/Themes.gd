@@ -208,7 +208,7 @@ func apply_theme(base_theme_var: ThemeVariation) -> void:
 	theme_switched.emit()
 
 
-## Numbers have a font of their own as long as the font is chosen automatically.
+## Numbers use the font of the interface too, but all of their digits have the same width.
 func apply_fonts(theme: Theme) -> void:
 	if theme.default_font != Global.theme_font:
 		theme.default_font = Global.theme_font

@@ -172,6 +172,8 @@ func _add_zoom_button() -> void:
 	_zoom_button = MenuButton.new()
 	_zoom_button.custom_minimum_size = Vector2(64, 24)
 	_zoom_button.flat = false
+	_zoom_button.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_zoom_button.add_theme_font_override(&"font", InterfaceFont.get_number_font())
 	_zoom_button.tooltip_text = "Zoom level"
 	_zoom_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var popup := _zoom_button.get_popup()
