@@ -2338,6 +2338,22 @@ msgstr ""
 msgid "Fill inside"
 msgstr ""
 
+#. Found in the tool options of the Spline Tool.
+msgid "Removes the pixels at the corners of the curve, to make it look smoother"
+msgstr ""
+
+#. Found in the tool options of the Spline Tool.
+msgid "Remove corners"
+msgstr ""
+
+#. The tooltip of the Spline Tool.
+msgid "Spline Tool\n\nDraws a smooth curve through the points you click\nDouble-click to finish drawing the curve\nPress the other mouse button to remove the last added point"
+msgstr ""
+
+#. The name of a tool.
+msgid "Spline Tool"
+msgstr ""
+
 #. Found in the tool options of the Spray tool.
 msgid "How many of the pixels inside of the brush get drawn"
 msgstr ""

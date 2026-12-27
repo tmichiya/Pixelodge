@@ -117,6 +117,12 @@ func manage_undo_redo_palettes() -> void:
 			undo_redo.add_undo_method(func(): Global.palette_panel_updated.emit())
 
 
+## Called when the button of the other tool gets pressed while this tool is not being dragged.
+## Returns [code]true[/code] if the click has been used by this tool.
+func handle_opposite_click() -> bool:
+	return false
+
+
 func cancel_tool() -> void:
 	is_moving = false
 	_draw_cache = []
