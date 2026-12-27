@@ -281,13 +281,19 @@ static func open_aseprite_file(path: String) -> void:
 					for k in n_of_tags:
 						var from_frame := ase_file.get_16()
 						var to_frame := ase_file.get_16()
-						var _animation_dir := ase_file.get_8()  # Currently not used in Pixelorama
-						var _repeat := ase_file.get_16()  # Currently not used in Pixelorama
+						var animation_dir := ase_file.get_8()
+						var repeat := ase_file.get_16()  # 0 if it is not specified
 						ase_file.get_buffer(6)  # For future
 						ase_file.get_buffer(3)  # Deprecated RGB values
 						ase_file.get_8()  # Extra byte (zero)
 						var text := parse_aseprite_string(ase_file)
 						var tag := AnimationTag.new(text, Color.WHITE, from_frame + 1, to_frame + 1)
+						tag.play_order = (
+							clampi(animation_dir, 0, Motion.PlayOrder.size() - 1)
+							as Motion.PlayOrder
+						)
+						if repeat > 0 or tag.play_order != Motion.PlayOrder.FORWARD:
+							tag.repeat = repeat
 						new_project.animation_tags.append(tag)
 				ChunkTypes.PALETTE:
 					var _palette_size := ase_file.get_32()

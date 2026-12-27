@@ -328,8 +328,13 @@ static func _write_tags_chunk(buffer: StreamPeerBuffer, project: Project) -> voi
 	for tag in project.animation_tags:
 		data.put_u16(tag.from - 1)
 		data.put_u16(tag.to - 1)
-		data.put_u8(project.export_profile.direction)  # currently same for aseprite and Pixelorama.
-		data.put_u16(0)  # Repeat count: not used by Pixelorama.
+		# The numbers of the directions are the same for Aseprite and Pixelorama.
+		if tag.changes_playback():
+			data.put_u8(tag.play_order)
+			data.put_u16(tag.repeat)
+		else:
+			data.put_u8(project.export_profile.direction)
+			data.put_u16(0)  # Repeat count: not specified.
 		data.put_data(PackedByteArray([0, 0, 0, 0, 0, 0]))  # Reserved 6 bytes for future.
 		data.put_data(PackedByteArray([0, 0, 0]))  # Deprecated RGB values
 		data.put_u8(0)  # Extra reserved byte.

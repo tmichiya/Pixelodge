@@ -602,7 +602,7 @@ func deserialize(dict: Dictionary, zip_reader: ZIPReader = null, file: FileAcces
 	if dict.has("tags"):
 		for tag in dict.tags:
 			var new_tag := AnimationTag.new(tag.name, Color(tag.color), tag.from, tag.to)
-			new_tag.user_data = tag.get("user_data", "")
+			new_tag.deserialize(tag)
 			animation_tags.append(new_tag)
 		animation_tags = animation_tags
 	if dict.has("guides"):

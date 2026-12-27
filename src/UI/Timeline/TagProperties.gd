@@ -8,6 +8,8 @@ var old_duration: float = 0
 @onready var duration_slider: ValueSlider = $GridContainer/DurationSlider
 @onready var from_spinbox: ValueSlider = $GridContainer/FromSlider
 @onready var to_spinbox: ValueSlider = $GridContainer/ToSlider
+@onready var play_order_button: OptionButton = $GridContainer/PlayOrderButton
+@onready var repeat_slider: ValueSlider = $GridContainer/RepeatSlider
 @onready var user_data_text_edit: TextEdit = $GridContainer/UserDataTextEdit
 
 
@@ -42,12 +44,16 @@ func show_dialog(
 
 		from_spinbox.value = animation_tag.from - first_frame
 		to_spinbox.value = animation_tag.to - first_frame
+		play_order_button.select(animation_tag.play_order)
+		repeat_slider.value = animation_tag.repeat
 		user_data_text_edit.text = animation_tag.user_data
 		delete_tag_button.visible = true
 	else:
 		from_spinbox.value = selected_frames[0] + 1 - first_frame
 		to_spinbox.value = selected_frames[-1] + 1 - first_frame
 		color_picker_button.color = Color(randf(), randf(), randf())
+		play_order_button.select(Motion.PlayOrder.FORWARD)
+		repeat_slider.value = 1
 		user_data_text_edit.text = ""
 		delete_tag_button.visible = false
 	if popup_rect == Rect2i():
@@ -80,14 +86,15 @@ func _on_confirmed() -> void:
 
 	if current_tag_id == Global.current_project.animation_tags.size():
 		var new_tag := AnimationTag.new(tag_name, tag_color, tag_from, tag_to)
-		new_tag.user_data = user_data
 		new_animation_tags.append(new_tag)
 	else:
 		new_animation_tags[current_tag_id].name = tag_name
 		new_animation_tags[current_tag_id].color = tag_color
 		new_animation_tags[current_tag_id].from = tag_from
 		new_animation_tags[current_tag_id].to = tag_to
-		new_animation_tags[current_tag_id].user_data = user_data
+	new_animation_tags[current_tag_id].play_order = (play_order_button.selected as Motion.PlayOrder)
+	new_animation_tags[current_tag_id].repeat = int(repeat_slider.value)
+	new_animation_tags[current_tag_id].user_data = user_data
 
 	# Handle Undo/Redo
 	Global.current_project.undo_redo.create_action("Modify Frame Tag")

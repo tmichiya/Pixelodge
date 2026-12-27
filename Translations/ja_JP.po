@@ -4164,10 +4164,6 @@ msgid "The color with the index 255 is not supported, and was replaced by 254."
 msgstr "インデックス255の色には対応していないため、254に置き換えました。"
 
 #. Shown when opening a file of EDGE3.
-msgid "The play order and repetitions of the tags of images are not supported."
-msgstr "画像のタグの再生順と繰り返しには対応していません。"
-
-#. Shown when opening a file of EDGE3.
 msgid "Some sprite parts refer to images that do not exist, and were left out."
 msgstr "存在しない画像を参照しているスプライトパーツを省きました。"
 

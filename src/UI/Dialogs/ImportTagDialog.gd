@@ -90,12 +90,7 @@ func add_animation(indices: Array, destination: int, from_tag: AnimationTag = nu
 	# Loop through the tags to create new classes for them, so that they won't be the same
 	# as project.animation_tags's classes. Needed for undo/redo to work properly.
 	for i in new_animation_tags.size():
-		new_animation_tags[i] = AnimationTag.new(
-			new_animation_tags[i].name,
-			new_animation_tags[i].color,
-			new_animation_tags[i].from,
-			new_animation_tags[i].to
-		)
+		new_animation_tags[i] = new_animation_tags[i].duplicate()
 	var imported_frames: Array[Frame] = []  # The copied frames
 	# the indices of newly copied frames
 	var copied_indices: PackedInt32Array = range(
@@ -235,9 +230,7 @@ func add_animation(indices: Array, destination: int, from_tag: AnimationTag = nu
 				tag.to += 1
 	if from_tag:
 		new_animation_tags.append(
-			AnimationTag.new(
-				from_tag.name, from_tag.color, copied_indices[0] + 1, copied_indices[-1] + 1
-			)
+			from_tag.duplicate_to(copied_indices[0] + 1, copied_indices[-1] + 1)
 		)
 	project.undo_redo.add_undo_method(project.remove_frames.bind(copied_indices))
 	project.undo_redo.add_do_method(project.add_layers.bind(added_layers, added_idx, added_cels))

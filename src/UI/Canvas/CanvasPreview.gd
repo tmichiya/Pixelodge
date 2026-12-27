@@ -20,6 +20,7 @@ var frame_index := 0:
 		else:  # The animation of the canvas preview is playing
 			if material != animation_material:
 				material = animation_material
+var _tag_playback := TagPlayback.new()
 
 @onready var animation_timer: Timer = $AnimationTimer
 @onready var transparent_checker = get_parent().get_node("TransparentChecker") as ColorRect
@@ -93,12 +94,17 @@ func _on_AnimationTimer_timeout() -> void:
 			var project := Global.current_project
 			var first_frame := project.get_playback_range().x
 			var last_frame := project.get_playback_range().y
+			var next_tag_frame := -1
+			if TagPlayback.is_needed(project):
+				next_tag_frame = _tag_playback.advance(project, frame_index)
 			if frame_index < first_frame:
 				frame_index = first_frame - 1
 			if frame_index < last_frame:
 				frame_index = project.get_next_included_frame(frame_index, 1)
 			else:
 				frame_index = first_frame
+			if TagPlayback.is_needed(project):
+				frame_index = next_tag_frame
 			var frame := project.frames[frame_index]
 			animation_timer.wait_time = frame.get_duration_in_seconds(project.fps)
 
