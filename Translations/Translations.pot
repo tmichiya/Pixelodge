@@ -6324,3 +6324,19 @@ msgstr ""
 #. Found in the Select menu.
 msgid "Can't save file '%s'."
 msgstr ""
+
+#. Found in the Select menu.
+msgid "Copy the coordinates as text"
+msgstr ""
+
+#. Found in the Select menu.
+msgid "Copied: %s"
+msgstr ""
+
+#. Found in the Select menu.
+msgid "x, y, width, height"
+msgstr ""
+
+#. Found in the Select menu.
+msgid "left, top, right, bottom"
+msgstr ""

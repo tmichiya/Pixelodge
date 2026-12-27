@@ -6415,3 +6415,19 @@ msgstr "選択範囲を書き出す"
 #. Found in the Select menu.
 msgid "Can't save file '%s'."
 msgstr "「%s」を保存できませんでした。"
+
+#. Found in the Select menu.
+msgid "Copy the coordinates as text"
+msgstr "範囲座標をテキスト形式でコピー"
+
+#. Found in the Select menu.
+msgid "Copied: %s"
+msgstr "コピーしました: %s"
+
+#. Found in the Select menu.
+msgid "x, y, width, height"
+msgstr "x, y, 幅, 高さ"
+
+#. Found in the Select menu.
+msgid "left, top, right, bottom"
+msgstr "左, 上, 右, 下"
