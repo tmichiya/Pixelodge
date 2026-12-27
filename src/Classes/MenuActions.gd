@@ -17,6 +17,7 @@ const ACTIONS: Dictionary[String, Array] = {
 	"Edit menu":
 	[
 		&"copy_merged",
+		&"paste_color_indices",
 		&"paste_in_new_layer",
 		&"paste_in_new_window",
 		&"paste_in_new_asset",

@@ -570,6 +570,7 @@ func _setup_edit_menu() -> void:
 		"Paste from Clipboard",
 		&"paste_from_clipboard"
 	)
+	PasteIndicesCommand.add_menu_item(paste_special_submenu)
 	paste_special_submenu.add_separator()
 	MenuBuilder.add_item(
 		paste_special_submenu,

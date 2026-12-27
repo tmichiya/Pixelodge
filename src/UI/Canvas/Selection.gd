@@ -348,6 +348,13 @@ func copy(merged := false) -> void:
 		"selection_map": cl_selection_map.data,
 		"big_bounding_rectangle": cl_big_bounding_rectangle,
 		"selection_offset": cl_selection_offset,
+		"indices":
+		PasteIndicesCommand.get_indices(
+			cl_image,
+			project,
+			cl_big_bounding_rectangle.position,
+			merged or transformation_handles.is_transforming()
+		),
 	}
 
 	var clipboard_file := FileAccess.open(CLIPBOARD_FILE_PATH, FileAccess.WRITE)
@@ -398,21 +405,30 @@ static func get_clipboard_image(app_clipboard: bool) -> Image:
 	return image
 
 
-## Pastes the selection content.
-func paste(in_place := false) -> void:
+## Pastes the selection content. If [param keeps_indices] is [code]true[/code], the pixels get the
+## same palette indices as the original ones. Returns [code]false[/code] if nothing can be pasted.
+func paste(in_place := false, keeps_indices := false) -> bool:
 	if !FileAccess.file_exists(CLIPBOARD_FILE_PATH):
-		return
+		return false
 	var clipboard_file := FileAccess.open(CLIPBOARD_FILE_PATH, FileAccess.READ)
 	var clipboard = clipboard_file.get_var(true)
 	clipboard_file.close()
 
 	# Sanity checks
 	if typeof(clipboard) != TYPE_DICTIONARY:
-		return
+		return false
 	if !clipboard.has_all(["image", "selection_map", "big_bounding_rectangle", "selection_offset"]):
-		return
+		return false
 	if clipboard.image.is_empty():
-		return
+		return false
+	if keeps_indices:
+		if not is_instance_valid(clipboard.get("indices")):
+			return false
+		clipboard.image = PasteIndicesCommand.apply_indices(
+			clipboard.image, clipboard.indices, Global.current_project
+		)
+		if not is_instance_valid(clipboard.image):
+			return false
 
 	if transformation_handles.is_transforming():
 		transform_content_confirm()
@@ -505,6 +521,7 @@ func paste(in_place := false) -> void:
 	transformation_handles.begin_transform(clipboard.image)
 	transformation_handles.preview_transform.origin = transform_origin
 	queue_redraw()
+	return true
 
 
 func paste_from_clipboard() -> void:
