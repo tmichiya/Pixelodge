@@ -4,12 +4,24 @@ extends Container
 
 ## Emitted when a panel has been moved to its own window, or back from it.
 signal floating_changed
+## Emitted when the user has hidden a panel, instead of [method set_control_hidden].
+signal hidden_by_user(control: Control)
+## Emitted before the menu of some panels is shown, so that items can be added to it.
+signal menu_opening(menu: PopupMenu, contents: Array[Control])
+## Emitted if an item that has been added by [signal menu_opening] is pressed.
+signal menu_item_pressed(id: int)
+
+enum MenuId { HIDE, MAKE_FLOATING, MAKE_DOCKED }
 
 const SplitHandle := preload("split_handle.gd")
 const DockablePanel := preload("dockable_panel.gd")
 const DragNDropPanel := preload("drag_n_drop_panel.gd")
 const BottomArea := preload("bottom_area.gd")
 const DropTarget := preload("drop_target.gd")
+const PanelTitle := preload("panel_title.gd")
+const DRAG_TYPES: PackedStringArray = [
+	"tab_container_tab", "tabc_element", "tab", PanelTitle.DRAG_TYPE
+]
 
 @export var tab_alignment := TabBar.ALIGNMENT_CENTER:
 	get:
@@ -36,8 +48,7 @@ const DropTarget := preload("drop_target.gd")
 			var panel := _panel_container.get_child(i) as DockablePanel
 			panel.show_tabs = _tabs_visible
 ## If [code]true[/code] and a panel only has one tab, it shows a thin title instead of that tab,
-## even if [member tabs_visible] is [code]true[/code]. The panels can then only be moved to their
-## own windows and to the tabs of other panels, but not to the sides of other panels.
+## even if [member tabs_visible] is [code]true[/code].
 ## Only takes effect is [member tabs_visible] is [code]true[/code].
 @export var hide_single_tab := false:
 	get:
@@ -59,13 +70,22 @@ const DropTarget := preload("drop_target.gd")
 ## restore layout to its default later.
 @export var clone_layout_on_ready := true
 
+## The panels that cannot be hidden by the user. Other panels that are dropped on their center
+## get their own window.
+var main_names := PackedStringArray()
+## The panels that are bars of buttons. They are always as small as possible.
+var toolbar_names := PackedStringArray()
+
 var _layout := DockableLayout.new()
 var _panel_container := Container.new()
 var _windows_container := Container.new()
 var _split_container := Container.new()
 var _drag_n_drop_panel := DragNDropPanel.new()
 var _title_container := Control.new()
-var _dragged_tab: Control
+var _dragged_contents: Array[Control] = []
+var _dragged_size := Vector2.ZERO
+var _menu := PopupMenu.new()
+var _menu_contents: Array[Control] = []
 var _drag_position := Vector2.ZERO
 var _is_drag_released := false
 var _has_titles := false
@@ -102,6 +122,8 @@ func _ready() -> void:
 	add_child(_title_container, false, Node.INTERNAL_MODE_BACK)
 	# The handles overlap the panels, because the space between the panels is too narrow.
 	add_child(_split_container, false, Node.INTERNAL_MODE_BACK)
+	_menu.id_pressed.connect(_on_menu_id_pressed)
+	_windows_container.add_child(_menu)
 
 	if not _layout:
 		set_layout(null)
@@ -117,11 +139,13 @@ func _notification(what: int) -> void:
 			var data = get_viewport().gui_get_drag_data()
 			if not _can_handle_drag_data(data):
 				return
-			_dragged_tab = _get_dragged_tab(data)
+			_dragged_contents = _get_dragged_contents(data)
+			_dragged_size = _get_dragged_size()
 			_drag_position = get_viewport().get_mouse_position()
 			_is_drag_released = false
 			_drag_n_drop_panel.enable(true)
-			_drag_n_drop_panel.tab_bar_rects = _get_tab_bar_rects()
+			if data.type != PanelTitle.DRAG_TYPE:
+				_drag_n_drop_panel.tab_bar_rects = _get_tab_bar_rects()
 			set_process_input(true)
 		NOTIFICATION_DRAG_END:
 			_finish_drag()
@@ -161,29 +185,37 @@ func _can_drop_data(_position: Vector2, data) -> bool:
 
 
 func _drop_data(_position: Vector2, data) -> void:
-	var tab := _dragged_tab if _dragged_tab else _get_foreign_tab(data)
-	_move_to_target(tab, _find_drop_target(_drag_position))
-	_dragged_tab = null
+	var contents := _dragged_contents
+	if contents.is_empty():
+		contents = [_get_foreign_tab(data)]
+	_move_to_target(contents, _find_drop_target(_drag_position))
+	_dragged_contents = []
 
 
-func _move_to_target(tab: Control, target: DropTarget) -> void:
-	if not target or not is_instance_valid(tab) or target.kind == DropTarget.Kind.HOME:
+func _move_to_target(contents: Array[Control], target: DropTarget) -> void:
+	contents = contents.filter(is_instance_valid)
+	if not target or contents.is_empty() or target.kind == DropTarget.Kind.HOME:
 		return
-	if tab is DockableReferenceControl:
-		tab = tab.reference_to
 	if target.kind == DropTarget.Kind.WINDOW:
-		make_floating.call_deferred(tab, _get_dropped_window_position())
+		make_group_floating.call_deferred(contents, _get_dropped_window_position())
 		return
-	if not _is_managed_node(tab):
-		tab.get_parent().remove_child(tab)
-		add_child(tab)
+	for content in contents:
+		if get_floating_window(content):
+			_convert_to_panel(content)
+		elif not _is_managed_node(content):
+			content.get_parent().remove_child(content)
+			add_child(content)
+	var first_content := contents[0]
 	if target.kind == DropTarget.Kind.SPLIT:
-		_layout.split_leaf_with_node(target.leaf, tab, target.margin)
+		_layout.split_with_node(target.node, first_content, target.margin, target.percent)
 	else:
-		_layout.move_node_to_leaf(tab, target.leaf, target.leaf.names.size())
-		target.leaf.current_tab = target.leaf.names.size() - 1
+		_layout.move_node_to_leaf(first_content, target.leaf, target.leaf.names.size())
+	var leaf := _layout.get_leaf_for_node(first_content)
+	for i in range(1, contents.size()):
+		_layout.move_node_to_leaf(contents[i], leaf, leaf.names.size())
 	_layout_dirty = true
 	queue_sort()
+	_show_docked.call_deferred(first_content)
 
 
 ## Returns the tab of a [TabContainer] that does not belong to this container.
@@ -214,35 +246,94 @@ func _get_tab_bar_rects() -> Array[Rect2]:
 	return rects
 
 
-## Returns what happens if the dragged tab is dropped at [param point], or [code]null[/code].
-func _find_drop_target(point: Vector2) -> DropTarget:
-	for panel in _get_panels():
-		var rect := panel.get_full_rect()
-		if not rect.has_point(point):
-			continue
-		var is_home := _dragged_tab != null and _dragged_tab.get_parent() == panel
-		var header_rect := panel.get_header_rect()
-		if header_rect.has_point(point):
-			if is_home:
-				return DropTarget.new(DropTarget.Kind.HOME, rect)
-			return DropTarget.new(DropTarget.Kind.TAB, header_rect, panel.leaf)
-		if not hide_single_tab and not (is_home and panel.get_tab_count() == 1):
-			var child_rect := panel.get_child_rect()
-			var edge := DropTarget.find_edge(child_rect, point)
-			if edge >= 0:
-				var half := DropTarget.get_half(child_rect, edge)
-				var target := DropTarget.new(DropTarget.Kind.SPLIT, half, panel.leaf)
-				target.margin = edge
-				return target
-		if is_home:
-			return DropTarget.new(DropTarget.Kind.HOME, rect)
-		break
-	if not _dragged_tab:
+## Returns what happens if the dragged panels are dropped at [param point],
+## or [code]null[/code]. [param window] is the window that is being dragged, if there is one.
+func _find_drop_target(point: Vector2, window: FloatingWindow = null) -> DropTarget:
+	var contents := window.get_visible_contents() if window else _dragged_contents
+	var panels := _get_panels()
+	var home: DockablePanel
+	var target_panel: DockablePanel
+	for panel in panels:
+		if panel.get_full_rect().has_point(point):
+			target_panel = panel
+		if not contents.is_empty() and contents[0] in panel.get_contents():
+			home = panel
+	var is_whole_home := home != null and contents.size() == home.get_tab_count()
+	var header_rect := target_panel.get_header_rect() if target_panel else Rect2()
+	if header_rect.has_point(point):
+		if target_panel == home:
+			return DropTarget.new(DropTarget.Kind.HOME, home.get_full_rect())
+		if not target_panel.tabs_visible and DropTarget.find_edge(header_rect, point, 3) == 2:
+			return _create_split_target(_layout.root, get_global_rect(), 2, contents)
+		return DropTarget.new(DropTarget.Kind.TAB, header_rect, target_panel.leaf)
+	if get_global_rect().has_point(point) and not (is_whole_home and panels.size() == 1):
+		var outer_edge := DropTarget.find_edge(get_global_rect(), point, DropTarget.OUTER_EDGE_SIZE)
+		if outer_edge >= 0:
+			return _create_split_target(_layout.root, get_global_rect(), outer_edge, contents)
+	var home_rect := _get_home_rect(window.window_content) if window else Rect2()
+	if home_rect.has_point(point):
+		return DropTarget.new(DropTarget.Kind.HOME, home_rect)
+	if target_panel:
+		var target := _find_target_in_panel(point, target_panel, contents, window != null)
+		if target_panel == home and (is_whole_home or not target):
+			return DropTarget.new(DropTarget.Kind.HOME, home.get_full_rect())
+		if target:
+			return target
+	if window or contents.is_empty():
 		return null
-	var window_size := _dragged_tab.size.max(FloatingWindow.SMALLEST_DEFAULT_SIZE)
+	var window_size := _dragged_size.max(_get_smallest_window_size(contents))
 	return DropTarget.new(
 		DropTarget.Kind.WINDOW, Rect2(point + FloatingWindow.DROP_OFFSET, window_size)
 	)
+
+
+## Returns the target if panels are dropped on the content of [param panel].
+func _find_target_in_panel(
+	point: Vector2, panel: DockablePanel, contents: Array[Control], is_window: bool
+) -> DropTarget:
+	var is_main := _has_main_name(panel.get_contents())
+	var rect := panel.get_full_rect()
+	var max_edge := DropTarget.MAX_CANVAS_EDGE_SIZE if is_main else DropTarget.MAX_EDGE_SIZE
+	var edge := DropTarget.find_edge(panel.get_child_rect(), point, max_edge)
+	if edge >= 0:
+		return _create_split_target(panel.leaf, rect, edge, contents)
+	# A window can be moved in front of the panels without becoming one of their tabs.
+	if is_main or is_window or panel.get_contents().any(func(c): return c in contents):
+		return null
+	return DropTarget.new(DropTarget.Kind.TAB, rect, panel.leaf)
+
+
+func _create_split_target(
+	node: DockableLayoutNode, area: Rect2, edge: int, contents: Array[Control]
+) -> DropTarget:
+	var axis := Vector2.AXIS_X if edge < 2 else Vector2.AXIS_Y
+	var smallest_length := 0.0
+	var length := 0.0
+	for content in contents:
+		smallest_length = maxf(smallest_length, content.get_combined_minimum_size()[axis])
+		var content_length := content.size[axis]
+		if get_floating_window(content) and _get_home_rect(content).has_area():
+			# Windows can be larger than small panels like the tools.
+			content_length = minf(content_length, _get_home_rect(content).size[axis])
+		length = maxf(length, content_length)
+	if _are_toolbars(contents):
+		length = 0.0
+	return DropTarget.create_split(node, area, edge, length, smallest_length)
+
+
+func _has_main_name(contents: Array[Control]) -> bool:
+	return contents.any(func(c: Control): return c.name in main_names)
+
+
+func _are_toolbars(contents: Array[Control]) -> bool:
+	return contents.all(func(c: Control): return c.name in toolbar_names)
+
+
+## Returns the smallest size of new windows, which can be lower for the toolbars.
+func _get_smallest_window_size(contents: Array[Control]) -> Vector2i:
+	if _are_toolbars(contents):
+		return FloatingWindow.SMALLEST_SIZE
+	return FloatingWindow.SMALLEST_DEFAULT_SIZE
 
 
 func _show_drop_target(target: DropTarget) -> void:
@@ -253,27 +344,34 @@ func _show_drop_target(target: DropTarget) -> void:
 		_drag_n_drop_panel.show_target(Rect2(), false)
 
 
-func _get_dragged_tab(data) -> Control:
+## Returns the panels that are being dragged, or an empty array if they are not from here.
+func _get_dragged_contents(data) -> Array[Control]:
 	if not _can_handle_drag_data(data):
-		return null
+		return []
 	var panel := get_node(data.from_path)
 	while is_instance_valid(panel) and panel is not TabContainer:
 		panel = panel.get_parent()
 	if not panel is DockablePanel:
-		return null
-	return panel.get_tab_control(data.tabc_element if data.has("tabc_element") else data.tab_index)
+		return []
+	var contents: Array[Control] = (panel as DockablePanel).get_contents()
+	if data.type == PanelTitle.DRAG_TYPE:
+		return contents
+	return [contents[data.tabc_element if data.has("tabc_element") else data.tab_index]]
 
 
-## Moves the dragged tab if it has been released where no control accepts it,
+func _get_dragged_size() -> Vector2:
+	var dragged_size := Vector2.ZERO
+	for content in _dragged_contents:
+		dragged_size = dragged_size.max(content.size)
+	return dragged_size.min(size * 0.5)
+
+
+## Moves the dragged panels if they have been released where no control accepts them,
 ## such as outside of the main window. Nothing happens if the drag has been canceled.
 func _finish_drag() -> void:
-	if (
-		is_instance_valid(_dragged_tab)
-		and _is_drag_released
-		and not get_viewport().gui_is_drag_successful()
-	):
-		_move_to_target(_dragged_tab, _find_drop_target(_drag_position))
-	_dragged_tab = null
+	if _is_drag_released and not get_viewport().gui_is_drag_successful():
+		_move_to_target(_dragged_contents, _find_drop_target(_drag_position))
+	_dragged_contents = []
 
 
 ## Returns the position of a new window whose title bar is at the mouse.
@@ -324,21 +422,28 @@ func _get_visible_rect(layout_node: DockableLayoutNode) -> Rect2:
 	return rect
 
 
-## Shows where the content of a window has been while its title bar is above that place.
+## Shows where the panels of a window would be placed if it was dropped.
 func _on_window_dragged(mouse: Vector2i, window: FloatingWindow) -> void:
-	var home_rect := _get_home_rect(window.window_content)
-	if home_rect.has_point(_get_main_window_point(mouse)):
+	var target := _find_drop_target(_get_main_window_point(mouse), window)
+	if target:
 		_drag_n_drop_panel.enable(false)
-		_drag_n_drop_panel.show_target(home_rect, false)
+		_drag_n_drop_panel.show_target(target.rect, false)
 	else:
 		_drag_n_drop_panel.disable()
 
 
 func _on_window_dropped(mouse: Vector2i, is_canceled: bool, window: FloatingWindow) -> void:
 	_drag_n_drop_panel.disable()
-	var home_rect := _get_home_rect(window.window_content)
-	if not is_canceled and home_rect.has_point(_get_main_window_point(mouse)):
-		make_docked.call_deferred(window.window_content)
+	if is_canceled:
+		return
+	var target := _find_drop_target(_get_main_window_point(mouse), window)
+	if not target:
+		return
+	if target.kind == DropTarget.Kind.HOME:
+		for content in window.get_visible_contents():
+			make_docked.call_deferred(content)
+	else:
+		_move_to_target.call_deferred(window.get_visible_contents(), target)
 
 
 ## Converts the position of the mouse given by a floating window.
@@ -348,17 +453,96 @@ func _get_main_window_point(mouse: Vector2i) -> Vector2:
 	return _get_screen_transform().affine_inverse() * Vector2(mouse - get_window().position)
 
 
-func _add_floating_options(tab_container: DockablePanel) -> void:
+func _add_menus(panel: DockablePanel) -> void:
+	# This menu belongs to the button beside the tabs.
 	var options := PopupMenu.new()
-	options.add_item("Make Floating")
-	options.id_pressed.connect(_toggle_floating.bind(tab_container))
-	options.size.y = 0
+	options.about_to_popup.connect(func(): _fill_menu(options, _get_current_content(panel)))
+	options.id_pressed.connect(_on_menu_id_pressed)
 	_windows_container.add_child(options)
-	tab_container.set_popup(options)
+	panel.set_popup(options)
+	for grip: PanelTitle in [panel.title, panel.tabs_grip]:
+		grip.menu_requested.connect(
+			func(at_position: Vector2): open_menu(panel.get_contents(), at_position)
+		)
+	panel.get_tab_bar().tab_rmb_clicked.connect(
+		func(tab: int):
+			var contents: Array[Control] = [panel.get_contents()[tab]]
+			open_menu(contents, get_viewport().get_mouse_position())
+	)
 
 
-func _toggle_floating(_id: int, tab_container: DockablePanel) -> void:
-	make_floating(tab_container.get_tab_control(tab_container.current_tab))
+func _get_current_content(panel: DockablePanel) -> Array[Control]:
+	return [panel.get_contents()[panel.current_tab]]
+
+
+## Shows the options of [param contents] at a position of the viewport of [param from_window].
+func open_menu(contents: Array[Control], at_position: Vector2, from_window: Window = null) -> void:
+	_fill_menu(_menu, contents)
+	if not from_window:
+		from_window = get_window()
+	var menu_position := Vector2i(from_window.get_final_transform() * at_position)
+	if not _menu.is_embedded():
+		menu_position += from_window.position
+	elif from_window != get_window():
+		menu_position += from_window.position
+	_menu.popup(Rect2i(menu_position, Vector2i.ONE))
+
+
+func _fill_menu(menu: PopupMenu, contents: Array[Control]) -> void:
+	_menu_contents = contents
+	menu.clear()
+	menu.size = Vector2i.ZERO
+	menu.add_item("Hide", MenuId.HIDE)
+	menu.set_item_disabled(0, _has_main_name(contents))
+	if get_floating_window(contents[0]):
+		menu.add_item("Move back to the main window", MenuId.MAKE_DOCKED)
+	else:
+		menu.add_item("Make Floating", MenuId.MAKE_FLOATING)
+	menu_opening.emit(menu, contents)
+
+
+func _on_menu_id_pressed(id: int) -> void:
+	var contents := _menu_contents.filter(is_instance_valid)
+	match id:
+		MenuId.HIDE:
+			for content: Control in contents:
+				hide_by_user(content)
+		MenuId.MAKE_FLOATING:
+			make_group_floating(contents)
+		MenuId.MAKE_DOCKED:
+			for content: Control in contents:
+				make_docked(content)
+		_:
+			menu_item_pressed.emit(id)
+
+
+func hide_by_user(content: Control) -> void:
+	if content.name not in main_names:
+		set_control_hidden(content, true)
+		hidden_by_user.emit(content)
+
+
+func _on_window_close_requested(window: FloatingWindow) -> void:
+	for content in window.get_visible_contents():
+		if content.name in main_names:
+			make_docked(content)
+		else:
+			hide_by_user(content)
+
+
+## Shows a hidden panel in its own window.
+func show_in_window(content: Control) -> void:
+	var window := get_floating_window(content)
+	if window:
+		set_control_hidden(content, false)
+		window.grab_focus()
+		return
+	set_control_hidden(content, false)
+	var window_size := content.get_combined_minimum_size().max(content.size)
+	window_size = window_size.min(size * 0.5).max(_get_smallest_window_size([content]))
+	content.size = window_size
+	content.global_position = get_global_rect().get_center() - window_size / 2
+	make_floating(content)
 
 
 ## Moves a panel to its own window. If [param window_position] is not given,
@@ -366,16 +550,25 @@ func _toggle_floating(_id: int, tab_container: DockablePanel) -> void:
 func make_floating(content: Control, window_position := Vector2i.MAX) -> void:
 	if content is DockableReferenceControl:
 		content = content.reference_to
-	if is_instance_valid(content) and _is_managed_node(content):
+	make_group_floating([content], window_position)
+
+
+## Moves panels to one window, where they have tabs.
+func make_group_floating(contents: Array[Control], window_position := Vector2i.MAX) -> void:
+	contents = contents.filter(
+		func(c: Control): return is_instance_valid(c) and _is_managed_node(c)
+	)
+	if contents.is_empty():
+		return
+	for content in contents:
 		set_control_hidden(content, false)
-		_convert_to_window(content, window_position)
+	_convert_to_window(contents, window_position)
 
 
-## Moves the content of a floating window back to where it has been in the layout.
+## Moves a panel of a floating window back to where it has been in the layout.
 func make_docked(content: Control) -> void:
-	var window := get_floating_window(content)
-	if window:
-		_convert_to_panel(window)
+	if get_floating_window(content):
+		_convert_to_panel(content)
 		_show_docked.call_deferred(content)
 
 
@@ -398,32 +591,45 @@ func _get_floating_windows() -> Array[FloatingWindow]:
 	return windows
 
 
-## Converts a panel to floating window.
-func _convert_to_window(content: Control, window_position := Vector2i.MAX) -> void:
-	var rect := Rect2i(content.get_global_rect())
+## Converts panels to a floating window.
+func _convert_to_window(contents: Array[Control], window_position := Vector2i.MAX) -> void:
+	var shown_content := contents[0]
+	for content in contents:
+		if content.is_visible_in_tree():
+			shown_content = content
+	var area := shown_content.get_global_rect()
+	area.size = area.size.min(size.max(FloatingWindow.SMALLEST_DEFAULT_SIZE))
+	var rect := Rect2i(area)
 	if FloatingWindow.can_be_native():
 		# The size and position are in pixels of the screen, instead of being scaled.
-		rect = Rect2i(get_viewport().get_final_transform() * content.get_global_rect())
+		rect = Rect2i(get_viewport().get_final_transform() * area)
 		rect.position += get_window().position
 	if window_position != Vector2i.MAX:
 		rect.position = window_position
-	var window := FloatingWindow.new(content, layout.windows.get(content.name, {}), rect)
+	var data: Dictionary = layout.windows.get(contents[0].name, {})
+	var window := FloatingWindow.new(contents, data, rect)
+	window.smallest_default_size = _get_smallest_window_size(contents)
 	window.data_changed.connect(_save_window_properties)
-	window.close_requested.connect(make_docked.bind(content))
+	window.close_requested.connect(_on_window_close_requested.bind(window))
 	window.dragged.connect(_on_window_dragged.bind(window))
 	window.dropped.connect(_on_window_dropped.bind(window))
+	window.menu_requested.connect(open_menu.bind(window))
 	_windows_container.add_child(window)
-	window.visible = not is_control_hidden(content)
+	for content in contents:
+		if is_control_hidden(content):
+			window.set_content_hidden(content, true)
+	if shown_content in window.get_visible_contents():
+		window.show_content(shown_content)
 	floating_changed.emit()
 
 
-## Converts a floating window into a panel.
-func _convert_to_panel(window: FloatingWindow) -> void:
-	var content := window.window_content
-	window.remove_child(content)
-	window.destroy()
+## Moves a panel of a floating window into the container.
+func _convert_to_panel(content: Control) -> void:
+	var window := get_floating_window(content)
+	var content_owner := window.get_content_owner(content)
+	window.take_content(content)
 	add_child(content)
-	content.owner = window.content_owner
+	content.owner = content_owner
 	floating_changed.emit()
 
 
@@ -435,6 +641,7 @@ func _save_window_properties(window_name: StringName, data: Dictionary) -> void:
 func set_control_as_current_tab(control: Control) -> void:
 	var window := get_floating_window(control)
 	if window:
+		window.show_content(control)
 		window.grab_focus()
 		return
 	assert(
@@ -478,13 +685,24 @@ func set_layout(value: DockableLayout) -> void:
 	_layout = value
 	_layout.changed.connect(queue_sort)
 	_layout.changed_dirty.connect(mark_layout_dirty)
+	restore_windows()
+
+
+## Creates the windows that belong to the layout, and removes the others.
+func restore_windows() -> void:
 	for window in _get_floating_windows():
 		window.prevent_data_erasure = true  # We don't want to delete data.
-		_convert_to_panel(window)
-	for window: String in _layout.windows.keys():
-		var panel := find_child(window, false)
-		if panel is Control:
-			_convert_to_window(panel)
+		for content in window.contents.duplicate():
+			_convert_to_panel(content)
+	for window_name: String in _layout.windows.keys():
+		var tab_names: PackedStringArray = _layout.windows[window_name].get("tabs", [window_name])
+		var contents: Array[Control] = []
+		for tab_name in tab_names:
+			var panel := get_node_or_null(NodePath(tab_name))
+			if panel is Control:
+				contents.append(panel)
+		if not contents.is_empty():
+			_convert_to_window(contents)
 	_layout_dirty = true
 	queue_sort()
 
@@ -508,7 +726,7 @@ func set_control_hidden(child: Control, is_hidden: bool) -> void:
 	_layout.set_node_hidden(child, is_hidden)
 	var window := get_floating_window(child)
 	if window:
-		window.visible = not is_hidden
+		window.set_content_hidden(child, is_hidden)
 
 
 func is_control_hidden(child: Control) -> bool:
@@ -550,7 +768,7 @@ func get_tab_count() -> int:
 
 
 func _can_handle_drag_data(data) -> bool:
-	if data is Dictionary and data.get("type") in ["tab_container_tab", "tabc_element", "tab"]:
+	if data is Dictionary and data.get("type") in DRAG_TYPES:
 		var tabc := get_node_or_null(data.get("from_path"))
 		return (
 			tabc
@@ -578,7 +796,8 @@ func _update_layout_with_children() -> void:
 			names.append(c.name)
 	# The layout remembers the places of the panels that are in another window.
 	for window in _get_floating_windows():
-		names.append(window.window_content.name)
+		for content in window.contents:
+			names.append(content.name)
 	_layout.update_nodes(names)
 	_layout_dirty = false
 
@@ -633,7 +852,7 @@ func _resort() -> void:
 	_current_split_index = 0
 
 	var children_list := []
-	_has_titles = hide_single_tab and tabs_visible and _count_visible_leaves(_layout.root) > 1
+	_has_titles = tabs_visible and _count_visible_leaves(_layout.root) > 1
 	if _bottom_area:
 		_bottom_area.update_column(_layout.root, _has_visible_panels)
 	_calculate_panel_and_split_list(children_list, _layout.root)
@@ -651,6 +870,11 @@ func _has_visible_panels(layout_node: DockableLayoutNode) -> bool:
 		if node and not is_control_hidden(node):
 			return true
 	return false
+
+
+## Returns [code]true[/code] if the panels of a leaf are above or below other panels.
+func _is_row(leaf: DockableLayoutPanel) -> bool:
+	return leaf.parent == null or leaf.parent.is_vertical()
 
 
 func _count_visible_leaves(layout_node: DockableLayoutNode) -> int:
@@ -698,7 +922,11 @@ func _calculate_node(result: Array, layout_node: DockableLayoutNode):
 			var panel := _get_panel(_current_panel_index)
 			_current_panel_index += 1
 			panel.track_nodes(nodes, layout_node)
+			var is_toolbar := _are_toolbars(nodes)
+			panel.hide_single_tab = _hide_single_tab or is_toolbar
 			panel.title.visible = _has_titles and nodes.size() == 1
+			panel.title.side = SIDE_LEFT if _is_row(layout_node) and is_toolbar else SIDE_TOP
+			panel.tabs_grip.visible = nodes.size() > 1 or not panel.hide_single_tab
 			result.append(panel)
 			return panel
 	elif layout_node is DockableLayoutSplit:
@@ -728,11 +956,16 @@ func _calculate_node(result: Array, layout_node: DockableLayoutNode):
 func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2) -> void:
 	var control = panel_and_split_list.pop_back()
 	if control is DockablePanel:
-		var title_rect := Rect2(rect.position, Vector2(rect.size.x, control.get_title_height()))
-		control.title.position = title_rect.position
-		control.title.size = title_rect.size
-		control.title.queue_redraw()
-		_panel_container.fit_child_in_rect(control, rect.grow_side(SIDE_TOP, -title_rect.size.y))
+		var title: PanelTitle = control.title
+		var thickness: float = control.get_title_thickness()
+		title.position = rect.position
+		title.size = (
+			Vector2(thickness, rect.size.y)
+			if title.side == SIDE_LEFT
+			else Vector2(rect.size.x, thickness)
+		)
+		title.queue_redraw()
+		_panel_container.fit_child_in_rect(control, rect.grow_side(title.side, -thickness))
 	elif control is SplitHandle:
 		var split_rects = control.get_split_rects(rect)
 		_split_container.fit_child_in_rect(control, control.get_grab_rect(split_rects["self"]))
@@ -756,7 +989,7 @@ func _get_panel(idx: int) -> DockablePanel:
 	panel.hide_single_tab = _hide_single_tab
 	panel.use_hidden_tabs_for_min_size = _use_hidden_tabs_for_min_size
 	panel.set_tabs_rearrange_group(maxi(0, rearrange_group))
-	_add_floating_options(panel)
+	_add_menus(panel)
 	_title_container.add_child(panel.title)
 	_panel_container.add_child(panel)
 	panel.tab_layout_changed.connect(_on_panel_tab_layout_changed.bind(panel))

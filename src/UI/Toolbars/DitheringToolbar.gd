@@ -8,8 +8,11 @@ var _offset_sliders: Array[ValueSlider] = []
 var _mix_button := CheckBox.new()
 
 
+func _init() -> void:
+	name = "Dithering"
+
+
 func _ready() -> void:
-	name = "DitheringToolbar"
 	_container.add_theme_constant_override("h_separation", 2)
 	add_child(_container)
 	for level in range(1, PenDithering.MAX_LEVEL + 1):

@@ -24,6 +24,8 @@ var hide_single_tab := false:
 		_handle_tab_visibility()
 ## Shown above the panel instead of a single tab. It belongs to another container.
 var title := PanelTitle.new(self)
+## Shown beside the tabs, to move all of them.
+var tabs_grip := PanelTitle.new(self, true)
 
 var _leaf: DockableLayoutPanel
 var _show_tabs := true
@@ -32,6 +34,10 @@ var _hide_single_tab := false
 
 func _ready() -> void:
 	drag_to_rearrange_enabled = true
+	var tab_bar := get_tab_bar()
+	tab_bar.select_with_rmb = true
+	tab_bar.get_parent().add_child(tabs_grip)
+	tab_bar.get_parent().move_child(tabs_grip, 0)
 
 
 func _enter_tree() -> void:
@@ -76,6 +82,14 @@ func track_nodes(nodes: Array[Control], new_leaf: DockableLayoutPanel) -> void:
 	_handle_tab_visibility()
 
 
+## Returns the controls that the tabs belong to.
+func get_contents() -> Array[Control]:
+	var contents: Array[Control] = []
+	for i in get_tab_count():
+		contents.append((get_tab_control(i) as DockableReferenceControl).reference_to)
+	return contents
+
+
 func get_child_rect() -> Rect2:
 	var control := get_current_tab_control()
 	return control.get_global_rect()
@@ -93,11 +107,11 @@ func get_header_rect() -> Rect2:
 
 ## Returns the global area of the panel and its title.
 func get_full_rect() -> Rect2:
-	return get_global_rect().grow_side(SIDE_TOP, get_title_height())
+	return get_global_rect().grow_side(title.side, get_title_thickness())
 
 
-func get_title_height() -> float:
-	return title.get_height() if title.visible else 0.0
+func get_title_thickness() -> float:
+	return title.get_thickness() if title.visible else 0.0
 
 
 func set_leaf(value: DockableLayoutPanel) -> void:
@@ -111,9 +125,16 @@ func get_leaf() -> DockableLayoutPanel:
 
 
 func get_layout_minimum_size() -> Vector2:
-	hide()
-	show()
-	return get_combined_minimum_size() + Vector2(0, get_title_height())
+	# Hiding a tab bar while one of its tabs is pressed would prevent the tab from being dragged.
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		hide()
+		show()
+	var thickness := get_title_thickness()
+	var is_beside := title.side == SIDE_LEFT
+	return (
+		get_combined_minimum_size()
+		+ (Vector2(thickness, 0) if is_beside else Vector2(0, thickness))
+	)
 
 
 func _on_tab_selected(tab: int) -> void:

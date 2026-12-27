@@ -8,26 +8,64 @@ signal data_changed
 signal dragged(mouse: Vector2i)
 ## Emitted when the title bar is released.
 signal dropped(mouse: Vector2i, is_canceled: bool)
+## Emitted when the menu of [param contents] should be opened, at a position of the window.
+signal menu_requested(contents: Array[Control], at_position: Vector2)
 
 ## The windows of this group have the same scale as the main window.
 const SCALED_WINDOWS_GROUP := &"ScaledWindows"
-const SMALLEST_SIZE := Vector2i(120, 80)
+const SMALLEST_SIZE := Vector2i(120, 40)
 ## The size of a window without saved data, if the content is smaller.
 const SMALLEST_DEFAULT_SIZE := Vector2i(240, 160)
 ## The position of a new window relative to the mouse, which is then on the title bar.
 const DROP_OFFSET := Vector2(-40, 12)
 ## The part of the window, in pixels, that has to be on a screen so that it can be moved.
 const SMALLEST_VISIBLE_SIZE := Vector2i(64, 16)
+const GRIP_HEIGHT := 10.0
+const PanelTitle := preload("panel_title.gd")
 
+## The panels of the window. If there are several of them, they have tabs.
+var contents: Array[Control] = []
+## The panel that is shown.
 var window_content: Control
-var content_owner: Node
 var prevent_data_erasure := false
+var smallest_default_size := SMALLEST_DEFAULT_SIZE
 var _is_initialized := false
+var _hidden_contents: Array[Control] = []
+var _shown_tabs: Array[Control] = []
+var _owners: Dictionary[Control, Node] = {}
 var _background := Panel.new()
+var _header := HBoxContainer.new()
+var _grip := WindowGrip.new()
+var _tab_bar := TabBar.new()
 var _save_timer := Timer.new()
 var _last_rect := Rect2i()
 var _drag_start := Vector2i.ZERO
 var _is_dragged := false
+
+
+## The dots at the top of the window. Unlike the title bar, which belongs to the system,
+## they can have a menu.
+class WindowGrip:
+	extends Control
+
+	signal menu_requested(at_position: Vector2)
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(PanelTitle.DOTS_LENGTH, GRIP_HEIGHT)
+		mouse_default_cursor_shape = CURSOR_MOVE
+		tooltip_text = "Drag to move the panel. Right-click for more options."
+
+	func _draw() -> void:
+		var color := get_theme_color(&"font_color", &"Label")
+		PanelTitle.draw_dots(self, size / 2, false, color)
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is not InputEventMouseButton or not event.pressed:
+			return
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			menu_requested.emit(get_global_transform_with_canvas() * event.position)
+		elif event.button_index == MOUSE_BUTTON_LEFT and not get_window().is_embedded():
+			get_window().start_drag()
 
 
 ## Returns [code]true[/code] if windows outside of the main window can be created.
@@ -39,9 +77,11 @@ static func can_be_native() -> bool:
 
 
 ## [param default_rect] is used if [param data] does not have a position and a size.
-func _init(content: Control, data := {}, default_rect := Rect2i()) -> void:
-	window_content = content
-	content_owner = content.owner
+func _init(new_contents: Array[Control], data := {}, default_rect := Rect2i()) -> void:
+	contents = new_contents.duplicate()
+	for content in contents:
+		_owners[content] = content.owner
+	window_content = contents[0]
 	title = window_content.name
 	name = window_content.name
 	unresizable = false
@@ -56,6 +96,17 @@ func _init(content: Control, data := {}, default_rect := Rect2i()) -> void:
 		always_on_top = true
 	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_background)
+	_header.add_theme_constant_override(&"separation", 0)
+	_grip.menu_requested.connect(
+		func(at_position: Vector2): menu_requested.emit(get_visible_contents(), at_position)
+	)
+	_header.add_child(_grip)
+	_tab_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tab_bar.select_with_rmb = true
+	_tab_bar.tab_changed.connect(_on_tab_changed)
+	_tab_bar.tab_rmb_clicked.connect(_on_tab_rmb_clicked)
+	_header.add_child(_tab_bar)
+	add_child(_header)
 	_save_timer.one_shot = true
 	_save_timer.wait_time = 0.3
 	_save_timer.timeout.connect(save_data)
@@ -114,7 +165,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func serialize() -> Dictionary:
-	return {"size": size, "position": position}
+	var data := {"size": size, "position": position}
+	if contents.size() > 1:
+		data["tabs"] = PackedStringArray(contents.map(func(c: Control): return c.name))
+	return data
 
 
 ## Emits [signal data_changed] if the window has been moved or resized.
@@ -130,15 +184,15 @@ func _queue_save() -> void:
 
 
 func _deserialize(data: Dictionary, default_rect: Rect2i) -> void:
-	window_content.get_parent().remove_child(window_content)
-	window_content.visible = true
-	add_child(window_content)
+	for content in contents:
+		content.get_parent().remove_child(content)
+		add_child(content)
 	if force_native:
 		content_scale_factor = get_tree().root.content_scale_factor
-	var smallest_size := window_content.get_combined_minimum_size() * content_scale_factor
-	min_size = Vector2i(smallest_size).max(SMALLEST_SIZE)
+	_update_contents()
 	size_changed.connect(window_size_changed)
-	var default_size := default_rect.size.max(SMALLEST_DEFAULT_SIZE)
+	var header_size := Vector2i(0, ceili(_get_header_height() * content_scale_factor))
+	var default_size := (default_rect.size + header_size).max(smallest_default_size)
 	var rect := Rect2i(data.get("position", default_rect.position), data.get("size", default_size))
 	if not _is_reachable(rect):
 		rect.position = _get_main_rect().get_center() - rect.size / 2
@@ -173,12 +227,101 @@ func _get_main_rect() -> Rect2i:
 
 
 func window_size_changed() -> void:
-	window_content.position = Vector2.ZERO
-	window_content.size = Vector2(size) / content_scale_factor
+	var content_rect := Rect2(Vector2.ZERO, Vector2(size) / content_scale_factor)
+	var header_height := _get_header_height()
+	_header.position = Vector2.ZERO
+	_header.size = Vector2(content_rect.size.x, header_height)
+	content_rect = content_rect.grow_side(SIDE_TOP, -header_height)
+	window_content.position = content_rect.position
+	window_content.size = content_rect.size
 	_queue_save()
 
 
-## Removes the window without its content, and also its saved position,
+func _get_header_height() -> float:
+	return _header.get_combined_minimum_size().y
+
+
+func get_visible_contents() -> Array[Control]:
+	return contents.filter(func(c: Control): return c not in _hidden_contents)
+
+
+## Returns the owner that the panel had before it was added to the window.
+func get_content_owner(content: Control) -> Node:
+	return _owners.get(content)
+
+
+## The window is hidden if all of its panels are hidden.
+func set_content_hidden(content: Control, is_hidden: bool) -> void:
+	_hidden_contents.erase(content)
+	if is_hidden:
+		_hidden_contents.append(content)
+	else:
+		window_content = content
+	_update_contents()
+
+
+func show_content(content: Control) -> void:
+	window_content = content
+	_update_contents()
+
+
+## Removes a panel, which the caller has to add somewhere else.
+func take_content(content: Control) -> void:
+	if contents.size() == 1:
+		remove_child(content)
+		contents.clear()
+		destroy()
+		return
+	if not prevent_data_erasure:
+		data_changed.emit(name, {})
+	remove_child(content)
+	contents.erase(content)
+	_hidden_contents.erase(content)
+	name = contents[0].name
+	_update_contents()
+	if not prevent_data_erasure:
+		save_data()
+
+
+## Updates the tabs, the title and the size after the panels have changed.
+func _update_contents() -> void:
+	if not is_inside_tree():
+		return
+	var visible_contents := get_visible_contents()
+	if not visible_contents.is_empty() and window_content not in visible_contents:
+		window_content = visible_contents[0]
+	for content in contents:
+		content.visible = content == window_content
+	title = window_content.name
+	_tab_bar.set_block_signals(true)
+	if _shown_tabs != visible_contents:
+		_shown_tabs = visible_contents
+		_tab_bar.clear_tabs()
+		for content in visible_contents:
+			_tab_bar.add_tab(content.name)
+	if not visible_contents.is_empty():
+		_tab_bar.current_tab = visible_contents.find(window_content)
+	_tab_bar.set_block_signals(false)
+	_tab_bar.visible = visible_contents.size() > 1
+	var has_tabs := _tab_bar.visible
+	_grip.size_flags_horizontal = Control.SIZE_FILL if has_tabs else Control.SIZE_EXPAND_FILL
+	var smallest_size := window_content.get_combined_minimum_size()
+	smallest_size.y += _get_header_height()
+	min_size = Vector2i(smallest_size * content_scale_factor).max(SMALLEST_SIZE)
+	visible = not visible_contents.is_empty()
+	window_size_changed()
+
+
+func _on_tab_changed(tab: int) -> void:
+	show_content(get_visible_contents()[tab])
+
+
+func _on_tab_rmb_clicked(tab: int) -> void:
+	var content: Array[Control] = [get_visible_contents()[tab]]
+	menu_requested.emit(content, get_mouse_position())
+
+
+## Removes the window without its panels, and also its saved position,
 ## unless [member prevent_data_erasure] is [code]true[/code].
 func destroy() -> void:
 	_is_initialized = false

@@ -81,8 +81,11 @@ class Command:
 			menu.id_pressed.emit(id)
 
 
+func _init() -> void:
+	name = "Main toolbar"
+
+
 func _ready() -> void:
-	name = "MainToolbar"
 	_container.add_theme_constant_override("h_separation", 2)
 	add_child(_container)
 	items = Global.config_cache.get_value(CONFIG_SECTION, CONFIG_KEY, DEFAULT_ITEMS)

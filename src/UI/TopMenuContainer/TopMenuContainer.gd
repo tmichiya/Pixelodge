@@ -111,6 +111,7 @@ var recent_projects_submenu := PopupMenu.new()
 var main_toolbar := MainToolbar.new()
 var dithering_toolbar := DitheringToolbar.new()
 var brush_size_toolbar := BrushSizeToolbar.new()
+var docked_toolbars: DockedToolbars
 var window_bar := PanelContainer.new()  ## Contains the tabs of the open files.
 var status_bar := StatusBar.new()
 var file_commands := FileCommands.new()
@@ -270,6 +271,11 @@ func _ready() -> void:
 	Global.on_cursor_position_text_changed.connect(_on_cursor_position_text_changed)
 	Global.zen_mode_toggled.connect(_toggle_zen_mode)
 	OpenSave.shader_copied.connect(_load_shader_file)
+	var canvas_toolbars: Dictionary[String, Control] = {
+		BAR_CONFIG_KEYS[Bars.DITHERING]: dithering_toolbar,
+		BAR_CONFIG_KEYS[Bars.BRUSH_SIZE]: brush_size_toolbar,
+	}
+	docked_toolbars = DockedToolbars.new(main_ui, main_toolbar, canvas_toolbars)
 	_setup_file_menu()
 	_setup_edit_menu()
 	_setup_view_menu()
@@ -894,14 +900,17 @@ func _setup_toolbars_submenu() -> void:
 	MenuBuilder.add_submenu(view_menu, "Toolbars", toolbars_submenu)
 
 
-## The main and status bars are above and below the panels, and the others are below the canvas.
+## The status bar is below the panels, and the bar of the open files is below the canvas.
+## The other bars are panels.
 func _setup_bars() -> void:
-	add_sibling(main_toolbar)
-	var canvas_bars := VBoxContainer.new()
-	canvas_bars.add_theme_constant_override("separation", 0)
-	for bar: Control in [dithering_toolbar, brush_size_toolbar, window_bar]:
-		canvas_bars.add_child(bar)
-	main_ui.set_bottom_control(canvas_bars, CANVAS_PANELS)
+	for toolbar: Control in docked_toolbars.toolbars.values():
+		ui_elements.append(toolbar)
+	main_ui.main_names = ["Main Canvas"]
+	main_ui.hidden_by_user.connect(func(_control: Control): _update_panel_checks())
+	main_ui.menu_opening.connect(_on_panel_menu_opening)
+	main_ui.menu_item_pressed.connect(window_menu_id_pressed)
+	docked_toolbars.setup(CANVAS_PANELS)
+	main_ui.set_bottom_control(window_bar, CANVAS_PANELS)
 	window_bar.name = "WindowBar"
 	Global.tabs.reparent(window_bar)
 	get_parent().add_child(status_bar)
@@ -909,21 +918,33 @@ func _setup_bars() -> void:
 	_update_bars()
 
 
+func _on_panel_menu_opening(menu: PopupMenu, contents: Array[Control]) -> void:
+	if main_toolbar in contents:
+		menu.add_separator()
+		menu.add_item("Customize toolbars", Global.WindowMenu.TOOLBARS)
+
+
 func _get_bars() -> Dictionary[Bars, Control]:
 	return {
 		Bars.MAIN: main_toolbar,
+		Bars.DITHERING: dithering_toolbar,
 		Bars.BRUSH_SIZE: brush_size_toolbar,
 		Bars.WINDOW: window_bar,
 		Bars.STATUS: status_bar,
-		Bars.DITHERING: dithering_toolbar,
 	}
 
 
 func _is_bar_enabled(bar: Bars) -> bool:
+	if bar not in [Bars.WINDOW, Bars.STATUS]:
+		return docked_toolbars.is_shown(_get_bars()[bar])
 	return Global.config_cache.get_value("toolbars", BAR_CONFIG_KEYS[bar], true)
 
 
 func _toggle_bar(bar: Bars) -> void:
+	if bar not in [Bars.WINDOW, Bars.STATUS]:
+		docked_toolbars.toggle(_get_bars()[bar])
+		_update_bars()
+		return
 	Global.config_cache.set_value("toolbars", BAR_CONFIG_KEYS[bar], not _is_bar_enabled(bar))
 	Global.config_cache.save(Global.CONFIG_PATH)
 	_update_bars()
@@ -935,9 +956,8 @@ func _update_bars() -> void:
 		var is_enabled := _is_bar_enabled(bar)
 		var menu := view_menu if bar in [Bars.WINDOW, Bars.STATUS] else toolbars_submenu
 		menu.set_item_checked(menu.get_item_index(bar), is_enabled)
-		bars[bar].visible = is_enabled and not zen_mode
-	if main_toolbar.is_empty():
-		main_toolbar.hide()
+		if bar in [Bars.WINDOW, Bars.STATUS]:
+			bars[bar].visible = is_enabled and not zen_mode
 
 
 ## The settings of the main window, which EDGE3 does not have.
@@ -1015,7 +1035,7 @@ func _setup_panels_submenu() -> void:
 func populate_panels_submenu() -> void:
 	panels_submenu.clear()  # Does not do anything if it's called for the first time
 	for element in ui_elements:
-		if element.name == "Tiles" or element.name == "3D Object Tree":
+		if element.name in ["Tiles", "3D Object Tree"] or element in _get_bars().values():
 			continue
 		var id := ui_elements.find(element)
 		panels_submenu.add_check_item(element.name, id)
@@ -1684,9 +1704,10 @@ func _panels_submenu_id_pressed(id: int) -> void:
 		return
 	var index := panels_submenu.get_item_index(id)
 	var element_visible := panels_submenu.is_item_checked(index)
-	main_ui.set_control_hidden(ui_elements[id], element_visible)
-	if not element_visible:
-		main_ui.set_control_as_current_tab.call_deferred(ui_elements[id])
+	if element_visible:
+		main_ui.set_control_hidden(ui_elements[id], true)
+	else:
+		main_ui.show_in_window(ui_elements[id])
 	panels_submenu.set_item_checked(index, !element_visible)
 
 
@@ -1701,6 +1722,8 @@ func _layouts_submenu_id_pressed(id: int) -> void:
 		delete_layout_confirmation.popup_centered_clamped()
 	elif id == layout_count + 3:
 		Global.layouts[selected_layout].reset()
+		set_layout(selected_layout)
+		main_ui.restore_windows()
 
 
 func set_layout(id: int) -> void:
@@ -1710,10 +1733,8 @@ func set_layout(id: int) -> void:
 		id = 0
 	selected_layout = id
 	var layout := Global.layouts[id]
-	_add_missing_panel(layout, "Magnifier", "Canvas Preview")
-	_add_missing_panel(layout, "Assets", "Canvas Preview")
-	_add_missing_panel(layout, "Sprite Clips", "Animation Timeline")
-	_add_missing_panel(layout, "Sprite Frame", "Canvas Preview")
+	MissingPanels.add_to_layout(layout)
+	docked_toolbars.add_to_layout(layout)
 	main_ui.layout = layout
 	var layout_name := layout.resource_path.get_basename().get_file()
 	layouts_submenu.set_item_text(layouts_submenu.item_count - 2, tr("Delete %s") % layout_name)
@@ -1724,10 +1745,7 @@ func set_layout(id: int) -> void:
 	for i in Global.layouts.size():
 		layouts_submenu.set_item_checked(i, i == id)
 
-	for i in ui_elements.size():
-		var index := panels_submenu.get_item_index(i)
-		var is_hidden := main_ui.is_control_hidden(ui_elements[i])
-		panels_submenu.set_item_checked(index, !is_hidden)
+	_update_panel_checks()
 
 	if zen_mode:  # Turn zen mode off
 		zen_mode = false
@@ -1735,23 +1753,13 @@ func set_layout(id: int) -> void:
 		_set_window_item_checked(Global.WindowMenu.ZEN_MODE, false)
 
 
-## Layouts that were saved before a panel existed would show it in their first tab group.
-## Put it, hidden, next to [param neighbor] instead.
-func _add_missing_panel(layout: DockableLayout, panel_name: String, neighbor: String) -> void:
-	var neighbor_panel: DockableLayoutPanel
-	var nodes: Array[DockableLayoutNode] = [layout.root]
-	while not nodes.is_empty():
-		var node: DockableLayoutNode = nodes.pop_back()
-		if node is DockableLayoutSplit:
-			nodes.append_array([node.first, node.second])
-		elif node is DockableLayoutPanel:
-			if panel_name in node.names:
-				return
-			if neighbor in node.names:
-				neighbor_panel = node
-	if neighbor_panel:
-		neighbor_panel.push_name(panel_name)
-	layout.hidden_tabs[panel_name] = true
+## Updates which panels and bars are checked in the menus.
+func _update_panel_checks() -> void:
+	for i in ui_elements.size():
+		var index := panels_submenu.get_item_index(i)
+		if index >= 0:
+			panels_submenu.set_item_checked(index, not main_ui.is_control_hidden(ui_elements[i]))
+	_update_bars()
 
 
 func _on_add_layout_confirmation_confirmed() -> void:
@@ -1879,6 +1887,7 @@ func _toggle_zen_mode() -> void:
 			continue
 		main_ui.set_control_hidden(ui_elements[i], !zen_mode)
 	zen_mode = !zen_mode
+	docked_toolbars.set_zen_mode(zen_mode)
 	_update_bars()
 	_set_window_item_checked(Global.WindowMenu.ZEN_MODE, zen_mode)
 

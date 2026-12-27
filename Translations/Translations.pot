@@ -6790,7 +6790,7 @@ msgid "Drag Swap"
 msgstr ""
 
 #. Tooltip of the thin title above a panel.
-msgid "Drag this title to move the panel to its own window"
+msgid "Drag to move the panel. Right-click for more options."
 msgstr ""
 
 #. Tooltip of the palette and the color picker.
@@ -6932,4 +6932,12 @@ msgstr ""
 
 #. An option for the font of the interface.
 msgid "Automatic"
+msgstr ""
+
+#. An option in the menu of a panel.
+msgid "Hide"
+msgstr ""
+
+#. An option in the menu of a panel.
+msgid "Move back to the main window"
 msgstr ""

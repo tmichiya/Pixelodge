@@ -1,21 +1,42 @@
 @tool
 extends Control
-## A thin title above a panel with a single tab, which can be dragged like the tab.
+## The three dots that a panel can be dragged with, and the name of the panel if there is space.
+## It is above the panel, on its left side, or beside the tabs if there are several of them.
 
+## Emitted when the menu of the panel should be opened, at a position of the viewport.
+signal menu_requested(at_position: Vector2)
+
+const DRAG_TYPE := "dockable_panel"
 const FONT_SCALE := 0.75
 const MARGIN := 2
 const INACTIVE_ALPHA := 0.7
+const DOT_SIZE := 2.0
+const DOT_DISTANCE := 5.0
+## The space that the dots need next to a text, or in a direction without a text.
+const DOTS_LENGTH := 20.0
+const SIDE_WIDTH := 9.0
+const SMALLEST_TEXT_WIDTH := 48.0
 
 var panel: TabContainer
+## [constant SIDE_TOP] or [constant SIDE_LEFT].
+var side := SIDE_TOP:
+	set(value):
+		side = value
+		queue_redraw()
+## If [code]true[/code], this is beside the tabs and moves all of them.
+var is_beside_tabs := false
 
 var _text_line := TextLine.new()
 var _is_hovered := false
 
 
-func _init(new_panel: TabContainer) -> void:
+func _init(new_panel: TabContainer, new_is_beside_tabs := false) -> void:
 	panel = new_panel
+	is_beside_tabs = new_is_beside_tabs
+	if is_beside_tabs:
+		custom_minimum_size.x = DOTS_LENGTH
 	mouse_default_cursor_shape = CURSOR_MOVE
-	tooltip_text = "Drag this title to move the panel to its own window"
+	tooltip_text = "Drag to move the panel. Right-click for more options."
 	_text_line.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_text_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
@@ -32,34 +53,57 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	if panel.get_tab_count() == 0:
 		return
+	var color := get_theme_color(&"font_color", &"Label")
+	if not _is_hovered:
+		color.a *= INACTIVE_ALPHA
+	if side == SIDE_LEFT or is_beside_tabs:
+		draw_dots(self, size / 2, side == SIDE_LEFT, color)
+		return
 	_text_line.clear()
 	_text_line.add_string(
 		tr(panel.get_tab_title(0)), get_theme_font(&"font", &"Label"), _get_font_size()
 	)
-	_text_line.width = size.x
-	var color := get_theme_color(&"font_color", &"Label")
-	if not _is_hovered:
-		color.a *= INACTIVE_ALPHA
-	var text_position := Vector2(0, (size.y - _text_line.get_size().y) / 2)
+	var text_width := size.x - DOTS_LENGTH * 2
+	if text_width < SMALLEST_TEXT_WIDTH:
+		draw_dots(self, size / 2, false, color)
+		return
+	draw_dots(self, Vector2(DOTS_LENGTH / 2, size.y / 2), false, color)
+	_text_line.width = text_width
+	var text_position := Vector2(DOTS_LENGTH, (size.y - _text_line.get_size().y) / 2)
 	_text_line.draw(get_canvas_item(), text_position, color)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.pressed:
+			menu_requested.emit(get_global_transform_with_canvas() * event.position)
+		accept_event()
 
 
 func _get_drag_data(_position: Vector2) -> Variant:
 	var preview := Label.new()
-	preview.text = panel.get_tab_title(0)
+	var names := PackedStringArray()
+	for i in panel.get_tab_count():
+		names.append(tr(panel.get_tab_title(i)))
+	preview.text = " / ".join(names)
+	preview.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	set_drag_preview(preview)
-	# The same data as the one of a dragged tab, so that the tab bars accept it.
-	return {
-		"type": "tab",
-		"tab_type": "tab_container_tab",
-		"tab_index": 0,
-		"from_path": panel.get_tab_bar().get_path()
-	}
+	return {"type": DRAG_TYPE, "from_path": panel.get_tab_bar().get_path()}
 
 
-func get_height() -> float:
+## Returns the height of the title, or its width if it is on the left side.
+func get_thickness() -> float:
+	if side == SIDE_LEFT:
+		return SIDE_WIDTH
 	var font := get_theme_font(&"font", &"Label")
 	return ceilf(font.get_height(_get_font_size())) + MARGIN
+
+
+static func draw_dots(control: Control, center: Vector2, is_vertical: bool, color: Color) -> void:
+	var direction := Vector2.DOWN if is_vertical else Vector2.RIGHT
+	for i in range(-1, 2):
+		var dot_center := (center + direction * DOT_DISTANCE * i).floor()
+		control.draw_rect(Rect2(dot_center, Vector2.ONE * DOT_SIZE), color)
 
 
 func _get_font_size() -> int:
