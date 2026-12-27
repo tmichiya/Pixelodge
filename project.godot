@@ -4083,6 +4083,54 @@ flip_image_vertically={
 "deadzone": 0.2,
 "events": []
 }
+shift_image_up={
+"deadzone": 0.2,
+"events": []
+}
+shift_image_down={
+"deadzone": 0.2,
+"events": []
+}
+shift_image_left={
+"deadzone": 0.2,
+"events": []
+}
+shift_image_right={
+"deadzone": 0.2,
+"events": []
+}
+cyclic_shift_image_up={
+"deadzone": 0.2,
+"events": []
+}
+cyclic_shift_image_down={
+"deadzone": 0.2,
+"events": []
+}
+cyclic_shift_image_left={
+"deadzone": 0.2,
+"events": []
+}
+cyclic_shift_image_right={
+"deadzone": 0.2,
+"events": []
+}
+move_image_up={
+"deadzone": 0.2,
+"events": []
+}
+move_image_down={
+"deadzone": 0.2,
+"events": []
+}
+move_image_left={
+"deadzone": 0.2,
+"events": []
+}
+move_image_right={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

@@ -998,6 +998,13 @@ func _setup_image_commands() -> void:
 		"Flip vertically",
 		&"flip_image_vertically"
 	)
+	project_menu.add_separator()
+	MenuBuilder.add_submenu(project_menu, "Shift", MoveMenu.new(MoveMenu.Type.SHIFT))
+	MenuBuilder.add_submenu(
+		project_menu, "Shift (cyclic)", MoveMenu.new(MoveMenu.Type.CYCLIC_SHIFT)
+	)
+	project_menu.add_separator()
+	MenuBuilder.add_submenu(project_menu, "Move", MoveMenu.new(MoveMenu.Type.MOVE))
 
 
 func _setup_color_mode_submenu() -> void:

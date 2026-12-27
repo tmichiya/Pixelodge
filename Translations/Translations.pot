@@ -5856,3 +5856,43 @@ msgstr ""
 #. Found in the image menu.
 msgid "Flip Image"
 msgstr ""
+
+#. Found in the image menu.
+msgid "Move 1 pixel up"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Move 1 pixel down"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Move 1 pixel left"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Move 1 pixel right"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Enter the amount..."
+msgstr ""
+
+#. Found in the image menu.
+msgid "Move to the center"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Shift"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Shift (cyclic)"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Cyclic shift"
+msgstr ""
+
+#. Found in the image menu.
+msgid "Move Cels"
+msgstr ""
