@@ -1423,6 +1423,26 @@ msgstr ""
 msgid "Posterize"
 msgstr ""
 
+#. An image effect that changes the palette index of the pixels, in indexed mode.
+msgid "Shift Color Indices"
+msgstr ""
+
+#. Option of the Shift Color Indices effect.
+msgid "Shift amount:"
+msgstr ""
+
+#. Option of the Shift Color Indices effect. When enabled, indices that go past one end of the palette continue from the other end.
+msgid "Wrap around"
+msgstr ""
+
+#. Option of the Shift Color Indices effect.
+msgid "Include transparent color"
+msgstr ""
+
+#. Text of a confirmation dialog.
+msgid "This feature is only available in the indexed color mode."
+msgstr ""
+
 #. An option for the posterize image effect. For more details about what it does, you can refer to GIMP's documentation https://docs.gimp.org/2.8/en/gimp-tool-posterize.html
 msgid "Posterize levels:"
 msgstr ""

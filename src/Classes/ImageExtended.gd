@@ -221,6 +221,55 @@ func set_palette_index(point: Vector2i, index: int) -> void:
 		set_pixelv(point, palette[index])
 
 
+## Changes every palette index to [code]map[index][/code] in indexed mode.
+## [param map] must contain 256 values. [param undrawn_index] is the index that is given
+## to the pixels where nothing has been drawn, or -1 to leave them as they are.
+## If [param mask] is given, only the pixels where [param mask], an image with an alpha channel,
+## is visible are changed. The image's top left corner is at [param mask_offset] of the mask.
+func remap_palette_indices(
+	map: PackedInt32Array, undrawn_index := -1, mask: Image = null, mask_offset := Vector2i.ZERO
+) -> void:
+	if not is_indexed:
+		return
+	var stored_map := PackedByteArray([maxi(undrawn_index + 1, 0)])
+	for i in 255:
+		stored_map.append(clampi(map[i] + 1, 0, 255))
+	var indices := indices_image.get_data()
+	var image_width := get_width()
+	if is_instance_valid(mask):
+		var mask_rect := Rect2i(Vector2i.ZERO, mask.get_size())
+		for i in indices.size():
+			@warning_ignore("integer_division")
+			var point := Vector2i(i % image_width, i / image_width) + mask_offset
+			if mask_rect.has_point(point) and mask.get_pixelv(point).a > 0:
+				indices[i] = stored_map[indices[i]]
+	else:
+		for i in indices.size():
+			indices[i] = stored_map[indices[i]]
+	indices_image.set_data(image_width, get_height(), false, Image.FORMAT_R8, indices)
+	update_colors_from_indices()
+
+
+## Does the same as [method convert_indexed_to_rgb], without needing the GPU.
+func update_colors_from_indices() -> void:
+	if not is_instance_valid(current_palette):
+		return
+	var stored_colors := PackedInt32Array()
+	stored_colors.resize(256)
+	for i in mini(palette.size(), 255):
+		if i != current_palette.transparent_index:
+			stored_colors[i + 1] = palette[i].to_abgr32()
+	var indices := indices_image.get_data()
+	var new_colors := PackedInt32Array()
+	new_colors.resize(indices.size())
+	for i in indices.size():
+		new_colors[i] = stored_colors[indices[i]]
+	var image_format := get_format()
+	set_data(get_width(), get_height(), false, Image.FORMAT_RGBA8, new_colors.to_byte_array())
+	if image_format != Image.FORMAT_RGBA8:
+		self.convert(image_format)
+
+
 ## Finds the distance between colors [param c1] and [param c2].
 func color_distance(c1: Color, c2: Color) -> float:
 	var v1 := Vector4(c1.r, c1.g, c1.b, c1.a)

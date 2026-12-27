@@ -69,6 +69,7 @@ var gradient_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/GradientDia
 var gradient_map_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/GradientMapDialog.tscn")
 var palettize_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/PalettizeDialog.tscn")
 var pixelize_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/PixelizeDialog.tscn")
+var shift_indices_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/ShiftIndicesDialog.tscn")
 var posterize_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/Posterize.tscn")
 var loaded_effect_dialogs: Array[Dialog] = []
 var last_applied_effect: Window
@@ -612,6 +613,7 @@ func _setup_effects_menu() -> void:
 	_set_menu_shortcut(&"palettize", effects_color_submenu, 5, "Palettize")
 	_set_menu_shortcut(&"posterize", effects_color_submenu, 6, "Posterize")
 	_set_menu_shortcut(&"gradient_map", effects_color_submenu, 7, "Gradient Map")
+	_set_menu_shortcut(&"shift_color_indices", effects_color_submenu, 8, "Shift Color Indices")
 	effects_color_submenu.id_pressed.connect(_on_effects_color_submenu_id_pressed)
 	effects_menu.add_child(effects_color_submenu)
 	effects_menu.add_submenu_node_item("Color", effects_color_submenu)
@@ -1281,6 +1283,11 @@ func _on_effects_color_submenu_id_pressed(id: int) -> void:
 			posterize_dialog.popup()
 		7:
 			gradient_map_dialog.popup()
+		8:
+			if Global.current_project.is_indexed():
+				shift_indices_dialog.popup()
+			else:
+				Global.popup_error(tr("This feature is only available in the indexed color mode."))
 
 
 func _on_effects_procedural_submenu_id_pressed(id: int) -> void:
