@@ -360,6 +360,8 @@ func _write_motion(
 		var tag := SpriteTag.new()
 		tag.name = animation_tag.name
 		tag.color = animation_tag.color
+		tag.play_order = animation_tag.play_order
+		tag.repeat = animation_tag.repeat
 		tag.from = maxi(animation_tag.from - 1, motion_range.x) - motion_range.x
 		tag.to = mini(animation_tag.to - 1, motion_range.y) - motion_range.x
 		if tag.from <= tag.to:

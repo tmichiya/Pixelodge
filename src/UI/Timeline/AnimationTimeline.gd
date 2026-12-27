@@ -43,6 +43,7 @@ var global_layer_expand := true
 var _shown_motion: Motion
 var _motion_update_queued := false
 var _plays_once := false
+var _tag_playback := TagPlayback.new()
 
 @onready var animation_timer: Timer = $AnimationTimer
 @onready var tag_spacer: Control = %TagSpacer
@@ -627,12 +628,7 @@ func copy_frames(
 				tag.to += 1
 	if tag_name_from:
 		new_animation_tags.append(
-			AnimationTag.new(
-				tag_name_from.name,
-				tag_name_from.color,
-				copied_indices[0] + 1,
-				copied_indices[-1] + 1
-			)
+			tag_name_from.duplicate_to(copied_indices[0] + 1, copied_indices[-1] + 1)
 		)
 	project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
 	project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
@@ -832,6 +828,9 @@ func _on_AnimationTimer_timeout() -> void:
 	# Recalculate start and end points if user deliberately changed the frame.
 	if project.current_frame != animation_canon_frame:
 		calculate_start_end(project)
+	if TagPlayback.is_needed(project):
+		_play_next_frame_of_tags(project)
+		return
 	if animation_forward:
 		if project.current_frame < last_frame:
 			project.selected_cels.clear()
@@ -892,6 +891,26 @@ func _on_AnimationTimer_timeout() -> void:
 	animation_canon_frame = project.current_frame
 
 
+func _play_next_frame_of_tags(project: Project) -> void:
+	# The play order of the motion can also make the animation go back and forth endlessly.
+	var is_ping_pong := project.get_current_motion().is_ping_pong()
+	var is_finite := _plays_once or (animation_loop == LoopType.NO and not is_ping_pong)
+	var goes_back := animation_loop == LoopType.PINGPONG and not is_ping_pong
+	var next_frame := _tag_playback.advance(
+		project, project.current_frame, play_backwards.button_pressed, is_finite, goes_back
+	)
+	if next_frame == -1:
+		play_forward.button_pressed = false
+		play_backwards.button_pressed = false
+		return
+	project.selected_cels.clear()
+	project.change_cel(next_frame, -1)
+	animation_canon_frame = next_frame
+	if _tag_playback.has_looped:
+		animation_looped.emit()
+	animation_timer.start(PlaybackSpeedMenu.get_wait_time(project.frames[next_frame], project))
+
+
 func calculate_start_end(project: Project) -> void:
 	first_frame = project.get_playback_range().x
 	last_frame = project.get_playback_range().y
@@ -916,16 +935,20 @@ func play_once() -> void:
 	play_backwards.button_pressed = false
 	var project := Global.current_project
 	calculate_start_end(project)
-	project.selected_cels.clear()
-	project.change_cel(
+	var start_frame := (
 		last_frame if project.get_current_motion().starts_backwards() else first_frame
 	)
+	if TagPlayback.is_needed(project):
+		start_frame = TagPlayback.get_order(project, project.current_frame, true)[0]
+	project.selected_cels.clear()
+	project.change_cel(start_frame)
 	_plays_once = true
 	play_forward.button_pressed = true
 
 
 func play_animation(play: bool, forward_dir: bool) -> void:
 	var project := Global.current_project
+	_tag_playback.reset()
 	calculate_start_end(project)
 	if not play or first_frame == last_frame:
 		_plays_once = false

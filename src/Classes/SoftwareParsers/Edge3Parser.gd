@@ -546,13 +546,12 @@ func _read_motion(
 		project.frames.append(frame)
 		_frames[Vector3i(asset_id, header.get_u32(0), frame_header.get_u32(0))] = frame
 	for tag in _read_tags(chunk, project.frames.size() - first_frame):
-		if tag.play_order != Motion.PlayOrder.FORWARD or tag.repeat != 1:
-			_add_note(tr("The play order and repetitions of the tags of images are not supported."))
-		project.animation_tags.append(
-			AnimationTag.new(
-				tag.name, tag.color, first_frame + tag.from + 1, first_frame + tag.to + 1
-			)
+		var animation_tag := AnimationTag.new(
+			tag.name, tag.color, first_frame + tag.from + 1, first_frame + tag.to + 1
 		)
+		animation_tag.play_order = tag.play_order
+		animation_tag.repeat = tag.repeat
+		project.animation_tags.append(animation_tag)
 
 
 func _read_cels(

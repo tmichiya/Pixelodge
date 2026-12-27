@@ -43,6 +43,11 @@ var name: String  ## Name of tag
 var color: Color  ## Color of tag
 var from: int  ## First frame number in the tag (first frame in timeline is numbered 1)
 var to: int  ## First frame number in the tag (first frame in timeline is numbered 1)
+var play_order := Motion.PlayOrder.FORWARD
+## How often the frames are played. Going back in a ping-pong animation counts as another time.
+## If it is 0, the tag is repeated until the animation is stopped,
+## but only when it starts playing from inside of the tag.
+var repeat := 1
 var user_data := ""  ## User defined data, set in the tag properties.
 
 
@@ -58,13 +63,41 @@ func serialize() -> Dictionary:
 	var dict := {"name": name, "color": color.to_html(), "from": from, "to": to}
 	if not user_data.is_empty():
 		dict["user_data"] = user_data
+	if changes_playback():
+		dict["play_order"] = play_order
+		dict["repeat"] = repeat
 	return dict
+
+
+## Sets the properties that are not part of the constructor.
+func deserialize(dict: Dictionary) -> void:
+	user_data = dict.get("user_data", "")
+	play_order = (
+		clampi(dict.get("play_order", 0), 0, Motion.PlayOrder.size() - 1) as Motion.PlayOrder
+	)
+	repeat = maxi(dict.get("repeat", 1), 0)
 
 
 func duplicate() -> AnimationTag:
 	var new_tag := AnimationTag.new(name, color, from, to)
+	new_tag.play_order = play_order
+	new_tag.repeat = repeat
 	new_tag.user_data = user_data
 	return new_tag
+
+
+## Returns a tag with the same properties for other frames.
+func duplicate_to(new_from: int, new_to: int) -> AnimationTag:
+	var new_tag := duplicate()
+	new_tag.from = new_from
+	new_tag.to = new_to
+	return new_tag
+
+
+## Returns [code]false[/code] if the frames are played once from the first to the last one,
+## as if there was no tag.
+func changes_playback() -> bool:
+	return play_order != Motion.PlayOrder.FORWARD or repeat != 1
 
 
 func get_size() -> int:

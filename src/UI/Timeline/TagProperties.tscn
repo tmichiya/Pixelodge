@@ -75,6 +75,37 @@ min_value = 1.0
 value = 1.0
 allow_greater = true
 
+[node name="PlayOrderLabel" type="Label" parent="GridContainer" unique_id=1204478113]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Play order:"
+
+[node name="PlayOrderButton" type="OptionButton" parent="GridContainer" unique_id=1204478114]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+selected = 0
+item_count = 4
+popup/item_0/text = "Forward"
+popup/item_0/id = 0
+popup/item_1/text = "Backwards"
+popup/item_1/id = 1
+popup/item_2/text = "Ping-Pong"
+popup/item_2/id = 2
+popup/item_3/text = "Ping-Pong, backwards first"
+popup/item_3/id = 3
+
+[node name="RepeatLabel" type="Label" parent="GridContainer" unique_id=1204478115]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Repeat:"
+
+[node name="RepeatSlider" parent="GridContainer" unique_id=1204478116 instance=ExtResource("2_jh8b3")]
+layout_mode = 2
+tooltip_text = "0 repeats the tag endlessly if the animation starts inside of it"
+max_value = 20.0
+value = 1.0
+allow_greater = true
+
 [node name="UserDataLabel" type="Label" parent="GridContainer" unique_id=1704049975]
 layout_mode = 2
 size_flags_vertical = 0
