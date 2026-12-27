@@ -29,6 +29,8 @@ func show_dialog(
 	duration_slider.visible = is_editing
 	old_duration = 0
 	duration_slider.value = 0
+	# The numbers are relative to the current motion, like in the timeline.
+	var first_frame := Global.current_project.get_motion_range().x
 	if is_editing:
 		var animation_tag := Global.current_project.animation_tags[tag_id]
 		name_line_edit.text = animation_tag.name
@@ -38,13 +40,13 @@ func show_dialog(
 			old_duration += frame.get_duration_in_seconds(Global.current_project.fps)
 		duration_slider.value = snappedf(old_duration, duration_slider.step)
 
-		from_spinbox.value = animation_tag.from
-		to_spinbox.value = animation_tag.to
+		from_spinbox.value = animation_tag.from - first_frame
+		to_spinbox.value = animation_tag.to - first_frame
 		user_data_text_edit.text = animation_tag.user_data
 		delete_tag_button.visible = true
 	else:
-		from_spinbox.value = (selected_frames[0] + 1)
-		to_spinbox.value = (selected_frames[-1] + 1)
+		from_spinbox.value = selected_frames[0] + 1 - first_frame
+		to_spinbox.value = selected_frames[-1] + 1 - first_frame
 		color_picker_button.color = Color(randf(), randf(), randf())
 		user_data_text_edit.text = ""
 		delete_tag_button.visible = false
@@ -58,8 +60,11 @@ func show_dialog(
 func _on_confirmed() -> void:
 	var tag_name := name_line_edit.text
 	var tag_color := color_picker_button.color
-	var tag_to := clampi(to_spinbox.value, 0, Global.current_project.frames.size())
-	var tag_from := clampi(from_spinbox.value, 0, tag_to)
+	var motion_range := Global.current_project.get_motion_range()
+	var tag_to := clampi(
+		int(to_spinbox.value) + motion_range.x, motion_range.x + 1, motion_range.y + 1
+	)
+	var tag_from := clampi(int(from_spinbox.value) + motion_range.x, motion_range.x + 1, tag_to)
 	if abs(old_duration - duration_slider.value) > 0.01:  # is_equal_approx is buggy
 		# Spread the new duration weighted by their individual duration
 		var ratio = duration_slider.value / old_duration

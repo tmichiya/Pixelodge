@@ -953,13 +953,14 @@ func open_image_as_new_frame(
 	if not undo:
 		project.frames.append(frame)
 		return
+	var frame_index := project.get_motion_range().y + 1
 	project.undo_redo.create_action("Add Frame")
 	project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
-	project.undo_redo.add_do_method(project.add_frames.bind([frame], [project.frames.size()]))
-	project.undo_redo.add_do_method(project.change_cel.bind(project.frames.size(), layer_index))
+	project.undo_redo.add_do_method(project.add_frames.bind([frame], [frame_index]))
+	project.undo_redo.add_do_method(project.change_cel.bind(frame_index, layer_index))
 
 	project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
-	project.undo_redo.add_undo_method(project.remove_frames.bind([project.frames.size()]))
+	project.undo_redo.add_undo_method(project.remove_frames.bind([frame_index]))
 	project.undo_redo.add_undo_method(
 		project.change_cel.bind(project.current_frame, project.current_layer)
 	)

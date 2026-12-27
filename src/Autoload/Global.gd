@@ -1117,6 +1117,8 @@ func _initialize_keychain() -> void:
 		&"go_to_previous_frame_with_same_tag": Keychain.InputAction.new("", "Timeline"),
 		&"go_to_next_frame": Keychain.InputAction.new("", "Timeline"),
 		&"go_to_next_frame_with_same_tag": Keychain.InputAction.new("", "Timeline"),
+		&"go_to_next_motion": Keychain.InputAction.new("", "Timeline"),
+		&"go_to_previous_motion": Keychain.InputAction.new("", "Timeline"),
 		&"go_to_previous_layer": Keychain.InputAction.new("", "Timeline"),
 		&"go_to_next_layer": Keychain.InputAction.new("", "Timeline"),
 		&"play_backwards": Keychain.InputAction.new("", "Timeline"),

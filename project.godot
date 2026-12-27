@@ -28,7 +28,7 @@ config/icon="res://assets/graphics/icons/icon.png"
 config/macos_native_icon="res://assets/graphics/icons/icon.icns"
 config/windows_native_icon="res://assets/graphics/icons/icon.ico"
 config/ExtensionsAPI_Version=10
-config/Pxo_Version=8
+config/Pxo_Version=9
 
 [autoload]
 
@@ -3350,6 +3350,14 @@ go_to_previous_layer={
 "echo": false,
 "script": null
 )]
+}
+go_to_next_motion={
+"deadzone": 0.5,
+"events": []
+}
+go_to_previous_motion={
+"deadzone": 0.5,
+"events": []
 }
 go_to_next_frame_with_same_tag={
 "deadzone": 0.2,

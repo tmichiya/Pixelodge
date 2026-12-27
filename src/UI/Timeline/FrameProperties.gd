@@ -10,10 +10,13 @@ func _on_FrameProperties_about_to_show() -> void:
 	if frame_indices.size() == 0:
 		frame_num.set_text("")
 		return
+	var first_frame := Global.current_project.get_motion_range().x
 	if frame_indices.size() == 1:
-		frame_num.set_text(str(frame_indices[0] + 1))
+		frame_num.set_text(str(frame_indices[0] + 1 - first_frame))
 	else:
-		frame_num.set_text("[%s...%s]" % [frame_indices[0] + 1, frame_indices[-1] + 1])
+		frame_num.set_text(
+			"[%s...%s]" % [frame_indices[0] + 1 - first_frame, frame_indices[-1] + 1 - first_frame]
+		)
 	var frame := Global.current_project.frames[frame_indices[0]]
 	var duration := frame.duration
 	frame_dur.set_value(duration)

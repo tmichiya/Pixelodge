@@ -273,17 +273,18 @@ static func _clone_cel_content(indices: Array, paste_offset := Vector2i.RIGHT) -
 	var new_frames: Dictionary[int, Frame] = {}
 	var new_frames_idx := PackedInt32Array()
 	var filtered_indices := []
+	var motion_range := project.get_motion_range()
 	for cel_index in indices:
 		# Calculate which indices are valid and which indices need new frames
 		var new_frame_layer := [cel_index[0] + paste_offset.x, cel_index[1] + paste_offset.y]
 		if (
-			new_frame_layer[0] < 0
+			new_frame_layer[0] < motion_range.x
 			or new_frame_layer[1] < 0
 			or new_frame_layer[1] >= project.layers.size()
 		):
 			continue
 		filtered_indices.append(cel_index)
-		if new_frame_layer[0] >= project.frames.size() and not new_frame_layer[0] in new_frames_idx:
+		if new_frame_layer[0] > motion_range.y and not new_frame_layer[0] in new_frames_idx:
 			new_frames_idx.append(new_frame_layer[0])
 	if new_frames_idx.size() > 0:
 		new_frames = Global.animation_timeline.undo_redo_add_frames(new_frames_idx)
@@ -513,7 +514,8 @@ func _drop_data(_pos: Vector2, data) -> void:
 			var drop_point_frame: int = cel_idx[0] + offset.x
 			var drop_point_layer: int = cel_idx[1] + offset.y
 			# If Swapping is done with currently non-existing cels, ignore those
-			if drop_point_frame < 0 or drop_point_frame >= project.frames.size():
+			var motion_range := project.get_motion_range()
+			if drop_point_frame < motion_range.x or drop_point_frame > motion_range.y:
 				continue
 			if drop_point_layer < 0 or drop_point_layer >= project.layers.size():
 				continue
@@ -592,7 +594,7 @@ func _is_playing_audio() -> void:
 	var pressed_stylebox := Global.control.theme.get_stylebox(&"pressed", &"CelButton")
 	if pressed_stylebox is StyleBoxFlat:
 		audio_color = pressed_stylebox.border_color
-	var is_last_frame := frame + 1 >= project.frames.size()
+	var is_last_frame := frame + 1 > project.get_motion_range().y
 	if not is_last_frame:
 		is_last_frame = (
 			project.frames[frame + 1].position_in_seconds(project, layer_class.playback_frame)

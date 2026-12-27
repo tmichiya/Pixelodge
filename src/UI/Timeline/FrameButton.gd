@@ -15,11 +15,19 @@ func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_PASS
 	Global.cel_switched.connect(func(): z_index = 1 if button_pressed else 0)
 	custom_minimum_size.x = Global.animation_timeline.cel_size
-	text = str(frame + 1)
-	if frame >= 99:
-		alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	update_text()
 	pressed.connect(_button_pressed)
 	mouse_entered.connect(_update_tooltip)
+
+
+## Shows the number of the frame inside of its motion.
+func update_text() -> void:
+	var project := Global.current_project
+	if frame >= project.frames.size():
+		return
+	var number := frame - project.get_motion_range().x + 1
+	text = str(number)
+	alignment = HORIZONTAL_ALIGNMENT_RIGHT if number >= 100 else HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _update_tooltip() -> void:
@@ -59,7 +67,8 @@ func _button_pressed() -> void:
 		Global.current_project.change_cel(frame, -1)
 
 	elif Input.is_action_just_released("right_mouse"):
-		if Global.current_project.frames.size() == 1:
+		var motion_range := Global.current_project.get_motion_range()
+		if motion_range.x == motion_range.y:
 			popup_menu.set_item_disabled(REMOVE, true)
 			popup_menu.set_item_disabled(MOVE_LEFT, true)
 			popup_menu.set_item_disabled(MOVE_RIGHT, true)
@@ -70,10 +79,8 @@ func _button_pressed() -> void:
 				popup_menu.set_item_disabled(REVERSE, false)
 			else:
 				popup_menu.set_item_disabled(REVERSE, true)
-			if frame > 0:
-				popup_menu.set_item_disabled(MOVE_LEFT, false)
-			if frame < Global.current_project.frames.size() - 1:
-				popup_menu.set_item_disabled(MOVE_RIGHT, false)
+			popup_menu.set_item_disabled(MOVE_LEFT, frame == motion_range.x)
+			popup_menu.set_item_disabled(MOVE_RIGHT, frame == motion_range.y)
 		popup_menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
 		button_pressed = !button_pressed
 	elif Input.is_action_just_released("middle_mouse"):
@@ -182,7 +189,8 @@ func _drop_data(_pos: Vector2, data) -> void:
 		for drop_frame in drop_frames:
 			var drop_point: int = drop_frame + offset
 			# If Swapping is done with currently non-existing frames, ignore those
-			if drop_point < 0 or drop_point >= project.frames.size():
+			var motion_range := project.get_motion_range()
+			if drop_point < motion_range.x or drop_point > motion_range.y:
 				continue
 			swap_frame_positions.append([drop_point, project.current_layer])
 			project.undo_redo.add_do_method(project.swap_frame.bind(drop_point, drop_frame))

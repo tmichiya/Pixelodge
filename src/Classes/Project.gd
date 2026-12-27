@@ -307,6 +307,11 @@ func serialize() -> Dictionary:
 		if not frame.user_data.is_empty():
 			current_frame_data["user_data"] = frame.user_data
 		frame_data.append(current_frame_data)
+	var motion_data := []
+	for motion in get_motions():
+		var motion_range := get_motion_range(motion)
+		motion_data.append(motion.serialize())
+		motion_data[-1]["frame_count"] = motion_range.y - motion_range.x + 1
 	var brush_data := []
 	for brush in brushes:
 		brush_data.append({"size_x": brush.get_size().x, "size_y": brush.get_size().y})
@@ -343,6 +348,7 @@ func serialize() -> Dictionary:
 			var_to_str(x_minus_y_symmetry_point)
 		],
 		"frames": frame_data,
+		"motions": motion_data,
 		"current_frame": current_frame,
 		"current_layer": current_layer,
 		"brushes": brush_data,
@@ -546,6 +552,15 @@ func deserialize(dict: Dictionary, zip_reader: ZIPReader = null, file: FileAcces
 						if cel_i == layer_i:
 							# Call deferred to ensure the tileset has been loaded first
 							layer.pass_variables_to_cel.call_deferred(frame.cels[cel_i])
+	if dict.has("motions"):
+		var motion_frame_i := 0
+		for saved_motion: Dictionary in dict.motions:
+			var motion := Motion.new()
+			motion.deserialize(saved_motion)
+			for i in int(saved_motion.get("frame_count", 0)):
+				if motion_frame_i < frames.size():
+					frames[motion_frame_i].motion = motion
+				motion_frame_i += 1
 	if dict.has("tags"):
 		for tag in dict.tags:
 			var new_tag := AnimationTag.new(tag.name, Color(tag.color), tag.from, tag.to)
@@ -711,6 +726,60 @@ func _size_changed(value: Vector2i) -> void:
 	Global.canvas.crop_rect.reset()
 	empty_image_texture.set_image(new_empty_image())
 	resized.emit()
+
+
+## Returns the motions of the project, in the order of their frames. There is always at least one.
+func get_motions() -> Array[Motion]:
+	var motions: Array[Motion] = []
+	for i in frames.size():
+		if not is_instance_valid(frames[i].motion):
+			frames[i].motion = Motion.new(tr("Motion %s") % 1) if i == 0 else frames[i - 1].motion
+		if motions.is_empty() or motions[-1] != frames[i].motion:
+			motions.append(frames[i].motion)
+	return motions
+
+
+func get_current_motion() -> Motion:
+	if frames.is_empty():
+		return null
+	var frame := frames[clampi(current_frame, 0, frames.size() - 1)]
+	if not is_instance_valid(frame.motion):
+		get_motions()  # Assigns motions to all frames
+	return frame.motion
+
+
+## Returns the indices of the first and the last frame of [param motion].
+func get_motion_range(motion := get_current_motion()) -> Vector2i:
+	var first := 0
+	while first < frames.size() - 1 and frames[first].motion != motion:
+		first += 1
+	var last := first
+	while last < frames.size() - 1 and frames[last + 1].motion == motion:
+		last += 1
+	return Vector2i(first, last)
+
+
+## Returns the first and last frames that get played, which are the ones of the current motion,
+## or of the current tag, if only tags should be played.
+func get_playback_range() -> Vector2i:
+	var playback_range := get_motion_range()
+	if Global.play_only_tags:
+		for tag in animation_tags:
+			if tag.has_frame(current_frame):
+				playback_range.x = maxi(playback_range.x, tag.from - 1)
+				playback_range.y = mini(playback_range.y, tag.to - 1)
+	return playback_range
+
+
+## Assigns a motion to a frame that is about to be inserted at [param index],
+## so that the frames of each motion always stay together.
+func _assign_motion(frame: Frame, index: int) -> void:
+	if is_instance_valid(frame.motion) or frames.is_empty():
+		return
+	var current_motion := get_current_motion()
+	var previous := frames[index - 1].motion if index > 0 else frames[0].motion
+	var next := frames[index].motion if index < frames.size() else previous
+	frame.motion = next if next == current_motion else previous
 
 
 func change_cel(new_frame: int, new_layer := -1) -> void:
@@ -909,6 +978,7 @@ func add_frames(new_frames: Array, indices: PackedInt32Array) -> void:
 					layers[l].cel_link_sets.append(cel.link_set)
 				cel.link_set["cels"].append(cel)
 		# Add frame
+		_assign_motion(new_frames[i], indices[i])
 		frames.insert(indices[i], new_frames[i])
 		Global.animation_timeline.project_frame_added(indices[i])
 	frames_updated.emit()
