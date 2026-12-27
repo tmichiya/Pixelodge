@@ -5896,3 +5896,51 @@ msgstr ""
 #. Found in the image menu.
 msgid "Move Cels"
 msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Adjust RGB"
+msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Levels"
+msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Swap red and blue"
+msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Swap red and green"
+msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Swap blue and green"
+msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Swap Channels"
+msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Input black"
+msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Input white"
+msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Output black"
+msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Output white"
+msgstr ""
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Gamma"
+msgstr ""
+
+#. The name of an action in the undo history.
+msgid "Clear Selection"
+msgstr ""

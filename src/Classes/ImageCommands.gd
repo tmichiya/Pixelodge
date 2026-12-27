@@ -43,6 +43,9 @@ class Pixels:
 		target.copy_from(image.get_region(used_rect))
 		if is_instance_valid(indices):
 			target.indices_image.copy_from(indices.get_region(used_rect))
+		elif target.is_indexed:  # The colors have changed.
+			target.resize_indices()
+			target.convert_rgb_to_indexed()
 		cel.change_offset(used_rect.position + area.position)
 
 	func _get_area(source: Image, cel_rect: Rect2i) -> Image:
@@ -102,6 +105,45 @@ static func scale(factor: float) -> void:
 		return
 	var canvas_size: Vector2i = get_size.call(project.size)
 	DrawingAlgos.scale_project(canvas_size.x, canvas_size.y, Image.INTERPOLATE_NEAREST)
+
+
+## Every channel gets the luminance of the color.
+static func make_grayscale() -> void:
+	var luminance := Vector3(0.299, 0.587, 0.114)
+	_mix_channels("Grayscale", [luminance, luminance, luminance])
+
+
+## Swaps two channels, that are 0 for red, 1 for green and 2 for blue.
+static func swap_channels(channel_a: int, channel_b: int) -> void:
+	var sources: Array[Vector3] = [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+	var source_a := sources[channel_a]
+	sources[channel_a] = sources[channel_b]
+	sources[channel_b] = source_a
+	_mix_channels("Swap Channels", sources)
+
+
+static func _mix_channels(action: String, sources: Array[Vector3]) -> void:
+	var project := Global.current_project
+	Global.transform_content_confirmed.emit(project)
+	var shader := ShaderLoader.generate_texture_blit_shader(
+		load("res://src/Shaders/Effects/ChannelMixer.gdshaderinc")
+	)
+	var params := {"red_source": sources[0], "green_source": sources[1], "blue_source": sources[2]}
+	_change_pixels(
+		action,
+		func(pixels: Pixels) -> void:
+			if project.has_selection:
+				var mask := project.selection_map.return_cropped_copy(project, project.size)
+				var area_mask := Image.create_empty(
+					pixels.area.size.x, pixels.area.size.y, false, mask.get_format()
+				)
+				var mask_rect := Rect2i(Vector2i.ZERO, project.size)
+				area_mask.blit_rect(mask, mask_rect, -pixels.area.position)
+				params["selection"] = ImageTexture.create_from_image(area_mask)
+			var effect := ShaderImageEffect.new()
+			effect.generate_image(pixels.image, shader, params, pixels.area.size)
+			pixels.indices = null
+	)
 
 
 ## Moves the pixels inside of the selection, or of the canvas if there is no selection.
