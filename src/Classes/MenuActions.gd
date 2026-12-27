@@ -54,6 +54,7 @@ const ACTIONS: Dictionary[String, Array] = {
 	"View menu":
 	[
 		&"show_layer_directly",
+		&"check_lower_layers",
 		&"scroll_unit_up",
 		&"scroll_unit_down",
 		&"scroll_unit_left",

@@ -19,6 +19,8 @@ uniform float background_opacity : hint_range(0.0, 1.0) = 0.0;
 // If it is not negative, the pixels of this layer are mixed with the highlight color.
 uniform int highlighted_layer = -1;
 uniform vec4 highlight_color = vec4(0.0);
+// If it is not negative, this layer is not displayed. Only used while drawing on the canvas.
+uniform int hidden_layer = -1;
 
 // Conversion functions from
 // https://gist.github.com/unitycoder/aaf94ddfe040ec2da93b58d3c65ab9d9
@@ -240,9 +242,12 @@ void fragment() {
 	result_color.a = border_trim(result_color, UV);
 	result_color.a *= first_opacity;
 	result_color.a *= get_mask_alpha(0, metadata_size.x, UV);
+	if (hidden_layer == 0) {
+		result_color = vec4(0.0);
+	}
 	for(int i = 1; i < metadata_size.x; i++) // Loops through every layer
 	{
-		if (is_mask(i)) {
+		if (is_mask(i) || i == hidden_layer) {
 			continue;
 		}
 		float blend_mode_float = texelFetch(metadata, ivec2(i, 0), 0).r;

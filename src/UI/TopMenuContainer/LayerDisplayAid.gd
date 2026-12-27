@@ -10,6 +10,7 @@ enum Options {
 	BACKGROUND_50,
 	BACKGROUND_70,
 	HIGHLIGHT,
+	CHECK_LOWER,
 }
 
 const HIGHLIGHT_COLOR := Color(1.0, 0.9, 0.2, 0.8)
@@ -23,6 +24,8 @@ const BACKGROUND_OPACITIES: Dictionary[int, float] = {
 }
 
 var shows_layer_directly := false
+## If [code]true[/code], the current layer is temporarily not displayed, not even directly.
+var is_checking_lower_layers := false
 var background_opacity := 0.3
 var highlights_layer := false
 
@@ -42,6 +45,9 @@ func _init(menu: PopupMenu) -> void:
 	for id: int in [Options.BACKGROUND_30, Options.BACKGROUND_50, Options.BACKGROUND_70]:
 		_background_submenu.add_radio_check_item("%d%%" % (BACKGROUND_OPACITIES[id] * 100), id)
 	MenuBuilder.add_submenu(menu, "Composite image in the background", _background_submenu)
+	MenuBuilder.add_check_item(
+		menu, Options.CHECK_LOWER, "Check the lower layers", &"check_lower_layers"
+	)
 	MenuBuilder.add_check_item(menu, Options.HIGHLIGHT, "Highlight the layer when switching")
 	menu.add_separator()
 	menu.id_pressed.connect(_on_id_pressed)
@@ -62,6 +68,9 @@ func _ready() -> void:
 func _on_id_pressed(id: int) -> void:
 	if id == Options.DIRECT:
 		shows_layer_directly = not shows_layer_directly
+		is_checking_lower_layers = false
+	elif id == Options.CHECK_LOWER:
+		is_checking_lower_layers = not is_checking_lower_layers
 	elif id in BACKGROUND_OPACITIES:
 		background_opacity = BACKGROUND_OPACITIES[id]
 		Global.config_cache.set_value("view_menu", "layer_background_opacity", background_opacity)
@@ -77,6 +86,7 @@ func _on_id_pressed(id: int) -> void:
 func _update_items() -> void:
 	_menu.set_item_checked(_menu.get_item_index(Options.DIRECT), shows_layer_directly)
 	_menu.set_item_checked(_menu.get_item_index(Options.HIGHLIGHT), highlights_layer)
+	_menu.set_item_checked(_menu.get_item_index(Options.CHECK_LOWER), is_checking_lower_layers)
 	for id in BACKGROUND_OPACITIES:
 		_background_submenu.set_item_checked(
 			_background_submenu.get_item_index(id),
@@ -87,12 +97,16 @@ func _update_items() -> void:
 func _update_canvas() -> void:
 	var project := Global.current_project
 	var layer_index := -1
+	var hidden_index := -1
 	# The place of the layer in the texture of the canvas is not always its index.
-	if shows_layer_directly and project.get_current_cel() is not AudioCel:
+	if is_checking_lower_layers:
+		hidden_index = project.ordered_layers.find(project.current_layer)
+	elif shows_layer_directly and project.get_current_cel() is not AudioCel:
 		layer_index = project.ordered_layers.find(project.current_layer)
 	# The preview and the tile mode use the same material.
 	var material := Global.canvas.material as ShaderMaterial
 	material.set_shader_parameter("direct_layer", layer_index)
+	material.set_shader_parameter("hidden_layer", hidden_index)
 	material.set_shader_parameter("background_opacity", background_opacity)
 
 
@@ -103,6 +117,11 @@ func _on_cel_switched() -> void:
 	# Opening another file is not a switch of the layer.
 	var is_same_project := is_new_layer and _layer.project == project
 	_layer = layer
+	if is_new_layer and is_checking_lower_layers:
+		# The lower layers are only shown for a short time, so do not hide another layer.
+		is_checking_lower_layers = false
+		_update_items()
+		_update_canvas()
 	if highlights_layer and is_same_project and layer is not AudioLayer:
 		_highlight(project.ordered_layers.find(project.current_layer))
 

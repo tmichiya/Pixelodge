@@ -6656,3 +6656,7 @@ msgstr ""
 #. Found in the color correction menu.
 msgid "Unify hue..."
 msgstr ""
+
+#. Found in the view menu.
+msgid "Check the lower layers"
+msgstr ""
