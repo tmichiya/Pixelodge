@@ -24,6 +24,8 @@ var swatches_button: HBoxContainer
 var color_slider_types_hbox: HBoxContainer
 var color_sliders_grid: GridContainer
 var _skip_color_picker_update := false
+var _color_usage_menu := PopupMenu.new()
+var _color_usage_dialog := ColorUsageDialog.new()
 
 @onready var color_picker: ColorPicker = %ColorPicker
 @onready var color_buttons: HBoxContainer = %ColorButtons
@@ -51,6 +53,9 @@ var _mm_change_hue := Keychain.actions[&"mm_color_change_hue"] as Keychain.Mouse
 func _ready() -> void:
 	Tools.options_reset.connect(reset_options)
 	Tools.color_changed.connect(update_color)
+	_color_usage_menu.id_pressed.connect(_color_usage_dialog.open)
+	add_child(_color_usage_menu)
+	add_child(_color_usage_dialog)
 	_average(left_color_rect.color, right_color_rect.color)
 	color_picker.color_mode = Global.config_cache.get_value(
 		"color_picker", "color_mode", ColorPicker.MODE_RGB
@@ -302,6 +307,18 @@ func _on_hide_picker_button_toggled(toggled_on: bool) -> void:
 
 
 func _on_color_button_gui_input(event: InputEvent, source: Control) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			_color_usage_menu.clear()
+			if source == left_color_rect.get_parent():
+				_color_usage_menu.add_item("Show where the left color is used", MOUSE_BUTTON_LEFT)
+			else:
+				_color_usage_menu.add_item("Show where the right color is used", MOUSE_BUTTON_RIGHT)
+			_color_usage_menu.reset_size()
+			_color_usage_menu.popup_on_parent(
+				Rect2(source.get_global_mouse_position(), Vector2.ONE)
+			)
+			return
 	if hide_picker_button.button_pressed:
 		return
 	if event is not InputEventMouseButton:

@@ -1878,6 +1878,30 @@ msgstr ""
 msgid "Left tool"
 msgstr ""
 
+#. Found in the menu that appears when right clicking the right color.
+msgid "Show where the right color is used"
+msgstr ""
+
+#. Found in the menu that appears when right clicking the left color.
+msgid "Show where the left color is used"
+msgstr ""
+
+#. An error message.
+msgid "This color is not used in the visible layers of this frame."
+msgstr ""
+
+#. Text of the Color Usage dialog.
+msgid "The pixels that use this color are blinking on the canvas."
+msgstr ""
+
+#. Button of the Color Usage dialog. Selects the pixels that use the color.
+msgid "Select area"
+msgstr ""
+
+#. Title of a dialog that shows where a color is used.
+msgid "Color Usage"
+msgstr ""
+
 msgid "Right tool"
 msgstr ""
 
