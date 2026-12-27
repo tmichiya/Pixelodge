@@ -150,6 +150,10 @@ var adjust_brightness_saturation_dialog := Dialog.new(
 	"res://src/UI/Dialogs/ImageEffects/BrightnessContrastDialog.tscn"
 )
 var color_curves_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/ColorCurvesDialog.tscn")
+var replace_color_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/ReplaceColorDialog.tscn")
+var replace_colors_dialog := Dialog.new(
+	"res://src/UI/Dialogs/ImageEffects/ReplaceColorsDialog.tscn"
+)
 var gaussian_blur_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/GaussianBlur.tscn")
 var gradient_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/GradientDialog.tscn")
 var gradient_map_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/GradientMapDialog.tscn")
@@ -165,6 +169,8 @@ var backup_dialog := Dialog.new("res://src/UI/Dialogs/BackupRestoreDialog.tscn")
 
 ## The dialogs of the image effects, by the name of their action.
 var _effect_dialogs: Dictionary[StringName, Dialog] = {
+	&"replace_color": replace_color_dialog,
+	&"replace_colors": replace_colors_dialog,
 	&"gaussian_blur": gaussian_blur_dialog,
 	&"outline": outline_dialog,
 	&"drop_shadow": drop_shadow_dialog,
@@ -1033,6 +1039,8 @@ func _setup_color_mode_submenu() -> void:
 func _setup_effects_menus() -> void:
 	var menus: Array[Dictionary] = [
 		{
+			&"replace_color": "Replace color...",
+			&"replace_colors": "Replace multiple colors...",
 			&"gaussian_blur": "Gaussian Blur",
 			&"outline": "Outline",
 			&"drop_shadow": "Drop Shadow",

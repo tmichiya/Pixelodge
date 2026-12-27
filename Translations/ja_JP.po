@@ -6035,3 +6035,39 @@ msgstr "ガンマ"
 #. The name of an action in the undo history.
 msgid "Clear Selection"
 msgstr "選択を解除"
+
+#. Found in the dialogs that replace colors.
+msgid "Replace color..."
+msgstr "色を置き換える..."
+
+#. Found in the dialogs that replace colors.
+msgid "Replace multiple colors..."
+msgstr "複数の色を置き換える..."
+
+#. Found in the dialogs that replace colors.
+msgid "Replace color"
+msgstr "色を置き換える"
+
+#. Found in the dialogs that replace colors.
+msgid "Replace multiple colors"
+msgstr "複数の色を置き換える"
+
+#. Found in the dialogs that replace colors.
+msgid "Color to replace"
+msgstr "置き換える前の色"
+
+#. Found in the dialogs that replace colors.
+msgid "New color"
+msgstr "新しい色"
+
+#. Found in the dialogs that replace colors.
+msgid "Add color"
+msgstr "色を追加"
+
+#. Found in the dialogs that replace colors.
+msgid "Swap the colors"
+msgstr "色を交換する"
+
+#. Found in the dialogs that replace colors.
+msgid "The new colors are also replaced with the original ones"
+msgstr "新しい色のほうも、元の色に置き換えます"
