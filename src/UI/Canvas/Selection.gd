@@ -295,15 +295,33 @@ func cut() -> void:
 
 
 ## Copies the selection content (works in or between pixelorama instances only).
-func copy() -> void:
+## If [param merged] is [code]true[/code], the result of blending all visible layers is copied.
+func copy(merged := false) -> void:
 	var project := Global.current_project
+	if merged:
+		transform_content_confirm()
 	var cl_image := Image.new()
 	var cl_selection_map := SelectionMap.new()
 	var cl_big_bounding_rectangle := Rect2()
 	var cl_selection_offset := Vector2.ZERO
 
 	var to_copy := Image.new()
-	if not project.has_selection:
+	if merged:
+		var merged_image := project.new_empty_image()
+		var frame := project.frames[project.current_frame]
+		DrawingAlgos.blend_layers(merged_image, frame, Vector2i.ZERO, project)
+		cl_selection_map.copy_from(project.selection_map)
+		if project.has_selection:
+			to_copy = get_selected_image(merged_image)
+			cl_big_bounding_rectangle = project.selection_map.get_selection_rect(project)
+		else:
+			var used_rect := merged_image.get_used_rect()
+			if not used_rect.has_area():
+				return
+			to_copy = merged_image.get_region(used_rect)
+			cl_big_bounding_rectangle = used_rect
+			cl_selection_map.select_rect(used_rect)
+	elif not project.has_selection:
 		var cel := project.get_current_cel()
 		var image := cel.get_image()
 		to_copy.copy_from(image)
@@ -522,6 +540,60 @@ func paste_from_clipboard() -> void:
 	transformation_handles.begin_transform(clipboard_image)
 	is_pasting = true
 	queue_redraw()
+
+
+## Adds a new layer and pastes the selection content there, at the same place as the original.
+func paste_in_new_layer() -> void:
+	if not has_app_clipboard():
+		return
+	transform_content_confirm()
+	Global.animation_timeline.add_layer(
+		PixelLayer.new(Global.current_project), Global.current_project
+	)
+	paste(true)
+
+
+func paste_in_new_window() -> void:
+	var image := _get_image_to_paste()
+	if not is_instance_valid(image):
+		return
+	transform_content_confirm()
+	var project := Project.new([], tr("untitled"), image.get_size())
+	project.layers.append(PixelLayer.new(project))
+	project.frames.append(_create_frame_from_image(project, image))
+	Global.projects.append(project)
+	Global.tabs.current_tab = Global.tabs.tab_count - 1
+	project.has_changed = true
+
+
+func paste_in_new_asset() -> void:
+	var image := _get_image_to_paste()
+	if not is_instance_valid(image):
+		return
+	transform_content_confirm()
+	var file := Global.current_project.file
+	var asset := file.create_asset()
+	asset.size = image.get_size()
+	asset.frames = [_create_frame_from_image(asset, image)]
+	file.set_active_asset(asset)
+	file.mark_as_changed()
+
+
+## Returns the content that has been copied in the app, or otherwise the image of the system.
+func _get_image_to_paste() -> Image:
+	var image := get_clipboard_image(true)
+	if not is_instance_valid(image):
+		image = get_clipboard_image(false)
+	if not is_instance_valid(image) or image.is_empty():
+		return null
+	return image
+
+
+func _create_frame_from_image(project: Project, image: Image) -> Frame:
+	image.convert(project.get_image_format())
+	var cel: PixelCel = project.layers[0].new_cel_from_image(image)
+	cel.shrink_to_content()
+	return Frame.new([cel])
 
 
 ## Deletes the drawing enclosed within the selection's area.

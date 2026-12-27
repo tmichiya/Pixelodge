@@ -1,0 +1,60 @@
+class_name MenuActions
+## The shortcuts of the menu items that do the same as the ones of EDGE3.
+
+## The names of the actions of each group. Their default keys are in the project settings.
+const ACTIONS: Dictionary[String, Array] = {
+	"File menu":
+	[
+		&"save_file_copy",
+		&"save_all_files",
+		&"close_all_projects",
+		&"show_in_file_manager",
+		&"copy_file_path",
+		&"duplicate_file",
+		&"import_spritesheet",
+		&"import_image_sequence",
+	],
+	"Edit menu":
+	[
+		&"copy_merged",
+		&"paste_in_new_layer",
+		&"paste_in_new_window",
+		&"paste_in_new_asset",
+	],
+	"Image menu":
+	[
+		&"rotate_image_right",
+		&"rotate_image_left",
+		&"double_image_size",
+		&"halve_image_size",
+		&"flip_image_horizontally",
+		&"flip_image_vertically",
+		&"adjust_rgb",
+		&"levels",
+		&"grayscale",
+		&"swap_red_blue",
+		&"swap_red_green",
+		&"swap_green_blue",
+		&"replace_color",
+		&"replace_colors",
+		&"shift_image_up",
+		&"shift_image_down",
+		&"shift_image_left",
+		&"shift_image_right",
+		&"cyclic_shift_image_up",
+		&"cyclic_shift_image_down",
+		&"cyclic_shift_image_left",
+		&"cyclic_shift_image_right",
+		&"move_image_up",
+		&"move_image_down",
+		&"move_image_left",
+		&"move_image_right",
+	],
+}
+
+
+## Adds the actions to the ones that can be changed in the preferences.
+static func register() -> void:
+	for group in ACTIONS:
+		for action: StringName in ACTIONS[group]:
+			Keychain.actions[action] = Keychain.InputAction.new("", group, true)
