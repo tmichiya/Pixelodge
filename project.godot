@@ -4312,6 +4312,26 @@ paste_layer={
 "deadzone": 0.2,
 "events": []
 }
+select_above_no_loop={
+"deadzone": 0.2,
+"events": []
+}
+select_below_no_loop={
+"deadzone": 0.2,
+"events": []
+}
+select_above_hidden={
+"deadzone": 0.2,
+"events": []
+}
+select_below_hidden={
+"deadzone": 0.2,
+"events": []
+}
+select_layer_from_cursor={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

@@ -23,6 +23,11 @@ enum Options {
 	FLATTEN,
 	SELECT_ABOVE,
 	SELECT_BELOW,
+	SELECT_ABOVE_NO_LOOP,
+	SELECT_BELOW_NO_LOOP,
+	SELECT_ABOVE_HIDDEN,
+	SELECT_BELOW_HIDDEN,
+	SELECT_FROM_CURSOR,
 }
 enum MaskOptions { NONE, CLIPPING, SHOW, HIDE }
 
@@ -78,6 +83,33 @@ func _ready() -> void:
 	MenuBuilder.add_labeled_item(
 		select_submenu, Options.SELECT_BELOW, "Select the layer below", &"go_to_previous_layer"
 	)
+	select_submenu.add_separator()
+	MenuBuilder.add_item(
+		select_submenu, Options.SELECT_ABOVE_NO_LOOP, "Above (no loop)", &"select_above_no_loop"
+	)
+	MenuBuilder.add_item(
+		select_submenu, Options.SELECT_BELOW_NO_LOOP, "Below (no loop)", &"select_below_no_loop"
+	)
+	select_submenu.add_separator()
+	MenuBuilder.add_item(
+		select_submenu,
+		Options.SELECT_ABOVE_HIDDEN,
+		"Above (including hidden layers, no loop)",
+		&"select_above_hidden"
+	)
+	MenuBuilder.add_item(
+		select_submenu,
+		Options.SELECT_BELOW_HIDDEN,
+		"Below (including hidden layers, no loop)",
+		&"select_below_hidden"
+	)
+	select_submenu.add_separator()
+	MenuBuilder.add_item(
+		select_submenu,
+		Options.SELECT_FROM_CURSOR,
+		"Select from the position of the cursor",
+		&"select_layer_from_cursor"
+	)
 	select_submenu.id_pressed.connect(_on_id_pressed)
 	MenuBuilder.add_submenu(self, "Select layer", select_submenu)
 	about_to_popup.connect(_update_items)
@@ -91,6 +123,19 @@ static func select_adjacent_layer(direction: int) -> void:
 	Global.transform_content_confirmed.emit()
 	project.selected_cels.clear()
 	project.change_cel(-1, posmod(project.current_layer + direction, project.layers.size()))
+
+
+## Selects the closest layer in the given [param direction], without continuing from the other end.
+## Nothing happens if there is no such layer.
+static func select_closest_layer(direction: int, includes_hidden: bool) -> void:
+	var project := Global.current_project
+	var index := project.current_layer + direction
+	while index >= 0 and index < project.layers.size():
+		if includes_hidden or project.layers[index].is_visible_in_hierarchy():
+			project.selected_cels.clear()
+			project.change_cel(-1, index)
+			return
+		index += direction
 
 
 func _update_items() -> void:
@@ -198,6 +243,16 @@ func _on_id_pressed(id: int) -> void:
 			select_adjacent_layer(1)
 		Options.SELECT_BELOW:
 			select_adjacent_layer(-1)
+		Options.SELECT_ABOVE_NO_LOOP:
+			select_closest_layer(1, false)
+		Options.SELECT_BELOW_NO_LOOP:
+			select_closest_layer(-1, false)
+		Options.SELECT_ABOVE_HIDDEN:
+			select_closest_layer(1, true)
+		Options.SELECT_BELOW_HIDDEN:
+			select_closest_layer(-1, true)
+		Options.SELECT_FROM_CURSOR:
+			Tools.change_layer_automatically(Vector2i(Global.canvas.current_pixel.floor()))
 
 
 func _get_selected_layers() -> Array[BaseLayer]:

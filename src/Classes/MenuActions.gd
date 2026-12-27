@@ -27,6 +27,11 @@ const ACTIONS: Dictionary[String, Array] = {
 		&"add_empty_frame",
 		&"copy_layer",
 		&"paste_layer",
+		&"select_above_no_loop",
+		&"select_below_no_loop",
+		&"select_above_hidden",
+		&"select_below_hidden",
+		&"select_layer_from_cursor",
 		&"play_once",
 	],
 	"View menu":
