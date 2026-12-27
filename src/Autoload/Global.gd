@@ -1113,6 +1113,8 @@ func _initialize_keychain() -> void:
 		&"swap_red_blue": Keychain.InputAction.new("", "Image menu", true),
 		&"swap_red_green": Keychain.InputAction.new("", "Image menu", true),
 		&"swap_green_blue": Keychain.InputAction.new("", "Image menu", true),
+		&"replace_color": Keychain.InputAction.new("", "Image menu", true),
+		&"replace_colors": Keychain.InputAction.new("", "Image menu", true),
 		&"crop_to_content": Keychain.InputAction.new("", "Image menu", true),
 		&"resize_canvas": Keychain.InputAction.new("", "Image menu", true),
 		&"reapply_last_effect": Keychain.InputAction.new("", "Effects menu", true),

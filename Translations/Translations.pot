@@ -5944,3 +5944,39 @@ msgstr ""
 #. The name of an action in the undo history.
 msgid "Clear Selection"
 msgstr ""
+
+#. Found in the dialogs that replace colors.
+msgid "Replace color..."
+msgstr ""
+
+#. Found in the dialogs that replace colors.
+msgid "Replace multiple colors..."
+msgstr ""
+
+#. Found in the dialogs that replace colors.
+msgid "Replace color"
+msgstr ""
+
+#. Found in the dialogs that replace colors.
+msgid "Replace multiple colors"
+msgstr ""
+
+#. Found in the dialogs that replace colors.
+msgid "Color to replace"
+msgstr ""
+
+#. Found in the dialogs that replace colors.
+msgid "New color"
+msgstr ""
+
+#. Found in the dialogs that replace colors.
+msgid "Add color"
+msgstr ""
+
+#. Found in the dialogs that replace colors.
+msgid "Swap the colors"
+msgstr ""
+
+#. Found in the dialogs that replace colors.
+msgid "The new colors are also replaced with the original ones"
+msgstr ""
