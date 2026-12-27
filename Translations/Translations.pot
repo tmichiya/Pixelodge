@@ -6708,3 +6708,11 @@ msgstr ""
 #. Found in the grid menu.
 msgid "Delete a preset"
 msgstr ""
+
+#. Found under the Window menu.
+msgid "Panels in their own window"
+msgstr ""
+
+#. Found under the Window menu.
+msgid "Move all panels back"
+msgstr ""

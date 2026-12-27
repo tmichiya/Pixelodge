@@ -2,6 +2,9 @@
 class_name DockableContainer
 extends Container
 
+## Emitted when a panel has been moved to its own window, or back from it.
+signal floating_changed
+
 const SplitHandle := preload("split_handle.gd")
 const DockablePanel := preload("dockable_panel.gd")
 const DragNDropPanel := preload("drag_n_drop_panel.gd")
@@ -59,6 +62,7 @@ var _windows_container := Container.new()
 var _split_container := Container.new()
 var _drag_n_drop_panel := DragNDropPanel.new()
 var _drag_panel: DockablePanel
+var _dragged_tab: Control
 var _tab_align := TabBar.ALIGNMENT_CENTER
 var _tabs_visible := true
 var _use_hidden_tabs_for_min_size := false
@@ -101,6 +105,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_SORT_CHILDREN:
 			_resort()
 		NOTIFICATION_DRAG_BEGIN:
+			_dragged_tab = _get_dragged_tab(get_viewport().gui_get_drag_data())
 			if not _can_handle_drag_data(get_viewport().gui_get_drag_data()):
 				return
 			if hide_single_tab:  # Moveable Panels is disabled
@@ -108,6 +113,7 @@ func _notification(what: int) -> void:
 			_drag_n_drop_panel.set_enabled(true, not _layout.root.is_empty())
 			set_process_input(true)
 		NOTIFICATION_DRAG_END:
+			_float_dragged_tab()
 			_drag_n_drop_panel.set_enabled(false)
 			set_process_input(false)
 		NOTIFICATION_TRANSLATION_CHANGED:
@@ -173,6 +179,34 @@ func _drop_data(_position: Vector2, data) -> void:
 	queue_sort()
 
 
+func _get_dragged_tab(data) -> Control:
+	if not _can_handle_drag_data(data):
+		return null
+	var panel := get_node(data.from_path)
+	while is_instance_valid(panel) and panel is not TabContainer:
+		panel = panel.get_parent()
+	if not panel is DockablePanel:
+		return null
+	return panel.get_tab_control(data.tabc_element if data.has("tabc_element") else data.tab_index)
+
+
+## Moves a tab to its own window if it has been dropped outside of the main one.
+func _float_dragged_tab() -> void:
+	var tab := _dragged_tab
+	_dragged_tab = null
+	if not is_instance_valid(tab) or get_viewport().gui_is_drag_successful():
+		return
+	if Input.is_key_pressed(KEY_ESCAPE) or not FloatingWindow.can_be_native():
+		return
+	var mouse := DisplayServer.mouse_get_position()
+	var window := get_window()
+	var window_rect := Rect2i(
+		window.get_position_with_decorations(), window.get_size_with_decorations()
+	)
+	if not window_rect.has_point(mouse):
+		make_floating.call_deferred(tab, mouse - Vector2i(40, 0))
+
+
 func _add_floating_options(tab_container: DockablePanel) -> void:
 	var options := PopupMenu.new()
 	options.add_item("Make Floating")
@@ -183,41 +217,83 @@ func _add_floating_options(tab_container: DockablePanel) -> void:
 
 
 func _toggle_floating(_id: int, tab_container: DockablePanel) -> void:
-	var node_name := tab_container.get_tab_title(tab_container.current_tab)
-	var node := get_node(node_name)
-	if is_instance_valid(node):
-		var tab_position := maxi(tab_container.leaf.find_child(node), 0)
-		_convert_to_window(node, {"tab_position": tab_position, "tab_container": tab_container})
-	else:
-		print("Node ", node_name, " not found!")
+	make_floating(tab_container.get_tab_control(tab_container.current_tab))
+
+
+## Moves a panel to its own window. If [param window_position] is not given,
+## the window appears where the panel has been.
+func make_floating(content: Control, window_position := Vector2i.MAX) -> void:
+	if content is DockableReferenceControl:
+		content = content.reference_to
+	if is_instance_valid(content) and _is_managed_node(content):
+		set_control_hidden(content, false)
+		_convert_to_window(content, window_position)
+
+
+## Moves the content of a floating window back to where it has been in the layout.
+func make_docked(content: Control) -> void:
+	var window := get_floating_window(content)
+	if window:
+		_convert_to_panel(window)
+		_show_docked.call_deferred(content)
+
+
+func _show_docked(content: Control) -> void:
+	if _is_managed_node(content) and not is_control_hidden(content):
+		_resort()
+		set_control_as_current_tab(content)
+
+
+## Returns the window of [param content], or [code]null[/code] if it is inside of the container.
+func get_floating_window(content: Control) -> FloatingWindow:
+	return content.get_parent() as FloatingWindow
+
+
+func _get_floating_windows() -> Array[FloatingWindow]:
+	var windows: Array[FloatingWindow] = []
+	for child in _windows_container.get_children():
+		if child is FloatingWindow and not child.is_queued_for_deletion():
+			windows.append(child)
+	return windows
 
 
 ## Converts a panel to floating window.
-func _convert_to_window(content: Control, previous_data := {}) -> void:
-	var old_owner := content.owner
-	var data := {}
-	if content.name in layout.windows:
-		data = layout.windows[content.name]
-	var window := FloatingWindow.new(content, data)
+func _convert_to_window(content: Control, window_position := Vector2i.MAX) -> void:
+	var rect := Rect2i(content.get_global_rect())
+	if FloatingWindow.can_be_native():
+		# The size and position are in pixels of the screen, instead of being scaled.
+		rect = Rect2i(get_viewport().get_final_transform() * content.get_global_rect())
+		rect.position += get_window().position
+	if window_position != Vector2i.MAX:
+		rect.position = window_position
+	var window := FloatingWindow.new(content, layout.windows.get(content.name, {}), rect)
+	window.data_changed.connect(_save_window_properties)
+	window.close_requested.connect(make_docked.bind(content))
 	_windows_container.add_child(window)
-	window.show()
-	window.close_requested.connect(_convert_to_panel.bind(window, old_owner, previous_data))
-	window.data_changed.connect(layout.save_window_properties)
+	window.visible = not is_control_hidden(content)
+	floating_changed.emit()
 
 
 ## Converts a floating window into a panel.
-func _convert_to_panel(window: FloatingWindow, old_owner: Node, previous_data := {}) -> void:
+func _convert_to_panel(window: FloatingWindow) -> void:
 	var content := window.window_content
 	window.remove_child(content)
 	window.destroy()
 	add_child(content)
-	content.owner = old_owner
-	if previous_data.has("tab_container") and is_instance_valid(previous_data["tab_container"]):
-		var tab_position := previous_data.get("tab_position", 0) as int
-		previous_data["tab_container"].leaf.insert_node(tab_position, content)
+	content.owner = window.content_owner
+	floating_changed.emit()
+
+
+func _save_window_properties(window_name: StringName, data: Dictionary) -> void:
+	if layout.windows.get(window_name, {}) != data:
+		layout.save_window_properties(window_name, data)
 
 
 func set_control_as_current_tab(control: Control) -> void:
+	var window := get_floating_window(control)
+	if window:
+		window.grab_focus()
+		return
 	assert(
 		control.get_parent_control() == self,
 		"Trying to focus a control not managed by this container"
@@ -259,15 +335,12 @@ func set_layout(value: DockableLayout) -> void:
 	_layout = value
 	_layout.changed.connect(queue_sort)
 	_layout.changed_dirty.connect(mark_layout_dirty)
-	for window in _windows_container.get_children():
-		if not window.name in _layout.windows and window is FloatingWindow:
-			window.prevent_data_erasure = true  # We don't want to delete data.
-			window.close_requested.emit()  # Removes the window.
-			continue
+	for window in _get_floating_windows():
+		window.prevent_data_erasure = true  # We don't want to delete data.
+		_convert_to_panel(window)
 	for window: String in _layout.windows.keys():
 		var panel := find_child(window, false)
-		# Only those windows get created which were not previously created.
-		if panel:
+		if panel is Control:
 			_convert_to_window(panel)
 	_layout_dirty = true
 	queue_sort()
@@ -290,6 +363,9 @@ func get_use_hidden_tabs_for_min_size() -> bool:
 
 func set_control_hidden(child: Control, is_hidden: bool) -> void:
 	_layout.set_node_hidden(child, is_hidden)
+	var window := get_floating_window(child)
+	if window:
+		window.visible = not is_hidden
 
 
 func is_control_hidden(child: Control) -> bool:
@@ -342,6 +418,9 @@ func _update_layout_with_children() -> void:
 		var c := get_child(i)
 		if _track_node(c):
 			names.append(c.name)
+	# The layout remembers the places of the panels that are in another window.
+	for window in _get_floating_windows():
+		names.append(window.window_content.name)
 	_layout.update_nodes(names)
 	_layout_dirty = false
 

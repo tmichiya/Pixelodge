@@ -17,6 +17,7 @@ func _init() -> void:
 	var background := Panel.new()
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
+	add_to_group(FloatingWindow.SCALED_WINDOWS_GROUP)
 	host.forwards_keys = true
 	add_child(host)
 

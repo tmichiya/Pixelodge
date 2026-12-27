@@ -973,6 +973,9 @@ func _setup_window_menu() -> void:
 	ViewArea.fill_menu(views_submenu)
 	views_submenu.id_pressed.connect(_run_view_command)
 	MenuBuilder.add_submenu(window_menu, "Views", views_submenu)
+	MenuBuilder.add_submenu(
+		window_menu, "Panels in their own window", FloatingPanelsMenu.new(main_ui, ui_elements)
+	)
 	window_menu.add_separator()
 	window_menu.about_to_popup.connect(_update_window_list)
 	window_menu.id_pressed.connect(window_menu_id_pressed)

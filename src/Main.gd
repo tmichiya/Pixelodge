@@ -412,6 +412,9 @@ func set_display_scale() -> void:
 	# Set a minimum window size to prevent UI elements from collapsing on each other.
 	root.min_size = Vector2(320, 200)
 	root.content_scale_factor = Global.shrink
+	get_tree().set_group(
+		FloatingWindow.SCALED_WINDOWS_GROUP, &"content_scale_factor", Global.shrink
+	)
 	set_custom_cursor()
 
 

@@ -378,7 +378,7 @@ msgstr "可動パネル"
 
 #. Button found in the three vertical dots menu of any panel, when Moveable Panels is enabled in the Window menu. It "detaches" the panel, making it a floating window.
 msgid "Make Floating"
-msgstr "フローティングを作成"
+msgstr "別ウィンドウにする"
 
 msgid "Manage Layouts"
 msgstr "レイアウト管理"
@@ -6799,3 +6799,11 @@ msgstr "現在の設定をプリセットに保存..."
 #. Found in the grid menu.
 msgid "Delete a preset"
 msgstr "プリセットを削除"
+
+#. Found under the Window menu.
+msgid "Panels in their own window"
+msgstr "パネルを別ウィンドウにする"
+
+#. Found under the Window menu.
+msgid "Move all panels back"
+msgstr "すべてメインウィンドウに戻す"
