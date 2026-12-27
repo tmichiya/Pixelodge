@@ -282,7 +282,7 @@ msgid "Smooth Zoom"
 msgstr ""
 
 msgid "Adds a smoother transition when zooming in or out"
-msgstr ""
+msgstr "Smooth zooming"
 
 msgid "Tablet pressure sensitivity:"
 msgstr ""
@@ -455,46 +455,7 @@ msgstr ""
 msgid "Utility Tools"
 msgstr ""
 
-msgid "Rectangular Selection\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Press %s to move the content"
-msgstr ""
-
-msgid "Zoom\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Color Picker\n"
-"Select a color from a pixel of the sprite\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
 msgid "Draw Tools"
-msgstr ""
-
-msgid "Pencil\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Hold %s to make a line"
-msgstr ""
-
-msgid "Eraser\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Hold %s to make a line"
-msgstr ""
-
-msgid "Bucket\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Lighten/Darken\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
 msgstr ""
 
 msgid "Choose a color for the left tool"
@@ -508,7 +469,7 @@ msgid "Switch left and right colors\n"
 msgstr ""
 
 msgid "Reset the colors to their default state (black for left, white for right)"
-msgstr ""
+msgstr "Reset the colors (black, white)"
 
 msgid "Left tool"
 msgstr ""
@@ -520,31 +481,31 @@ msgid "Left pixel indicator"
 msgstr ""
 
 msgid "Show left mouse pixel indicator or brush on the canvas when drawing"
-msgstr ""
+msgstr "Show where the left tool draws"
 
 msgid "Right pixel indicator"
 msgstr ""
 
 msgid "Show right mouse pixel indicator or brush on the canvas when drawing"
-msgstr ""
+msgstr "Show where the right tool draws"
 
 msgid "Show left tool icon"
 msgstr ""
 
 msgid "Displays an icon of the selected left tool next to the cursor on the canvas"
-msgstr ""
+msgstr "Show the left tool next to the cursor"
 
 msgid "Show right tool icon"
 msgstr ""
 
 msgid "Displays an icon of the selected right tool next to the cursor on the canvas"
-msgstr ""
+msgstr "Show the right tool next to the cursor"
 
 msgid "Guides color:"
 msgstr ""
 
 msgid "A color of ruler guides displayed on the canvas"
-msgstr ""
+msgstr "Color of the guides"
 
 msgid "Grid width:"
 msgstr ""
@@ -568,19 +529,19 @@ msgid "Checker size:"
 msgstr ""
 
 msgid "Size of the transparent checker background"
-msgstr ""
+msgstr "Checker size"
 
 msgid "Checker color 1:"
 msgstr ""
 
 msgid "First color of the transparent checker background"
-msgstr ""
+msgstr "First checker color"
 
 msgid "Checker color 2:"
 msgstr ""
 
 msgid "Second color of the transparent checker background"
-msgstr ""
+msgstr "Second checker color"
 
 msgid "Only custom preset can be modified"
 msgstr ""
@@ -610,7 +571,7 @@ msgid "Brush color from"
 msgstr ""
 
 msgid "0: Color from the brush itself, 100: the currently selected color"
-msgstr ""
+msgstr "0: brush color, 100: selected color"
 
 msgid "Fill area:"
 msgstr ""
@@ -643,7 +604,7 @@ msgid "Amount:"
 msgstr ""
 
 msgid "Lighten/Darken amount"
-msgstr ""
+msgstr "Amount"
 
 msgid "Pick for:"
 msgstr ""
@@ -679,10 +640,10 @@ msgid "Horizontal"
 msgstr ""
 
 msgid "Enable horizontal mirrored drawing"
-msgstr ""
+msgstr "Horizontal mirror"
 
 msgid "Enable vertical mirrored drawing"
-msgstr ""
+msgstr "Vertical mirror"
 
 msgid "Vertical"
 msgstr ""
@@ -721,11 +682,11 @@ msgid "Onion Skinning settings"
 msgstr ""
 
 msgid "Enable/disable Onion Skinning"
-msgstr ""
+msgstr "Onion skinning"
 
 msgid "How many frames per second should the animation preview be?\n"
 "The more FPS, the faster the animation plays."
-msgstr ""
+msgstr "Frames per second"
 
 msgid "No loop"
 msgstr ""
@@ -753,7 +714,7 @@ msgstr ""
 
 msgid "If it's selected, the animation plays only on the frames that have the same tag.\n"
 "If it's not, the animation will play for all frames, ignoring tags."
-msgstr ""
+msgstr "On: only play frames of the same tag\nOff: play all frames"
 
 msgid "Blue-Red Mode"
 msgstr ""
@@ -792,28 +753,28 @@ msgid "Create a new layer"
 msgstr ""
 
 msgid "Remove current layer"
-msgstr ""
+msgstr "Remove the layer"
 
 msgid "Move up the current layer"
-msgstr ""
+msgstr "Move up"
 
 msgid "Move down the current layer"
-msgstr ""
+msgstr "Move down"
 
 msgid "Clone current layer"
 msgstr ""
 
 msgid "Merge current layer with the one below"
-msgstr ""
+msgstr "Merge down"
 
 msgid "Opacity:"
 msgstr ""
 
 msgid "Toggle layer's visibility"
-msgstr ""
+msgstr "Show/hide"
 
 msgid "Lock/unlock layer"
-msgstr ""
+msgstr "Lock/unlock"
 
 msgid "Enable/disable cel linking\n\n"
 "Linked cels are being shared across multiple frames"
@@ -829,7 +790,7 @@ msgid "Add a new palette"
 msgstr ""
 
 msgid "Edit currently selected palette"
-msgstr ""
+msgstr "Edit the palette"
 
 msgid "Choose a palette"
 msgstr ""
@@ -988,19 +949,19 @@ msgid "Default width:"
 msgstr ""
 
 msgid "A default width of a new image"
-msgstr ""
+msgstr "Width of new images"
 
 msgid "Default height:"
 msgstr ""
 
 msgid "A default height of a new image"
-msgstr ""
+msgstr "Height of new images"
 
 msgid "Default fill color:"
 msgstr ""
 
 msgid "A default background color of a new image"
-msgstr ""
+msgstr "Background color of new images"
 
 msgid "Lock aspect ratio:"
 msgstr ""
@@ -1078,7 +1039,7 @@ msgid "Open last project on startup"
 msgstr ""
 
 msgid "Opens last opened project on startup"
-msgstr ""
+msgstr "Open the last project on startup"
 
 msgid "Create new directory for each frame tag"
 msgstr ""
@@ -1099,3 +1060,293 @@ msgstr ""
 msgid "Backup reloaded"
 msgstr ""
 
+msgid "0 repeats the tag endlessly if the animation starts inside of it"
+msgstr "0: endless when started inside the tag"
+
+msgid "0: Color from the pattern itself, 100: the currently selected color"
+msgstr "0: pattern color, 100: selected color"
+
+msgid "Add keyframe."
+msgstr "Add a keyframe"
+
+msgid "Update keyframe."
+msgstr "Update the keyframe"
+
+msgid "Chained: Makes a chain of multiple bezier curves, similar to Krita's curve tool.\nSingle: Makes a single bezier curve, similar to Aseprite's curve tool."
+msgstr "Chained: several connected curves\nSingle: one curve"
+
+msgid "Changes how the pencil draws. Right click to toggle between no effect and the last one"
+msgstr "Pen effect\nRight click: toggle the last one"
+
+msgid "Choose the areas of the canvas that become sprite parts"
+msgstr "Choose the areas of the parts"
+
+msgid "Connects the last point to the first one"
+msgstr "Connect the ends"
+
+msgid "Create a new group\nDrop layers here to group them"
+msgstr "New group\nDrop layers to group them"
+
+msgid "Creates multiple files but every file is stored in different folder that corresponds to its frame tag"
+msgstr "One folder per tag"
+
+msgid "Disabled: Tiles below start immediately after above tiles.\n\nEnabled: Tiles below start with a vertical offset depending on tile size"
+msgstr "Off: right after the tiles above\nOn: vertical offset by the tile size"
+
+msgid "Do not draw on areas hidden by the layers above"
+msgstr "Protect areas hidden by layers above"
+
+msgid "Draws the other pixels with the color of the other mouse button"
+msgstr "Fill the gaps with the other color"
+
+msgid "Edit unit\nMakes shapes, lines and selections use blocks of a certain size"
+msgstr "Edit unit\nSnap shapes, lines and selections to blocks"
+
+msgid "Enable diagonal (↗) mirrored drawing"
+msgstr "Diagonal (↗) mirror"
+
+msgid "Enable diagonal (↘) mirrored drawing"
+msgstr "Diagonal (↘) mirror"
+
+msgid "Enable/disable automatic linking of new cels when creating new frames\n\nLinked cels share content across multiple frames"
+msgstr "Link new cels automatically\nLinked cels share their content"
+
+msgid "Enabling place-only mode is a permanent action. Once activated, you will only be able to place tiles, and you won't be able to modify existing tiles anymore on this layer."
+msgstr "Only place tiles (permanent)\nExisting tiles can no longer be edited"
+
+msgid "Expand/collapse group"
+msgstr "Expand/collapse"
+
+msgid "Fills the drawn shape with color, instead of drawing a hollow shape"
+msgstr "Fill the shape"
+
+msgid "The transparent checker follow the movement of canvas"
+msgstr "Move the checker with the canvas"
+
+msgid "The transparent checker follow the zoom level of canvas"
+msgstr "Zoom the checker with the canvas"
+
+msgid "Fit the clip to the panel"
+msgstr "Fit to the panel"
+
+msgid "Flip tile horizontally"
+msgstr "Flip horizontally"
+
+msgid "Flip tile vertically"
+msgstr "Flip vertically"
+
+msgid "Rotate tile left (counterclockwise)"
+msgstr "Rotate left"
+
+msgid "Rotate tile right (clockwise)"
+msgstr "Rotate right"
+
+msgid "For all half-offset shapes (Isometric & Hexagonal), determines the offset axis."
+msgstr "Offset axis of isometric and hexagonal tiles"
+
+msgid "Hold Shift while pressing to instantly remove."
+msgstr "Shift+click: remove without asking"
+
+msgid "How far the mouse has to be dragged with the right button before capturing a stamp instead of picking a color, in screen pixels."
+msgstr "Distance of a right drag that captures a stamp, in screen pixels"
+
+msgid "How many of the pixels inside of the brush get drawn"
+msgstr "Density inside the brush"
+
+msgid "How strong the blur is. Bigger values mix colors from further away"
+msgstr "Strength of the blur"
+
+msgid "How the value changes while moving from initial to final value"
+msgstr "Change from the first to the last value"
+
+msgid "If disabled, the grid will be drawn only over the original image"
+msgstr "Off: only over the original image"
+
+msgid "If enabled, the application window can become transparent. This affects performance, so keep it off if you don't need it."
+msgstr "Transparent window (affects performance)"
+
+msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\nThis makes the pxo file larger and is useful for importing by third-party software\nor CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+msgstr "Also store the blended images in the pxo\nFor other software, makes the file larger"
+
+msgid "If this is enabled, global palettes will be readonly and changes to them will be applied on a project wide copy instead."
+msgstr "Protect global palettes and change a copy in the project"
+
+msgid "If this is enabled, options will be synced between the left and the right tool.\nFor example, both tools will share the same brush size, and changing it on one tool will instantly change on the other."
+msgstr "Share options such as the brush size between both tools"
+
+msgid "If this is enabled, pressing the opposite mouse button while dragging cancels the drawing or the selection, and restores the state from before the drag."
+msgstr "Cancel a drag with the opposite mouse button"
+
+msgid "If this is enabled, the last point gets added at the end of the gradient.\nDisable this if you wish to convert the gradient to have constant interpolation, so that the last color will be taken into account."
+msgstr "Place the last color at the end\nTurn off for constant interpolation"
+
+msgid "If this is enabled, the right mouse button will always activate the same tool as the left mouse button."
+msgstr "Use the left tool with both buttons"
+
+msgid "If this is toggled on, the application will redraw the screen continuously, even while it's not used. Turning this off helps lower CPU and GPU usage when idle."
+msgstr "Always redraw the screen\nOff: less CPU and GPU usage when idle"
+
+msgid "If this is toggled on, when the application's window loses focus, it gets paused. This helps lower CPU usage when idle. The application gets unpaused when the mouse enters the application's window."
+msgstr "Pause when unfocused to lower CPU usage\nResumes when the mouse enters the window"
+
+msgid "Images that have any one side smaller than this value will cross the threshold"
+msgstr "Images with a smaller side get merged"
+
+msgid "Images which crossed the threshold will get merged into a larger image, if they are within this distance"
+msgstr "Merge images within this distance"
+
+msgid "Import or export the keyboard shortcuts of EDGE3 (.edg3keys)"
+msgstr "Import/export EDGE3 shortcuts"
+
+msgid "Jump to the first frame"
+msgstr "First frame"
+
+msgid "Jump to the last frame"
+msgstr "Last frame"
+
+msgid "Go to the next frame"
+msgstr "Next frame"
+
+msgid "Go to the previous frame"
+msgstr "Previous frame"
+
+msgid "Locked size\n\nWhen enabled using the tool on the canvas will only move the cropping rectangle.\n\nWhen disabled using the tool on the canvas will draw the rectangle."
+msgstr "Lock the size\nOn: only move the rectangle\nOff: draw the rectangle"
+
+msgid "Main color (left mouse button)\nWhile this is chosen, the color picker and the palette change this color."
+msgstr "Main color (left button)\nChosen: target of the color picker and the palette"
+
+msgid "Secondary color (right mouse button)\nWhile this is chosen, the color picker and the palette change this color."
+msgstr "Secondary color (right button)\nChosen: target of the color picker and the palette"
+
+msgid "Move the selected frame to the left."
+msgstr "Move the frame to the left"
+
+msgid "Move the selected frame to the right."
+msgstr "Move the frame to the right"
+
+msgid "Move the selected reference image"
+msgstr "Move"
+
+msgid "Move the selected reference image to the left"
+msgstr "Move to the left"
+
+msgid "Move the selected reference image to the right"
+msgstr "Move to the right"
+
+msgid "Rotate the selected reference image"
+msgstr "Rotate"
+
+msgid "Scale the selected reference image"
+msgstr "Scale"
+
+msgid "Selects a reference image on the canvas"
+msgstr "Select a reference image"
+
+msgid "Moves the dithering pattern"
+msgstr "Offset of the pattern"
+
+msgid "Only export content that is within the bounds of a selected area."
+msgstr "Only export the selection"
+
+msgid "Overwrites color instead of blending it. This option is only relevant with colors that are not fully opaque"
+msgstr "Replace instead of blending translucent colors"
+
+msgid "Palettes that can be used in every file"
+msgstr "Palettes for every file"
+
+msgid "Pixel Perfect\nMakes lines smooth by removing the extra pixels on the edges"
+msgstr "Pixel perfect\nRemove extra pixels at corners"
+
+msgid "Places the pivot at the center of the image, or at the center of the selection, if it is present."
+msgstr "Center the pivot in the image or the selection"
+
+msgid "Play the animation backwards"
+msgstr "Play backwards"
+
+msgid "Play the animation forward"
+msgstr "Play"
+
+msgid "Duplicate the selected layers"
+msgstr "Duplicate the layers"
+
+msgid "Remove the selected colors"
+msgstr "Remove the colors"
+
+msgid "Removes the pixels at the corners of the curve, to make it look smoother"
+msgstr "Remove extra pixels at corners"
+
+msgid "Repeat the outermost pixels of the parts in the padding"
+msgstr "Fill the padding with the edge colors"
+
+msgid "Restricts the value to be an integer multiple of 100%"
+msgstr "Only multiples of 100%"
+
+msgid "Sets grid's offset from the canvas origin (top left corner of the image)"
+msgstr "Offset from the top left corner"
+
+msgid "Sets the limit of the application's frames per second. The lower the number, the lower the CPU usage, but the application gets slower, choppier and unresponsive. 0 means that there is no limit."
+msgstr "Limit of the frames per second (0: none)\nLower values need less CPU, but are choppier"
+
+msgid "Sets the minimal zoom at which pixel grid will be shown"
+msgstr "Minimum zoom of the pixel grid"
+
+msgid "Sets the type of the grid between rectangular, isometric or both"
+msgstr "Type of the grid"
+
+msgid "Specifies the tablet driver being used on Windows. If you have Windows Ink enabled, select winink."
+msgstr "Tablet driver\nWith Windows Ink: winink"
+
+msgid "Switch left and right colors."
+msgstr "Swap the colors"
+
+msgid "The character(s) that separate the file name and the frame number"
+msgstr "Separator of the name and the number"
+
+msgid "The mouse wheel scrolls vertically, Shift + wheel scrolls horizontally and Ctrl + wheel zooms. Holding Space and dragging with the left mouse button moves the canvas. If this is disabled, the wheel zooms and holding Space is enough to move the canvas."
+msgstr "Wheel: vertical, Shift+wheel: horizontal, Ctrl+wheel: zoom, Space+left drag: pan\nOff: the wheel zooms, Space pans"
+
+msgid "The new colors are also replaced with the original ones"
+msgstr "Also replace the new colors with the old ones"
+
+msgid "The number of times the animation is repeated in addition to the original animation."
+msgstr "Additional repetitions"
+
+msgid "This is the distance in screen pixels where guide and grid snapping gets activated."
+msgstr "Snapping distance in screen pixels"
+
+msgid "Trims the exported images to their visible portion, considering each pixel with a non-zero alpha channel as visible."
+msgstr "Remove transparent margins"
+
+msgid "What the right mouse button does with this pen effect. Needs the Edge3-style mouse operations"
+msgstr "Right button with this pen effect\n(Edge3-style mouse operations only)"
+
+msgid "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
+msgstr "Right click: pick the left color, right double-click: pick the right color\nRight drag: capture a stamp, Ctrl+left click: fill\nOff: the right button uses the right tool (only with the pencil on the left)"
+
+msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "Show dialogs inside the main window"
+
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
+msgstr "Use the file dialogs of the system"
+
+msgid "The image always changes together with the palette in indexed mode."
+msgstr "Always linked in indexed mode"
+
+msgid "Also change the image\nWhen a color of the palette is edited, the same color changes in all layers and frames."
+msgstr "Also change the image\nSame color in all layers and frames"
+
+msgid "The colors are locked. Choosing a new color does not change the palette."
+msgstr "Colors are locked"
+
+msgid "The colors are unlocked. The color picker changes the selected color of the palette."
+msgstr "Colors can be edited"
+
+msgid "Drag to move the panel. Right-click for more options."
+msgstr "Drag: move\nRight click: menu"
+
+msgid "Starts slowly and speeds up towards the end"
+msgstr "Accelerates"
+
+msgid "Starts quickly and slows down towards the end"
+msgstr "Decelerates"

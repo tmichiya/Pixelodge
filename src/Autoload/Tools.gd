@@ -75,8 +75,7 @@ var tools: Dictionary[String, Tool] = {
 		"Polygonal Selection",
 		"polygon_select",
 		"res://src/Tools/SelectionTools/PolygonSelect.tscn",
-		[],
-		"Double-click to connect the last point to the starting point"
+		[]
 	),
 	"ColorSelect":
 	Tool.new(
@@ -100,15 +99,7 @@ var tools: Dictionary[String, Tool] = {
 		"paint_selection",
 		"res://src/Tools/SelectionTools/PaintSelect.tscn"
 	),
-	"Crop":
-	Tool.new(
-		"Crop",
-		"Crop",
-		"crop",
-		"res://src/Tools/UtilityTools/CropTool.tscn",
-		[],
-		"Resize the canvas"
-	),
+	"Crop": Tool.new("Crop", "Crop", "crop", "res://src/Tools/UtilityTools/CropTool.tscn", []),
 	"Move":
 	Tool.new(
 		"Move",
@@ -125,8 +116,7 @@ var tools: Dictionary[String, Tool] = {
 		"Text",
 		"text",
 		"res://src/Tools/UtilityTools/Text.tscn",
-		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
-		""
+		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP]
 	),
 	"ColorPicker":
 	Tool.new(
@@ -134,8 +124,7 @@ var tools: Dictionary[String, Tool] = {
 		"Color Picker",
 		"colorpicker",
 		"res://src/Tools/UtilityTools/ColorPicker.tscn",
-		[],
-		"Select a color from a pixel of the sprite"
+		[]
 	),
 	"Pencil":
 	Tool.new(
@@ -143,9 +132,7 @@ var tools: Dictionary[String, Tool] = {
 		"Pencil",
 		"pencil",
 		"res://src/Tools/DesignTools/Pencil.tscn",
-		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP, Global.LayerTypes.THREE_D],
-		"Hold %s to make a line",
-		["draw_create_line"]
+		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP, Global.LayerTypes.THREE_D]
 	),
 	"Spray":
 	Tool.new(
@@ -153,9 +140,7 @@ var tools: Dictionary[String, Tool] = {
 		"Spray",
 		"spray",
 		"res://src/Tools/DesignTools/Spray.tscn",
-		[Global.LayerTypes.PIXEL],
-		"""Randomly scatters pixels inside of the brush""",
-		[]
+		[Global.LayerTypes.PIXEL]
 	),
 	"Blur":
 	Tool.new(
@@ -163,9 +148,7 @@ var tools: Dictionary[String, Tool] = {
 		"Blur Tool",
 		"blur",
 		"res://src/Tools/DesignTools/Blur.tscn",
-		[Global.LayerTypes.PIXEL],
-		"""Blurs the pixels under the brush""",
-		[]
+		[Global.LayerTypes.PIXEL]
 	),
 	"Eraser":
 	Tool.new(
@@ -173,9 +156,7 @@ var tools: Dictionary[String, Tool] = {
 		"Eraser",
 		"eraser",
 		"res://src/Tools/DesignTools/Eraser.tscn",
-		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
-		"Hold %s to make a line",
-		["draw_create_line"]
+		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP]
 	),
 	"Bucket":
 	Tool.new(
@@ -202,120 +183,60 @@ var tools: Dictionary[String, Tool] = {
 		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP]
 	),
 	"LineTool":
-	(
-		Tool
-		. new(
-			"LineTool",
-			"Line Tool",
-			"line",
-			"res://src/Tools/DesignTools/LineTool.tscn",
-			[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
-			"""Hold %s to snap the angle of the line
-Hold %s to center the shape on the click origin
-Hold %s to displace the shape's origin""",
-			["shape_perfect", "shape_center", "shape_displace"]
-		)
+	Tool.new(
+		"LineTool",
+		"Line Tool",
+		"line",
+		"res://src/Tools/DesignTools/LineTool.tscn",
+		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP]
 	),
 	"CurveTool":
-	(
-		Tool
-		. new(
-			"CurveTool",
-			"Curve Tool",
-			"curve",
-			"res://src/Tools/DesignTools/CurveTool.tscn",
-			[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
-			"""Draws bezier curves
-Press %s/%s to add new points
-Double-click to finish drawing the curve
-Press and drag to control the curvature
-Press %s to remove the last added point""",
-			["activate_left_tool", "activate_right_tool", "change_tool_mode"]
-		)
+	Tool.new(
+		"CurveTool",
+		"Curve Tool",
+		"curve",
+		"res://src/Tools/DesignTools/CurveTool.tscn",
+		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP]
 	),
 	"SplineTool":
-	(
-		Tool
-		. new(
-			"SplineTool",
-			"Spline Tool",
-			"spline",
-			"res://src/Tools/DesignTools/SplineTool.tscn",
-			[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
-			"""Draws a smooth curve through the points you click
-Double-click to finish drawing the curve
-Press the other mouse button to remove the last added point""",
-			[]
-		)
+	Tool.new(
+		"SplineTool",
+		"Spline Tool",
+		"spline",
+		"res://src/Tools/DesignTools/SplineTool.tscn",
+		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP]
 	),
 	"RectangleTool":
-	(
-		Tool
-		. new(
-			"RectangleTool",
-			"Rectangle Tool",
-			"rectangle",
-			"res://src/Tools/DesignTools/RectangleTool.tscn",
-			[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
-			"""Hold %s to create a 1:1 shape
-Hold %s to center the shape on the click origin
-Hold %s to displace the shape's origin""",
-			["shape_perfect", "shape_center", "shape_displace"]
-		)
+	Tool.new(
+		"RectangleTool",
+		"Rectangle Tool",
+		"rectangle",
+		"res://src/Tools/DesignTools/RectangleTool.tscn",
+		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP]
 	),
 	"EllipseTool":
-	(
-		Tool
-		. new(
-			"EllipseTool",
-			"Ellipse Tool",
-			"ellipse",
-			"res://src/Tools/DesignTools/EllipseTool.tscn",
-			[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
-			"""Hold %s to create a 1:1 shape
-Hold %s to center the shape on the click origin
-Hold %s to displace the shape's origin""",
-			["shape_perfect", "shape_center", "shape_displace"]
-		)
+	Tool.new(
+		"EllipseTool",
+		"Ellipse Tool",
+		"ellipse",
+		"res://src/Tools/DesignTools/EllipseTool.tscn",
+		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP]
 	),
 	"PolygonTool":
-	(
-		Tool
-		. new(
-			"PolygonTool",
-			"Polygon Tool",
-			"polygon",
-			"res://src/Tools/DesignTools/PolygonTool.tscn",
-			[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
-			"""Click to add points
-Double-click or click on the first point to finish the polygon
-Click with the other mouse button to remove the last point
-Hold %s to only draw lines at multiples of 45 degrees""",
-			["shape_perfect"]
-		)
+	Tool.new(
+		"PolygonTool",
+		"Polygon Tool",
+		"polygon",
+		"res://src/Tools/DesignTools/PolygonTool.tscn",
+		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP]
 	),
 	"IsometricBoxTool":
-	(
-		Tool
-		. new(
-			"IsometricBoxTool",
-			"Isometric Box Tool",
-			"isometric_box",
-			"res://src/Tools/DesignTools/IsometricBoxTool.tscn",
-			[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
-			"""Draws an isometric box
-Press %s/%s to add a basis point
-Hold %s to snap the angle of the basis point
-Hold %s to displace the shape's origin
-Press %s to edit the last added basis""",
-			[
-				"activate_left_tool",
-				"activate_right_tool",
-				"shape_perfect",
-				"shape_displace",
-				"change_tool_mode"
-			]
-		)
+	Tool.new(
+		"IsometricBoxTool",
+		"Isometric Box Tool",
+		"isometric_box",
+		"res://src/Tools/DesignTools/IsometricBoxTool.tscn",
+		[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP]
 	),
 	"3DShapeEdit":
 	Tool.new(
@@ -397,44 +318,13 @@ class Tool:
 			scene = load(scene_path)
 		return scene.instantiate()
 
+	## The same content as [ToolTooltip], as a plain text.
 	func generate_hint_tooltip() -> String:
-		var hint := display_name
-		var shortcuts := []
-		var left_text := ""
-		var right_text := ""
-		if InputMap.has_action("left_" + shortcut + "_tool"):
-			var left_list := InputMap.action_get_events("left_" + shortcut + "_tool")
-			if left_list.size() > 0:
-				var left_shortcut: String = left_list[0].as_text()
-				shortcuts.append(left_shortcut)
-				left_text = "\n%s for left mouse button"
-		if InputMap.has_action("right_" + shortcut + "_tool"):
-			var right_list := InputMap.action_get_events("right_" + shortcut + "_tool")
-			if right_list.size() > 0:
-				var right_shortcut: String = right_list[0].as_text()
-				shortcuts.append(right_shortcut)
-				right_text = "\n%s for right mouse button"
-
-		if !shortcuts.is_empty():
-			hint += "\n" + left_text + right_text
-
-		if !extra_hint.is_empty():
-			hint += "\n\n" + extra_hint
-
-		var extra_shortcuts_mapped := []
-		for action in extra_shortcuts:
-			var key_string := "None"
-			var events := InputMap.action_get_events(action)
-			if events.size() > 0:
-				key_string = events[0].as_text()
-			extra_shortcuts_mapped.append(key_string)
-
-		shortcuts.append_array(extra_shortcuts_mapped)
-
-		if shortcuts.is_empty():
-			hint = tr(hint)
-		else:
-			hint = tr(hint) % shortcuts
+		var name_line := PackedStringArray([TranslationServer.translate(display_name)])
+		name_line.append_array(ToolHints.get_shortcuts(self))
+		var hint := "  ".join(name_line)
+		for line in ToolHints.get_lines(self):
+			hint += "\n" + (line.text if line.input.is_empty() else line.input + "  " + line.text)
 		return hint
 
 	func set_hidden_status(new_status: bool) -> void:

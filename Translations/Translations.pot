@@ -1686,140 +1686,6 @@ msgstr ""
 msgid "Exit without saving"
 msgstr ""
 
-msgid "Rectangular Selection\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Elliptical Selection\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Polygonal Selection\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Double-click to connect the last point to the starting point"
-msgstr ""
-
-msgid "Select By Color\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Magic Wand\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Lasso / Free Select Tool\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Select by Drawing\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Move\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Zoom\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Pan\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Color Picker\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Select a color from a pixel of the sprite"
-msgstr ""
-
-msgid "Crop\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Resize the canvas"
-msgstr ""
-
-msgid "Pencil\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Hold %s to make a line"
-msgstr ""
-
-msgid "Eraser\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Hold %s to make a line"
-msgstr ""
-
-msgid "Bucket\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Shading Tool\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
-msgid "Line Tool\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Hold %s to snap the angle of the line\n"
-"Hold %s to center the shape on the click origin\n"
-"Hold %s to displace the shape's origin"
-msgstr ""
-
-msgid "Curve Tool\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Draws bezier curves\n"
-"Press %s/%s to add new points\n"
-"Double-click to finish drawing the curve\n"
-"Press and drag to control the curvature\n"
-"Press %s to remove the last added point"
-msgstr ""
-
-msgid "Rectangle Tool\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Hold %s to create a 1:1 shape\n"
-"Hold %s to center the shape on the click origin\n"
-"Hold %s to displace the shape's origin"
-msgstr ""
-
-msgid "Ellipse Tool\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Hold %s to create a 1:1 shape\n"
-"Hold %s to center the shape on the click origin\n"
-"Hold %s to displace the shape's origin"
-msgstr ""
-
-msgid "Isometric Box Tool\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button\n\n"
-"Draws an isometric box\n"
-"Press %s/%s to add a basis point\n"
-"Hold %s to snap the angle of the basis point\n"
-"Hold %s to displace the shape's origin\n"
-"Press %s to edit the last added basis"
-msgstr ""
-
-msgid "Text\n\n"
-"%s for left mouse button\n"
-"%s for right mouse button"
-msgstr ""
-
 msgid "Rectangle"
 msgstr ""
 
@@ -2442,10 +2308,6 @@ msgstr ""
 msgid "Blur amount:"
 msgstr ""
 
-#. The tooltip of the Blur tool.
-msgid "Blur Tool\n\nBlurs the pixels under the brush"
-msgstr ""
-
 #. The name of a tool.
 msgid "Blur Tool"
 msgstr ""
@@ -2458,10 +2320,6 @@ msgstr ""
 msgid "Remove corners"
 msgstr ""
 
-#. The tooltip of the Spline Tool.
-msgid "Spline Tool\n\nDraws a smooth curve through the points you click\nDouble-click to finish drawing the curve\nPress the other mouse button to remove the last added point"
-msgstr ""
-
 #. The name of a tool.
 msgid "Spline Tool"
 msgstr ""
@@ -2472,10 +2330,6 @@ msgstr ""
 
 #. Found in the tool options of the Spray tool.
 msgid "Probability:"
-msgstr ""
-
-#. The tooltip of the Spray tool.
-msgid "Spray\n\nRandomly scatters pixels inside of the brush"
 msgstr ""
 
 #. The name of a tool.
@@ -7084,4 +6938,88 @@ msgstr ""
 
 #. Found in the dialogs for saving a file.
 msgid "Folders of image assets"
+msgstr ""
+
+msgid "Finish"
+msgstr ""
+
+msgid "Pick a color"
+msgstr ""
+
+msgid "Draw a line"
+msgstr ""
+
+msgid "Scatter random pixels"
+msgstr ""
+
+msgid "Erase a line"
+msgstr ""
+
+msgid "Switch lighten/darken"
+msgstr ""
+
+msgid "Snap the angle"
+msgstr ""
+
+msgid "Draw from the center"
+msgstr ""
+
+msgid "Move the shape"
+msgstr ""
+
+msgid "Adjust the curvature"
+msgstr ""
+
+msgid "Remove the last point"
+msgstr ""
+
+msgid "Add a point"
+msgstr ""
+
+msgid "Keep it square"
+msgstr ""
+
+msgid "Keep it circular"
+msgstr ""
+
+msgid "Snap to 45° steps"
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Double-click"
+msgstr ""
+
+msgid "Drag"
+msgstr ""
+
+msgid "Other button"
+msgstr ""
+
+msgid "Right: %s"
+msgstr ""
+
+msgid "0: Color from the pattern itself, 100: the currently selected color"
+msgstr ""
+
+msgid "Disabled: Tiles below start immediately after above tiles.\n\nEnabled: Tiles below start with a vertical offset depending on tile size"
+msgstr ""
+
+msgid "Enabling place-only mode is a permanent action. Once activated, you will only be able to place tiles, and you won't be able to modify existing tiles anymore on this layer."
+msgstr ""
+
+msgid "How the value changes while moving from initial to final value"
+msgstr ""
+
+msgid "If this is enabled, global palettes will be readonly and changes to them will be applied on a project wide copy instead."
+msgstr ""
+
+msgid "Only export content that is within the bounds of a selected area."
+msgstr ""
+
+msgid "Places the pivot at the center of the image, or at the center of the selection, if it is present."
+msgstr ""
+
+msgid "The number of times the animation is repeated in addition to the original animation."
 msgstr ""
