@@ -409,6 +409,26 @@ func has_theme_color(color: Color) -> bool:
 	return false
 
 
+## Returns the first index of the swatch with exactly this color, or -1.
+func find_color(color: Color) -> int:
+	var indices := colors.keys()
+	indices.sort()
+	for i: int in indices:
+		if colors[i].color.to_rgba32() == color.to_rgba32():
+			return i
+	return -1
+
+
+## Returns the first empty swatch from [param start_index] on. If there is none, continues
+## from the beginning. If the palette is full, returns the first index of a new row.
+func find_empty_index(start_index := 0) -> int:
+	for offset in colors_max:
+		var index := posmod(start_index + offset, colors_max)
+		if not colors.has(index):
+			return index
+	return colors_max
+
+
 ## Makes an un-referenced copy of the color_data. Useful for undo/redo.
 static func duplicate_color_data(
 	color_data: Dictionary[int, PaletteColor]

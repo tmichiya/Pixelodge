@@ -6883,3 +6883,19 @@ msgstr "ドラッグで入れ替え"
 #. Tooltip of the thin title above a panel.
 msgid "Drag this title to move the panel to its own window"
 msgstr "このタイトルをドラッグすると、パネルを別ウィンドウにできます"
+
+#. Tooltip of the palette and the color picker.
+msgid "The colors are locked. Choosing a new color does not change the palette."
+msgstr "パレットの色はロック中です。色を選び直しても、パレットは変わりません。"
+
+#. Tooltip of the palette and the color picker.
+msgid "The colors are unlocked. The color picker changes the selected color of the palette."
+msgstr "パレットの色はロック解除中です。カラーピッカーを動かすと、選んでいるマスの色が変わります。"
+
+#. Tooltip of the palette and the color picker.
+msgid "Main color (left mouse button)\nWhile this is chosen, the color picker and the palette change this color."
+msgstr "メイン色(マウスの左ボタン)\nこちらを選んでいる間は、カラーピッカーやパレットの色がここに入ります。"
+
+#. Tooltip of the palette and the color picker.
+msgid "Secondary color (right mouse button)\nWhile this is chosen, the color picker and the palette change this color."
+msgstr "サブ色(マウスの右ボタン)\nこちらを選んでいる間は、カラーピッカーやパレットの色がここに入ります。"

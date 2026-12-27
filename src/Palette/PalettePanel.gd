@@ -8,7 +8,6 @@ var palettes_name_id := {}
 var palettes_id_name := {}
 
 var edited_swatch_index := -1
-var edited_swatch_color := Color.TRANSPARENT
 var sort_submenu := PopupMenu.new()
 var cleanup_submenu := PopupMenu.new()
 var select_submenu := PopupMenu.new()
@@ -63,9 +62,8 @@ func _ready() -> void:
 	sort_button_popup.add_child(sort_submenu)
 	sort_button_popup.add_submenu_node_item("Palette Sort", sort_submenu)
 	_setup_cleanup_menus()
-	lock_grid.button_pressed = Global.config_cache.get_value(
-		"palettes", "palette_locked", palette_grid.grid_locked
-	)
+	Palettes.editor.lock_changed.connect(_update_lock_button)
+	_update_lock_button()
 
 	Palettes.palette_selected.connect(select_palette)
 	Palettes.new_palette_created.connect(_new_palette_created)
@@ -119,24 +117,6 @@ func _setup_cleanup_menus() -> void:
 				PaletteColorTools.Cleanup.REDUCE, not Global.current_project.is_indexed()
 			)
 	)
-
-
-## returns same palette back if it's local, otherwise attempt to make local copy
-func undo_redo_get_or_create_local_version(palette: Palette, undo_redo: UndoRedo) -> Palette:
-	if not palette.is_project_palette:
-		var project_palette = palette.duplicate()
-		Palettes.undo_redo_add_palette(project_palette, false)
-		undo_redo.add_do_property(
-			palette_grid, "grid_window_origin", palette_grid.grid_window_origin
-		)
-		return project_palette
-	return palette
-
-
-func undo_redo_make_palette_local(palette: Palette, undo_redo: UndoRedo) -> void:
-	palette.is_project_palette = true
-	Palettes.undo_redo_add_palette(palette, false)
-	undo_redo.add_undo_method(Palettes.palette_delete_and_reselect.bind(true, palette))
 
 
 ## Setup palettes selector with available palettes
@@ -196,11 +176,6 @@ func redraw_current_palette() -> void:
 func toggle_add_delete_buttons() -> void:
 	if not is_instance_valid(Palettes.current_palette):
 		return
-	add_color_button.disabled = Palettes.current_palette.is_full()
-	if add_color_button.disabled:
-		add_color_button.mouse_default_cursor_shape = CURSOR_FORBIDDEN
-	else:
-		add_color_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	delete_color_button.disabled = Palettes.current_palette.is_empty()
 	sort_button_popup.set_item_disabled(1, Palettes.current_palette.is_empty())
 	if delete_color_button.disabled:
@@ -221,32 +196,16 @@ func _on_PaletteSelect_item_selected(index: int) -> void:
 	Palettes.select_palette(palettes_id_name.get(index))
 
 
-func _on_AddColor_gui_input(event: InputEvent) -> void:
-	if Palettes.is_any_palette_selected():
-		if (
-			event is InputEventMouseButton
-			and event.pressed
-			and (
-				event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT
-			)
-		):
-			# Gets the grid index that corresponds to the top left of current grid window
-			# Color will be added at the start of the currently scrolled part of palette
-			# - not the absolute beginning of palette
-			var start_index := palette_grid.convert_grid_index_to_palette_index(0)
-			var new_color := Tools.get_assigned_color(event.button_index)
-			_current_palette_add_color(new_color, start_index)
+func _on_add_color_pressed() -> void:
+	var button := Tools.picking_color_for
+	Palettes.editor.add_color(Tools.get_assigned_color(button), button)
 
 
-func _on_DeleteColor_gui_input(event: InputEvent) -> void:
-	if Palettes.is_any_palette_selected():
-		if event is InputEventMouseButton and event.pressed:
-			var selected_color_index := Palettes.current_palette_get_selected_color_index(
-				event.button_index
-			)
-
-			if selected_color_index != -1:
-				_current_palette_undo_redo_remove_color(selected_color_index)
+func _on_delete_color_pressed() -> void:
+	var indices := palette_grid.selected_indices
+	if indices.is_empty():
+		indices = [Palettes.current_palette_get_selected_color_index(Tools.picking_color_for)]
+	Palettes.editor.remove_colors(indices)
 
 
 func sort_pressed(id: Palettes.SortOptions) -> void:
@@ -254,39 +213,22 @@ func sort_pressed(id: Palettes.SortOptions) -> void:
 	if id == Palettes.SortOptions.NEW_PALETTE:
 		sort_submenu.set_item_checked(Palettes.SortOptions.NEW_PALETTE, not new_palette)
 		return
+	if not new_palette:
+		Palettes.editor.sort(id)
+		return
 
-	# Make duplicates if required
 	var action_name := "Sort Palette"
 	var palette_to_sort := Palettes.current_palette
 	var undo_redo := Global.current_project.undo_redo
-	var undo_redo_action_created := false
-	if new_palette:
-		palette_to_sort = palette_to_sort.duplicate()
-		if Global.global_palettes_readonly or Palettes.current_palette.is_project_palette:
-			undo_redo.create_action(action_name)
-			undo_redo_action_created = true
-			Palettes.undo_redo_add_palette(palette_to_sort, false)
-			undo_redo.add_undo_method(
-				Palettes.palette_delete_and_reselect.bind(true, palette_to_sort)
-			)
-		else:
-			Palettes.copy_current_palette()
-			# This line is not really needed but it's good to mention current_palette has changed.
-			palette_to_sort = Palettes.current_palette
-
-	# Start sorting
-	if palette_to_sort.is_project_palette:
-		if not undo_redo_action_created:
-			# Create action if it wasn't created during previous section.
-			undo_redo.create_action(action_name)
-		if not new_palette:  # Duplicate project data if we didn't just create palette
-			var old_colors := Palette.duplicate_color_data(palette_to_sort.colors)
-			undo_redo.add_undo_method(palette_to_sort.set_color_data.bind(old_colors))
-			undo_redo.add_undo_method(redraw_current_palette)
+	palette_to_sort = palette_to_sort.duplicate()
+	if Global.global_palettes_readonly or Palettes.current_palette.is_project_palette:
+		undo_redo.create_action(action_name)
+		Palettes.undo_redo_add_palette(palette_to_sort, false)
 		undo_redo.add_do_method(Palettes.sort_colors.bind(id, palette_to_sort))
 		undo_redo.add_do_method(redraw_current_palette)
 		commit_undo()
 	else:
+		Palettes.copy_current_palette()
 		Palettes.sort_colors(id)
 		redraw_current_palette()
 
@@ -299,23 +241,9 @@ func clean_up_palette(mode: PaletteColorTools.Cleanup) -> void:
 	var project := Global.current_project
 	if mode == PaletteColorTools.Cleanup.REDUCE and not project.is_indexed():
 		return
-	if (
-		mode != PaletteColorTools.Cleanup.CLEAR_UNUSED
-		and project.is_indexed()
-		and project.is_palette_used_by_other_assets(palette)
-	):
-		Global.popup_error(tr("This palette is also used by other image assets of the file."))
-		return
-	if (
-		mode != PaletteColorTools.Cleanup.CLEAR_UNUSED
-		and project.shares_images_with_other_palettes(palette)
-	):
-		Global.popup_error(
-			tr("This palette is used by cels that are linked to frames with another palette.")
-		)
-		return
 	var result := PaletteColorTools.calculate(mode, project, palette)
-	replace_palette_contents("Clean up palette", result)
+	Palettes.editor.apply("Clean up palette", result)
+	palette_grid.selected_indices = []
 
 
 ## Fills the swatches between two colors with a gradient. Uses the selected swatches,
@@ -349,58 +277,14 @@ func create_gradient(mode: PaletteColorTools.GradientMode) -> void:
 		)
 		return
 	var selected_indices := palette_grid.selected_indices.duplicate()
-	var result := PaletteColorTools.Result.new()
-	result.colors = palette.get_color_data()
-	result.width = palette.width
-	result.height = palette.height
-	result.transparent_index = palette.transparent_index
-	result.index_map = PackedInt32Array(range(256))
+	var result := PaletteEditor.create_result(palette)
 	var colors := PaletteColorTools.create_gradient(
 		mode, palette.get_color(indices[0]), palette.get_color(indices[-1]), indices.size()
 	)
 	for i in indices.size():
 		result.colors[indices[i]] = Palette.PaletteColor.new(colors[i], indices[i])
-	replace_palette_contents("Create palette gradient", result)
+	Palettes.editor.apply("Create palette gradient", result)
 	palette_grid.selected_indices = selected_indices
-
-
-## Replaces the contents of the current palette, and changes the indices of the images accordingly.
-func replace_palette_contents(action_name: String, result: PaletteColorTools.Result) -> void:
-	var project := Global.current_project
-	var palette := Palettes.current_palette
-	var undo_redo := project.undo_redo
-	var old_colors := palette.get_color_data()
-	palette_grid.selected_indices = []
-	undo_redo.create_action(action_name)
-	# Images of this project depend on the palette in indexed mode,
-	# so do not change a palette that other projects may be using.
-	if Global.global_palettes_readonly or project.is_indexed():
-		palette = undo_redo_get_or_create_local_version(palette, undo_redo)
-	undo_redo.add_do_method(
-		palette.replace_contents.bind(
-			result.colors, result.width, result.height, result.transparent_index
-		)
-	)
-	undo_redo.add_undo_method(
-		palette.replace_contents.bind(
-			old_colors, palette.width, palette.height, palette.transparent_index
-		)
-	)
-	if not palette.is_project_palette:
-		undo_redo.add_do_method(Palettes.save_palette.bind(palette))
-		undo_redo.add_undo_method(Palettes.save_palette.bind(palette))
-	if project.is_indexed():
-		undo_redo.add_do_method(
-			PaletteColorTools.remap_images.bind(project, palette, result.index_map)
-		)
-		undo_redo.add_undo_method(
-			PaletteColorTools.restore_image_indices.bind(
-				project, PaletteColorTools.save_image_indices(project, palette)
-			)
-		)
-	undo_redo.add_do_method(redraw_current_palette)
-	undo_redo.add_undo_method(redraw_current_palette)
-	commit_undo()
 
 
 func _on_select_submenu_id_pressed(id: int) -> void:
@@ -423,13 +307,19 @@ func _on_select_submenu_id_pressed(id: int) -> void:
 
 
 func _on_lock_grid_toggled(toggled_on: bool) -> void:
-	palette_grid.grid_locked = toggled_on
+	Palettes.editor.is_locked = toggled_on
+
+
+func _update_lock_button() -> void:
+	var is_locked := Palettes.editor.is_locked
+	lock_grid.set_pressed_no_signal(is_locked)
 	var texture_button: TextureRect = lock_grid.get_node("TextureRect")
-	var file_name := "lock.png"
-	if not toggled_on:
-		file_name = "unlock.png"
-	Global.change_button_texturerect(texture_button, file_name)
-	Global.config_cache.set_value("palettes", "palette_locked", toggled_on)
+	Global.change_button_texturerect(texture_button, "lock.png" if is_locked else "unlock.png")
+	lock_grid.tooltip_text = (
+		"The colors are locked. Choosing a new color does not change the palette."
+		if is_locked
+		else "The colors are unlocked. The color picker changes the selected color of the palette."
+	)
 
 
 func _on_create_palette_dialog_saved(
@@ -459,7 +349,6 @@ func _on_PaletteGrid_swatch_double_clicked(_mb: int, index: int, click_position:
 	var color := Palettes.current_palette_get_color(index)
 	edited_swatch_index = index
 	hidden_color_picker.color = color
-	hidden_color_picker.color_changed.emit(hidden_color_picker.color)
 
 	# Open color picker popup with its right bottom corner next to swatch
 	var popup := hidden_color_picker.get_popup()
@@ -515,28 +404,33 @@ func _on_PaletteGrid_swatch_dropped(s_index: int, t_index: int) -> void:
 		redraw_current_palette()
 
 
+## With the left mouse button, the color is assigned to the one of the two colors that is chosen
+## in the color picker, or to the other one if Alt is held.
 func _on_PaletteGrid_swatch_pressed(mouse_button: int, index: int) -> void:
 	# NOTE: here index is relative to palette, not the grid
 	if mouse_button == MOUSE_BUTTON_MIDDLE:
 		toggle_transparent_index(index)
 		return
+	Palettes.editor.finish_editing()
+	var target := mouse_button
+	if mouse_button == MOUSE_BUTTON_LEFT:
+		target = Tools.picking_color_for
+		if Input.is_key_pressed(KEY_ALT):
+			target = MOUSE_BUTTON_LEFT + MOUSE_BUTTON_RIGHT - target
 	# Gets previously selected color index
-	var old_index := Palettes.current_palette_get_selected_color_index(mouse_button)
+	var old_index := Palettes.current_palette_get_selected_color_index(target)
 	if Input.is_key_pressed(KEY_SHIFT) and old_index != -1:  # Select many colors
 		palette_grid.select_range(old_index, index)
 		return
 	palette_grid.selected_indices = []
-	var is_empty_swatch = Palettes.current_palette.get_color(index) == null
-	if is_empty_swatch:  # Add colors with Left/Right Click
-		var new_color := Tools.get_assigned_color(mouse_button)
-		_current_palette_add_color(new_color, index)
-	else:
-		if Input.is_key_pressed(KEY_CTRL):  # Delete colors with Ctrl + Click
-			_current_palette_undo_redo_remove_color(index)
-			return
-	# Gets previously selected color index
-	Palettes.current_palette_select_color(mouse_button, index)
-	palette_grid.select_swatch(mouse_button, index, old_index)
+	if Palettes.current_palette.get_color(index) == null:
+		Palettes.editor.add_color(Tools.get_assigned_color(target), target, index)
+		return
+	if Input.is_key_pressed(KEY_CTRL):  # Delete colors with Ctrl + Click
+		Palettes.editor.remove_colors([index])
+		return
+	Palettes.current_palette_select_color(target, index)
+	palette_grid.select_swatch(target, index, old_index)
 
 
 ## Makes [param index] the one that is shown as transparent, or if it already is,
@@ -547,67 +441,21 @@ func toggle_transparent_index(index: int) -> void:
 		return
 	var old_index := palette.transparent_index
 	var new_index := -1 if index == old_index else index
-	var undo_redo := Global.current_project.undo_redo
-	# Localize global palettes if possible
-	if palette.is_project_palette or Global.global_palettes_readonly:
-		undo_redo.create_action("Change transparent index")
-		palette = undo_redo_get_or_create_local_version(palette, undo_redo)
-		undo_redo.add_do_method(palette.set_transparent_index.bind(new_index))
-		undo_redo.add_undo_method(palette.set_transparent_index.bind(old_index))
-		undo_redo.add_do_method(redraw_current_palette)
-		undo_redo.add_undo_method(redraw_current_palette)
-		commit_undo()
-	else:  # Triggers when global palettes are writable
-		palette.set_transparent_index(new_index)
-		Palettes.save_palette()
-		redraw_current_palette()
+	Palettes.editor.set_transparent_index(new_index)
 
 
 func _on_ColorPicker_color_changed(color: Color) -> void:
-	if edited_swatch_index != -1:
-		edited_swatch_color = color
-		palette_grid.set_swatch_color(edited_swatch_index, color)
-		if (
-			edited_swatch_index
-			== Palettes.current_palette_get_selected_color_index(MOUSE_BUTTON_LEFT)
-		):
-			Tools.assign_color(color, MOUSE_BUTTON_LEFT)
-		if (
-			edited_swatch_index
-			== Palettes.current_palette_get_selected_color_index(MOUSE_BUTTON_RIGHT)
-		):
-			Tools.assign_color(color, MOUSE_BUTTON_RIGHT)
-		Palettes.current_palette_set_color(edited_swatch_index, edited_swatch_color)
+	if Palettes.current_palette.get_color(edited_swatch_index) == null:
+		return
+	Palettes.editor.edit_color(edited_swatch_index, color, true)
+	for button: int in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		if edited_swatch_index == Palettes.current_palette_get_selected_color_index(button):
+			Tools.assign_color(color, button, false, edited_swatch_index)
 
 
 func _on_colorpicker_visibility_changed() -> void:
-	# Abort if the palette's not local and palette conversion is disabled
-	if not Palettes.current_palette.is_project_palette and not Global.global_palettes_readonly:
-		return
-	var undo_redo := Global.current_project.undo_redo
-	if hidden_color_picker.get_picker().is_visible_in_tree():  # Editing started
-		undo_redo.create_action("Change swatch color")
-		var old_color := Palettes.current_palette_get_color(edited_swatch_index)
-		if not Palettes.current_palette.is_project_palette:
-			# Reset color on the original palette, and make a local copy instead
-			undo_redo.add_do_method(
-				Palettes.current_palette_set_color.bind(edited_swatch_index, old_color)
-			)
-			Palettes.copy_current_palette(false)
-		undo_redo.add_undo_method(
-			Palettes.current_palette_set_color.bind(edited_swatch_index, old_color)
-		)
-		undo_redo.add_undo_method(
-			palette_grid.set_swatch_color.bind(edited_swatch_index, old_color)
-		)
-	else:  # Editing finished
-		undo_redo.add_do_method(
-			Palettes.current_palette_set_color.bind(edited_swatch_index, edited_swatch_color)
-		)
-		undo_redo.add_do_method(
-			palette_grid.set_swatch_color.bind(edited_swatch_index, edited_swatch_color)
-		)
-		commit_undo()
+	if not hidden_color_picker.get_picker().is_visible_in_tree():
+		Palettes.editor.finish_editing()
 
 
 func _on_edit_palette_dialog_deleted(permanent: bool) -> void:
@@ -684,56 +532,3 @@ func commit_undo() -> void:
 	undo_redo.add_undo_method(Global.general_undo)
 	undo_redo.add_do_method(Global.general_redo)
 	undo_redo.commit_action()
-
-
-func _current_palette_add_color(color: Color, start_index := 0) -> void:
-	var palette_in_focus := Palettes.current_palette
-	# Get an estimate of where the color will end up (used for undo)
-	var index := start_index
-	var color_max: int = palette_in_focus.colors_max
-	# If palette is full automatically increase the palette height
-	if palette_in_focus.is_full():
-		color_max = palette_in_focus.width * (palette_in_focus.height + 1)
-	for i in range(start_index, color_max):
-		if not palette_in_focus.colors.has(i):
-			index = i
-			break
-	var undo_redo := Global.current_project.undo_redo
-	# Localize global palettes if possible
-	if palette_in_focus.is_project_palette or Global.global_palettes_readonly:
-		undo_redo.create_action("Add palette color")
-		palette_in_focus = undo_redo_get_or_create_local_version(palette_in_focus, undo_redo)
-		undo_redo.add_do_method(palette_in_focus.add_color.bind(color, start_index))
-		undo_redo.add_undo_method(palette_in_focus.remove_color.bind(index))
-		undo_redo.add_do_method(redraw_current_palette)
-		undo_redo.add_undo_method(redraw_current_palette)
-		undo_redo.add_do_method(toggle_add_delete_buttons)
-		undo_redo.add_undo_method(toggle_add_delete_buttons)
-		commit_undo()
-	else:  # Triggers when global palettes are writable
-		palette_in_focus.add_color(color, start_index)
-		Palettes.save_palette()
-		redraw_current_palette()
-		toggle_add_delete_buttons()
-
-
-func _current_palette_undo_redo_remove_color(index := 0) -> void:
-	var old_color := Palettes.current_palette_get_color(index)
-	var palette_in_focus = Palettes.current_palette
-	var undo_redo := Global.current_project.undo_redo
-	# Localize global palettes if possible
-	if palette_in_focus.is_project_palette or Global.global_palettes_readonly:
-		undo_redo.create_action("Remove palette color")
-		palette_in_focus = undo_redo_get_or_create_local_version(palette_in_focus, undo_redo)
-		undo_redo.add_do_method(palette_in_focus.remove_color.bind(index))
-		undo_redo.add_undo_method(palette_in_focus.add_color.bind(old_color, index))
-		undo_redo.add_do_method(redraw_current_palette)
-		undo_redo.add_do_method(toggle_add_delete_buttons)
-		undo_redo.add_undo_method(redraw_current_palette)
-		undo_redo.add_undo_method(toggle_add_delete_buttons)
-		commit_undo()
-	else:  # Triggers when global palettes are writable
-		palette_in_focus.remove_color(index)
-		Palettes.save_palette()
-		redraw_current_palette()
-		toggle_add_delete_buttons()

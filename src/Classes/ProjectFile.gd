@@ -143,6 +143,7 @@ func remove() -> void:
 ## Undoes the last change of the sprite clips or of the active asset.
 ## Their histories are separate, so the one that was changed last gets used first.
 func undo() -> void:
+	Palettes.editor.finish_editing()
 	var project := get_active_asset()
 	if sprites.undo_redo.has_undo() and project.can_undo:
 		if sprites.was_edited_last or not project.undo_redo.has_undo():
@@ -152,6 +153,7 @@ func undo() -> void:
 
 
 func redo() -> void:
+	Palettes.editor.finish_editing()
 	var project := get_active_asset()
 	if sprites.undo_redo.has_redo() and project.can_undo:
 		if sprites.was_edited_last or not project.undo_redo.has_redo():

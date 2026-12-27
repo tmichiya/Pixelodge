@@ -13,13 +13,6 @@ var swatches: Array[PaletteSwatch] = []
 var current_palette: Palette = null
 var grid_window_origin := Vector2i.ZERO
 var grid_size := Vector2i.ZERO
-var grid_locked := true:
-	set(value):
-		grid_locked = value
-		if grid_locked:
-			columns = maxi(1, grid_size.x)
-		else:
-			_on_resized()
 var swatch_size := DEFAULT_SWATCH_SIZE
 ## The palette indices of the colors that are selected together, by holding Shift or from the menu.
 ## They are independent of the left and right colors.
@@ -34,7 +27,8 @@ func _ready() -> void:
 	swatch_size = Global.config_cache.get_value("palettes", "swatch_size", DEFAULT_SWATCH_SIZE)
 	Palettes.palette_selected.connect(select_palette)
 	Tools.color_changed.connect(find_and_select_color)
-	resized.connect(_on_resized)
+	Palettes.editor.color_previewed.connect(set_swatch_color)
+	Palettes.editor.color_found.connect(flash_swatch)
 	Global.project_color_mode_changed.connect(update_transparent_index)
 
 
@@ -56,6 +50,7 @@ func select_palette(_new_palette_name: String) -> void:
 		current_palette = new_palette
 		selected_indices = []
 		grid_window_origin = Vector2.ZERO
+		Palettes.editor.last_index = -1
 	resize_grid()
 	find_and_select_color({"color": Tools._slots[MOUSE_BUTTON_LEFT].color}, MOUSE_BUTTON_LEFT)
 	find_and_select_color({"color": Tools._slots[MOUSE_BUTTON_RIGHT].color}, MOUSE_BUTTON_RIGHT)
@@ -66,12 +61,18 @@ func select_palette(_new_palette_name: String) -> void:
 
 
 func setup_swatches() -> void:
-	if grid_locked:
-		columns = maxi(1, grid_size.x)  # Columns cannot be 0
-	for child in get_children():
-		child.queue_free()
-	swatches.clear()
-	for i in range(grid_size.x * grid_size.y):
+	columns = maxi(1, grid_size.x)  # Columns cannot be 0
+	var swatch_count := grid_size.x * grid_size.y
+	while swatches.size() > swatch_count:
+		var removed_swatch: PaletteSwatch = swatches.pop_back()
+		remove_child(removed_swatch)
+		removed_swatch.queue_free()
+	# Keep the other swatches, since one of them can be the one that is being clicked.
+	for swatch in swatches:
+		swatch.show_left_highlight = false
+		swatch.show_right_highlight = false
+		init_swatch(swatch)
+	for i in range(swatches.size(), swatch_count):
 		var swatch := PaletteSwatch.new()
 		swatch.index = i
 		init_swatch(swatch)
@@ -123,11 +124,7 @@ func find_and_select_color(color_info: Dictionary, mouse_button: int) -> void:
 		if selected_index == palette_color_index:  # Index already selected
 			return
 		select_swatch(mouse_button, palette_color_index, selected_index)
-		match mouse_button:
-			MOUSE_BUTTON_LEFT:
-				Palettes.left_selected_color = palette_color_index
-			MOUSE_BUTTON_RIGHT:
-				Palettes.right_selected_color = palette_color_index
+		Palettes._select_color(mouse_button, palette_color_index)
 		return
 	else:  # If it doesn't then select the first match in the palette
 		if get_swatch_color(selected_index) == target_color:  # Color already selected
@@ -139,11 +136,7 @@ func find_and_select_color(color_info: Dictionary, mouse_button: int) -> void:
 			):
 				var index := convert_grid_index_to_palette_index(color_ind)
 				select_swatch(mouse_button, index, selected_index)
-				match mouse_button:
-					MOUSE_BUTTON_LEFT:
-						Palettes.left_selected_color = index
-					MOUSE_BUTTON_RIGHT:
-						Palettes.right_selected_color = index
+				Palettes._select_color(mouse_button, index)
 				return
 	# Unselect swatches when tools color is changed
 	var swatch_to_unselect := -1
@@ -194,6 +187,16 @@ func set_swatch_color(palette_index: int, color: Color) -> void:
 		swatches[index].set_swatch_color(color)
 
 
+## Draws attention to a swatch.
+func flash_swatch(palette_index: int) -> void:
+	var index := convert_palette_index_to_grid_index(palette_index)
+	if index >= 0 and index < swatches.size():
+		swatches[index].flash()
+		var scroll_container := get_parent() as ScrollContainer
+		if scroll_container:
+			scroll_container.ensure_control_visible(swatches[index])
+
+
 func get_swatch_color(palette_index: int) -> Color:
 	var index := convert_palette_index_to_grid_index(palette_index)
 	if index >= 0 and index < swatches.size():
@@ -235,12 +238,6 @@ func change_swatch_size(size_diff: Vector2) -> void:
 		swatch.set_swatch_size(swatch_size)
 
 	Global.config_cache.set_value("palettes", "swatch_size", swatch_size)
-	_on_resized()
-
-
-func _on_resized() -> void:
-	if not grid_locked:
-		columns = maxi(1, size.x / (swatch_size.x + 3))
 
 
 func _on_palette_swatch_pressed(mouse_button: int, index: int) -> void:

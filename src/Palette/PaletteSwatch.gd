@@ -8,6 +8,9 @@ signal dropped(source_index: int, new_index: int)
 const DEFAULT_COLOR := Color(0.0, 0.0, 0.0, 0.0)
 const TRANSPARENT_INDEX_COLOR := Color(0.1, 0.9, 0.2)
 const SELECTION_COLOR := Color(1.0, 0.65, 0.0)
+const EMPTY_BORDER_ALPHA := 0.3
+const FLASH_WIDTH := 4.0
+const FLASH_TIME := 0.8
 
 var index := -1
 var color_index := -1
@@ -31,6 +34,11 @@ var empty := true:
 			color = Global.control.theme.get_stylebox("disabled", "Button").bg_color
 		else:
 			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+## The visibility of the frame that is shown for a short time by [method flash].
+var _flash_alpha := 0.0:
+	set(value):
+		_flash_alpha = value
+		queue_redraw()
 
 
 func _init() -> void:
@@ -71,6 +79,9 @@ func _draw() -> void:
 	if not empty:
 		# Black border around swatches with a color
 		draw_rect(Rect2(Vector2.ONE, size), Color.BLACK, false, 1)
+	else:
+		var border_color := Color(get_theme_color(&"font_color", &"Label"), EMPTY_BORDER_ALPHA)
+		draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE), border_color, false, 1)
 
 	if show_left_highlight:
 		# Display outer border highlight
@@ -89,6 +100,13 @@ func _draw() -> void:
 	if is_transparent_index:
 		# Green frame, like in Edge3
 		draw_rect(Rect2(Vector2.ONE, size), TRANSPARENT_INDEX_COLOR, false, 2)
+	if _flash_alpha > 0:
+		draw_rect(
+			Rect2(Vector2.ZERO, size).grow(-FLASH_WIDTH / 2),
+			Color(SELECTION_COLOR, _flash_alpha),
+			false,
+			FLASH_WIDTH
+		)
 	if Global.show_pixel_indices:
 		var text := str(color_index + 1)
 		var font := Themes.get_font()
@@ -105,6 +123,16 @@ func _draw() -> void:
 			text_color.inverted()
 		)
 		draw_string(font, str_pos, text, HORIZONTAL_ALIGNMENT_RIGHT, -1, size.x / 2, text_color)
+
+
+## Shows a bright frame that disappears again.
+func flash() -> void:
+	_flash_alpha = 1.0
+	var tween := create_tween()
+	for i in 2:
+		tween.tween_property(self, "_flash_alpha", 0.2, FLASH_TIME / 4)
+		tween.tween_property(self, "_flash_alpha", 1.0, FLASH_TIME / 4)
+	tween.tween_property(self, "_flash_alpha", 0.0, FLASH_TIME / 4)
 
 
 ## Enables drawing of highlights which indicate selected swatches
