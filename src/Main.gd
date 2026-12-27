@@ -376,6 +376,10 @@ func _setup_application_window_size() -> void:
 
 	if OS.get_name() == "Web":
 		return
+	if Engine.is_embedded_in_editor():
+		# The editor decides where the window is. Changing its position would have no effect,
+		# but Godot would still use the new position to calculate the position of the mouse.
+		return
 
 	# Restore the window position/size if values are present in the configuration cache
 	if Global.config_cache.has_section_key("window", "screen"):
@@ -758,13 +762,9 @@ func _quit() -> void:
 	get_tree().quit()
 
 
-func _exit_tree() -> void:
-	Global.pixelorama_about_to_close.emit()
-	for project: Project in Global.projects.duplicate():
-		project.file.remove()
-	if DisplayServer.get_name() == "headless":
+func _save_window_placement() -> void:
+	if Engine.is_embedded_in_editor():
 		return
-	Global.config_cache.set_value("window", "layout", Global.layouts.find(main_ui.layout))
 	Global.config_cache.set_value("window", "screen", get_window().current_screen)
 	Global.config_cache.set_value(
 		"window",
@@ -779,6 +779,16 @@ func _exit_tree() -> void:
 	)
 	Global.config_cache.set_value("window", "position", get_window().position)
 	Global.config_cache.set_value("window", "size", get_window().size)
+
+
+func _exit_tree() -> void:
+	Global.pixelorama_about_to_close.emit()
+	for project: Project in Global.projects.duplicate():
+		project.file.remove()
+	if DisplayServer.get_name() == "headless":
+		return
+	Global.config_cache.set_value("window", "layout", Global.layouts.find(main_ui.layout))
+	_save_window_placement()
 	Global.config_cache.set_value("view_menu", "draw_grid", Global.draw_grid)
 	Global.config_cache.set_value("view_menu", "draw_pixel_grid", Global.draw_pixel_grid)
 	Global.config_cache.set_value("view_menu", "show_pixel_indices", Global.show_pixel_indices)
