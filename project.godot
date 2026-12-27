@@ -4131,6 +4131,30 @@ move_image_right={
 "deadzone": 0.2,
 "events": []
 }
+adjust_rgb={
+"deadzone": 0.2,
+"events": []
+}
+levels={
+"deadzone": 0.2,
+"events": []
+}
+grayscale={
+"deadzone": 0.2,
+"events": []
+}
+swap_red_blue={
+"deadzone": 0.2,
+"events": []
+}
+swap_red_green={
+"deadzone": 0.2,
+"events": []
+}
+swap_green_blue={
+"deadzone": 0.2,
+"events": []
+}
 
 [input_devices]
 

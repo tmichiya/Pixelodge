@@ -88,6 +88,8 @@ const VIEW_ROTATIONS: Dictionary[int, int] = {
 	Global.ViewMenu.ROTATE_RIGHT_180: -180,
 	Global.ViewMenu.ROTATE_RIGHT_270: -270,
 }
+## The first id of the items that run one of the [member _direct_effects].
+const FIRST_DIRECT_EFFECT_ID := 100
 const PROJECT_SIZE_TEMPLATE := "⛶ %s×%s"
 
 var text_server := TextServerManager.get_primary_interface()
@@ -141,6 +143,8 @@ var invert_colors_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/Invert
 var desaturate_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/DesaturateDialog.tscn")
 var outline_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/OutlineDialog.tscn")
 var drop_shadow_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/DropShadowDialog.tscn")
+var rgb_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/RGBDialog.tscn")
+var levels_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/LevelsDialog.tscn")
 var hsv_dialog := Dialog.new("res://src/UI/Dialogs/ImageEffects/HSVDialog.tscn")
 var adjust_brightness_saturation_dialog := Dialog.new(
 	"res://src/UI/Dialogs/ImageEffects/BrightnessContrastDialog.tscn"
@@ -171,6 +175,8 @@ var _effect_dialogs: Dictionary[StringName, Dialog] = {
 	&"posterize": posterize_dialog,
 	&"adjust_brightness_contrast": adjust_brightness_saturation_dialog,
 	&"adjust_hsv": hsv_dialog,
+	&"adjust_rgb": rgb_dialog,
+	&"levels": levels_dialog,
 	&"desaturation": desaturate_dialog,
 	&"invert_colors": invert_colors_dialog,
 	&"color_curves": color_curves_dialog,
@@ -179,6 +185,13 @@ var _effect_dialogs: Dictionary[StringName, Dialog] = {
 	&"rotate_image": rotate_image_dialog,
 	&"mirror_image": mirror_image_dialog,
 	&"flat_to_isometric": isometric_image_dialog,
+}
+## The effects that do not have a dialog, by the name of their action.
+var _direct_effects: Dictionary[StringName, Callable] = {
+	&"grayscale": ImageCommands.make_grayscale,
+	&"swap_red_blue": ImageCommands.swap_channels.bind(0, 2),
+	&"swap_red_green": ImageCommands.swap_channels.bind(0, 1),
+	&"swap_green_blue": ImageCommands.swap_channels.bind(1, 2),
 }
 var _sprite_export_dialog: SpriteExportDialog
 var _edg3_dialog: FileDialog
@@ -1032,8 +1045,14 @@ func _setup_effects_menus() -> void:
 		{
 			&"adjust_brightness_contrast": "Adjust Brightness/Contrast",
 			&"adjust_hsv": "Adjust Hue/Saturation/Value",
+			&"adjust_rgb": "Adjust RGB",
+			&"levels": "Levels",
 			&"desaturation": "Desaturation",
+			&"grayscale": "Grayscale",
 			&"invert_colors": "Invert Colors",
+			&"swap_red_blue": "Swap red and blue",
+			&"swap_red_green": "Swap red and green",
+			&"swap_green_blue": "Swap blue and green",
 			&"color_curves": "Color Curves",
 			&"gradient_map": "Gradient Map",
 		},
@@ -1048,9 +1067,10 @@ func _setup_effects_menus() -> void:
 	var names: PackedStringArray = ["Filter", "Color correction", "Rotate and transform"]
 	for i in menus.size():
 		for action: StringName in menus[i]:
-			MenuBuilder.add_item(
-				submenus[i], _effect_dialogs.keys().find(action), menus[i][action], action
-			)
+			var id := _effect_dialogs.keys().find(action)
+			if action in _direct_effects:
+				id = FIRST_DIRECT_EFFECT_ID + _direct_effects.keys().find(action)
+			MenuBuilder.add_item(submenus[i], id, menus[i][action], action)
 		submenus[i].id_pressed.connect(_on_effect_id_pressed)
 		MenuBuilder.add_submenu(project_menu, names[i], submenus[i])
 	# The effects of shader files and extensions are also added here.
@@ -1783,6 +1803,9 @@ func effects_menu_id_pressed(id: int) -> void:
 
 
 func _on_effect_id_pressed(id: int) -> void:
+	if id >= FIRST_DIRECT_EFFECT_ID:
+		_direct_effects.values()[id - FIRST_DIRECT_EFFECT_ID].call()
+		return
 	var action: StringName = _effect_dialogs.keys()[id]
 	if action == &"shift_color_indices" and not Global.current_project.is_indexed():
 		Global.popup_error(tr("This feature is only available in the indexed color mode."))

@@ -5987,3 +5987,51 @@ msgstr "シフト(循環)"
 #. Found in the image menu.
 msgid "Move Cels"
 msgstr "セルの移動"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Adjust RGB"
+msgstr "RGB調整"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Levels"
+msgstr "レベル補正"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Swap red and blue"
+msgstr "赤-青 成分交換"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Swap red and green"
+msgstr "赤-緑 成分交換"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Swap blue and green"
+msgstr "青-緑 成分交換"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Swap Channels"
+msgstr "成分交換"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Input black"
+msgstr "入力の黒"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Input white"
+msgstr "入力の白"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Output black"
+msgstr "出力の黒"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Output white"
+msgstr "出力の白"
+
+#. Found in the image menu, in the color correction submenu.
+msgid "Gamma"
+msgstr "ガンマ"
+
+#. The name of an action in the undo history.
+msgid "Clear Selection"
+msgstr "選択を解除"
