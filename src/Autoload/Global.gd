@@ -60,6 +60,7 @@ enum FileMenu {
 	EXPORT,
 	EXPORT_AS,
 	EXPORT_SPRITES,
+	EXPORT_EDG3,
 	SEP2,
 	QUIT,
 }
