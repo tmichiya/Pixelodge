@@ -118,6 +118,7 @@ var cameras_zoom: PackedVector2Array = [
 	Vector2(0.15, 0.15), Vector2(0.15, 0.15), Vector2(0.15, 0.15)
 ]
 var cameras_offset: PackedVector2Array = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+var cameras_flip: PackedVector2Array = [Vector2.ONE, Vector2.ONE, Vector2.ONE]
 
 var save_path := ""  ## Path the pxo gets saved to (or is loaded from)
 var was_exported := false

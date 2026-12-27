@@ -49,9 +49,6 @@ func draw_start(pos: Vector2i) -> void:
 	Global.transform_content_confirmed.emit()
 	update_mask()
 
-	if Global.mirror_view:
-		# mirroring position is ONLY required by "Preview"
-		pos.x = Global.current_project.size.x - pos.x - 1
 	_original_pos = pos
 	_start = pos
 	_offset = pos
@@ -64,9 +61,6 @@ func draw_move(pos: Vector2i) -> void:
 	super.draw_move(pos)
 
 	if _drawing:
-		if Global.mirror_view:
-			# mirroring position is ONLY required by "Preview"
-			pos.x = Global.current_project.size.x - pos.x - 1
 		if _displace_origin:
 			_original_pos += pos - _offset
 		var d := _line_angle_constraint(_original_pos, pos)
@@ -84,12 +78,6 @@ func draw_end(pos: Vector2i) -> void:
 	pos = snap_position(pos)
 
 	if _drawing:
-		if Global.mirror_view:
-			# now we revert back the coordinates from their mirror form so that line can be drawn
-			_original_pos.x = (Global.current_project.size.x - 1) - _original_pos.x
-			_start.x = (Global.current_project.size.x - 1) - _start.x
-			_offset.x = (Global.current_project.size.x - 1) - _offset.x
-			_dest.x = (Global.current_project.size.x - 1) - _dest.x
 		_draw_shape()
 		_reset_tool()
 	super.draw_end(pos)

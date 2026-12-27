@@ -51,12 +51,7 @@ func _ready() -> void:
 
 func _draw() -> void:
 	var project := Global.current_project
-	var position_tmp := position
-	var scale_tmp := scale
-	if Global.mirror_view:
-		position_tmp.x = position_tmp.x + project.size.x
-		scale_tmp.x = -1
-	draw_set_transform(position_tmp, rotation, scale_tmp)
+	draw_set_transform(position, rotation, scale)
 	# Placeholder so we can have a material here
 	var image_to_draw := project.empty_image_texture
 	draw_texture(image_to_draw, Vector2.ZERO)

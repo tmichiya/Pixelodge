@@ -12,6 +12,7 @@ var text_server := TextServerManager.get_primary_interface()
 
 func _ready() -> void:
 	Global.camera.zoom_changed.connect(queue_redraw)
+	Global.camera.flip_changed.connect(queue_redraw)
 
 
 func _draw() -> void:
@@ -33,16 +34,14 @@ func _draw() -> void:
 		return
 
 	var font: Font = ExtensionsApi.theme.get_theme().default_font
-	draw_set_transform(position, rotation, Vector2(0.05, 0.05))
+	var flip := Global.camera.flip  # Keep the text readable if the view is flipped
 	for x in range(size.x):
 		for y in range(size.y):
 			var index := index_image.get_pixel(x, y).r8
 			if index == 0:
 				continue
-			var pos := Vector2(x, y)
-			if Global.mirror_view:
-				pos.x = project.size.x - pos.x - 1
-			pos = pos * 20 + Vector2.DOWN * 16
+			draw_set_transform(Vector2(x + 0.5, y + 0.5), rotation, flip * 0.05)
+			var pos := Vector2(-10, 6)
 			var font_size := FONT_SIZE if (index < 100) else int(FONT_SIZE / 1.5)
 			draw_string(
 				font,

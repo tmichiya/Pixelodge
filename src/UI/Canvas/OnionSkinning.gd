@@ -19,12 +19,7 @@ func _draw() -> void:
 		return
 
 	var color := blue_red_color if Global.onion_skinning_blue_red else Color.WHITE
-	var position_tmp := position
-	var scale_tmp := scale
-	if Global.mirror_view:
-		position_tmp.x += project.size.x
-		scale_tmp.x = -1
-	draw_set_transform(position_tmp, rotation, scale_tmp)
+	draw_set_transform(position, rotation, scale)
 
 	for i in range(1, rate + 1):
 		var change := project.current_frame

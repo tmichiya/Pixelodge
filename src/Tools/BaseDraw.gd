@@ -347,10 +347,6 @@ func draw_tool(pos: Vector2i) -> void:
 	var project := Global.current_project
 	if project.has_selection:
 		project.selection_map.lock_selection_rect(project, true)
-	if Global.mirror_view:
-		# Even brushes are not perfectly centered and are offsetted by 1 px, so we add it.
-		if int(_stroke_dimensions.x) % 2 == 0:
-			pos.x += 1
 	_prepare_tool()
 	var coords_to_draw := _draw_tool(pos)
 	for coord in coords_to_draw:
@@ -471,11 +467,6 @@ func draw_fill_gap(start: Vector2i, end: Vector2i) -> void:
 	var project := Global.current_project
 	if project.has_selection:
 		project.selection_map.lock_selection_rect(project, true)
-	if Global.mirror_view:
-		# Even brushes are not perfectly centred and are offsetted by 1 px so we add it
-		if int(_stroke_dimensions.x) % 2 == 0:
-			start.x += 1
-			end.x += 1
 	_prepare_tool()
 	var pixel_coords := Geometry2D.bresenham_line(start, end)
 	pixel_coords.pop_front()

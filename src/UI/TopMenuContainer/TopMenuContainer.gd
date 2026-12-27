@@ -346,6 +346,10 @@ func _setup_view_menu() -> void:
 		"SEPARATOR_1": "",
 		"Center Canvas": "center_canvas",
 		"Mirror View": "mirror_view",
+		"Flip View Vertically": "flip_view_vertically",
+		"Rotate View Clockwise": "rotate_view_clockwise",
+		"Rotate View Counterclockwise": "rotate_view_counterclockwise",
+		"Reset View Rotation and Flips": "reset_view_transform",
 		"Show Grid": "show_grid",
 		"Show Pixel Grid": "show_pixel_grid",
 		"Show Pixel Indices": "show_pixel_indices",
@@ -366,7 +370,15 @@ func _setup_view_menu() -> void:
 			_setup_snap_to_submenu(item)
 		elif item == "Tile Mode Offsets":
 			view_menu.add_item(item, i)
-		elif item == "Center Canvas":
+		elif (
+			item
+			in [
+				"Center Canvas",
+				"Rotate View Clockwise",
+				"Rotate View Counterclockwise",
+				"Reset View Rotation and Flips"
+			]
+		):
 			_set_menu_shortcut(view_menu_items[item], view_menu, i, item)
 		else:
 			_set_menu_shortcut(view_menu_items[item], view_menu, i, item, true)
@@ -377,6 +389,7 @@ func _setup_view_menu() -> void:
 	view_menu.set_item_checked(Global.ViewMenu.DISPLAY_LAYER_EFFECTS, true)
 	view_menu.hide_on_checkable_item_selection = false
 	view_menu.id_pressed.connect(view_menu_id_pressed)
+	Global.camera.flip_changed.connect(_update_view_transform_items)
 
 	# Load settings from the config file
 	var draw_grid: bool = Global.config_cache.get_value("view_menu", "draw_grid", Global.draw_grid)
@@ -859,7 +872,15 @@ func view_menu_id_pressed(id: int) -> void:
 		Global.ViewMenu.TILE_MODE_OFFSETS:
 			_popup_dialog(get_tree().current_scene.tile_mode_offsets_dialog)
 		Global.ViewMenu.MIRROR_VIEW:
-			_toggle_mirror_view()
+			_get_hovered_camera().toggle_horizontal_flip()
+		Global.ViewMenu.FLIP_VIEW_VERTICALLY:
+			_get_hovered_camera().toggle_vertical_flip()
+		Global.ViewMenu.ROTATE_VIEW_CLOCKWISE:
+			_get_hovered_camera().rotate_right_angle(true)
+		Global.ViewMenu.ROTATE_VIEW_COUNTERCLOCKWISE:
+			_get_hovered_camera().rotate_right_angle(false)
+		Global.ViewMenu.RESET_VIEW_TRANSFORM:
+			_get_hovered_camera().reset_view_transform()
 		Global.ViewMenu.SHOW_GRID:
 			_toggle_show_grid()
 		Global.ViewMenu.SHOW_PIXEL_GRID:
@@ -1099,18 +1120,18 @@ func _on_delete_layout_confirmation_visibility_changed() -> void:
 	Global.dialog_open(delete_layout_confirmation.visible)
 
 
-func _toggle_mirror_view() -> void:
-	Global.mirror_view = !Global.mirror_view
-	var marching_ants_outline: Sprite2D = Global.canvas.selection.marching_ants_outline
-	marching_ants_outline.scale.x = -marching_ants_outline.scale.x
-	if Global.mirror_view:
-		marching_ants_outline.position.x = (
-			marching_ants_outline.position.x + Global.current_project.size.x
-		)
-	else:
-		Global.canvas.selection.marching_ants_outline.position.x = 0
-	Global.canvas.selection.queue_redraw()
-	view_menu.set_item_checked(Global.ViewMenu.MIRROR_VIEW, Global.mirror_view)
+## Returns the camera of the view that the mouse is on, or the camera of the main canvas.
+func _get_hovered_camera() -> CanvasCamera:
+	var hovered := get_viewport().gui_get_hovered_control()
+	for camera: CanvasCamera in get_tree().get_nodes_in_group("CanvasCameras"):
+		if is_instance_valid(hovered) and camera.viewport_container == hovered:
+			return camera
+	return Global.camera
+
+
+func _update_view_transform_items() -> void:
+	view_menu.set_item_checked(Global.ViewMenu.MIRROR_VIEW, Global.camera.flip.x < 0)
+	view_menu.set_item_checked(Global.ViewMenu.FLIP_VIEW_VERTICALLY, Global.camera.flip.y < 0)
 
 
 func _toggle_show_grid() -> void:

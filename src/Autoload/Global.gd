@@ -73,6 +73,10 @@ enum ViewMenu {
 	SEP1,
 	CENTER_CANVAS,
 	MIRROR_VIEW,
+	FLIP_VIEW_VERTICALLY,
+	ROTATE_VIEW_CLOCKWISE,
+	ROTATE_VIEW_COUNTERCLOCKWISE,
+	RESET_VIEW_TRANSFORM,
 	SHOW_GRID,
 	SHOW_PIXEL_GRID,
 	SHOW_PIXEL_INDICES,
@@ -670,8 +674,6 @@ var cross_cursor := true
 #endregion
 
 #region View menu options
-## If [code]true[/code], the content of canvas is flipped.
-var mirror_view := false
 ## If [code]true[/code], the grid is visible.
 var draw_grid := false
 ## If [code]true[/code], the pixel grid is visible.
@@ -1039,6 +1041,10 @@ func _initialize_keychain() -> void:
 		&"posterize": Keychain.InputAction.new("", "Effects menu", true),
 		&"center_canvas": Keychain.InputAction.new("", "View menu", true),
 		&"mirror_view": Keychain.InputAction.new("", "View menu", true),
+		&"flip_view_vertically": Keychain.InputAction.new("", "View menu", true),
+		&"rotate_view_clockwise": Keychain.InputAction.new("", "View menu", true),
+		&"rotate_view_counterclockwise": Keychain.InputAction.new("", "View menu", true),
+		&"reset_view_transform": Keychain.InputAction.new("", "View menu", true),
 		&"show_grid": Keychain.InputAction.new("", "View menu", true),
 		&"show_pixel_grid": Keychain.InputAction.new("", "View menu", true),
 		&"show_pixel_indices": Keychain.InputAction.new("", "View menu", true),

@@ -67,8 +67,6 @@ func _input(event: InputEvent) -> void:
 	if _drawing:
 		if event is InputEventMouseMotion:
 			_last_mouse_position = Global.canvas.current_pixel.floor()
-			if Global.mirror_view:
-				_last_mouse_position.x = Global.current_project.size.x - 1 - _last_mouse_position.x
 			if _bezier_mode == Bezier.SINGLE and _current_state >= SingleState.MIDDLE_A:
 				# if bezier's curvature is being changed in SINGLE mode
 				if _current_state == SingleState.MIDDLE_A:
@@ -189,8 +187,6 @@ func draw_preview() -> void:
 		Global.current_project.size.x, Global.current_project.size.y, false, Image.FORMAT_LA8
 	)
 	for i in final_points.size():
-		if Global.mirror_view:  # This fixes previewing in mirror mode
-			final_points[i].x = image.get_width() - final_points[i].x - 1
 		if Rect2i(Vector2i.ZERO, image.get_size()).has_point(final_points[i]):
 			image.set_pixelv(final_points[i], Color.WHITE)
 
@@ -205,8 +201,6 @@ func draw_preview() -> void:
 	var circle_radius := Vector2.ONE * (5.0 / Global.camera.zoom.x)
 	if _is_hovering_first_position(_last_mouse_position) and _curve.point_count > 1:
 		var circle_center := _curve.get_point_position(0)
-		if Global.mirror_view:  # This fixes previewing in mirror mode
-			circle_center.x = Global.current_project.size.x - circle_center.x - 1
 		circle_center += Vector2.ONE * 0.5
 		draw_empty_circle(canvas, circle_center, circle_radius * 2.0, Color.BLACK)
 	if _editing_bezier:
@@ -222,10 +216,6 @@ func draw_preview() -> void:
 			if point > 0:
 				start = current_position + _curve.get_point_in(point)
 			var end := current_position + _curve.get_point_out(point)
-			if Global.mirror_view:  # This fixes previewing in mirror mode
-				current_position.x = Global.current_project.size.x - current_position.x - 1
-				start.x = Global.current_project.size.x - start.x - 1
-				end.x = Global.current_project.size.x - end.x - 1
 
 			canvas.draw_line(start, current_position, Color.BLACK)
 			canvas.draw_line(current_position, end, Color.BLACK)
@@ -275,9 +265,6 @@ func _clear() -> void:
 ## using [method Geometry2D.bresenham_line].
 func _bezier() -> Array[Vector2i]:
 	var last_pixel := Global.canvas.current_pixel.floor()
-	if Global.mirror_view:
-		# Mirror the last point of the curve
-		last_pixel.x = (Global.current_project.size.x - 1) - last_pixel.x
 	if _current_state <= SingleState.END:  # this is general for both modes
 		_curve.add_point(last_pixel + Vector2(0.5, 0.5))
 	var points := _curve.get_baked_points()

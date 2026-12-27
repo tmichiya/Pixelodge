@@ -71,27 +71,15 @@ func _draw() -> void:
 	if !has_focus:
 		return
 	var viewport_size := get_viewport_rect().size
-	var half_size := viewport_size * 0.5
-	var zoom := get_viewport().canvas_transform.get_scale()
-	var canvas_rotation := -get_viewport().canvas_transform.get_rotation()
-	var origin := get_viewport().canvas_transform.get_origin()
-	var pure_origin := (origin / zoom).rotated(canvas_rotation)
-	var zoom_scale := Vector2.ONE / zoom
-	var offset := -pure_origin + (half_size * zoom_scale).rotated(canvas_rotation)
+	var zoom := get_viewport().canvas_transform.get_scale().abs()
+	var viewport_to_canvas := get_viewport().canvas_transform.affine_inverse()
 
 	# An array of the points that make up the corners of the viewport
 	var viewport_poly := PackedVector2Array(
 		[Vector2.ZERO, Vector2(viewport_size.x, 0), viewport_size, Vector2(0, viewport_size.y)]
 	)
-	# Adjusting viewport_poly to take into account the camera offset, zoom, and rotation
-	for p in range(viewport_poly.size()):
-		viewport_poly[p] = (
-			viewport_poly[p].rotated(canvas_rotation) * zoom
-			+ Vector2(
-				offset.x - (viewport_size.rotated(canvas_rotation).x / 2) / zoom.x,
-				offset.y - (viewport_size.rotated(canvas_rotation).y / 2) / zoom.y
-			)
-		)
+	# Take the camera offset, zoom, rotation and flipping into account
+	viewport_poly = viewport_to_canvas * viewport_poly
 
 	var string := (
 		"%spx" % str(snappedf(mouse_pos.y if type == Types.HORIZONTAL else mouse_pos.x, 0.5))
@@ -111,7 +99,9 @@ func _draw() -> void:
 	)
 
 	if intersection:
-		draw_set_transform(intersection, canvas_rotation, Vector2(2.0, 2.0) / zoom)
+		draw_set_transform_matrix(
+			Global.camera.get_upright_transform(intersection, Vector2(2.0, 2.0) / zoom)
+		)
 		if (
 			intersection.distance_squared_to(viewport_poly[0])
 			< intersection.distance_squared_to(viewport_poly[1])
@@ -141,7 +131,9 @@ func _draw() -> void:
 		points[0], points[1], viewport_poly[3], viewport_poly[0]
 	)
 	if intersection:
-		draw_set_transform(intersection, canvas_rotation, Vector2(2.0, 2.0) / zoom)
+		draw_set_transform_matrix(
+			Global.camera.get_upright_transform(intersection, Vector2(2.0, 2.0) / zoom)
+		)
 		if (
 			intersection.distance_squared_to(viewport_poly[3])
 			< intersection.distance_squared_to(viewport_poly[0])
@@ -172,7 +164,9 @@ func _draw() -> void:
 	)
 
 	if intersection:
-		draw_set_transform(intersection, canvas_rotation, Vector2(2.0, 2.0) / zoom)
+		draw_set_transform_matrix(
+			Global.camera.get_upright_transform(intersection, Vector2(2.0, 2.0) / zoom)
+		)
 		if (
 			intersection.distance_squared_to(viewport_poly[1])
 			< intersection.distance_squared_to(viewport_poly[2])
@@ -199,7 +193,9 @@ func _draw() -> void:
 		return
 
 	# If there's no intersection with a viewport edge, show string in top left corner
-	draw_set_transform(viewport_poly[0], canvas_rotation, Vector2(2.0, 2.0) / zoom)
+	draw_set_transform_matrix(
+		Global.camera.get_upright_transform(viewport_poly[0], Vector2(2.0, 2.0) / zoom)
+	)
 	draw_string(
 		font,
 		Vector2(x_offset, font_height),

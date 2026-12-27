@@ -234,8 +234,6 @@ func _get_rect(from: Vector2i, to: Vector2i) -> Rect2i:
 
 
 func _mirror_position(pos: Vector2i) -> Vector2i:
-	if Global.mirror_view:
-		pos.x = Global.current_project.size.x - pos.x - 1
 	return pos
 
 

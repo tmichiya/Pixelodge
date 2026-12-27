@@ -52,26 +52,4 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	var viewport_size := get_viewport_rect().size
-	var half_size := viewport_size * 0.5
-	var zoom := get_viewport().canvas_transform.get_scale()
-	var canvas_rotation := -get_viewport().canvas_transform.get_rotation()
-	var origin := get_viewport().canvas_transform.get_origin()
-	var pure_origin := (origin / zoom).rotated(canvas_rotation)
-	var zoom_scale := Vector2.ONE / zoom
-	var offset := -pure_origin + (half_size * zoom_scale).rotated(canvas_rotation)
-	width = 2.0 / zoom.x
-
-	# An array of the points that make up the corners of the viewport
-	var viewport_poly := PackedVector2Array(
-		[Vector2.ZERO, Vector2(viewport_size.x, 0), viewport_size, Vector2(0, viewport_size.y)]
-	)
-	# Adjusting viewport_poly to take into account the camera offset, zoom, and rotation
-	for p in range(viewport_poly.size()):
-		viewport_poly[p] = (
-			viewport_poly[p].rotated(canvas_rotation) * zoom
-			+ Vector2(
-				offset.x - (viewport_size.rotated(canvas_rotation).x / 2) / zoom.x,
-				offset.y - (viewport_size.rotated(canvas_rotation).y / 2) / zoom.y
-			)
-		)
+	width = 2.0 / get_viewport().canvas_transform.get_scale().x

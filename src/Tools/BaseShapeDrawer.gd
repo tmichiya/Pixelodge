@@ -76,9 +76,6 @@ func draw_start(pos: Vector2i) -> void:
 	Global.transform_content_confirmed.emit()
 	update_mask()
 
-	if Global.mirror_view:
-		# mirroring position is ONLY required by "Preview"
-		pos.x = Global.current_project.size.x - pos.x - 1
 	_start = pos
 	_offset = pos
 	_dest = pos
@@ -90,9 +87,6 @@ func draw_move(pos: Vector2i) -> void:
 	super.draw_move(pos)
 
 	if _drawing:
-		if Global.mirror_view:
-			# mirroring position is ONLY required by "Preview"
-			pos.x = Global.current_project.size.x - pos.x - 1
 		if _displace_origin:
 			_start += pos - _offset
 		_dest = pos
@@ -104,11 +98,6 @@ func draw_end(pos: Vector2i) -> void:
 	pos = snap_position(pos)
 
 	if _drawing:
-		if Global.mirror_view:
-			# now we revert back the coordinates from their mirror form so that shape can be drawn
-			_start.x = (Global.current_project.size.x - 1) - _start.x
-			_offset.x = (Global.current_project.size.x - 1) - _offset.x
-			_dest.x = (Global.current_project.size.x - 1) - _dest.x
 		_draw_shape(_start, pos)
 		_reset_tool()
 	super.draw_end(pos)
