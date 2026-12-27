@@ -38,6 +38,7 @@ var snap_to_submenu := PopupMenu.new()
 var panels_submenu := PopupMenu.new()
 var views_submenu := PopupMenu.new()
 var layouts_submenu := PopupMenu.new()
+var export_sprites_submenu := PopupMenu.new()
 var recent_projects_submenu := PopupMenu.new()
 var effects_transform_submenu := PopupMenu.new()
 var effects_color_submenu := PopupMenu.new()
@@ -77,6 +78,8 @@ var last_applied_effect: Window
 var window_opacity_dialog := Dialog.new("res://src/UI/Dialogs/WindowOpacityDialog.tscn")
 var about_dialog := Dialog.new("res://src/UI/Dialogs/AboutDialog.tscn")
 var backup_dialog := Dialog.new("res://src/UI/Dialogs/BackupRestoreDialog.tscn")
+
+var _sprite_export_dialog: SpriteExportDialog
 
 @onready var main: Control = $"../.."
 @onready var main_ui: DockableContainer = main.find_child("DockableContainer")
@@ -268,6 +271,7 @@ func _setup_file_menu() -> void:
 		"Save as...": ["save_file_as"],
 		"Export...": ["export_file", EXPORT_ICON],
 		"Export as...": ["export_file_as"],
+		"Export sprite clips": [""],
 		"SEPARATOR_2": [""],
 		"Quit": ["quit", CLOSE_ICON],
 	}
@@ -275,6 +279,10 @@ func _setup_file_menu() -> void:
 	for item in file_menu_items:
 		if item == "Recent projects":
 			_setup_recent_projects_submenu(item)
+		elif item == "Export sprite clips":
+			SpriteExportDialog.fill_menu(export_sprites_submenu)
+			export_sprites_submenu.id_pressed.connect(show_sprite_export_dialog)
+			file_menu.add_submenu_node_item(item, export_sprites_submenu, i)
 		else:
 			var action: String = file_menu_items[item][0]
 			var icon: Texture2D = null
@@ -288,6 +296,7 @@ func _setup_file_menu() -> void:
 	if OS.get_name() == "Web":
 		file_menu.set_item_disabled(Global.FileMenu.OPEN_LAST_PROJECT, true)
 		file_menu.set_item_disabled(Global.FileMenu.RECENT, true)
+		file_menu.set_item_disabled(Global.FileMenu.EXPORT_SPRITES, true)
 
 
 func _setup_recent_projects_submenu(item: String) -> void:
@@ -800,6 +809,13 @@ func file_menu_id_pressed(id: int) -> void:
 			main.show_quit_dialog()
 		_:
 			_handle_metadata(id, file_menu)
+
+
+func show_sprite_export_dialog(type: SpriteExportDialog.ExportType) -> void:
+	if not is_instance_valid(_sprite_export_dialog):
+		_sprite_export_dialog = SpriteExportDialog.new()
+		add_child(_sprite_export_dialog)
+	_sprite_export_dialog.open(Global.current_project.file.sprites, type)
 
 
 func _open_project_file() -> void:

@@ -81,6 +81,15 @@ func _ready() -> void:
 	size_button.get_popup().id_pressed.connect(_on_size_button_id_pressed)
 	buttons.add_child(size_button)
 	buttons.add_child(_create_button("Clip properties", "Clip properties", _show_clip_dialog))
+	if not OS.has_feature("web"):
+		var export_button := MenuButton.new()
+		export_button.text = "Export"
+		export_button.flat = false
+		SpriteExportDialog.fill_menu(export_button.get_popup())
+		export_button.get_popup().id_pressed.connect(
+			func(id: int): Global.top_menu_container.show_sprite_export_dialog(id)
+		)
+		buttons.add_child(export_button)
 
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid.frame_menu_requested.connect(_show_frame_menu)

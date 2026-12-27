@@ -7,6 +7,8 @@ extends AImgIOBaseExporter
 const GIFExporter := preload("res://addons/gdgifexporter/exporter.gd")
 const MedianCutQuantization := preload("res://addons/gdgifexporter/quantization/median_cut.gd")
 
+var loops := true  ## If [code]false[/code], the animation is only played once.
+
 
 func _init() -> void:
 	mime_type = "image/gif"
@@ -22,7 +24,7 @@ func export_animation(
 ) -> PackedByteArray:
 	var first_frame: AImgIOFrame = frames[0]
 	var first_img := first_frame.content
-	var exporter := GIFExporter.new(first_img.get_width(), first_img.get_height())
+	var exporter := GIFExporter.new(first_img.get_width(), first_img.get_height(), loops)
 	for v in frames:
 		var frame: AImgIOFrame = v
 		exporter.add_frame(frame.content, frame.duration, MedianCutQuantization)

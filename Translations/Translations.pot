@@ -3947,6 +3947,82 @@ msgstr ""
 msgid "Sprite Frame"
 msgstr ""
 
+#. Used when exporting sprite clips.
+msgid "Export sprite clips"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Export the clip as GIF"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Export the clips as texture atlas"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Loop:"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Transparent background:"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Maximum size:"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Split into several images:"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Padding:"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Extrude edges:"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Repeat the outermost pixels of the parts in the padding"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "There are no frames to export."
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "There are no parts to export."
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "The image is too large."
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "A part is larger than the maximum size."
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "The parts do not fit in one image of the maximum size."
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Frames: %s"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "Images: %s"
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "The folder does not exist."
+msgstr ""
+
+#. Used when exporting sprite clips.
+msgid "These files already exist. Overwrite them?"
+msgstr ""
+
 #. Found in the panels for sprite animation.
 msgid "Add tag"
 msgstr ""
