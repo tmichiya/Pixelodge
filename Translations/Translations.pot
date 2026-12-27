@@ -6280,3 +6280,19 @@ msgstr ""
 #. Found in the options of the move tool and in the Layer menu.
 msgid "Toggle Auto Select Layer"
 msgstr ""
+
+#. Found in the Select menu.
+msgid "Copy selection"
+msgstr ""
+
+#. Found in the Select menu.
+msgid "Paste selection"
+msgstr ""
+
+#. Found in the Select menu.
+msgid "Copy Selection"
+msgstr ""
+
+#. Found in the Select menu.
+msgid "Paste Selection"
+msgstr ""
