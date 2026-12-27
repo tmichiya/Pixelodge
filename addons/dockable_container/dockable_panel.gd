@@ -3,6 +3,8 @@ extends TabContainer
 
 signal tab_layout_changed(tab)
 
+const PanelTitle := preload("panel_title.gd")
+
 var leaf: DockableLayoutPanel:
 	get:
 		return get_leaf()
@@ -20,6 +22,8 @@ var hide_single_tab := false:
 	set(value):
 		_hide_single_tab = value
 		_handle_tab_visibility()
+## Shown above the panel instead of a single tab. It belongs to another container.
+var title := PanelTitle.new(self)
 
 var _leaf: DockableLayoutPanel
 var _show_tabs := true
@@ -42,6 +46,11 @@ func _exit_tree() -> void:
 	tab_changed.disconnect(_on_tab_changed)
 	if is_instance_valid(get_popup()):
 		get_popup().queue_free()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(title):
+		title.queue_free()
 
 
 func track_nodes(nodes: Array[Control], new_leaf: DockableLayoutPanel) -> void:
@@ -69,7 +78,26 @@ func track_nodes(nodes: Array[Control], new_leaf: DockableLayoutPanel) -> void:
 
 func get_child_rect() -> Rect2:
 	var control := get_current_tab_control()
-	return Rect2(position + control.position, control.size)
+	return control.get_global_rect()
+
+
+## Returns the global area of the tabs or the title.
+func get_header_rect() -> Rect2:
+	if title.visible:
+		return title.get_global_rect()
+	if not tabs_visible:
+		return Rect2()
+	var bar_rect := (get_tab_bar().get_parent() as Control).get_global_rect()
+	return Rect2(global_position, Vector2(size.x, bar_rect.end.y - global_position.y))
+
+
+## Returns the global area of the panel and its title.
+func get_full_rect() -> Rect2:
+	return get_global_rect().grow_side(SIDE_TOP, get_title_height())
+
+
+func get_title_height() -> float:
+	return title.get_height() if title.visible else 0.0
 
 
 func set_leaf(value: DockableLayoutPanel) -> void:
@@ -85,7 +113,7 @@ func get_leaf() -> DockableLayoutPanel:
 func get_layout_minimum_size() -> Vector2:
 	hide()
 	show()
-	return get_combined_minimum_size()
+	return get_combined_minimum_size() + Vector2(0, get_title_height())
 
 
 func _on_tab_selected(tab: int) -> void:
