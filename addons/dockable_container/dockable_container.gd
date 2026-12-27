@@ -99,9 +99,9 @@ func _ready() -> void:
 	add_child(_drag_n_drop_panel)
 	_title_container.name = "_title_container"
 	_title_container.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_title_container, false, Node.INTERNAL_MODE_BACK)
 	# The handles overlap the panels, because the space between the panels is too narrow.
 	add_child(_split_container, false, Node.INTERNAL_MODE_BACK)
-	add_child(_title_container, false, Node.INTERNAL_MODE_BACK)
 
 	if not _layout:
 		set_layout(null)
