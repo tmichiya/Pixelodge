@@ -12,6 +12,7 @@ var sort_submenu := PopupMenu.new()
 var cleanup_submenu := PopupMenu.new()
 var select_submenu := PopupMenu.new()
 var gradient_submenu := PopupMenu.new()
+var context_menu := PaletteContextMenu.new()
 
 var create_palette_dialog: ConfirmationDialog:
 	get:
@@ -80,12 +81,34 @@ func _ready() -> void:
 				Palettes.auto_add_colors = sort_button_popup.is_item_checked(0)
 	)
 
+	add_child(context_menu)
+	context_menu.delete_requested.connect(remove_colors)
+	context_menu.edit_requested.connect(
+		func(index: int): edit_color(index, get_global_mouse_position())
+	)
 	setup_palettes_selector()
 	redraw_current_palette()
 
 	# Hide presets from color picker
 	hidden_color_picker.get_picker().presets_visible = false
 	hidden_color_picker.get_picker().visibility_changed.connect(_on_colorpicker_visibility_changed)
+
+
+## Deletes colors with the same key as the edit menu, while the mouse is above the palette.
+func _input(event: InputEvent) -> void:
+	if not (event.is_action_pressed(&"delete") or _is_delete_key(event)):
+		return
+	var hovered := get_viewport().gui_get_hovered_control()
+	if hovered == null or not (hovered == self or is_ancestor_of(hovered)):
+		return
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	remove_selected_colors()
+	get_viewport().set_input_as_handled()
+
+
+func _is_delete_key(event: InputEvent) -> bool:
+	return event is InputEventKey and event.pressed and event.keycode == KEY_DELETE
 
 
 func _setup_cleanup_menus() -> void:
@@ -201,11 +224,17 @@ func _on_add_color_pressed() -> void:
 	Palettes.editor.add_color(Tools.get_assigned_color(button), button)
 
 
-func _on_delete_color_pressed() -> void:
+## Removes the colors that are selected together, or if there are none, the chosen color.
+func remove_selected_colors() -> void:
 	var indices := palette_grid.selected_indices
 	if indices.is_empty():
 		indices = [Palettes.current_palette_get_selected_color_index(Tools.picking_color_for)]
+	remove_colors(indices)
+
+
+func remove_colors(indices: PackedInt32Array) -> void:
 	Palettes.editor.remove_colors(indices)
+	palette_grid.selected_indices = []
 
 
 func sort_pressed(id: Palettes.SortOptions) -> void:
@@ -345,7 +374,13 @@ func _on_edit_palette_dialog_saved(
 	redraw_current_palette()
 
 
-func _on_PaletteGrid_swatch_double_clicked(_mb: int, index: int, click_position: Vector2) -> void:
+func _on_PaletteGrid_swatch_double_clicked(mb: int, index: int, click_position: Vector2) -> void:
+	if mb == MOUSE_BUTTON_LEFT:
+		edit_color(index, click_position)
+
+
+## Opens a color picker for a color of the palette.
+func edit_color(index: int, click_position: Vector2) -> void:
 	var color := Palettes.current_palette_get_color(index)
 	edited_swatch_index = index
 	hidden_color_picker.color = color
@@ -356,78 +391,43 @@ func _on_PaletteGrid_swatch_double_clicked(_mb: int, index: int, click_position:
 	popup.popup_on_parent(Rect2i(popup_position, Vector2i.ONE))
 
 
-func _on_PaletteGrid_swatch_dropped(s_index: int, t_index: int) -> void:
-	var action_name: String = "Swatch dropped"
-	var undo_redo := Global.current_project.undo_redo
-	var palette_in_focus := Palettes.current_palette
-	var palette_is_local := palette_in_focus.is_project_palette
-	if not palette_is_local:
-		# If palette is read only, make a local copy and create action.
-		if Global.global_palettes_readonly:
-			# Convert palette and create action
-			palette_in_focus = palette_in_focus.duplicate()
-			undo_redo.create_action(action_name)
-			Palettes.undo_redo_add_palette(palette_in_focus, false)
-			palette_is_local = true
-	else:
-		# It is a project palette, create action for it.
-		undo_redo.create_action(action_name)
-	if Input.is_key_pressed(KEY_SHIFT):
-		if palette_is_local:
-			undo_redo.add_do_method(Palettes.current_palette_insert_color.bind(s_index, t_index))
-			undo_redo.add_undo_method(
-				palette_in_focus.set_color_data.bind(palette_in_focus.get_color_data())
-			)
-			undo_redo.add_undo_property(palette_in_focus, "width", palette_in_focus.width)
-			undo_redo.add_undo_property(palette_in_focus, "height", palette_in_focus.height)
-			undo_redo.add_undo_property(palette_in_focus, "colors_max", palette_in_focus.colors_max)
-		else:
-			Palettes.current_palette_insert_color.bind(s_index, t_index)
-	elif Input.is_key_pressed(KEY_CTRL):
-		var old_color = palette_in_focus.get_color(t_index)
-		if palette_is_local:
-			undo_redo.add_do_method(Palettes.current_palette_copy_colors.bind(s_index, t_index))
-			undo_redo.add_undo_method(palette_in_focus.set_color.bind(t_index, old_color))
-		else:
-			Palettes.current_palette_copy_colors(s_index, t_index)
-	else:
-		if palette_is_local:
-			undo_redo.add_do_method(Palettes.current_palette_swap_colors.bind(s_index, t_index))
-			undo_redo.add_undo_method(Palettes.current_palette_swap_colors.bind(t_index, s_index))
-		else:
-			Palettes.current_palette_swap_colors(s_index, t_index)
-	if palette_is_local:
-		undo_redo.add_do_method(redraw_current_palette)
-		undo_redo.add_undo_method(redraw_current_palette)
-		commit_undo()
-	else:
-		redraw_current_palette()
+func _on_PaletteGrid_swatch_dropped(
+	s_index: int, t_index: int, mode: PaletteArrangement.Mode
+) -> void:
+	var is_group := s_index in palette_grid.selected_indices
+	var indices := palette_grid.get_dragged_indices(s_index)
+	var new_indices := Palettes.editor.arrange(indices, s_index, t_index, mode)
+	palette_grid.selected_indices = new_indices if is_group else PackedInt32Array()
 
 
-## With the left mouse button, the color is assigned to the one of the two colors that is chosen
-## in the color picker, or to the other one if Alt is held.
+## The color is assigned to the one of the two colors that is chosen in the color picker,
+## or to the other one if Alt is held. With Shift or Ctrl, several colors can be selected.
 func _on_PaletteGrid_swatch_pressed(mouse_button: int, index: int) -> void:
 	# NOTE: here index is relative to palette, not the grid
 	if mouse_button == MOUSE_BUTTON_MIDDLE:
 		toggle_transparent_index(index)
 		return
 	Palettes.editor.finish_editing()
-	var target := mouse_button
-	if mouse_button == MOUSE_BUTTON_LEFT:
-		target = Tools.picking_color_for
-		if Input.is_key_pressed(KEY_ALT):
-			target = MOUSE_BUTTON_LEFT + MOUSE_BUTTON_RIGHT - target
+	var is_empty_swatch: bool = Palettes.current_palette.get_color(index) == null
+	if mouse_button == MOUSE_BUTTON_RIGHT:
+		if not is_empty_swatch:
+			context_menu.open(index, palette_grid.selected_indices)
+		return
+	var target := Tools.picking_color_for
+	if Input.is_key_pressed(KEY_ALT):
+		target = MOUSE_BUTTON_LEFT + MOUSE_BUTTON_RIGHT - target
 	# Gets previously selected color index
 	var old_index := Palettes.current_palette_get_selected_color_index(target)
 	if Input.is_key_pressed(KEY_SHIFT) and old_index != -1:  # Select many colors
 		palette_grid.select_range(old_index, index)
 		return
-	palette_grid.selected_indices = []
-	if Palettes.current_palette.get_color(index) == null:
-		Palettes.editor.add_color(Tools.get_assigned_color(target), target, index)
+	if Input.is_key_pressed(KEY_CTRL):
+		if not is_empty_swatch:
+			palette_grid.toggle_selection(index)
 		return
-	if Input.is_key_pressed(KEY_CTRL):  # Delete colors with Ctrl + Click
-		Palettes.editor.remove_colors([index])
+	palette_grid.selected_indices = []
+	if is_empty_swatch:
+		Palettes.editor.add_color(Tools.get_assigned_color(target), target, index)
 		return
 	Palettes.current_palette_select_color(target, index)
 	palette_grid.select_swatch(target, index, old_index)

@@ -6808,3 +6808,31 @@ msgstr ""
 #. Tooltip of the palette and the color picker.
 msgid "Secondary color (right mouse button)\nWhile this is chosen, the color picker and the palette change this color."
 msgstr ""
+
+#. Found in the palette.
+msgid "Edit Color"
+msgstr ""
+
+#. Found in the palette.
+msgid "Copy color code"
+msgstr ""
+
+#. Found in the palette.
+msgid "Select this color in the image"
+msgstr ""
+
+#. Found in the palette.
+msgid "Use as secondary color"
+msgstr ""
+
+#. Found in the palette.
+msgid "Duplicate palette color"
+msgstr ""
+
+#. Found in the palette.
+msgid "Move palette color"
+msgstr ""
+
+#. Found in the palette.
+msgid "Remove the selected colors"
+msgstr ""

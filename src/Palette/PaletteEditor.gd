@@ -138,6 +138,43 @@ func remove_colors(indices: PackedInt32Array) -> void:
 		apply("Remove palette color", result)
 
 
+## Adds a copy of each color to the first empty swatch after it.
+func duplicate_colors(indices: PackedInt32Array) -> void:
+	finish_editing()
+	var palette := Palettes.current_palette
+	var new_palette := palette.duplicate()
+	for index in indices:
+		if not palette.colors.has(index):
+			continue
+		var new_index := new_palette.find_empty_index(index + 1)
+		new_palette.colors[new_index] = Palette.PaletteColor.new(
+			palette.colors[index].color, new_index
+		)
+		while new_palette.is_full():
+			new_palette.height += 1
+			new_palette.colors_max = new_palette.width * new_palette.height
+	if new_palette.colors.size() == palette.colors.size():
+		return
+	var result := create_result(palette)
+	result.colors = new_palette.colors
+	result.fit_height()
+	apply("Duplicate palette color", result)
+
+
+## Moves, copies or inserts the dragged colors. Returns the indices where they are afterwards.
+func arrange(
+	indices: PackedInt32Array, source: int, target: int, mode: PaletteArrangement.Mode
+) -> PackedInt32Array:
+	finish_editing()
+	var palette := Palettes.current_palette
+	var arrangement := PaletteArrangement.new(palette, indices, source, target, mode)
+	if source == target or arrangement.targets.is_empty():
+		return indices
+	if not apply("Move palette color", arrangement.get_result(palette)):
+		return indices
+	return arrangement.targets
+
+
 func set_transparent_index(index: int) -> void:
 	finish_editing()
 	var result := create_result(Palettes.current_palette)

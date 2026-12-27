@@ -8,6 +8,8 @@ signal dropped(source_index: int, new_index: int)
 const DEFAULT_COLOR := Color(0.0, 0.0, 0.0, 0.0)
 const TRANSPARENT_INDEX_COLOR := Color(0.1, 0.9, 0.2)
 const SELECTION_COLOR := Color(1.0, 0.65, 0.0)
+const DROP_COLOR := Color(0.2, 0.8, 1.0)
+const DROP_WIDTH := 3.0
 const EMPTY_BORDER_ALPHA := 0.3
 const FLASH_WIDTH := 4.0
 const FLASH_TIME := 0.8
@@ -25,6 +27,11 @@ var is_transparent_index := false:
 var is_selected := false:
 	set(value):
 		is_selected = value
+		queue_redraw()
+## The [enum PaletteArrangement.Mode] of a color that would be dropped here, or -1.
+var drop_mode := -1:
+	set(value):
+		drop_mode = value
 		queue_redraw()
 var empty := true:
 	set(value):
@@ -100,6 +107,8 @@ func _draw() -> void:
 	if is_transparent_index:
 		# Green frame, like in Edge3
 		draw_rect(Rect2(Vector2.ONE, size), TRANSPARENT_INDEX_COLOR, false, 2)
+	if drop_mode != -1:
+		_draw_drop_target()
 	if _flash_alpha > 0:
 		draw_rect(
 			Rect2(Vector2.ZERO, size).grow(-FLASH_WIDTH / 2),
@@ -123,6 +132,26 @@ func _draw() -> void:
 			text_color.inverted()
 		)
 		draw_string(font, str_pos, text, HORIZONTAL_ALIGNMENT_RIGHT, -1, size.x / 2, text_color)
+
+
+## A frame, with a plus if the color is copied, or a bar on the left if it is inserted.
+func _draw_drop_target() -> void:
+	var rect := Rect2(Vector2.ZERO, size).grow(-DROP_WIDTH / 2)
+	draw_rect(rect, Color.BLACK, false, DROP_WIDTH + 2)
+	draw_rect(rect, DROP_COLOR, false, DROP_WIDTH)
+	if drop_mode == PaletteArrangement.Mode.COPY:
+		var length := size / 4
+		for line_color: Color in [Color.BLACK, DROP_COLOR]:
+			var width := DROP_WIDTH + 2 if line_color == Color.BLACK else DROP_WIDTH
+			var center := size / 2
+			draw_line(
+				center - Vector2(length.x, 0), center + Vector2(length.x, 0), line_color, width
+			)
+			draw_line(
+				center - Vector2(0, length.y), center + Vector2(0, length.y), line_color, width
+			)
+	elif drop_mode == PaletteArrangement.Mode.INSERT:
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x / 4 + DROP_WIDTH, size.y)), DROP_COLOR)
 
 
 ## Shows a bright frame that disappears again.
@@ -150,12 +179,13 @@ func _get_drag_data(_position: Vector2) -> Variant:
 	if DisplayServer.is_touchscreen_available() and not show_left_highlight:
 		return null
 	if empty:
-		return ["Swatch", null]
+		return null
 	var drag_icon: PaletteSwatch = duplicate()
 	drag_icon.show_left_highlight = false
 	drag_icon.show_right_highlight = false
 	drag_icon.is_transparent_index = false
 	drag_icon.is_selected = false
+	drag_icon.drop_mode = -1
 	drag_icon.empty = false
 	set_drag_preview(drag_icon)
 	return ["Swatch", {source_index = index}]
