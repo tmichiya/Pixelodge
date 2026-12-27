@@ -141,7 +141,7 @@ func _input(event: InputEvent) -> void:
 	c.s += sat_value
 	c.v += value_value
 	c.a += alpha_value
-	Tools.assign_color(c, Tools.picking_color_for, false)
+	_assign_color(c)
 
 
 func _on_color_picker_color_changed(color: Color) -> void:
@@ -160,7 +160,14 @@ func _on_color_picker_color_changed(color: Color) -> void:
 		if color.r != c.r or color.g != c.g or color.b != c.b:
 			color.a = 1
 			color_picker.color.a = 1
-	Tools.assign_color(color, Tools.picking_color_for, false)
+	_assign_color(color)
+
+
+## Changes the chosen color, and also its swatch if the palette is not locked.
+func _assign_color(color: Color) -> void:
+	var button := Tools.picking_color_for
+	var palette_index := Palettes.editor.edit_selected_color(button, color)
+	Tools.assign_color(color, button, false, palette_index)
 
 
 func _on_shape_popup_menu_id_pressed(id: ColorPicker.PickerShapeType) -> void:

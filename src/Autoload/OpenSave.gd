@@ -534,6 +534,7 @@ func open_v0_pxo_file(path: String, empty_project: bool) -> Project:
 func save_pxo_file(path: String, autosave: bool, project := Global.current_project) -> bool:
 	project.initialize_attribution_data()
 	if not autosave:
+		Palettes.editor.finish_editing()
 		project.name = path.uri_decode().get_file().trim_suffix(".pxo")
 	project.file.restore_missing_palettes()
 	var assets := project.file.assets

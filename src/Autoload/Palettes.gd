@@ -21,6 +21,7 @@ var palettes: Dictionary[String, Palette] = {}
 ## Currently displayed palette
 var current_palette: Palette = null
 var auto_add_colors := false
+var editor := PaletteEditor.new()
 
 # Indexes of colors that are selected in palette
 # by left and right mouse button
@@ -29,6 +30,7 @@ var right_selected_color := -1
 
 
 func _ready() -> void:
+	add_child(editor)
 	_load_palettes()
 
 
@@ -43,6 +45,7 @@ func does_palette_exist(palette_name: String, in_project := Global.current_proje
 
 
 func select_palette(palette_name: String) -> void:
+	editor.finish_editing()
 	var project: Project = Global.current_project
 	project.project_current_palette_name = ""
 	current_palette = null
@@ -452,6 +455,8 @@ func current_palette_select_color(mouse_button: int, index: int) -> void:
 
 
 func _select_color(mouse_button: int, index: int) -> void:
+	if mouse_button == Tools.picking_color_for:
+		editor.last_index = index
 	match mouse_button:
 		MOUSE_BUTTON_LEFT:
 			left_selected_color = index

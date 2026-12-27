@@ -1,0 +1,271 @@
+class_name PaletteEditor
+extends Node
+## Changes the colors of the current palette. Every change is one step of the undo history.
+
+## Emitted while a color is being edited, before the change is added to the undo history.
+signal color_previewed(index: int, color: Color)
+## Emitted when a color could not be added, because it already exists at [param index].
+signal color_found(index: int)
+signal lock_changed
+
+## The time in seconds after which a series of changes that were made without
+## pressing a mouse button becomes a step of the undo history.
+const EDIT_TIMEOUT := 0.4
+
+## If [code]true[/code], the color picker does not change the colors of the palette.
+var is_locked := true:
+	set(value):
+		if is_locked == value:
+			return
+		finish_editing()
+		is_locked = value
+		Global.config_cache.set_value("palettes", "colors_locked", value)
+		lock_changed.emit()
+## The last swatch that has been selected. New colors are added after it.
+var last_index := -1
+
+var _edited_palette: Palette
+var _edited_index := -1
+var _colors_before_edit: Dictionary[int, Palette.PaletteColor] = {}
+var _is_mouse_edit := false
+var _time_since_edit := 0.0
+## If [code]true[/code], the edit only ends when [method finish_editing] is called.
+var _is_edit_kept_open := false
+
+
+func _ready() -> void:
+	is_locked = Global.config_cache.get_value("palettes", "colors_locked", true)
+	Global.transform_content_confirmed.connect(_on_transform_content_confirmed)
+	set_process(false)
+
+
+func _process(delta: float) -> void:
+	if _is_edit_kept_open:
+		return
+	# The color picker can be in another window, whose events are not sent to this node.
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if _is_mouse_edit or is_zero_approx(_time_since_edit):
+			_is_mouse_edit = true
+		else:  # The mouse is about to do something else.
+			finish_editing()
+		return
+	_time_since_edit += delta
+	if _is_mouse_edit or _time_since_edit > EDIT_TIMEOUT:
+		finish_editing()
+
+
+## Called when the color of [param button] is changed by the color picker. If the palette is not
+## locked, this also changes the selected swatch. Returns its index, or -1 if there is none.
+func edit_selected_color(button: int, color: Color) -> int:
+	var palette := Palettes.current_palette
+	if is_locked or not is_instance_valid(palette):
+		return -1
+	var index := Palettes.current_palette_get_selected_color_index(button)
+	if not palette.colors.has(index):
+		return -1
+	edit_color(index, color)
+	return index
+
+
+## Changes a color without adding it to the undo history yet.
+## If [param keep_open] is [code]true[/code], [method finish_editing] has to be called afterwards.
+func edit_color(index: int, color: Color, keep_open := false) -> void:
+	var palette := Palettes.current_palette
+	if palette != _edited_palette or index != _edited_index:
+		finish_editing()
+		_edited_palette = palette
+		_edited_index = index
+		_colors_before_edit = palette.get_color_data()
+		_is_mouse_edit = false
+		set_process(true)
+	_is_edit_kept_open = keep_open
+	_time_since_edit = 0.0
+	palette.set_color(index, color)
+	color_previewed.emit(index, color)
+
+
+## Adds the changes of [method edit_color] to the undo history.
+func finish_editing() -> void:
+	if not is_instance_valid(_edited_palette):
+		return
+	var palette := _edited_palette
+	var index := _edited_index
+	_edited_palette = null
+	_edited_index = -1
+	_is_edit_kept_open = false
+	set_process(false)
+	if not palette.colors.has(index) or palette != Palettes.current_palette:
+		return
+	var old_color := _colors_before_edit[index].color
+	var new_color := palette.colors[index].color
+	if old_color.to_rgba32() == new_color.to_rgba32():
+		return
+	var result := create_result(palette)
+	palette.set_color_data(_colors_before_edit)
+	apply("Change swatch color", result)
+
+
+## Adds [param color] to the swatch at [param index], or if it is -1, to the first empty one after
+## the last selected swatch. The palette grows if it is full. Returns the index of the color.
+func add_color(color: Color, button: int, index := -1) -> int:
+	finish_editing()
+	var palette := Palettes.current_palette
+	if not is_instance_valid(palette):
+		return -1
+	var same_index := palette.find_color(color)
+	if same_index != -1:
+		_select({button: same_index})
+		color_found.emit(same_index)
+		return same_index
+	var result := create_result(palette)
+	if index < 0:
+		index = palette.find_empty_index(last_index + 1)
+	result.colors[index] = Palette.PaletteColor.new(color, index)
+	result.fit_height()
+	apply("Add palette color", result, {button: index})
+	return index
+
+
+func remove_colors(indices: PackedInt32Array) -> void:
+	finish_editing()
+	var palette := Palettes.current_palette
+	if not is_instance_valid(palette):
+		return
+	var result := create_result(palette)
+	for index in indices:
+		result.colors.erase(index)
+	if result.colors.size() < palette.colors.size():
+		apply("Remove palette color", result)
+
+
+func set_transparent_index(index: int) -> void:
+	finish_editing()
+	var result := create_result(Palettes.current_palette)
+	result.transparent_index = index
+	apply("Change transparent index", result)
+
+
+## Sorts the colors of the current palette. In indexed mode, the images keep looking the same.
+func sort(option: Palettes.SortOptions) -> void:
+	finish_editing()
+	var palette := Palettes.current_palette
+	var sorted_palette := palette.duplicate()
+	var old_indices: Dictionary[Palette.PaletteColor, int] = {}
+	for i in sorted_palette.colors:
+		old_indices[sorted_palette.colors[i]] = i
+	if option == Palettes.SortOptions.REVERSE:
+		sorted_palette.reverse_colors()
+	else:
+		sorted_palette.sort(option)
+	var result := create_result(palette)
+	result.colors = sorted_palette.colors
+	for new_index in sorted_palette.colors:
+		result.move_index(old_indices[sorted_palette.colors[new_index]], new_index)
+	apply("Sort Palette", result)
+
+
+## Returns the unchanged contents of [param palette], to be modified and used in [method apply].
+static func create_result(palette: Palette) -> PaletteColorTools.Result:
+	var result := PaletteColorTools.Result.new()
+	result.colors = palette.get_color_data()
+	result.width = palette.width
+	result.height = palette.height
+	result.transparent_index = palette.transparent_index
+	result.index_map = PackedInt32Array(range(256))
+	return result
+
+
+## Replaces the contents of the current palette as one step of the undo history.
+## In indexed mode, the indices of the images change according to the index map of the result.
+## [param selection] contains the swatch that gets selected for each mouse button.
+## Returns [code]false[/code] if the images do not allow the change.
+func apply(
+	action_name: String, result: PaletteColorTools.Result, selection: Dictionary[int, int] = {}
+) -> bool:
+	finish_editing()
+	var project := Global.current_project
+	var palette := Palettes.current_palette
+	var changes_indices := project.is_indexed() and result.index_map != PackedInt32Array(range(256))
+	if changes_indices and not _can_change_indices(project, palette):
+		return false
+	var undo_redo := project.undo_redo
+	var old_contents := create_result(palette)
+	var old_selection: Dictionary[int, int] = {
+		MOUSE_BUTTON_LEFT: Palettes.left_selected_color,
+		MOUSE_BUTTON_RIGHT: Palettes.right_selected_color
+	}
+	var new_selection: Dictionary[int, int] = old_selection.duplicate()
+	for button in new_selection:
+		var index := new_selection[button]
+		if index >= 0 and index < 256:
+			new_selection[button] = result.index_map[index]
+	new_selection.merge(selection, true)
+	undo_redo.create_action(action_name)
+	# Images of this project depend on the palette in indexed mode,
+	# so do not change a palette that other projects may be using.
+	if not palette.is_project_palette and (Global.global_palettes_readonly or project.is_indexed()):
+		palette = palette.duplicate()
+		Palettes.undo_redo_add_palette(palette, false)
+	undo_redo.add_do_method(_replace_contents.bind(palette, result))
+	undo_redo.add_undo_method(_replace_contents.bind(palette, old_contents))
+	if changes_indices:
+		undo_redo.add_do_method(
+			PaletteColorTools.remap_images.bind(project, palette, result.index_map)
+		)
+		undo_redo.add_undo_method(
+			PaletteColorTools.restore_image_indices.bind(
+				project, PaletteColorTools.save_image_indices(project, palette)
+			)
+		)
+	undo_redo.add_do_method(_refresh.bind(new_selection))
+	undo_redo.add_undo_method(_refresh.bind(old_selection))
+	undo_redo.add_do_method(Global.undo_or_redo.bind(false, -1, -1, project))
+	undo_redo.add_undo_method(Global.undo_or_redo.bind(true, -1, -1, project))
+	undo_redo.commit_action()
+	_select(new_selection)
+	return true
+
+
+func _can_change_indices(project: Project, palette: Palette) -> bool:
+	if project.is_palette_used_by_other_assets(palette):
+		Global.popup_error(tr("This palette is also used by other image assets of the file."))
+		return false
+	if project.shares_images_with_other_palettes(palette):
+		Global.popup_error(
+			tr("This palette is used by cels that are linked to frames with another palette.")
+		)
+		return false
+	return true
+
+
+func _replace_contents(palette: Palette, contents: PaletteColorTools.Result) -> void:
+	palette.replace_contents(
+		contents.colors, contents.width, contents.height, contents.transparent_index
+	)
+	if not palette.is_project_palette:
+		Palettes.save_palette(palette)
+
+
+## Updates the interface after a change, and keeps the swatches of [param selection] selected,
+## unless the user has chosen a color that is not in the palette in the meantime.
+func _refresh(selection: Dictionary[int, int]) -> void:
+	var kept_selection: Dictionary[int, int] = {}
+	for button in selection:
+		if Palettes.current_palette_get_selected_color_index(button) != -1:
+			kept_selection[button] = selection[button]
+	Global.palette_panel_updated.emit()
+	_select(kept_selection)
+
+
+func _select(selection: Dictionary[int, int]) -> void:
+	for button in selection:
+		var index := selection[button]
+		if (
+			is_instance_valid(Palettes.current_palette)
+			and Palettes.current_palette.colors.has(index)
+		):
+			Tools.assign_color(Palettes.current_palette.get_color(index), button, false, index)
+
+
+func _on_transform_content_confirmed(_project: Project = null, _emits_signal := true) -> void:
+	finish_editing()

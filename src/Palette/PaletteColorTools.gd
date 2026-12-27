@@ -22,6 +22,21 @@ class Result:
 	var transparent_index := -1
 	## The new index of every possible old index. -1 clears the pixel.
 	var index_map := PackedInt32Array()
+	var _is_transparent_index_moved := false
+
+	## Makes the pixels that use [param old_index] use [param new_index].
+	func move_index(old_index: int, new_index: int) -> void:
+		if old_index < index_map.size():
+			index_map[old_index] = new_index
+		if transparent_index == old_index and not _is_transparent_index_moved:
+			transparent_index = new_index
+			_is_transparent_index_moved = true
+
+	## Adds rows until all colors are inside of the grid.
+	func fit_height() -> void:
+		var last_index: int = colors.keys().max() if not colors.is_empty() else 0
+		@warning_ignore("integer_division")
+		height = maxi(height, last_index / width + 1)
 
 
 ## Returns the indices of [param palette] that are used by any cel of [param project],
