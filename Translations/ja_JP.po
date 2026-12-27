@@ -6163,3 +6163,31 @@ msgstr "サブカラー"
 #. Found in the edit menu.
 msgid "Fill"
 msgstr "塗りつぶし"
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Transparent background"
+msgstr "透明背景"
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Extra light"
+msgstr "エクストラライト"
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Extra dark"
+msgstr "エクストラダーク"
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Color of the transparent index"
+msgstr "透過色番号のRGB"
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Custom..."
+msgstr "カスタム..."
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Checker size"
+msgstr "チェッカーサイズ"
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Reset to default"
+msgstr "既定値に戻す"

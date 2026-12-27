@@ -6072,3 +6072,31 @@ msgstr ""
 #. Found in the edit menu.
 msgid "Fill"
 msgstr ""
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Transparent background"
+msgstr ""
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Extra light"
+msgstr ""
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Extra dark"
+msgstr ""
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Color of the transparent index"
+msgstr ""
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Custom..."
+msgstr ""
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Checker size"
+msgstr ""
+
+#. Found in the view menu, in the transparent background submenu.
+msgid "Reset to default"
+msgstr ""
