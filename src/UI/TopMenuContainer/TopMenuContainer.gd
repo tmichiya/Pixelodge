@@ -1212,6 +1212,7 @@ func _setup_select_menu() -> void:
 	selection_modify_submenu.id_pressed.connect(_selection_modify_submenu_id_pressed)
 	MenuBuilder.add_submenu(select_menu, "Adjust selection", selection_modify_submenu)
 	select_menu.add_separator()
+	SelectionCommands.new(select_menu)
 	select_menu.add_check_item("Wrap Strokes", Global.SelectMenu.WRAP_STROKES)
 	select_menu.id_pressed.connect(select_menu_id_pressed)
 

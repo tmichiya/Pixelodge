@@ -22,6 +22,11 @@ const ACTIONS: Dictionary[String, Array] = {
 		&"paste_in_new_asset",
 		&"fill_with_color",
 	],
+	"Select menu":
+	[
+		&"copy_selection",
+		&"paste_selection",
+	],
 	"Timeline":
 	[
 		&"add_empty_frame",
