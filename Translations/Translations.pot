@@ -2338,6 +2338,62 @@ msgstr ""
 msgid "Fill inside"
 msgstr ""
 
+#. Found in the tool options of the Pencil tool.
+msgid "Right click: Switch to the opposite"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Right click: Draw the opposite"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Right click: Do nothing special"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "What the right mouse button does with this pen effect. Needs the Edge3-style mouse operations"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Changes how the pencil draws. Right click to toggle between no effect and the last one"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Pen effect:"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Replace right color"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Subtract from RGB"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Add to RGB"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Subtract from color index (stop at the ends)"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Add to color index (stop at the ends)"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Subtract from color index"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Add to color index"
+msgstr ""
+
+#. Found in the tool options of the Pencil tool.
+msgid "Blend"
+msgstr ""
+
 #. Found in the tool options of the Pencil tool, and refers to the spacing between brush strokes.
 msgid "Spacing"
 msgstr ""

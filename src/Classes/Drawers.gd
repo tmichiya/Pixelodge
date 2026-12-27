@@ -18,13 +18,22 @@ var drawers := []
 
 class ColorOp:
 	var strength := 1.0
+	## If [code]true[/code], [method process_index] is used instead of [method process].
+	var uses_indices := false
 
 	func process(src: Color, _dst: Color) -> Color:
 		return src
 
+	## Changes a pixel of [param image] based on its palette index, instead of its color.
+	func process_index(_image: ImageExtended, _position: Vector2i) -> void:
+		pass
+
 
 class SimpleDrawer:
 	func set_pixel(image: ImageExtended, position: Vector2i, color: Color, op: ColorOp) -> void:
+		if op.uses_indices:
+			op.process_index(image, position)
+			return
 		var color_old := image.get_pixelv(position)
 		var color_str := color.to_html()
 		var color_new := op.process(Color(color_str), color_old)
@@ -46,7 +55,10 @@ class PixelPerfectDrawer:
 		var color_old := image.get_pixelv(position)
 		var color_str := color.to_html()
 		last_pixels.push_back([position, color_old])
-		image.set_pixelv_custom(position, op.process(Color(color_str), color_old))
+		if op.uses_indices:
+			op.process_index(image, position)
+		else:
+			image.set_pixelv_custom(position, op.process(Color(color_str), color_old))
 
 		var corner = last_pixels.pop_front()
 		var neighbour = last_pixels[0]
