@@ -6319,3 +6319,43 @@ msgstr "セルマーク"
 #. Found in the Frame menu.
 msgid "Change Cel Mark"
 msgstr "セルマークの変更"
+
+#. Found in the Layer menu.
+msgid "Above (no loop)"
+msgstr "上(ループなし)"
+
+#. Found in the Layer menu.
+msgid "Below (no loop)"
+msgstr "下(ループなし)"
+
+#. Found in the Layer menu.
+msgid "Above (including hidden layers, no loop)"
+msgstr "上(非表示を含む・ループなし)"
+
+#. Found in the Layer menu.
+msgid "Below (including hidden layers, no loop)"
+msgstr "下(非表示を含む・ループなし)"
+
+#. Found in the Layer menu.
+msgid "Select from the position of the cursor"
+msgstr "カーソル位置から選択"
+
+#. Found in the Layer menu.
+msgid "Select Above No Loop"
+msgstr "上のレイヤーを選択(ループなし)"
+
+#. Found in the Layer menu.
+msgid "Select Below No Loop"
+msgstr "下のレイヤーを選択(ループなし)"
+
+#. Found in the Layer menu.
+msgid "Select Above Hidden"
+msgstr "上のレイヤーを選択(非表示を含む・ループなし)"
+
+#. Found in the Layer menu.
+msgid "Select Below Hidden"
+msgstr "下のレイヤーを選択(非表示を含む・ループなし)"
+
+#. Found in the Layer menu.
+msgid "Select Layer From Cursor"
+msgstr "カーソル位置のレイヤーを選択"

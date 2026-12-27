@@ -6228,3 +6228,43 @@ msgstr ""
 #. Found in the Frame menu.
 msgid "Change Cel Mark"
 msgstr ""
+
+#. Found in the Layer menu.
+msgid "Above (no loop)"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Below (no loop)"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Above (including hidden layers, no loop)"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Below (including hidden layers, no loop)"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Select from the position of the cursor"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Select Above No Loop"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Select Below No Loop"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Select Above Hidden"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Select Below Hidden"
+msgstr ""
+
+#. Found in the Layer menu.
+msgid "Select Layer From Cursor"
+msgstr ""
