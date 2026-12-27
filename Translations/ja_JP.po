@@ -6751,3 +6751,7 @@ msgstr "単色化..."
 #. Found in the view menu.
 msgid "Check the lower layers"
 msgstr "下絵を確認"
+
+#. Found in the image menu.
+msgid "Rotate canvas"
+msgstr "キャンバスの回転"

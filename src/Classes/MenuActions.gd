@@ -62,6 +62,9 @@ const ACTIONS: Dictionary[String, Array] = {
 	],
 	"Image menu":
 	[
+		&"rotate_canvas_right",
+		&"rotate_canvas_left",
+		&"rotate_canvas_180",
 		&"rotate_image_right",
 		&"rotate_image_left",
 		&"scale_selection",

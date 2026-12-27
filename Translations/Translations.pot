@@ -6660,3 +6660,7 @@ msgstr ""
 #. Found in the view menu.
 msgid "Check the lower layers"
 msgstr ""
+
+#. Found in the image menu.
+msgid "Rotate canvas"
+msgstr ""
