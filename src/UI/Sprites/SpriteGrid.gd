@@ -6,14 +6,18 @@ signal frame_menu_requested
 signal layer_menu_requested
 signal cell_menu_requested
 signal layer_properties_requested(layer: SpriteLayer)
+signal tag_menu_requested(tag: SpriteTag)
+signal tag_properties_requested(tag: SpriteTag)
 
-enum Area { NONE, NUMBERS, DURATIONS, INCLUSION, VISIBILITY, LAYERS, CELLS }
-enum Drag { NONE, INCLUSION, VISIBILITY, FRAMES, LAYERS, PARTS, SCRUB, LAYER_WIDTH }
+enum Area { NONE, NUMBERS, DURATIONS, INCLUSION, TAGS, VISIBILITY, LAYERS, CELLS }
+enum Drag { NONE, INCLUSION, VISIBILITY, FRAMES, LAYERS, PARTS, SCRUB, LAYER_WIDTH, TAG }
+enum TagPart { WHOLE, START, END }
 
 const NUMBER_HEIGHT := 20
 const DURATION_HEIGHT := 18
 const INCLUSION_HEIGHT := 14
-const HEADER_HEIGHT := NUMBER_HEIGHT + DURATION_HEIGHT + INCLUSION_HEIGHT
+const TAG_HEIGHT := 16
+const FRAME_HEADER_HEIGHT := NUMBER_HEIGHT + DURATION_HEIGHT + INCLUSION_HEIGHT
 const VISIBILITY_WIDTH := 22
 const GROUP_HEIGHT := 22
 const INDENT := 10
@@ -26,6 +30,7 @@ const COLLAPSED_ICON := preload("res://assets/graphics/layers/group_collapsed.pn
 var cell_size := 48
 var layer_width := 110
 var scroll := Vector2.ZERO
+var header_height := FRAME_HEADER_HEIGHT  ## Includes the tags.
 var h_scroll_bar := HScrollBar.new()
 var v_scroll_bar := VScrollBar.new()
 var duration_edit := LineEdit.new()
@@ -37,6 +42,10 @@ var _drag_value := false
 var _is_drag_active := false  ## Turns true when the cursor has moved far enough.
 var _drop_position := Vector2.ZERO
 var _click_was_on_selection := false
+var _tag_rows: Dictionary[SpriteTag, int] = {}
+var _dragged_tag: SpriteTag
+var _dragged_tag_part := TagPart.WHOLE
+var _dragged_tag_range := Vector2i.ZERO  ## What the range is going to be after the drag.
 
 
 func _init() -> void:
@@ -71,14 +80,14 @@ func _draw() -> void:
 	# The cells are drawn first, and get covered by the headers.
 	for layer_index in rows:
 		var row := rows[layer_index]
-		if row.end.y < HEADER_HEIGHT or row.position.y > size.y:
+		if row.end.y < header_height or row.position.y > size.y:
 			continue
 		_draw_cells(clip, layer_index, row, line_color)
 	var background := get_theme_stylebox(&"panel", &"Panel")
 	draw_style_box(background, Rect2(0, 0, get_cells_left(), size.y))
 	for layer_index in rows:
 		var row := rows[layer_index]
-		if row.end.y < HEADER_HEIGHT or row.position.y > size.y:
+		if row.end.y < header_height or row.position.y > size.y:
 			continue
 		var layer := clip.layers[layer_index]
 		if layer.label_color.a > 0:
@@ -111,7 +120,7 @@ func _draw() -> void:
 			Color(text_color, alpha)
 		)
 		draw_line(Vector2(0, row.end.y), Vector2(get_cells_left(), row.end.y), line_color)
-	draw_style_box(background, Rect2(0, 0, size.x, HEADER_HEIGHT))
+	draw_style_box(background, Rect2(0, 0, size.x, header_height))
 	for frame_index in clip.frames.size():
 		var column := get_column(frame_index)
 		if column.end.x < get_cells_left() or column.position.x > size.x:
@@ -132,13 +141,16 @@ func _draw() -> void:
 				font_size - i,
 				Color(text_color, 1.0 if frame.is_included else 0.4)
 			)
-		var circle_center := Vector2(column.get_center().x, HEADER_HEIGHT - INCLUSION_HEIGHT / 2.0)
+		var circle_center := Vector2(
+			column.get_center().x, FRAME_HEADER_HEIGHT - INCLUSION_HEIGHT / 2.0
+		)
 		if frame.is_included:
 			draw_circle(circle_center, 4, text_color)
-		draw_line(Vector2(column.end.x, 0), Vector2(column.end.x, HEADER_HEIGHT), line_color)
+		draw_line(Vector2(column.end.x, 0), Vector2(column.end.x, header_height), line_color)
+	_draw_tags(clip, font)
 	# Covers the headers of the frames that are scrolled out of view.
-	draw_style_box(background, Rect2(0, 0, get_cells_left(), HEADER_HEIGHT))
-	draw_line(Vector2(0, HEADER_HEIGHT), Vector2(size.x, HEADER_HEIGHT), current_color)
+	draw_style_box(background, Rect2(0, 0, get_cells_left(), header_height))
+	draw_line(Vector2(0, header_height), Vector2(size.x, header_height), current_color)
 	draw_line(Vector2(get_cells_left(), 0), Vector2(get_cells_left(), size.y), current_color)
 	_draw_drop_position(text_color)
 
@@ -174,15 +186,16 @@ func refresh() -> void:
 	if _sprites == null:
 		return
 	var clip := _sprites.get_current()
+	_update_tag_rows(clip)
 	var content := Vector2(clip.frames.size() * cell_size, 0)
 	for i in clip.layers.size():
 		if clip.is_layer_shown_in_list(clip.layers[i]):
 			content.y += _get_row_height(clip.layers[i])
 	var bar_size := 8.0
-	var view := size - Vector2(get_cells_left(), HEADER_HEIGHT)
+	var view := size - Vector2(get_cells_left(), header_height)
 	h_scroll_bar.position = Vector2(get_cells_left(), size.y - bar_size)
 	h_scroll_bar.size = Vector2(view.x, bar_size)
-	v_scroll_bar.position = Vector2(size.x - bar_size, HEADER_HEIGHT)
+	v_scroll_bar.position = Vector2(size.x - bar_size, header_height)
 	v_scroll_bar.size = Vector2(bar_size, view.y)
 	h_scroll_bar.max_value = content.x + cell_size
 	h_scroll_bar.page = view.x
@@ -203,8 +216,8 @@ func ensure_current_cell_visible() -> void:
 	var rows := get_rows()
 	if clip.current_layer in rows:
 		var row := rows[clip.current_layer]
-		if row.position.y < HEADER_HEIGHT:
-			v_scroll_bar.value += row.position.y - HEADER_HEIGHT
+		if row.position.y < header_height:
+			v_scroll_bar.value += row.position.y - header_height
 		elif row.end.y > size.y:
 			v_scroll_bar.value += row.end.y - size.y
 
@@ -217,7 +230,7 @@ func get_cells_left() -> float:
 func get_rows() -> Dictionary[int, Rect2]:
 	var clip := _sprites.get_current()
 	var rows: Dictionary[int, Rect2] = {}
-	var y := HEADER_HEIGHT - scroll.y
+	var y := header_height - scroll.y
 	for i in clip.layers.size():
 		if clip.is_layer_shown_in_list(clip.layers[i]):
 			var height := _get_row_height(clip.layers[i])
@@ -228,7 +241,7 @@ func get_rows() -> Dictionary[int, Rect2]:
 
 ## Returns the area of a frame in the header.
 func get_column(frame_index: int) -> Rect2:
-	return Rect2(get_cells_left() + frame_index * cell_size - scroll.x, 0, cell_size, HEADER_HEIGHT)
+	return Rect2(get_cells_left() + frame_index * cell_size - scroll.x, 0, cell_size, header_height)
 
 
 func get_area_at(point: Vector2) -> Area:
@@ -237,10 +250,26 @@ func get_area_at(point: Vector2) -> Area:
 			return Area.NUMBERS
 		if point.y < NUMBER_HEIGHT + DURATION_HEIGHT:
 			return Area.DURATIONS
-		return Area.INCLUSION if point.y < HEADER_HEIGHT else Area.CELLS
-	if point.y < HEADER_HEIGHT:
+		if point.y < FRAME_HEADER_HEIGHT:
+			return Area.INCLUSION
+		return Area.TAGS if point.y < header_height else Area.CELLS
+	if point.y < header_height:
 		return Area.NONE
 	return Area.VISIBILITY if point.x < VISIBILITY_WIDTH else Area.LAYERS
+
+
+## Returns the area of a tag in the header.
+func get_tag_rect(tag: SpriteTag) -> Rect2:
+	var tag_range := Vector2i(tag.from, tag.to)
+	if _drag == Drag.TAG and tag == _dragged_tag:
+		tag_range = _dragged_tag_range
+	var start := get_column(tag_range.x).position.x
+	return Rect2(
+		start,
+		FRAME_HEADER_HEIGHT + _tag_rows.get(tag, 0) * TAG_HEIGHT,
+		get_column(tag_range.y).end.x - start,
+		TAG_HEIGHT
+	)
 
 
 ## Returns the index of the frame at the horizontal position of [param point].
@@ -298,6 +327,38 @@ func _draw_cells(clip: SpriteClip, layer_index: int, row: Rect2, line_color: Col
 		draw_rect(cell, line_color, false)
 		if frame_index == clip.current_frame and layer_index == clip.current_layer:
 			draw_rect(cell.grow(-1), get_theme_color(&"font_color", &"Label"), false, 2)
+
+
+## Tags that overlap are put in different rows.
+func _update_tag_rows(clip: SpriteClip) -> void:
+	_tag_rows.clear()
+	var row_count := 0
+	for tag in clip.tags:
+		var row := 0
+		while _tag_rows.keys().any(
+			func(other: SpriteTag):
+				return _tag_rows[other] == row and other.from <= tag.to and other.to >= tag.from
+		):
+			row += 1
+		_tag_rows[tag] = row
+		row_count = maxi(row_count, row + 1)
+	header_height = FRAME_HEADER_HEIGHT + row_count * TAG_HEIGHT
+
+
+func _draw_tags(clip: SpriteClip, font: Font) -> void:
+	for tag in clip.tags:
+		var rect := get_tag_rect(tag).grow_individual(-1, -1, -1, -1)
+		draw_rect(rect, tag.color)
+		var text_color := Color.BLACK if tag.color.get_luminance() > 0.5 else Color.WHITE
+		draw_string(
+			font,
+			rect.position + Vector2(4, TAG_HEIGHT - 5),
+			tag.name,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			maxf(rect.size.x - 6, 1),
+			11,
+			text_color
+		)
 
 
 func _draw_part(part: SpritePart, area: Rect2, is_inherited: bool) -> void:
@@ -402,6 +463,8 @@ func _press(event: InputEventMouseButton) -> void:
 				_drag = Drag.INCLUSION
 				_drag_value = not clip.frames[frame_index].is_included
 				_set_included(frame_index)
+		Area.TAGS:
+			_press_tag(event)
 		Area.VISIBILITY:
 			if layer_index != -1 and not is_right:
 				_drag = Drag.VISIBILITY
@@ -413,6 +476,42 @@ func _press(event: InputEventMouseButton) -> void:
 		Area.CELLS:
 			if layer_index != -1 and has_frame:
 				_press_cell(frame_index, layer_index, event)
+
+
+func _press_tag(event: InputEventMouseButton) -> void:
+	for tag in _sprites.get_current().tags:
+		var rect := get_tag_rect(tag)
+		if not rect.has_point(event.position):
+			continue
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			tag_menu_requested.emit(tag)
+			return
+		_dragged_tag = tag
+		_dragged_tag_range = Vector2i(tag.from, tag.to)
+		_dragged_tag_part = TagPart.WHOLE
+		if event.position.x < rect.position.x + 6:
+			_dragged_tag_part = TagPart.START
+		elif event.position.x > rect.end.x - 6:
+			_dragged_tag_part = TagPart.END
+		_drag = Drag.TAG
+		return
+
+
+func _drag_tag(point: Vector2) -> void:
+	var last_frame := _sprites.get_current().frames.size() - 1
+	var frame_index := clampi(get_frame_at(point), 0, last_frame)
+	var from := _dragged_tag.from
+	var to := _dragged_tag.to
+	match _dragged_tag_part:
+		TagPart.START:
+			from = mini(frame_index, to)
+		TagPart.END:
+			to = maxi(frame_index, from)
+		TagPart.WHOLE:
+			var movement := clampi(frame_index - get_frame_at(_drag_start), -from, last_frame - to)
+			from += movement
+			to += movement
+	_dragged_tag_range = Vector2i(from, to)
 
 
 func _press_layer(layer_index: int, event: InputEventMouseButton) -> void:
@@ -464,6 +563,8 @@ func _drag_to(event: InputEventMouseMotion) -> void:
 			_set_included(get_frame_at(event.position))
 		Drag.VISIBILITY:
 			_set_layer_visible(get_layer_at(event.position))
+		Drag.TAG:
+			_drag_tag(event.position)
 		Drag.SCRUB:
 			if _is_drag_active:
 				var clip := _sprites.get_current()
@@ -487,6 +588,8 @@ func _release(event: InputEventMouseButton) -> void:
 				frame_menu_requested.emit()
 			else:
 				cell_menu_requested.emit()
+		elif drag == Drag.TAG:
+			tag_properties_requested.emit(_dragged_tag)
 		elif drag == Drag.PARTS and _click_was_on_selection and not event.shift_pressed:
 			_sprites.select_cell(clip.current_frame, clip.current_layer)
 		return
@@ -497,6 +600,17 @@ func _release(event: InputEventMouseButton) -> void:
 			_sprites.move_parts(_get_cell_movement(event.position), copy)
 		Drag.LAYERS:
 			_drop_layers(event.position)
+		Drag.TAG:
+			var tag := _dragged_tag
+			var tag_range := _dragged_tag_range
+			if tag_range == Vector2i(tag.from, tag.to):
+				return
+			_sprites.edit(
+				"Change tag properties",
+				func():
+					tag.from = tag_range.x
+					tag.to = tag_range.y
+			)
 
 
 func _drop_layers(point: Vector2) -> void:
@@ -529,7 +643,7 @@ func _get_layer_drop(point: Vector2) -> Dictionary:
 		return {}
 	var index := get_layer_at(point)
 	if index == -1:
-		index = rows.keys()[0] if point.y < HEADER_HEIGHT else rows.keys()[-1]
+		index = rows.keys()[0] if point.y < header_height else rows.keys()[-1]
 	var row := rows[index]
 	var ratio := (point.y - row.position.y) / row.size.y
 	var is_group := _sprites.get_current().layers[index].is_group

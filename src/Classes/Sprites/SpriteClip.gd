@@ -13,6 +13,8 @@ var duration_scale := 1.0
 ## From top to bottom. Groups are followed by their children.
 var layers: Array[SpriteLayer] = []
 var frames: Array[SpriteClipFrame] = []
+var tags: Array[SpriteTag] = []
+var onion_skin := SpriteOnionSkin.new()
 
 # What is selected in the sprite panel. Belongs to the clip so that undoing also restores it.
 var current_frame := 0
@@ -35,6 +37,9 @@ func duplicate() -> SpriteClip:
 		clip.layers.append(layer.duplicate())
 	for frame in frames:
 		clip.frames.append(frame.duplicate())
+	for tag in tags:
+		clip.tags.append(tag.duplicate())
+	clip.onion_skin = onion_skin.duplicate()
 	clip.current_frame = current_frame
 	clip.current_layer = current_layer
 	clip.selected_frames = selected_frames.duplicate()
@@ -159,22 +164,112 @@ func get_frame_duration(frame_index: int, fps: float) -> float:
 	return frames[frame_index].duration * duration_scale / maxf(fps, 0.01)
 
 
-## Returns the indices of the frames in the order they get played once.
+## Returns the indices of the frames in the order in which they are played once.
 ## The first frame is not repeated at the end of a ping-pong animation if [param is_loop] is true.
 func get_playback(is_loop := true) -> Array[int]:
-	var order: Array[int] = []
-	for i in frames.size():
-		if frames[i].is_included:
-			order.append(i)
-	if play_order in [Motion.PlayOrder.BACKWARDS, Motion.PlayOrder.PING_PONG_BACKWARDS]:
-		order.reverse()
+	var is_forward := play_order in [Motion.PlayOrder.FORWARD, Motion.PlayOrder.PING_PONG]
+	var order := _play_range(0, frames.size() - 1, is_forward, tags)
 	if play_order in [Motion.PlayOrder.PING_PONG, Motion.PlayOrder.PING_PONG_BACKWARDS]:
-		var way_back := order.slice(0, -1)
-		way_back.reverse()
-		order.append_array(way_back)
+		order.append_array(_play_range(0, frames.size() - 1, not is_forward, tags).slice(1))
 		if is_loop and order.size() > 1:
 			order.pop_back()
 	return order
+
+
+## Returns the closest frame that is part of the animation in the given direction, or -1.
+func get_adjacent_frame(frame_index: int, direction: int, loops: bool) -> int:
+	for i in range(1, frames.size()):
+		var index := frame_index + direction * i
+		if loops:
+			index = posmod(index, frames.size())
+		elif index < 0 or index >= frames.size():
+			return -1
+		if frames[index].is_included:
+			return index
+	return -1
+
+
+## Returns the frames that get repeated when starting to play at [param frame_index].
+## This is the whole clip, unless the frame has a tag that is repeated endlessly.
+func get_loop_at(frame_index: int) -> Array[int]:
+	var smallest: SpriteTag = null
+	for tag in tags:
+		if tag.repeat == 0 and tag.has_frame(frame_index):
+			if smallest == null or smallest.contains(tag):
+				smallest = tag
+	if smallest == null:
+		return get_playback()
+	var order := _play_tag(smallest, true, tags)
+	if smallest.is_ping_pong() and order.size() > 1:
+		order.pop_back()
+	return order
+
+
+## Returns the frames from [param from] to [param to] in the order in which they are played,
+## including the repetitions of [param inner_tags]. Tags that only partially overlap with one
+## that comes before them are ignored.
+func _play_range(from: int, to: int, is_forward: bool, inner_tags: Array[SpriteTag]) -> Array[int]:
+	var order: Array[int] = []
+	var index := from if is_forward else to
+	while index >= from and index <= to:
+		var next_tag: SpriteTag = null
+		for tag in inner_tags:
+			var starts_here := tag.from == index if is_forward else tag.to == index
+			if starts_here and tag.from >= from and tag.to <= to:
+				if next_tag == null or tag.contains(next_tag):
+					next_tag = tag
+		if next_tag:
+			order.append_array(_play_tag(next_tag, is_forward, inner_tags))
+			index = next_tag.to + 1 if is_forward else next_tag.from - 1
+		else:
+			if frames[index].is_included:
+				order.append(index)
+			index += 1 if is_forward else -1
+	return order
+
+
+func _play_tag(tag: SpriteTag, is_forward: bool, all_tags: Array[SpriteTag]) -> Array[int]:
+	var inner_tags: Array[SpriteTag] = []
+	for other in all_tags:
+		if other != tag and tag.contains(other):
+			inner_tags.append(other)
+	var order: Array[int] = []
+	var direction := is_forward != tag.starts_backwards()
+	var times := tag.repeat
+	if times == 0:
+		times = 2 if tag.is_ping_pong() else 1
+	for i in times:
+		var frame_range := _play_range(
+			tag.from, mini(tag.to, frames.size() - 1), direction, inner_tags
+		)
+		if tag.is_ping_pong():
+			# The frame at the turning point is not repeated.
+			order.append_array(frame_range if i == 0 else frame_range.slice(1))
+			direction = not direction
+		else:
+			order.append_array(frame_range)
+	return order
+
+
+## Adds a frame, and moves the tags after it. Tags around it become longer.
+func insert_frame(index: int, frame: SpriteClipFrame) -> void:
+	frames.insert(index, frame)
+	for tag in tags:
+		if index <= tag.from:
+			tag.from += 1
+		if index <= tag.to:
+			tag.to += 1
+
+
+func remove_frame(index: int) -> void:
+	frames.remove_at(index)
+	for tag: SpriteTag in tags.duplicate():
+		if index < tag.from:
+			tag.from -= 1
+		if index <= tag.to:
+			tag.to -= 1
+		if tag.to < tag.from:
+			tags.erase(tag)
 
 
 func select_cell(frame_index: int, layer_index: int) -> void:
@@ -214,6 +309,8 @@ func serialize(file: ProjectFile) -> Dictionary:
 		"duration_scale": duration_scale,
 		"layers": layers.map(func(layer: SpriteLayer): return layer.serialize()),
 		"frames": frame_data,
+		"tags": tags.map(func(tag: SpriteTag): return tag.serialize()),
+		"onion_skin": onion_skin.serialize(),
 	}
 
 
@@ -238,4 +335,9 @@ static func deserialize(dict: Dictionary, file: ProjectFile) -> SpriteClip:
 			if part and clip.find_layer(int(layer_id)):
 				frame.parts[int(layer_id)] = part
 		clip.frames.append(frame)
+	for tag_data: Dictionary in dict.get("tags", []):
+		var tag := SpriteTag.deserialize(tag_data)
+		if tag.to < clip.frames.size():
+			clip.tags.append(tag)
+	clip.onion_skin = SpriteOnionSkin.deserialize(dict.get("onion_skin", {}))
 	return clip

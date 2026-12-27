@@ -4036,6 +4036,74 @@ msgid "Sprite Frame"
 msgstr "スプライトフレーム"
 
 #. Found in the panels for sprite animation.
+msgid "Add tag"
+msgstr "タグを追加"
+
+#. Found in the panels for sprite animation.
+msgid "Remove tag"
+msgstr "タグを削除"
+
+#. Found in the panels for sprite animation.
+msgid "Tag %s"
+msgstr "タグ %s"
+
+#. Found in the panels for sprite animation.
+msgid "0 repeats the tag endlessly if the animation starts inside of it"
+msgstr "0にすると、タグの中から再生を始めたときに繰り返し続けます"
+
+#. Found in the panels for sprite animation.
+msgid "Onion skinning"
+msgstr "オニオンスキン"
+
+#. Found in the panels for sprite animation.
+msgid "Show the previous frame"
+msgstr "前のフレームを表示"
+
+#. Found in the panels for sprite animation.
+msgid "Show the next frame"
+msgstr "次のフレームを表示"
+
+#. Found in the panels for sprite animation.
+msgid "Show both frames"
+msgstr "前と次のフレームを表示"
+
+#. Found in the panels for sprite animation.
+msgid "Loop"
+msgstr "ループ"
+
+#. Found in the panels for sprite animation.
+msgid "In front of the current frame"
+msgstr "画像の手前に表示"
+
+#. Found in the panels for sprite animation.
+msgid "Previous frame in red, next frame in blue"
+msgstr "前を赤・次を青"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Add tag"
+msgstr "元に戻す: タグを追加"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Add tag"
+msgstr "やり直し: タグを追加"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Remove tag"
+msgstr "元に戻す: タグを削除"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Remove tag"
+msgstr "やり直し: タグを削除"
+
+#. A notification when undoing or redoing.
+msgid "Undo: Change tag properties"
+msgstr "元に戻す: タグの設定変更"
+
+#. A notification when undoing or redoing.
+msgid "Redo: Change tag properties"
+msgstr "やり直し: タグの設定変更"
+
+#. Found in the panels for sprite animation.
 msgid "The distance from the pivot"
 msgstr "基準点からの距離"
 

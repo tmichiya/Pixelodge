@@ -4,7 +4,7 @@ extends VBoxContainer
 
 enum ClipOption { ADD, DUPLICATE, REMOVE, MOVE_LEFT, MOVE_RIGHT, PROPERTIES }
 enum LayerOption { ADD, ADD_GROUP, DUPLICATE, REMOVE, INHERIT, VISIBLE, LABEL_COLOR, PROPERTIES }
-enum FrameOption { ADD, DUPLICATE, REMOVE, INCLUDE, DURATION }
+enum FrameOption { ADD, DUPLICATE, REMOVE, INCLUDE, DURATION, ADD_TAG }
 enum PartOption { COPY, PASTE, INSERT, APPEND, REMOVE, IMPORT_AREAS, IMPORT_FRAMES, PROPERTIES }
 
 const REGISTER_ORDER_ID := 100
@@ -34,10 +34,13 @@ var import_dialog := ConfirmationDialog.new()
 var import_slider := ValueSlider.new()
 var clip_size_dialog := ClipSizeDialog.new()
 var source_dialog := PartSourceDialog.new()
+var tag_dialog := SpriteTagDialog.new()
+var tag_menu := PopupMenu.new()
 
 var _sprites: SpriteClips
 var _edited_layer: SpriteLayer
 var _is_new_clip := false
+var _menu_tag: SpriteTag
 var _assets_key := 0
 
 
@@ -84,6 +87,8 @@ func _ready() -> void:
 	grid.layer_menu_requested.connect(_show_layer_menu)
 	grid.cell_menu_requested.connect(_show_part_menu)
 	grid.layer_properties_requested.connect(_show_layer_dialog)
+	grid.tag_menu_requested.connect(_show_tag_menu)
+	grid.tag_properties_requested.connect(func(tag: SpriteTag): tag_dialog.open(_sprites, tag))
 	grid.gui_input.connect(_on_grid_gui_input)
 	add_child(grid)
 
@@ -91,6 +96,7 @@ func _ready() -> void:
 	_setup_dialogs()
 	add_child(clip_size_dialog)
 	add_child(source_dialog)
+	add_child(tag_dialog)
 	registration.active_changed.connect(
 		func(): register_button.set_pressed_no_signal(registration.is_active)
 	)
@@ -189,10 +195,13 @@ func _setup_menus() -> void:
 			FrameOption.DUPLICATE: "Duplicate frames",
 			FrameOption.REMOVE: "Remove frames",
 			FrameOption.DURATION: "Change the duration",
+			FrameOption.ADD_TAG: "Add tag",
 		}
 	)
 	frame_menu.add_check_item("Include in the animation", FrameOption.INCLUDE)
 	frame_menu.id_pressed.connect(_on_frame_menu_id_pressed)
+	_fill_menu(tag_menu, {0: "Tag properties", 1: "Remove tag"})
+	tag_menu.id_pressed.connect(_on_tag_menu_id_pressed)
 	_fill_menu(
 		part_menu,
 		{
@@ -355,6 +364,11 @@ func _show_frame_menu() -> void:
 	_popup_menu(frame_menu)
 
 
+func _show_tag_menu(tag: SpriteTag) -> void:
+	_menu_tag = tag
+	_popup_menu(tag_menu)
+
+
 func _show_part_menu() -> void:
 	var clip := _sprites.get_current()
 	var has_parts := not clip.get_selected_parts().is_empty()
@@ -468,6 +482,15 @@ func _on_frame_menu_id_pressed(id: int) -> void:
 			_sprites.set_frame_property(&"is_included", not is_included)
 		FrameOption.DURATION:
 			grid.edit_duration(clip.current_frame)
+		FrameOption.ADD_TAG:
+			tag_dialog.open_new(_sprites)
+
+
+func _on_tag_menu_id_pressed(id: int) -> void:
+	if id == 0:
+		tag_dialog.open(_sprites, _menu_tag)
+	else:
+		_sprites.remove_tag(_menu_tag)
 
 
 func _on_part_menu_id_pressed(id: int) -> void:
