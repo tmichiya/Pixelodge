@@ -1046,6 +1046,7 @@ func set_layout(id: int) -> void:
 		id = 0
 	selected_layout = id
 	var layout := Global.layouts[id]
+	_add_missing_panel(layout, "Magnifier", "Canvas Preview")
 	main_ui.layout = layout
 	var layout_name := layout.resource_path.get_basename().get_file()
 	layouts_submenu.set_item_text(layouts_submenu.item_count - 2, tr("Delete %s") % layout_name)
@@ -1065,6 +1066,25 @@ func set_layout(id: int) -> void:
 		main.find_child("TabBar").visible = true
 		zen_mode = false
 		window_menu.set_item_checked(Global.WindowMenu.ZEN_MODE, false)
+
+
+## Layouts that were saved before a panel existed would show it in their first tab group.
+## Put it, hidden, next to [param neighbor] instead.
+func _add_missing_panel(layout: DockableLayout, panel_name: String, neighbor: String) -> void:
+	var neighbor_panel: DockableLayoutPanel
+	var nodes: Array[DockableLayoutNode] = [layout.root]
+	while not nodes.is_empty():
+		var node: DockableLayoutNode = nodes.pop_back()
+		if node is DockableLayoutSplit:
+			nodes.append_array([node.first, node.second])
+		elif node is DockableLayoutPanel:
+			if panel_name in node.names:
+				return
+			if neighbor in node.names:
+				neighbor_panel = node
+	if neighbor_panel:
+		neighbor_panel.push_name(panel_name)
+	layout.hidden_tabs[panel_name] = true
 
 
 func _on_add_layout_confirmation_confirmed() -> void:

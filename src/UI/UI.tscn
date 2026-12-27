@@ -22,6 +22,7 @@
 [ext_resource type="Script" uid="uid://dqwin6fl5qqn0" path="res://src/UI/ViewportContainer.gd" id="23"]
 [ext_resource type="PackedScene" uid="uid://bfbragmmdwfbl" path="res://src/UI/TilesPanel.tscn" id="23_wyr78"]
 [ext_resource type="PackedScene" uid="uid://dvpfnxblh1n3n" path="res://src/UI/3DObjectTree.tscn" id="24_bf5mq"]
+[ext_resource type="PackedScene" uid="uid://bmagn1f1edge3" path="res://src/UI/Magnifier/Magnifier.tscn" id="25_magni"]
 [ext_resource type="Script" uid="uid://bvvbi3x82xnut" path="res://addons/dockable_container/layout_split.gd" id="27"]
 [ext_resource type="Script" uid="uid://bfi1mm158ge5l" path="res://addons/dockable_container/dockable_container.gd" id="35"]
 [ext_resource type="Script" uid="uid://da67x3ua6ietw" path="res://addons/dockable_container/layout_panel.gd" id="36"]
@@ -76,7 +77,7 @@ second = SubResource("Resource_wobi1")
 [sub_resource type="Resource" id="Resource_4egp5"]
 resource_name = "Tabs"
 script = ExtResource("36")
-names = PackedStringArray("Canvas Preview")
+names = PackedStringArray("Canvas Preview", "Magnifier")
 
 [sub_resource type="Resource" id="Resource_fcw5v"]
 resource_name = "Tabs"
@@ -173,6 +174,7 @@ root = SubResource("Resource_cwe4h")
 hidden_tabs = {
 "Canvas Preview": true,
 "Color Picker Sliders": true,
+"Magnifier": true,
 "Perspective Editor": true,
 "Recorder": true,
 "Reference Images": true,
@@ -330,6 +332,10 @@ index = 1
 layout_mode = 2
 
 [node name="Canvas Preview" parent="DockableContainer" unique_id=1753962058 instance=ExtResource("16")]
+visible = false
+layout_mode = 2
+
+[node name="Magnifier" parent="DockableContainer" unique_id=1284471920 instance=ExtResource("25_magni")]
 visible = false
 layout_mode = 2
 
