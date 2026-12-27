@@ -983,6 +983,17 @@ func get_all_pixel_cels() -> Array[PixelCel]:
 	return cels
 
 
+## Returns the given [param indices] of layers, together with the ones of all of their children,
+## in ascending order.
+func get_indices_with_children(indices: PackedInt32Array) -> PackedInt32Array:
+	var result := PackedInt32Array()
+	for i in layers.size():
+		var ancestors := layers[i].get_ancestors()
+		if i in indices or ancestors.any(func(l: BaseLayer): return l.index in indices):
+			result.append(i)
+	return result
+
+
 func get_all_3d_layers() -> Array[Layer3D]:
 	var layers_3d: Array[Layer3D]
 	for layer in layers:
