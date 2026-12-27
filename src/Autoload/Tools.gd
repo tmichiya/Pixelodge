@@ -277,6 +277,22 @@ Hold %s to displace the shape's origin""",
 			["shape_perfect", "shape_center", "shape_displace"]
 		)
 	),
+	"PolygonTool":
+	(
+		Tool
+		. new(
+			"PolygonTool",
+			"Polygon Tool",
+			"polygon",
+			"res://src/Tools/DesignTools/PolygonTool.tscn",
+			[Global.LayerTypes.PIXEL, Global.LayerTypes.TILEMAP],
+			"""Click to add points
+Double-click or click on the first point to finish the polygon
+Click with the other mouse button to remove the last point
+Hold %s to only draw lines at multiples of 45 degrees""",
+			["shape_perfect"]
+		)
+	),
 	"IsometricBoxTool":
 	(
 		Tool
@@ -457,7 +473,7 @@ func _ready() -> void:
 		var quick_tool_shortcut := "quick_%s_tool" % tool_shortcut
 		if InputMap.has_action(quick_tool_shortcut):
 			Keychain.actions[quick_tool_shortcut] = Keychain.InputAction.new("", "Quick tools")
-	for action: StringName in [&"left_filled_rectangle_tool", &"left_filled_ellipse_tool"]:
+	for action: StringName in _tool_buttons.FILLED_SHAPE_TOOLS:
 		Keychain.actions[action] = Keychain.InputAction.new("", "Left")
 	_sort_tool_buttons(Global.config_cache.get_value("toolbars", "tools", get_default_tool_order()))
 

@@ -6564,3 +6564,15 @@ msgstr ""
 #. Found in the Frame menu.
 msgid "Include Frame In Animation"
 msgstr ""
+
+#. Found in the polygon tool.
+msgid "Polygon Tool"
+msgstr ""
+
+#. Found in the polygon tool.
+msgid "Close Shape"
+msgstr ""
+
+#. Found in the polygon tool.
+msgid "Connects the last point to the first one"
+msgstr ""

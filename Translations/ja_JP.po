@@ -6655,3 +6655,15 @@ msgstr "アニメーションに含めるフレームの変更"
 #. Found in the Frame menu.
 msgid "Include Frame In Animation"
 msgstr "フレームをアニメーションに含める"
+
+#. Found in the polygon tool.
+msgid "Polygon Tool"
+msgstr "多角形ツール"
+
+#. Found in the polygon tool.
+msgid "Close Shape"
+msgstr "図形を閉じる"
+
+#. Found in the polygon tool.
+msgid "Connects the last point to the first one"
+msgstr "最後の頂点と最初の頂点を結びます"
