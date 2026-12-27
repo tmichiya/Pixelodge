@@ -3,9 +3,12 @@ extends RefCounted
 ## Opens the project files of EDGE3 (.edg3), with their image assets, palettes and sprite clips.
 ##
 ## Based on https://edge3.takabosoft.com/en/technical/edg3-file-format/
+## Version 1 of the format is not documented. It has a single image, whose layers, cels and
+## motions are directly in the project, and the size of the image is in the project header.
 
 enum ChunkTypes {
 	PROJECT = 1,
+	PROJECT_HEADER_V1 = 2,
 	LAYERS = 4,
 	LAYER_HEADER = 6,
 	LAYER_NAME = 7,
@@ -71,7 +74,7 @@ enum ChunkTypes {
 }
 
 const MAGIC := "TAKABO SOFT EDGE3 PROJECT 000"
-const PROTOCOL_VERSION := 2
+const PROTOCOL_VERSIONS: PackedInt32Array = [1, 2]
 const HEADER_SIZE := 38
 const CHUNK_HEADER_SIZE := 7
 const TILE_SIZE := 32
@@ -234,12 +237,17 @@ static func open_edg3_file(path: String) -> void:
 func read(bytes: PackedByteArray, project_name: String) -> Project:
 	if bytes.size() < HEADER_SIZE or bytes.slice(0, MAGIC.length()) != MAGIC.to_ascii_buffer():
 		return _fail(tr("This is not an EDGE3 project file."))
-	if bytes[MAGIC.length()] != PROTOCOL_VERSION:
+	var version := bytes[MAGIC.length()]
+	if not version in PROTOCOL_VERSIONS:
 		return _fail(tr("This version of the EDGE3 file format is not supported."))
 	var file_chunk := Chunk.new(0, bytes, HEADER_SIZE, bytes.size())
 	var root := file_chunk.find(ChunkTypes.PROJECT)
 	var header := root.find(ChunkTypes.PROJECT_HEADER)
-	if header.get_size() < 6:
+	if version == 1:
+		# After the size of the image, it is the same as in version 2.
+		header = root.find(ChunkTypes.PROJECT_HEADER_V1)
+		header.start = mini(header.start + 8, header.end)
+	if header.get_size() < 5:
 		return _fail(tr("The file is damaged."))
 	_is_indexed = header.get_u8(0) == 0
 	_transparent_index = header.get_u8(3)
@@ -251,7 +259,9 @@ func read(bytes: PackedByteArray, project_name: String) -> Project:
 	var time_unit := clampi(time_settings.get_u8(0, 4), 0, TIME_UNITS.size() - 1)
 	_fps = TIME_UNITS[time_unit] / float(clampi(time_settings.get_s32(1, 1), 1, 60000))
 
-	var asset_chunks := _find_image_assets(root.find(ChunkTypes.ASSETS))
+	var asset_chunks: Array[Chunk] = [root]
+	if version == 2:
+		asset_chunks = _find_image_assets(root.find(ChunkTypes.ASSETS))
 	if asset_chunks.is_empty():
 		return _fail(tr("The file does not contain any images."))
 	# Check all of them before creating anything, since projects add tabs and nodes.
@@ -305,6 +315,8 @@ func _find_image_assets(parent: Chunk, depth := 0) -> Array[Chunk]:
 
 func _get_asset_size(chunk: Chunk) -> Vector2i:
 	var header := chunk.find(ChunkTypes.IMAGE_ASSET_HEADER)
+	if chunk.type == ChunkTypes.PROJECT:
+		header = chunk.find(ChunkTypes.PROJECT_HEADER_V1)
 	return Vector2i(header.get_s32(0), header.get_s32(4))
 
 

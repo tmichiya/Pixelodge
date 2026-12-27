@@ -85,7 +85,17 @@ func blend_layers(
 			if include:
 				blend_layers_headless(image, project, layer, cel, origin)
 		else:
-			if layer.is_blender():
+			var is_blended := (
+				layer.is_blended_by_ancestor()
+				and not only_selected_cels
+				and not only_selected_layers
+			)
+			if is_blended:
+				# The image is already a part of the one of the group.
+				textures.append(
+					Image.create_empty(project.size.x, project.size.y, false, Image.FORMAT_RGBA8)
+				)
+			elif layer.is_blender():
 				var cel_image := (layer as GroupLayer).blend_children(frame)
 				textures.append(cel_image)
 			else:
@@ -93,11 +103,7 @@ func blend_layers(
 				if layer.use_cel_image_for_effects:
 					cel_image.copy_from(project.crop_image_to_project_size(cel_image, cel.offset))
 				textures.append(cel_image)
-			if (
-				layer.is_blended_by_ancestor()
-				and not only_selected_cels
-				and not only_selected_layers
-			):
+			if is_blended:
 				include = false
 			set_layer_metadata_image(layer, cel, metadata_image, i, include)
 	if DisplayServer.get_name() != "headless":
@@ -135,6 +141,10 @@ func set_layer_metadata_image(
 		include = false
 	if layer.is_visible_in_hierarchy() and include:
 		var opacity := cel.get_final_opacity(layer, anim_opacity)
+		if clipping_base:
+			# Clipped layers can not be more opaque than the layer they are clipped to.
+			var base_cel := cel.get_frame(layer.project).cels[clipping_base.index]
+			opacity *= base_cel.get_final_opacity(clipping_base, anim_opacity)
 		image.set_pixel(index, 1, Color(opacity, 0.0, 0.0, 0.0))
 	else:
 		image.set_pixel(index, 1, Color())

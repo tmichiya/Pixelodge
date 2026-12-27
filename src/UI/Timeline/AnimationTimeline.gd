@@ -1371,6 +1371,9 @@ func _on_opacity_slider_value_changed(value: float) -> void:
 
 			project.undo_redo.add_do_property(layer, "opacity", new_opacity)
 			project.undo_redo.add_undo_property(layer, "opacity", layer.opacity)
+			if layer.is_part_of_mask():
+				project.undo_redo.add_do_property(Global.canvas, "update_all_layers", true)
+				project.undo_redo.add_undo_property(Global.canvas, "update_all_layers", true)
 			project.undo_redo.add_do_method(Global.canvas.queue_redraw)
 			project.undo_redo.add_undo_method(Global.canvas.queue_redraw)
 			project.undo_redo.add_do_method(_update_layer_settings_ui)
@@ -1383,6 +1386,8 @@ func _on_opacity_slider_value_changed(value: float) -> void:
 		for idx_pair in project.selected_cels:
 			var layer := project.layers[idx_pair[1]]
 			layer.opacity = new_opacity
+			if layer.is_part_of_mask():
+				Global.canvas.update_all_layers = true
 			Global.canvas.queue_redraw()
 			_update_layer_settings_ui()
 
