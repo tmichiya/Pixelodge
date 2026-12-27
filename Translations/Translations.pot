@@ -6296,3 +6296,31 @@ msgstr ""
 #. Found in the Select menu.
 msgid "Paste Selection"
 msgstr ""
+
+#. Found in the Select menu.
+msgid "Load selection..."
+msgstr ""
+
+#. Found in the Select menu.
+msgid "Save selection..."
+msgstr ""
+
+#. Found in the Select menu.
+msgid "Load selection"
+msgstr ""
+
+#. Found in the Select menu.
+msgid "Save selection"
+msgstr ""
+
+#. Found in the Select menu.
+msgid "Load Selection"
+msgstr ""
+
+#. Found in the Select menu.
+msgid "Save Selection"
+msgstr ""
+
+#. Found in the Select menu.
+msgid "Can't save file '%s'."
+msgstr ""

@@ -26,6 +26,8 @@ const ACTIONS: Dictionary[String, Array] = {
 	[
 		&"copy_selection",
 		&"paste_selection",
+		&"load_selection",
+		&"save_selection",
 	],
 	"Timeline":
 	[

@@ -6387,3 +6387,31 @@ msgstr "選択範囲をコピー"
 #. Found in the Select menu.
 msgid "Paste Selection"
 msgstr "選択範囲を貼り付け"
+
+#. Found in the Select menu.
+msgid "Load selection..."
+msgstr "選択範囲を読み込む..."
+
+#. Found in the Select menu.
+msgid "Save selection..."
+msgstr "選択範囲を書き出す..."
+
+#. Found in the Select menu.
+msgid "Load selection"
+msgstr "選択範囲を読み込む"
+
+#. Found in the Select menu.
+msgid "Save selection"
+msgstr "選択範囲を書き出す"
+
+#. Found in the Select menu.
+msgid "Load Selection"
+msgstr "選択範囲を読み込む"
+
+#. Found in the Select menu.
+msgid "Save Selection"
+msgstr "選択範囲を書き出す"
+
+#. Found in the Select menu.
+msgid "Can't save file '%s'."
+msgstr "「%s」を保存できませんでした。"
