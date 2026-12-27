@@ -6836,3 +6836,11 @@ msgstr ""
 #. Found in the palette.
 msgid "Remove the selected colors"
 msgstr ""
+
+#. Tooltip of a button of the palette.
+msgid "Also change the image\nWhen a color of the palette is edited, the same color changes in all layers and frames."
+msgstr ""
+
+#. Tooltip of a button of the palette.
+msgid "The image always changes together with the palette in indexed mode."
+msgstr ""

@@ -199,6 +199,67 @@ static func restore_image_indices(
 	_update_canvas(project)
 
 
+## Finds the pixels with exactly this color in all layers and frames of the project,
+## and in the tiles of its tilesets. Returns the positions of the pixels in the data of each image.
+static func find_pixels(project: Project, color: Color) -> Dictionary[Image, PackedInt32Array]:
+	var pixels: Dictionary[Image, PackedInt32Array] = {}
+	var images: Array[Image] = []
+	images.assign(get_images(project))
+	for tileset in project.tilesets:
+		for tile in tileset.tiles:
+			images.append(tile.image)
+	var target := _get_stored_color(color)
+	for image in images:
+		if image.is_empty():
+			continue
+		var data := _get_pixel_data(image)
+		var positions := PackedInt32Array()
+		var position := data.find(target)
+		while position != -1:
+			positions.append(position)
+			position = data.find(target, position + 1)
+		if not positions.is_empty():
+			pixels[image] = positions
+	return pixels
+
+
+## Changes the color of the pixels that have been found by [method find_pixels].
+static func set_pixels(
+	project: Project, pixels: Dictionary[Image, PackedInt32Array], color: Color
+) -> void:
+	var new_color := _get_stored_color(color)
+	for image in pixels:
+		var data := _get_pixel_data(image)
+		for position in pixels[image]:
+			data[position] = new_color
+		var image_format := image.get_format()
+		image.set_data(
+			image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8, data.to_byte_array()
+		)
+		if image_format != Image.FORMAT_RGBA8:
+			image.convert(image_format)
+	for tileset in project.tilesets:
+		tileset.updated.emit()
+	_update_canvas(project)
+
+
+static func _get_pixel_data(image: Image) -> PackedInt32Array:
+	if image.get_format() != Image.FORMAT_RGBA8:
+		var rgba_image := Image.new()
+		rgba_image.copy_from(image)
+		rgba_image.convert(Image.FORMAT_RGBA8)
+		image = rgba_image
+	return image.get_data().to_int32_array()
+
+
+## Returns the color as one of the numbers of [method _get_pixel_data].
+static func _get_stored_color(color: Color) -> int:
+	var bytes := PackedByteArray()
+	bytes.resize(4)
+	bytes.encode_u32(0, color.to_abgr32())
+	return bytes.decode_s32(0)
+
+
 static func _update_canvas(project: Project) -> void:
 	for cel in project.get_all_pixel_cels():
 		cel.update_texture(true)

@@ -21,6 +21,12 @@ var is_locked := true:
 		is_locked = value
 		Global.config_cache.set_value("palettes", "colors_locked", value)
 		lock_changed.emit()
+## If [code]true[/code], changing a color of the palette also changes it in the image.
+## Has no effect in indexed mode, where this always happens.
+var is_applied_to_image := false:
+	set(value):
+		is_applied_to_image = value
+		Global.config_cache.set_value("palettes", "apply_to_image", value)
 ## The last swatch that has been selected. New colors are added after it.
 var last_index := -1
 
@@ -35,6 +41,7 @@ var _is_edit_kept_open := false
 
 func _ready() -> void:
 	is_locked = Global.config_cache.get_value("palettes", "colors_locked", true)
+	is_applied_to_image = Global.config_cache.get_value("palettes", "apply_to_image", false)
 	Global.transform_content_confirmed.connect(_on_transform_content_confirmed)
 	set_process(false)
 
@@ -102,7 +109,7 @@ func finish_editing() -> void:
 		return
 	var result := create_result(palette)
 	palette.set_color_data(_colors_before_edit)
-	apply("Change swatch color", result)
+	apply("Change swatch color", result, {}, old_color)
 
 
 ## Adds [param color] to the swatch at [param index], or if it is -1, to the first empty one after
@@ -215,9 +222,14 @@ static func create_result(palette: Palette) -> PaletteColorTools.Result:
 ## Replaces the contents of the current palette as one step of the undo history.
 ## In indexed mode, the indices of the images change according to the index map of the result.
 ## [param selection] contains the swatch that gets selected for each mouse button.
+## If the only change is a different color for the swatch with [param old_color], and
+## [member is_applied_to_image] is enabled, the pixels with that color change too.
 ## Returns [code]false[/code] if the images do not allow the change.
 func apply(
-	action_name: String, result: PaletteColorTools.Result, selection: Dictionary[int, int] = {}
+	action_name: String,
+	result: PaletteColorTools.Result,
+	selection: Dictionary[int, int] = {},
+	old_color := Color.TRANSPARENT
 ) -> bool:
 	finish_editing()
 	var project := Global.current_project
@@ -254,6 +266,8 @@ func apply(
 				project, PaletteColorTools.save_image_indices(project, palette)
 			)
 		)
+	if is_applied_to_image and not project.is_indexed() and old_color.a > 0:
+		_change_image_color(project, old_color, _get_changed_color(old_contents, result))
 	undo_redo.add_do_method(_refresh.bind(new_selection))
 	undo_redo.add_undo_method(_refresh.bind(old_selection))
 	undo_redo.add_do_method(Global.undo_or_redo.bind(false, -1, -1, project))
@@ -261,6 +275,25 @@ func apply(
 	undo_redo.commit_action()
 	_select(new_selection)
 	return true
+
+
+## Adds the change of a color in all layers and frames to the current undo action.
+func _change_image_color(project: Project, old_color: Color, new_color: Color) -> void:
+	var pixels := PaletteColorTools.find_pixels(project, old_color)
+	if pixels.is_empty():
+		return
+	project.undo_redo.add_do_method(PaletteColorTools.set_pixels.bind(project, pixels, new_color))
+	project.undo_redo.add_undo_method(PaletteColorTools.set_pixels.bind(project, pixels, old_color))
+
+
+func _get_changed_color(
+	old_contents: PaletteColorTools.Result, new_contents: PaletteColorTools.Result
+) -> Color:
+	for index in new_contents.colors:
+		var color := new_contents.colors[index].color
+		if color.to_rgba32() != old_contents.colors[index].color.to_rgba32():
+			return color
+	return Color.TRANSPARENT
 
 
 func _can_change_indices(project: Project, palette: Palette) -> bool:
