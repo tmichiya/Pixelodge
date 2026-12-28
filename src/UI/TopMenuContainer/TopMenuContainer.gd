@@ -215,6 +215,7 @@ var _sprite_export_dialog: SpriteExportDialog
 @onready var main: Control = $"../.."
 @onready var main_ui: DockableContainer = main.find_child("DockableContainer")
 @onready var ui_elements := main_ui.get_children()
+@onready var color_picker_panel: ColorPickerPanel = main_ui.get_node("Color Picker")
 @onready var palette_panel: PalettePanel = main_ui.get_node("Palettes")
 @onready var main_menu_button: MenuButton = $MarginContainer/HBoxContainer/MainMenuButton
 @onready var menu_bar: MenuBar = $MarginContainer/HBoxContainer/MenuBar
@@ -923,6 +924,8 @@ func _on_panel_menu_opening(menu: PopupMenu, contents: Array[Control]) -> void:
 	if main_toolbar in contents:
 		menu.add_separator()
 		menu.add_item("Customize toolbars", Global.WindowMenu.TOOLBARS)
+	if color_picker_panel in contents:
+		color_picker_panel.fill_menu(menu)
 	if palette_panel in contents:
 		menu.add_separator()
 		menu.add_item("Load and add", Global.WindowMenu.ADD_PALETTE_FILE)
@@ -1567,6 +1570,8 @@ func window_menu_id_pressed(id: int) -> void:
 			palette_panel.file_commands.open_import_dialog(true)
 		Global.WindowMenu.EXPORT_PALETTE:
 			palette_panel.file_commands.open_export_dialog()
+		_ when id >= ColorPickerPanel.FIRST_MODEL_ID and id < ColorPickerPanel.LAST_MENU_ID:
+			color_picker_panel.press_menu_item(id)
 		_ when id >= FIRST_WINDOW_ID and id < MenuBuilder.FIRST_SUBMENU_ID:
 			Global.tabs.current_tab = id - FIRST_WINDOW_ID
 		_:

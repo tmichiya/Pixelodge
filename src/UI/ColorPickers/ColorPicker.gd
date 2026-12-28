@@ -1,7 +1,22 @@
+class_name ColorPickerPanel
 extends Container
 
-const VALUE_ARROW := preload("res://assets/graphics/misc/value_arrow_right.svg")
-const VALUE_ARROW_EXPANDED := preload("res://assets/graphics/misc/value_arrow.svg")
+const SHAPE_NAMES: Dictionary[ColorPicker.PickerShapeType, String] = {
+	ColorPicker.SHAPE_HSV_WHEEL: "Wheel and square",
+	ColorPicker.SHAPE_HSV_RECTANGLE: "Square and hue bar",
+	ColorPicker.SHAPE_VHS_CIRCLE: "Circle and value bar",
+	ColorPicker.SHAPE_OKHSL_CIRCLE: "OKHSL circle",
+	ColorPicker.SHAPE_OK_HS_RECTANGLE: "OK HS square",
+	ColorPicker.SHAPE_OK_HL_RECTANGLE: "OK HL square",
+}
+const DEFAULT_SHAPE := ColorPicker.SHAPE_HSV_WHEEL
+## The ids of the items that are added to the menu of the panel.
+const FIRST_MODEL_ID := 50
+const FIRST_SHAPE_ID := 60
+const LAST_MENU_ID := 70
+## If the panel is not as wide as this, the colors are below the sliders.
+const SMALLEST_WIDTH_FOR_ONE_ROW := 200
+const SMALLEST_SHAPE_HEIGHT := 100
 
 ## The HBoxContainer parent of the picker shapes.
 var shapes_container: HBoxContainer
@@ -20,20 +35,25 @@ var ok_hl_rectangle: Control
 ## The internal swatches button of the [ColorPicker] node.
 ## Used to ensure that swatches are always invisible.
 var swatches_button: HBoxContainer
-## The internal container for the color sliders of the [ColorPicker] node.
-var color_slider_types_hbox: HBoxContainer
-var color_sliders_grid: GridContainer
 var _skip_color_picker_update := false
+var _channels := ColorChannels.new()
+var _sliders: Array[ColorSlider] = []
+var _model_buttons: Array[Button] = []
 var _color_usage_menu := PopupMenu.new()
 var _color_usage_dialog := ColorUsageDialog.new()
 
 @onready var color_picker: ColorPicker = %ColorPicker
-@onready var color_buttons: HBoxContainer = %ColorButtons
+@onready var scroll_container: ScrollContainer = %ScrollContainer
+@onready var top_container: BoxContainer = %Top
+@onready var sliders_container: VBoxContainer = %Sliders
+@onready var color_buttons: BoxContainer = %ColorButtons
+@onready var tools_container: GridContainer = %Tools
+@onready var models_container: HFlowContainer = %Models
+@onready var hex_edit: LineEdit = %HexEdit
 @onready var left_color_rect: ColorRect = %LeftColorRect
 @onready var right_color_rect: ColorRect = %RightColorRect
 @onready var average_color: ColorRect = %AverageColor
 @onready var hide_picker_button: Button = %HidePickerButton
-@onready var expand_button: Button = $ScrollContainer/VerticalContainer/ExpandButton
 @onready var color_picker_popup_panel: PopupPanel = $ColorPickerPopupPanel
 @onready var color_picker_popup: ColorPicker = $ColorPickerPopupPanel/ColorPickerPopup
 
@@ -57,12 +77,18 @@ func _ready() -> void:
 	add_child(_color_usage_menu)
 	add_child(_color_usage_dialog)
 	_average(left_color_rect.color, right_color_rect.color)
-	color_picker.color_mode = Global.config_cache.get_value(
-		"color_picker", "color_mode", ColorPicker.MODE_RGB
-	)
+	_create_sliders()
+	_create_model_buttons()
+	hex_edit.text_submitted.connect(_on_hex_edit_text_submitted)
+	hex_edit.focus_exited.connect(_update_hex)
+	scroll_container.resized.connect(_update_layout)
+	_update_layout()
+	_channels.set_color(left_color_rect.color)
+	set_model(Global.config_cache.get_value("color_picker", "model", ColorChannels.Model.HSV))
 	color_picker.picker_shape = Global.config_cache.get_value(
-		"color_picker", "picker_shape", ColorPicker.SHAPE_HSV_RECTANGLE
+		"color_picker", "shape", DEFAULT_SHAPE
 	)
+	color_picker.presets_visible = true  # The recent colors
 	# Make changes to the UI of the color picker by modifying its internal children
 	await get_tree().process_frame
 	# The MarginContainer that contains all of the color picker nodes.
@@ -71,33 +97,24 @@ func _ready() -> void:
 	var picker_vbox_container := picker_margin_container.get_child(0, true) as VBoxContainer
 
 	shapes_container = picker_vbox_container.get_child(0, true)
-	shapes_container.custom_minimum_size.y = 160
+	shapes_container.custom_minimum_size.y = SMALLEST_SHAPE_HEIGHT
 	shapes_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shapes_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hsv_rectangle = shapes_container.get_child(0, true) as Control
 	hsv_rectangle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# The HBoxContainer of the screen color picker, the color preview rectangle and the
-	# button that lets users change the picker shape. It is visible because
-	# color_picker.sampler_visible is set to true.
-	# We are hiding the color preview rectangle, adding the hex LineEdit, the
-	# left/right color buttons and the color switch, default and average buttons.
+	# button that lets users change the picker shape. Only the first one is used,
+	# since the menu of the panel is what changes the shape.
 	var sampler_cont := picker_vbox_container.get_child(1, true) as HBoxContainer
-	sampler_cont.alignment = BoxContainer.ALIGNMENT_CENTER
-	# The color preview rectangle that we're hiding.
-	var color_texture_rect := sampler_cont.get_child(1, true) as TextureRect
-	color_texture_rect.visible = false
-	var shape_menu_button := sampler_cont.get_child(2, true) as MenuButton
-	var shape_popup_menu := shape_menu_button.get_popup()
-	shape_popup_menu.id_pressed.connect(_on_shape_popup_menu_id_pressed)
-	# Move the color buttons (left, right, switch, default, average) on the sampler container
-	color_buttons.get_parent().remove_child(color_buttons)
-	sampler_cont.add_child(color_buttons)
-	sampler_cont.move_child(color_buttons, 0)
-
-	color_slider_types_hbox = picker_vbox_container.get_child(2, true) as HBoxContainer
-	color_slider_types_hbox.visible = false
-	color_sliders_grid = picker_vbox_container.get_child(3, true) as GridContainer
-	color_sliders_grid.visible = false
+	sampler_cont.visible = false
+	var pick_button := sampler_cont.get_child(0, true) as Button
+	sampler_cont.remove_child(pick_button)
+	pick_button.custom_minimum_size = Vector2(26, 26)
+	tools_container.add_child(pick_button)
+	tools_container.move_child(pick_button, 0)
+	# The types of sliders, and the sliders, which are replaced by the ones above.
+	(picker_vbox_container.get_child(2, true) as Control).visible = false
+	(picker_vbox_container.get_child(3, true) as Control).visible = false
 	swatches_button = picker_vbox_container.get_child(5, true).get_child(0, true) as HBoxContainer
 	swatches_button.visible = false
 	# The GridContainer that contains the swatch buttons. These are not visible in our case
@@ -108,15 +125,7 @@ func _ready() -> void:
 		picker_vbox_container.get_child(5, true).get_child(2, true) as GridContainer
 	)
 	presets_container.add_theme_constant_override("h_separation", 5)
-	# Move the expand button above the RGB, HSV etc buttons
-	expand_button.get_parent().remove_child(expand_button)
-	picker_vbox_container.add_child(expand_button)
-	picker_vbox_container.move_child(expand_button, 2)
-
-	expand_button.button_pressed = Global.config_cache.get_value(
-		"color_picker", "is_expanded", false
-	)
-	_on_shape_popup_menu_id_pressed(color_picker.picker_shape)
+	_on_shape_changed(color_picker.picker_shape)
 
 
 func _notification(what: int) -> void:
@@ -170,8 +179,8 @@ func _assign_color(color: Color) -> void:
 	Tools.assign_color(color, button, false, palette_index)
 
 
-func _on_shape_popup_menu_id_pressed(id: ColorPicker.PickerShapeType) -> void:
-	Global.config_cache.set_value("color_picker", "picker_shape", color_picker.picker_shape)
+func _on_shape_changed(id: ColorPicker.PickerShapeType) -> void:
+	Global.config_cache.set_value("color_picker", "shape", color_picker.picker_shape)
 	# All of this is needed so that the shape controls scale well when resized.
 	# The internal AspectRatioContainer was removed in Godot 4.5 so we have to add our own
 	# for the non-rectangular shapes.
@@ -231,13 +240,132 @@ func _on_left_color_button_toggled(toggled_on: bool) -> void:
 	else:
 		Tools.picking_color_for = MOUSE_BUTTON_RIGHT
 		color_picker.color = right_color_rect.color
+	# The frame of the chosen color must not be covered.
+	(left_color_rect if toggled_on else right_color_rect).get_parent().move_to_front()
+	_channels.set_color(color_picker.color)
+	_update_sliders()
 	_average(left_color_rect.color, right_color_rect.color)
 
 
 func reset_options() -> void:
-	color_picker.color_mode = ColorPicker.MODE_RGB
-	color_picker.picker_shape = ColorPicker.SHAPE_HSV_RECTANGLE
-	expand_button.button_pressed = false
+	set_model(ColorChannels.Model.HSV)
+	set_shape(DEFAULT_SHAPE)
+	hide_picker_button.button_pressed = true
+
+
+func set_model(model: ColorChannels.Model) -> void:
+	_channels.model = model
+	Global.config_cache.set_value("color_picker", "model", model)
+	for i in _model_buttons.size():
+		_model_buttons[i].set_pressed_no_signal(i == model)
+	_update_sliders()
+
+
+func set_shape(shape: ColorPicker.PickerShapeType) -> void:
+	color_picker.picker_shape = shape
+	_on_shape_changed(shape)
+
+
+## Adds the color models and the shapes to the menu of the panel.
+func fill_menu(menu: PopupMenu) -> void:
+	menu.add_separator()
+	for model in ColorChannels.MODEL_NAMES.size():
+		menu.add_radio_check_item(ColorChannels.MODEL_NAMES[model], FIRST_MODEL_ID + model)
+		menu.set_item_checked(-1, model == _channels.model)
+	menu.add_separator()
+	for shape in SHAPE_NAMES:
+		menu.add_radio_check_item(SHAPE_NAMES[shape], FIRST_SHAPE_ID + shape)
+		menu.set_item_checked(-1, shape == color_picker.picker_shape)
+
+
+func press_menu_item(id: int) -> void:
+	if id >= FIRST_SHAPE_ID:
+		set_shape(id - FIRST_SHAPE_ID)
+	else:
+		set_model(id - FIRST_MODEL_ID)
+
+
+func _create_sliders() -> void:
+	for channel in 4:
+		var slider := ColorSlider.new()
+		_sliders.append(slider)
+		sliders_container.add_child(slider)
+		slider.value_changed.connect(_on_slider_value_changed.bind(channel))
+		slider.drag_ended.connect(
+			func(_value_has_changed: bool): color_picker.add_recent_preset(_channels.get_color())
+		)
+
+
+func _create_model_buttons() -> void:
+	var group := ButtonGroup.new()
+	for model in ColorChannels.MODEL_NAMES.size():
+		var button := Button.new()
+		button.text = ColorChannels.MODEL_NAMES[model]
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		button.theme_type_variation = &"IconButton"
+		button.toggle_mode = true
+		button.button_group = group
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.pressed.connect(set_model.bind(model))
+		_model_buttons.append(button)
+		models_container.add_child(button)
+		models_container.move_child(button, model)
+
+
+func _update_sliders() -> void:
+	for channel in _sliders.size():
+		var slider := _sliders[channel]
+		slider.channel_name = _channels.get_letter(channel)
+		slider.tooltip_text = _channels.get_channel_name(channel)
+		slider.set_block_signals(true)
+		slider.max_value = _channels.get_maximum(channel)
+		slider.set_block_signals(false)
+		slider.set_value_no_signal_update_display(_channels.values[channel])
+		slider.colors = _channels.get_band_colors(channel)
+	if not hex_edit.has_focus():
+		_update_hex()
+
+
+func _update_hex() -> void:
+	var color := _channels.get_color()
+	hex_edit.text = "#" + color.to_html(color.a8 < 255).to_upper()
+
+
+func _on_slider_value_changed(value: float, channel: int) -> void:
+	_channels.values[channel] = value
+	var color := _channels.get_color()
+	# The shape can only show the hue and the saturation of colors that have them.
+	var picker_color := color
+	if _channels.model == ColorChannels.Model.HSV:
+		var hsv := _channels.values
+		picker_color = Color.from_hsv(
+			hsv[0] / ColorChannels.MAX_HUE,
+			maxf(hsv[1] / ColorChannels.MAX_VALUE, 0.0005),
+			maxf(hsv[2] / ColorChannels.MAX_VALUE, 0.0005),
+			color.a
+		)
+	color_picker.color = picker_color
+	_on_color_picker_color_changed(color)
+	_update_sliders()
+
+
+func _on_hex_edit_text_submitted(text: String) -> void:
+	hex_edit.release_focus()
+	var color := Color.from_string(text.strip_edges(), _channels.get_color())
+	color_picker.color = color
+	_on_color_picker_color_changed(color)
+	color_picker.add_recent_preset(color)
+	_update_hex()
+
+
+## Places the colors below the sliders if there is not enough space beside them.
+func _update_layout() -> void:
+	var is_narrow := scroll_container.size.x < SMALLEST_WIDTH_FOR_ONE_ROW
+	top_container.vertical = is_narrow
+	color_buttons.vertical = not is_narrow
+	var separation := 0 if is_narrow else 4
+	color_buttons.add_theme_constant_override(&"separation", separation)
+	tools_container.add_theme_constant_override(&"h_separation", separation)
 
 
 func update_color(color_info: Dictionary, button: int) -> void:
@@ -248,9 +376,10 @@ func update_color(color_info: Dictionary, button: int) -> void:
 		right_color_rect.color = color
 	else:
 		left_color_rect.color = color
+	if Tools.picking_color_for == button:
+		_channels.set_color(color)
+		_update_sliders()
 	_average(left_color_rect.color, right_color_rect.color)
-	Global.config_cache.set_value("color_picker", "color_mode", color_picker.color_mode)
-	Global.config_cache.set_value("color_picker", "picker_shape", color_picker.picker_shape)
 	_skip_color_picker_update = false
 
 
@@ -260,23 +389,6 @@ func _on_ColorSwitch_pressed() -> void:
 
 func _on_ColorDefaults_pressed() -> void:
 	Tools.default_color()
-
-
-func _on_expand_button_toggled(toggled_on: bool) -> void:
-	if toggled_on:
-		expand_button.icon = VALUE_ARROW_EXPANDED
-	else:
-		expand_button.icon = VALUE_ARROW
-	color_picker.color_modes_visible = toggled_on
-	color_picker.sliders_visible = toggled_on
-	color_picker.hex_visible = toggled_on
-	color_picker.presets_visible = toggled_on
-	if is_instance_valid(swatches_button):
-		swatches_button.visible = false
-	if is_instance_valid(color_sliders_grid):
-		color_slider_types_hbox.visible = toggled_on
-		color_sliders_grid.visible = toggled_on
-	Global.config_cache.set_value("color_picker", "is_expanded", toggled_on)
 
 
 func _average(color_1: Color, color_2: Color) -> void:
@@ -303,14 +415,10 @@ func _on_copy_average_gui_input(event: InputEvent) -> void:
 
 func _on_hide_picker_button_toggled(toggled_on: bool) -> void:
 	if toggled_on:
-		custom_minimum_size.y = 200
-		Global.change_button_texturerect(hide_picker_button.get_child(0), "value_arrow_right.svg")
-	else:
-		custom_minimum_size.y = 50
-		expand_button.button_pressed = false
 		Global.change_button_texturerect(hide_picker_button.get_child(0), "value_arrow.svg")
+	else:
+		Global.change_button_texturerect(hide_picker_button.get_child(0), "value_arrow_right.svg")
 	shapes_container.visible = toggled_on
-	expand_button.visible = toggled_on
 
 
 func _on_color_button_gui_input(event: InputEvent, source: Control) -> void:
@@ -332,17 +440,14 @@ func _on_color_button_gui_input(event: InputEvent, source: Control) -> void:
 		return
 	if event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
 		color_picker_popup.color = Tools._slots[Tools.picking_color_for].color
-		color_picker_popup.color_mode = color_picker.color_mode
 		color_picker_popup.picker_shape = color_picker.picker_shape
 		var rect := source.get_global_rect()
 		rect.position.x -= 300
 		color_picker_popup_panel.popup_on_parent(rect)
-		expand_button.button_pressed = false
 
 
 func _on_color_picker_popup_color_changed(color: Color) -> void:
 	_on_color_picker_color_changed(color)
 	color_picker.color = color
-	color_picker.color_mode = color_picker_popup.color_mode
 	color_picker.picker_shape = color_picker_popup.picker_shape
-	_on_shape_popup_menu_id_pressed(color_picker.picker_shape)
+	_on_shape_changed(color_picker.picker_shape)

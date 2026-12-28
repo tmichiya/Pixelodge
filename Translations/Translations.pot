@@ -7075,3 +7075,43 @@ msgstr ""
 #. Used when loading or exporting palettes.
 msgid "The file %s will be overwritten."
 msgstr ""
+
+#. Found in the color picker.
+msgid "Wheel and square"
+msgstr ""
+
+#. Found in the color picker.
+msgid "Square and hue bar"
+msgstr ""
+
+#. Found in the color picker.
+msgid "Circle and value bar"
+msgstr ""
+
+#. Found in the color picker.
+msgid "OKHSL circle"
+msgstr ""
+
+#. Found in the color picker.
+msgid "OK HS square"
+msgstr ""
+
+#. Found in the color picker.
+msgid "OK HL square"
+msgstr ""
+
+#. Found in the color picker.
+msgid "Color code"
+msgstr ""
+
+#. Found in the color picker.
+msgid "Show or hide the color wheel"
+msgstr ""
+
+#. Found in the color picker.
+msgid "Color value"
+msgstr ""
+
+#. Found in the color picker.
+msgid "Color lightness"
+msgstr ""

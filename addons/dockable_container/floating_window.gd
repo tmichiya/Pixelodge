@@ -261,8 +261,9 @@ func window_size_changed() -> void:
 	_header.position = Vector2.ZERO
 	_header.size = Vector2(content_rect.size.x, header_height)
 	content_rect = content_rect.grow_side(SIDE_TOP, -header_height)
-	window_content.position = content_rect.position
-	window_content.size = content_rect.size
+	var padded_rect := DockableReferenceControl.get_padded_rect(window_content, content_rect.size)
+	window_content.position = content_rect.position + padded_rect.position
+	window_content.size = padded_rect.size
 	_queue_save()
 
 
@@ -337,6 +338,8 @@ func _update_contents() -> void:
 	_grip.size_flags_horizontal = Control.SIZE_FILL if has_tabs else Control.SIZE_EXPAND_FILL
 	var smallest_size := window_content.get_combined_minimum_size()
 	smallest_size.y += _get_header_height()
+	if window_content.is_in_group(DockableReferenceControl.PADDED_GROUP):
+		smallest_size.x += DockableReferenceControl.TINY_MARGIN * 2
 	min_size = Vector2i(smallest_size * content_scale_factor).max(SMALLEST_SIZE)
 	visible = not visible_contents.is_empty()
 	window_size_changed()

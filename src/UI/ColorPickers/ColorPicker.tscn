@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://d0v821l01w7go" path="res://assets/graphics/misc/color_switch.svg" id="2_ojj3i"]
 [ext_resource type="Shader" uid="uid://c50kmfvf635kb" path="res://src/Shaders/TransparentChecker.gdshader" id="3_u6ehu"]
 [ext_resource type="PackedScene" uid="uid://3pmb60gpst7b" path="res://src/UI/Nodes/TransparentChecker.tscn" id="3_vjkb0"]
-[ext_resource type="Texture2D" uid="uid://cefhafnbc8upf" path="res://assets/graphics/misc/value_arrow_right.svg" id="5_hhe4d"]
+[ext_resource type="Texture2D" uid="uid://ct8wn8m6x4m54" path="res://assets/graphics/misc/value_arrow.svg" id="5_hhe4d"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_02x7w"]
 
@@ -16,7 +16,7 @@ shader_parameter/color1 = Color(0.7, 0.7, 0.7, 1)
 shader_parameter/color2 = Color(1, 1, 1, 1)
 shader_parameter/offset = Vector2(0, 0)
 shader_parameter/scale = Vector2(0, 0)
-shader_parameter/rect_size = Vector2(38, 28)
+shader_parameter/rect_size = Vector2(34, 34)
 shader_parameter/follow_movement = false
 shader_parameter/follow_scale = false
 
@@ -34,7 +34,7 @@ shader_parameter/color1 = Color(0.7, 0.7, 0.7, 1)
 shader_parameter/color2 = Color(1, 1, 1, 1)
 shader_parameter/offset = Vector2(0, 0)
 shader_parameter/scale = Vector2(0, 0)
-shader_parameter/rect_size = Vector2(38, 28)
+shader_parameter/rect_size = Vector2(34, 34)
 shader_parameter/follow_movement = false
 shader_parameter/follow_scale = false
 
@@ -66,14 +66,217 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
 script = ExtResource("1_r8ot0")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1272804798]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="VerticalContainer" type="VBoxContainer" parent="ScrollContainer" unique_id=21774123]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/separation = -6
-alignment = 1
+theme_override_constants/separation = 8
+
+[node name="Top" type="BoxContainer" parent="ScrollContainer/VerticalContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Sliders" type="VBoxContainer" parent="ScrollContainer/VerticalContainer/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="ColorButtons" type="BoxContainer" parent="ScrollContainer/VerticalContainer/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+vertical = true
+
+[node name="Squares" type="Control" parent="ScrollContainer/VerticalContainer/Top/ColorButtons"]
+custom_minimum_size = Vector2(62, 58)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+
+[node name="RightColorButton" type="Button" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares" unique_id=241127658]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 62.0
+offset_bottom = 58.0
+tooltip_text = "Secondary color (right mouse button)
+While this is chosen, the color picker and the palette change this color."
+mouse_default_cursor_shape = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_02x7w")
+
+[node name="RightColorRect" type="ColorRect" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares/RightColorButton" unique_id=1925615162]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 36.0
+offset_bottom = 36.0
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/_edit_lock_ = true
+
+[node name="TransparentChecker" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares/RightColorButton/RightColorRect" unique_id=1638339017 instance=ExtResource("3_vjkb0")]
+show_behind_parent = true
+material = SubResource("ShaderMaterial_a4xx1")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LeftColorButton" type="Button" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares" unique_id=1839496259]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 38.0
+offset_bottom = 38.0
+tooltip_text = "Main color (left mouse button)
+While this is chosen, the color picker and the palette change this color."
+mouse_default_cursor_shape = 2
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_02x7w")
+
+[node name="LeftColorRect" type="ColorRect" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares/LeftColorButton" unique_id=970441020]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 36.0
+offset_bottom = 36.0
+unique_name_in_owner = true
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_lock_ = true
+
+[node name="TransparentChecker" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares/LeftColorButton/LeftColorRect" unique_id=507881423 instance=ExtResource("3_vjkb0")]
+show_behind_parent = true
+material = SubResource("ShaderMaterial_vm84b")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorSwitch" type="TextureButton" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares" unique_id=1856183564 groups=["UIButtons"]]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 38.0
+offset_right = 24.0
+offset_bottom = 58.0
+tooltip_text = "Switch left and right colors."
+mouse_default_cursor_shape = 2
+shortcut = SubResource("19")
+stretch_mode = 3
+texture_normal = ExtResource("2_ojj3i")
+
+[node name="Tools" type="GridContainer" parent="ScrollContainer/VerticalContainer/Top/ColorButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 0
+columns = 2
+
+[node name="CopyAverage" type="Button" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools" unique_id=465564245]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+button_mask = 3
+
+[node name="AverageColor" type="ColorRect" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools/CopyAverage" unique_id=1041707771]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -5.5
+offset_top = -5.5
+offset_right = 5.5
+offset_bottom = 5.5
+mouse_filter = 2
+metadata/_edit_lock_ = true
+
+[node name="TransparentChecker" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools/CopyAverage/AverageColor" unique_id=1731616779 instance=ExtResource("3_vjkb0")]
+unique_name_in_owner = true
+show_behind_parent = true
+material = SubResource("ShaderMaterial_liu3n")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_lock_ = true
+
+[node name="ColorDefaults" type="Button" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools" unique_id=1611779176]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+tooltip_text = "Reset the colors to their default state (black for left, white for right)"
+mouse_default_cursor_shape = 2
+shortcut = SubResource("Shortcut_uay2n")
+
+[node name="ColorRectBlack" type="ColorRect" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools/ColorDefaults" unique_id=1440781000]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 7.0
+offset_right = 13.0
+offset_bottom = 19.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="ColorRectWhite" type="ColorRect" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools/ColorDefaults" unique_id=1570547092]
+layout_mode = 0
+offset_left = 13.0
+offset_top = 7.0
+offset_right = 19.0
+offset_bottom = 19.0
+mouse_filter = 2
+
+[node name="HidePickerButton" type="Button" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools" unique_id=1273793545 groups=["UIButtons"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+tooltip_text = "Show or hide the color wheel"
+
+[node name="TextureRect" type="TextureRect" parent="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools/HidePickerButton" unique_id=1848409050]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_hhe4d")
+
+[node name="Models" type="HFlowContainer" parent="ScrollContainer/VerticalContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+
+[node name="HexEdit" type="LineEdit" parent="ScrollContainer/VerticalContainer/Models"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 26)
+layout_mode = 2
+size_flags_horizontal = 10
+tooltip_text = "Color code"
+select_all_on_focus = true
 
 [node name="ColorPicker" type="ColorPicker" parent="ScrollContainer/VerticalContainer" unique_id=1179466016]
 unique_name_in_owner = true
@@ -90,180 +293,6 @@ sliders_visible = false
 hex_visible = false
 presets_visible = false
 
-[node name="ColorButtons" type="HBoxContainer" parent="ScrollContainer/VerticalContainer" unique_id=1503366675]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_constants/separation = 2
-alignment = 1
-
-[node name="LeftColorButton" type="Button" parent="ScrollContainer/VerticalContainer/ColorButtons" unique_id=1839496259]
-custom_minimum_size = Vector2(42, 32)
-layout_mode = 2
-size_flags_vertical = 4
-tooltip_text = "Main color (left mouse button)
-While this is chosen, the color picker and the palette change this color."
-mouse_default_cursor_shape = 2
-toggle_mode = true
-button_pressed = true
-button_group = SubResource("ButtonGroup_02x7w")
-
-[node name="LeftColorRect" type="ColorRect" parent="ScrollContainer/VerticalContainer/ColorButtons/LeftColorButton" unique_id=970441020]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 2.0
-offset_top = 2.0
-offset_right = 40.0
-offset_bottom = 30.0
-mouse_filter = 2
-color = Color(0, 0, 0, 1)
-metadata/_edit_lock_ = true
-
-[node name="TransparentChecker" parent="ScrollContainer/VerticalContainer/ColorButtons/LeftColorButton/LeftColorRect" unique_id=507881423 instance=ExtResource("3_vjkb0")]
-show_behind_parent = true
-material = SubResource("ShaderMaterial_vm84b")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="ColorSwitch" type="TextureButton" parent="ScrollContainer/VerticalContainer/ColorButtons" unique_id=1856183564 groups=["UIButtons"]]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-tooltip_text = "Switch left and right colors."
-mouse_default_cursor_shape = 2
-shortcut = SubResource("19")
-texture_normal = ExtResource("2_ojj3i")
-
-[node name="RightColorButton" type="Button" parent="ScrollContainer/VerticalContainer/ColorButtons" unique_id=241127658]
-custom_minimum_size = Vector2(42, 32)
-layout_mode = 2
-size_flags_vertical = 4
-tooltip_text = "Secondary color (right mouse button)
-While this is chosen, the color picker and the palette change this color."
-mouse_default_cursor_shape = 2
-toggle_mode = true
-button_group = SubResource("ButtonGroup_02x7w")
-
-[node name="RightColorRect" type="ColorRect" parent="ScrollContainer/VerticalContainer/ColorButtons/RightColorButton" unique_id=1925615162]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 2.0
-offset_top = 2.0
-offset_right = 40.0
-offset_bottom = 30.0
-mouse_filter = 2
-metadata/_edit_lock_ = true
-
-[node name="TransparentChecker" parent="ScrollContainer/VerticalContainer/ColorButtons/RightColorButton/RightColorRect" unique_id=1638339017 instance=ExtResource("3_vjkb0")]
-show_behind_parent = true
-material = SubResource("ShaderMaterial_a4xx1")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="ColorButtonsVertical" type="VBoxContainer" parent="ScrollContainer/VerticalContainer/ColorButtons" unique_id=814156762]
-layout_mode = 2
-theme_override_constants/separation = 2
-alignment = 1
-
-[node name="CopyAverage" type="Button" parent="ScrollContainer/VerticalContainer/ColorButtons/ColorButtonsVertical" unique_id=465564245]
-custom_minimum_size = Vector2(15, 15)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_default_cursor_shape = 2
-button_mask = 3
-
-[node name="AverageColor" type="ColorRect" parent="ScrollContainer/VerticalContainer/ColorButtons/ColorButtonsVertical/CopyAverage" unique_id=1041707771]
-unique_name_in_owner = true
-layout_mode = 0
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -5.5
-offset_top = -5.5
-offset_right = 5.5
-offset_bottom = 5.5
-mouse_filter = 2
-metadata/_edit_lock_ = true
-
-[node name="TransparentChecker" parent="ScrollContainer/VerticalContainer/ColorButtons/ColorButtonsVertical/CopyAverage/AverageColor" unique_id=1731616779 instance=ExtResource("3_vjkb0")]
-unique_name_in_owner = true
-show_behind_parent = true
-material = SubResource("ShaderMaterial_liu3n")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-metadata/_edit_lock_ = true
-
-[node name="ColorDefaults" type="Button" parent="ScrollContainer/VerticalContainer/ColorButtons/ColorButtonsVertical" unique_id=1611779176]
-custom_minimum_size = Vector2(15, 15)
-layout_mode = 2
-size_flags_horizontal = 4
-tooltip_text = "Reset the colors to their default state (black for left, white for right)"
-mouse_default_cursor_shape = 2
-shortcut = SubResource("Shortcut_uay2n")
-
-[node name="ColorRectBlack" type="ColorRect" parent="ScrollContainer/VerticalContainer/ColorButtons/ColorButtonsVertical/ColorDefaults" unique_id=1440781000]
-layout_mode = 0
-offset_left = 2.0
-offset_top = 2.0
-offset_right = 7.0
-offset_bottom = 13.0
-mouse_filter = 2
-color = Color(0, 0, 0, 1)
-
-[node name="ColorRectWhite" type="ColorRect" parent="ScrollContainer/VerticalContainer/ColorButtons/ColorButtonsVertical/ColorDefaults" unique_id=1570547092]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 2.0
-offset_right = 13.0
-offset_bottom = 13.0
-mouse_filter = 2
-
-[node name="HidePickerButton" type="Button" parent="ScrollContainer/VerticalContainer/ColorButtons" unique_id=1273793545 groups=["UIButtons"]]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(22, 0)
-layout_mode = 2
-toggle_mode = true
-button_pressed = true
-
-[node name="TextureRect" type="TextureRect" parent="ScrollContainer/VerticalContainer/ColorButtons/HidePickerButton" unique_id=1848409050]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -6.0
-offset_top = -6.0
-offset_right = 6.0
-offset_bottom = 6.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("5_hhe4d")
-flip_h = true
-
-[node name="ExpandButton" type="Button" parent="ScrollContainer/VerticalContainer" unique_id=729249263]
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-toggle_mode = true
-text = "Color options"
-icon = ExtResource("5_hhe4d")
-flat = true
-alignment = 0
-
 [node name="ColorPickerPopupPanel" type="PopupPanel" parent="." unique_id=1649302497]
 
 [node name="ColorPickerPopup" type="ColorPicker" parent="ColorPickerPopupPanel" unique_id=2088734687]
@@ -276,14 +305,13 @@ can_add_swatches = false
 presets_visible = false
 
 [connection signal="color_changed" from="ScrollContainer/VerticalContainer/ColorPicker" to="." method="_on_color_picker_color_changed"]
-[connection signal="gui_input" from="ScrollContainer/VerticalContainer/ColorButtons/LeftColorButton" to="." method="_on_color_button_gui_input" flags=18]
-[connection signal="toggled" from="ScrollContainer/VerticalContainer/ColorButtons/LeftColorButton" to="." method="_on_left_color_button_toggled"]
-[connection signal="pressed" from="ScrollContainer/VerticalContainer/ColorButtons/ColorSwitch" to="." method="_on_ColorSwitch_pressed"]
-[connection signal="gui_input" from="ScrollContainer/VerticalContainer/ColorButtons/RightColorButton" to="." method="_on_color_button_gui_input" flags=18]
-[connection signal="button_down" from="ScrollContainer/VerticalContainer/ColorButtons/ColorButtonsVertical/CopyAverage" to="." method="_on_CopyAverage_button_down"]
-[connection signal="button_up" from="ScrollContainer/VerticalContainer/ColorButtons/ColorButtonsVertical/CopyAverage" to="." method="_on_CopyAverage_button_up"]
-[connection signal="gui_input" from="ScrollContainer/VerticalContainer/ColorButtons/ColorButtonsVertical/CopyAverage" to="." method="_on_copy_average_gui_input"]
-[connection signal="pressed" from="ScrollContainer/VerticalContainer/ColorButtons/ColorButtonsVertical/ColorDefaults" to="." method="_on_ColorDefaults_pressed"]
-[connection signal="toggled" from="ScrollContainer/VerticalContainer/ColorButtons/HidePickerButton" to="." method="_on_hide_picker_button_toggled"]
-[connection signal="toggled" from="ScrollContainer/VerticalContainer/ExpandButton" to="." method="_on_expand_button_toggled"]
+[connection signal="gui_input" from="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares/LeftColorButton" to="." method="_on_color_button_gui_input" flags=18]
+[connection signal="toggled" from="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares/LeftColorButton" to="." method="_on_left_color_button_toggled"]
+[connection signal="pressed" from="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares/ColorSwitch" to="." method="_on_ColorSwitch_pressed"]
+[connection signal="gui_input" from="ScrollContainer/VerticalContainer/Top/ColorButtons/Squares/RightColorButton" to="." method="_on_color_button_gui_input" flags=18]
+[connection signal="button_down" from="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools/CopyAverage" to="." method="_on_CopyAverage_button_down"]
+[connection signal="button_up" from="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools/CopyAverage" to="." method="_on_CopyAverage_button_up"]
+[connection signal="gui_input" from="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools/CopyAverage" to="." method="_on_copy_average_gui_input"]
+[connection signal="pressed" from="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools/ColorDefaults" to="." method="_on_ColorDefaults_pressed"]
+[connection signal="toggled" from="ScrollContainer/VerticalContainer/Top/ColorButtons/Tools/HidePickerButton" to="." method="_on_hide_picker_button_toggled"]
 [connection signal="color_changed" from="ColorPickerPopupPanel/ColorPickerPopup" to="." method="_on_color_picker_popup_color_changed"]

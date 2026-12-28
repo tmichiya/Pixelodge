@@ -7087,3 +7087,43 @@ msgstr "パレットの色の置き換え"
 #. Used when loading or exporting palettes.
 msgid "The file %s will be overwritten."
 msgstr "%s を上書きします。"
+
+#. Found in the color picker.
+msgid "Wheel and square"
+msgstr "色相の輪と四角"
+
+#. Found in the color picker.
+msgid "Square and hue bar"
+msgstr "四角と色相の帯"
+
+#. Found in the color picker.
+msgid "Circle and value bar"
+msgstr "円と明るさの帯"
+
+#. Found in the color picker.
+msgid "OKHSL circle"
+msgstr "OKHSLの円"
+
+#. Found in the color picker.
+msgid "OK HS square"
+msgstr "OKの色相と彩度"
+
+#. Found in the color picker.
+msgid "OK HL square"
+msgstr "OKの色相と明るさ"
+
+#. Found in the color picker.
+msgid "Color code"
+msgstr "カラーコード"
+
+#. Found in the color picker.
+msgid "Show or hide the color wheel"
+msgstr "色相の輪を表示・非表示"
+
+#. Found in the color picker.
+msgid "Color value"
+msgstr "明度"
+
+#. Found in the color picker.
+msgid "Color lightness"
+msgstr "輝度"
