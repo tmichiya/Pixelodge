@@ -115,7 +115,9 @@ func open_window() -> ViewWindow:
 	add_child(window)
 	pane.set_state(state)
 	_update_titles()
-	var window_size := (size * 0.75).max(Vector2(480, 480)) * window.content_scale_factor
+	var window_size := (size * 0.75).max(Vector2(480, 480))
+	window_size.y += window.get_header_height()
+	window_size *= window.content_scale_factor
 	window.popup_centered(window_size)
 	_update_layout()
 	return window

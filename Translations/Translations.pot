@@ -7281,3 +7281,11 @@ msgstr ""
 #. The name of a button with a list, next to the buttons of the tool options in the main toolbar.
 msgid "Choose the edit unit"
 msgstr ""
+
+#. The tooltip of a button at the top of a window.
+msgid "Minimize"
+msgstr ""
+
+#. The tooltip of a button at the top of a window.
+msgid "Maximize"
+msgstr ""

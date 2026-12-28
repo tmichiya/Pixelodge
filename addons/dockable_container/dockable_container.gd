@@ -292,7 +292,7 @@ func _find_drop_target(point: Vector2, window: FloatingWindow = null) -> DropTar
 		return null
 	var window_size := _dragged_size.max(_get_smallest_window_size(contents))
 	return DropTarget.new(
-		DropTarget.Kind.WINDOW, Rect2(point + FloatingWindow.DROP_OFFSET, window_size)
+		DropTarget.Kind.WINDOW, Rect2(point + FloatingWindow.get_drop_offset(), window_size)
 	)
 
 
@@ -386,9 +386,9 @@ func _finish_drag() -> void:
 ## Returns the position of a new window whose title bar is at the mouse.
 func _get_dropped_window_position() -> Vector2i:
 	if not FloatingWindow.can_be_native():
-		return Vector2i(_drag_position + FloatingWindow.DROP_OFFSET)
+		return Vector2i(_drag_position + FloatingWindow.get_drop_offset())
 	var mouse := get_window().position + Vector2i(_get_screen_transform() * _drag_position)
-	return mouse + Vector2i(FloatingWindow.DROP_OFFSET)
+	return mouse + Vector2i(FloatingWindow.get_drop_offset())
 
 
 ## Converts positions of the interface to pixels of the main window.
