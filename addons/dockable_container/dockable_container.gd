@@ -89,6 +89,7 @@ var _menu_contents: Array[Control] = []
 var _drag_position := Vector2.ZERO
 var _is_drag_released := false
 var _has_titles := false
+var _has_low_titles := false
 var _tab_align := TabBar.ALIGNMENT_LEFT
 var _tabs_visible := true
 var _use_hidden_tabs_for_min_size := false
@@ -617,6 +618,7 @@ func _convert_to_window(contents: Array[Control], window_position := Vector2i.MA
 	var data: Dictionary = layout.windows.get(contents[0].name, {})
 	var window := FloatingWindow.new(contents, data, rect)
 	window.smallest_default_size = _get_smallest_window_size(contents)
+	window.has_title = not _are_toolbars(contents)
 	window.data_changed.connect(_save_window_properties)
 	window.close_requested.connect(_on_window_close_requested.bind(window))
 	window.dragged.connect(_on_window_dragged.bind(window))
@@ -856,20 +858,29 @@ func _resort() -> void:
 	fit_child_in_rect(_title_container, rect)
 	fit_child_in_rect(_split_container, rect)
 
-	_current_panel_index = 0
-	_current_split_index = 0
-
 	var children_list := []
 	_has_titles = tabs_visible and _count_visible_leaves(_layout.root) > 1
 	if _bottom_area:
 		_bottom_area.update_column(_layout.root, _has_visible_panels)
-	_calculate_panel_and_split_list(children_list, _layout.root)
+	_has_low_titles = false
+	var control = _calculate_all(children_list)
+	if control and control.get_layout_minimum_size().y > size.y:
+		# The panels would cover each other, so the titles only get the space that they need.
+		_has_low_titles = true
+		children_list.clear()
+		_calculate_all(children_list)
 	if _bottom_area and children_list.is_empty():
 		children_list.append(_bottom_area)
 	_fit_panel_and_split_list_to_rect(children_list, rect)
 
 	_untrack_children_after(_panel_container, _current_panel_index)
 	_untrack_children_after(_split_container, _current_split_index)
+
+
+func _calculate_all(result: Array):
+	_current_panel_index = 0
+	_current_split_index = 0
+	return _calculate_panel_and_split_list(result, _layout.root)
 
 
 func _has_visible_panels(layout_node: DockableLayoutNode) -> bool:
@@ -933,6 +944,7 @@ func _calculate_node(result: Array, layout_node: DockableLayoutNode):
 			var is_toolbar := _are_toolbars(nodes)
 			panel.hide_single_tab = _hide_single_tab or is_toolbar
 			panel.title.visible = _has_titles and nodes.size() == 1
+			panel.title.is_low = _has_low_titles
 			panel.title.side = SIDE_LEFT if _is_row(layout_node) and is_toolbar else SIDE_TOP
 			panel.tabs_grip.visible = nodes.size() > 1 or not panel.hide_single_tab
 			result.append(panel)
@@ -965,6 +977,10 @@ func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2)
 	var control = panel_and_split_list.pop_back()
 	if control is DockablePanel:
 		var title: PanelTitle = control.title
+		var is_compact := not title.has_space_for_text(rect.size.x)
+		if title.is_compact != is_compact:
+			title.is_compact = is_compact
+			queue_sort.call_deferred()
 		var thickness: float = control.get_title_thickness()
 		title.position = rect.position
 		title.size = (

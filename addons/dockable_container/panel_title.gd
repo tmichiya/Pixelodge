@@ -25,10 +25,13 @@ var side := SIDE_TOP:
 	set(value):
 		side = value
 		queue_redraw()
+## If [code]true[/code], the panel is too narrow for its name, so only the dots are shown.
+var is_compact := false
+## If [code]true[/code], there is not enough space for titles that are as high as tabs.
+var is_low := false
 ## If [code]true[/code], this is beside the tabs and moves all of them.
 var is_beside_tabs := false
 
-var _text_line := TextLine.new()
 var _is_hovered := false
 
 
@@ -39,8 +42,6 @@ func _init(new_panel: TabContainer, new_is_beside_tabs := false) -> void:
 		custom_minimum_size.x = DOTS_LENGTH
 	mouse_default_cursor_shape = CURSOR_MOVE
 	tooltip_text = "Drag to move the panel. Right-click for more options."
-	_text_line.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_text_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
 func _notification(what: int) -> void:
@@ -70,19 +71,11 @@ func _draw() -> void:
 	if is_beside_tabs:
 		draw_dots(self, dots_center, false, color)
 		return
-	_text_line.clear()
-	_text_line.add_string(
-		tr(panel.get_tab_title(0)), get_theme_font(&"font", &"BoldLabel"), _get_font_size()
-	)
-	var text_left := get_text_position()
-	var text_width := size.x - text_left - MARGIN
-	if text_width < SMALLEST_TEXT_WIDTH:
+	if not has_space_for_text(size.x):
 		draw_dots(self, size / 2, false, color)
 		return
 	draw_dots(self, dots_center, false, color)
-	_text_line.width = text_width
-	var text_position := Vector2(text_left, (size.y - _text_line.get_size().y) / 2)
-	_text_line.draw(get_canvas_item(), text_position, text_color)
+	draw_name(self, tr(panel.get_tab_title(0)), text_color)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -107,12 +100,42 @@ func _get_drag_data(_position: Vector2) -> Variant:
 func get_thickness() -> float:
 	if side == SIDE_LEFT:
 		return SIDE_WIDTH
-	return _get_font_size() + MARGIN
+	if is_compact or is_low:
+		return _get_font_size() + MARGIN
+	return get_tab_height(self)
 
 
-## Returns the distance between the left side of the panel and its name.
-func get_text_position() -> float:
-	return DOTS_LENGTH + get_theme_stylebox(&"tab_selected", &"TabBar").get_margin(SIDE_LEFT)
+func has_space_for_text(width: float) -> bool:
+	return width - get_text_position(self) - MARGIN >= SMALLEST_TEXT_WIDTH
+
+
+## Returns the height of tabs, which titles have too.
+static func get_tab_height(control: Control) -> float:
+	var stylebox := control.get_theme_stylebox(&"tab_selected", &"TabBar")
+	var font := control.get_theme_font(&"font", &"TabBar")
+	var font_size := control.get_theme_font_size(&"font_size", &"TabBar")
+	return ceilf(font.get_height(font_size) + stylebox.get_minimum_size().y)
+
+
+## Returns the distance between the left side of a panel and its name.
+static func get_text_position(control: Control) -> float:
+	var stylebox := control.get_theme_stylebox(&"tab_selected", &"TabBar")
+	return DOTS_LENGTH + stylebox.get_margin(SIDE_LEFT)
+
+
+## Draws the name of a panel beside the dots. It is cut off if [param control] is too narrow.
+static func draw_name(control: Control, text: String, color: Color) -> void:
+	var line := TextLine.new()
+	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	line.add_string(
+		text,
+		control.get_theme_font(&"font", &"BoldLabel"),
+		control.get_theme_font_size(&"font_size", &"Label")
+	)
+	var text_position := get_text_position(control)
+	line.width = maxf(control.size.x - text_position - MARGIN, 1.0)
+	var y := floorf((control.size.y - line.get_size().y) / 2)
+	line.draw(control.get_canvas_item(), Vector2(text_position, y), color)
 
 
 static func draw_dots(control: Control, center: Vector2, is_vertical: bool, color: Color) -> void:

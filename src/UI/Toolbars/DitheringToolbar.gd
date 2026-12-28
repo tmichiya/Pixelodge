@@ -2,6 +2,9 @@ class_name DitheringToolbar
 extends PanelContainer
 ## A row of buttons that choose the pattern of [member Tools.dithering], and its other options.
 
+## The space before the sliders, so that their names are not too close to the previous arrows.
+const SLIDER_MARGIN := 3
+
 var _container := HFlowContainer.new()
 var _level_buttons: Array[Button] = []
 var _offset_sliders: Array[ValueSlider] = []
@@ -28,12 +31,17 @@ func _ready() -> void:
 		_level_buttons.append(button)
 	for axis in 2:
 		var slider := ValueSlider.new()
-		slider.custom_minimum_size = Vector2(56, 24)
+		slider.custom_minimum_size = Vector2(64, 24)
 		slider.max_value = PenDithering.SIZE - 1
 		slider.prefix = ["X:", "Y:"][axis]
 		slider.tooltip_text = "Moves the dithering pattern"
 		slider.value_changed.connect(_on_offset_changed.bind(axis))
-		_container.add_child(slider)
+		var margin := MarginContainer.new()
+		margin.add_theme_constant_override(&"margin_left", SLIDER_MARGIN)
+		for side: StringName in [&"margin_top", &"margin_right", &"margin_bottom"]:
+			margin.add_theme_constant_override(side, 0)
+		margin.add_child(slider)
+		_container.add_child(margin)
 		_offset_sliders.append(slider)
 	_mix_button.text = "Mix colors"
 	_mix_button.tooltip_text = "Draws the other pixels with the color of the other mouse button"

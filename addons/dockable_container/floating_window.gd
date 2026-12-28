@@ -29,6 +29,11 @@ var contents: Array[Control] = []
 var window_content: Control
 var prevent_data_erasure := false
 var smallest_default_size := SMALLEST_DEFAULT_SIZE
+## If [code]false[/code], the dots of the window are on a thin strip without a name.
+var has_title := true:
+	set(value):
+		has_title = value
+		_grip.is_high = value
 var _is_initialized := false
 var _hidden_contents: Array[Control] = []
 var _shown_tabs: Array[Control] = []
@@ -50,14 +55,38 @@ class WindowGrip:
 
 	signal menu_requested(at_position: Vector2)
 
+	## The name of the panel. It is empty if there are tabs, and for toolbars.
+	var text := "":
+		set(value):
+			text = value
+			queue_redraw()
+	## If [code]true[/code], the grip is as high as tabs. Otherwise it is only a thin strip.
+	var is_high := true:
+		set(value):
+			is_high = value
+			_update_height()
+
 	func _init() -> void:
 		custom_minimum_size = Vector2(PanelTitle.DOTS_LENGTH, GRIP_HEIGHT)
 		mouse_default_cursor_shape = CURSOR_MOVE
 		tooltip_text = "Drag to move the panel. Right-click for more options."
 
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_THEME_CHANGED:
+			_update_height()
+		elif what == NOTIFICATION_TRANSLATION_CHANGED:
+			queue_redraw()
+
 	func _draw() -> void:
 		var color := get_theme_color(&"font_color", &"Label")
-		PanelTitle.draw_dots(self, Vector2(PanelTitle.DOTS_POSITION, size.y / 2), false, color)
+		var center := Vector2(PanelTitle.DOTS_POSITION, floorf(size.y / 2))
+		PanelTitle.draw_dots(self, center, false, color)
+		if not text.is_empty():
+			PanelTitle.draw_name(self, tr(text), get_theme_color(&"font_color", &"BoldLabel"))
+
+	func _update_height() -> void:
+		if is_inside_tree():
+			custom_minimum_size.y = PanelTitle.get_tab_height(self) if is_high else GRIP_HEIGHT
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is not InputEventMouseButton or not event.pressed:
@@ -304,6 +333,7 @@ func _update_contents() -> void:
 	_tab_bar.set_block_signals(false)
 	_tab_bar.visible = visible_contents.size() > 1
 	var has_tabs := _tab_bar.visible
+	_grip.text = window_content.name if has_title and not has_tabs else &""
 	_grip.size_flags_horizontal = Control.SIZE_FILL if has_tabs else Control.SIZE_EXPAND_FILL
 	var smallest_size := window_content.get_combined_minimum_size()
 	smallest_size.y += _get_header_height()
