@@ -24,7 +24,7 @@ const ARROW_WIDTH := 18
 const TEXT_MARGIN := 2.0
 const MINIMUM_HEIGHT := 26
 const SPACE := 8.0
-const LINE_WIDTH := 2.0
+const LINE_WIDTH := float(ThemeShapes.SLIDER_LINE_WIDTH)
 const GRABBER_RADIUS := 4.0
 ## If there is less space between the name and the value, the line is drawn below them.
 const SMALLEST_LINE_LENGTH := 32.0
@@ -161,11 +161,14 @@ func _draw() -> void:
 		return
 	var line := _get_line_rect()
 	var grabber := Vector2(line.position.x + line.size.x * ratio, line.position.y)
-	_draw_rect_mirrored(
-		line.grow_side(SIDE_BOTTOM, LINE_WIDTH), get_theme_color(&"border", &"Design")
-	)
-	var progress := Rect2(line.position, Vector2(line.size.x * ratio, LINE_WIDTH))
-	_draw_rect_mirrored(progress, get_theme_color(name_color, &"Design"))
+	line.size.y = LINE_WIDTH
+	_draw_rounded_line(line, get_theme_color(&"border", &"Design"))
+	var progress := line
+	var start_x := line.position.x + line.size.x * _get_zero_ratio()
+	progress.position.x = minf(start_x, grabber.x)
+	progress.size.x = absf(grabber.x - start_x)
+	if progress.has_area():
+		_draw_rounded_line(progress, get_theme_color(value_color, &"Design"))
 	grabber.y += LINE_WIDTH / 2
 	if is_layout_rtl():
 		grabber.x = size.x - grabber.x
@@ -484,7 +487,10 @@ func _get_line_rect() -> Rect2:
 		return Rect2(start, (size.y - LINE_WIDTH) / 2, length, 0)
 	start = area.position.x + GRABBER_RADIUS
 	return Rect2(
-		start, size.y - GRABBER_RADIUS - 1, maxf(area.end.x - GRABBER_RADIUS - start, 1), 0
+		start,
+		size.y - GRABBER_RADIUS - LINE_WIDTH / 2,
+		maxf(area.end.x - GRABBER_RADIUS - start, 1),
+		0
 	)
 
 
@@ -520,10 +526,23 @@ func _draw_line(line: TextLine, x: float, center_y: float, width: float, color: 
 	line.draw(get_canvas_item(), Vector2(x, center_y - line.get_size().y / 2).round(), color)
 
 
-func _draw_rect_mirrored(rect: Rect2, color: Color) -> void:
+func _draw_rounded_line(rect: Rect2, color: Color) -> void:
 	if is_layout_rtl():
 		rect.position.x = size.x - rect.end.x
-	draw_rect(rect, color)
+	var radius := maxf(minf(LINE_WIDTH, rect.size.x) / 2, 0.6)
+	var inner := rect.grow_individual(-radius, 0, -radius, 0)
+	# Style boxes with such small corners look like they have none. The soft edge of the circles
+	# is outside of their radius.
+	for x: float in [inner.position.x, inner.end.x]:
+		draw_circle(Vector2(x, rect.get_center().y), radius - 0.5, color, true, -1.0, true)
+	draw_rect(inner, color)
+
+
+## Where the colored part of the line begins, which is at 0 if there are negative values.
+func _get_zero_ratio() -> float:
+	if min_value >= 0 or is_equal_approx(min_value, max_value):
+		return 0.0
+	return inverse_lerp(min_value, max_value, minf(0.0, max_value))
 
 
 ## Format the value string so that integers won't appear as floats.

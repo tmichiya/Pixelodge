@@ -4,10 +4,14 @@ class_name ThemeShapes
 ## [ThemeUtils] only decides the colors. Everything else that makes the interface look consistent
 ## is in this class, so that it can be changed in one place.
 
-const CONTROL_RADIUS := 5
+const CONTROL_RADIUS := 2
+## The cels of the timeline
+const CELL_RADIUS := 1
 const CHECK_BOX_SIZE := 18
-const PANEL_RADIUS := 2
+const PANEL_RADIUS := 1
 const WINDOW_RADIUS := 0
+## The thickness of the lines of sliders, see [ValueSlider].
+const SLIDER_LINE_WIDTH := 4
 const SHADOW_SIZE := 3
 const SHADOW_ALPHA := 0.22
 const SHADOW_OFFSET := Vector2(0, 1)
@@ -21,11 +25,11 @@ const TAB_MARGIN := Vector2i(12, 4)
 const POPUP_MARGIN := Vector2i(4, 4)
 
 const CHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18">
-<rect width="18" height="18" rx="4" fill="%s"/>
+<rect width="18" height="18" rx="1" fill="%s"/>
 <path d="M4.6 9.4 7.6 12.4 13.4 6.2" fill="none" stroke="%s" stroke-width="2"
 stroke-linecap="round" stroke-linejoin="round"/></svg>"""
 const UNCHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18">
-<rect x="0.75" y="0.75" width="16.5" height="16.5" rx="3.5" fill="none" stroke="%s"
+<rect x="0.75" y="0.75" width="16.5" height="16.5" rx="0.25" fill="none" stroke="%s"
 stroke-width="1.5"/></svg>"""
 const RADIO_CHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
 <circle cx="8" cy="8" r="7" fill="%s"/><circle cx="8" cy="8" r="3" fill="%s"/></svg>"""
@@ -96,6 +100,7 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 	theme.set_type_variation(&"FlatPanelContainer", &"PanelContainer")
 	theme.set_stylebox(&"panel", &"FlatPanelContainer", _create(Color.TRANSPARENT, 0, PANEL_MARGIN))
 	_set_radius(theme, &"panel", &"FoldableContainer", CONTROL_RADIUS)
+	_set_radius(theme, &"panel", &"AcceptDialog", PANEL_RADIUS)
 	var popup_color := theme.get_color(&"panel", DesignColors.THEME_TYPE)
 	var tooltip_color := theme.get_color(&"hover", DesignColors.THEME_TYPE)
 	var popup := _create(popup_color, PANEL_RADIUS, POPUP_MARGIN, 1, outline)
@@ -144,6 +149,7 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 	theme.set_color(
 		&"font_color", &"ValueSlider", theme.get_color(&"value", DesignColors.THEME_TYPE)
 	)
+	_set_sliders(theme)
 	_set_tabs(theme, primary, accent, strong_text)
 	_set_labels(theme)
 	_set_icons(theme, text, pressed)
@@ -227,15 +233,29 @@ static func _set_timeline(theme: Theme) -> void:
 		&"hover_pressed": value,
 	}
 	for item in colors:
-		var stylebox := _create(colors[item], 3, Vector2i.ZERO, 1, Color(colors[item], 0.0))
+		var stylebox := _create(
+			colors[item], CELL_RADIUS, Vector2i.ZERO, 1, Color(colors[item], 0.0)
+		)
 		theme.set_stylebox(item, &"CelButton", stylebox)
 	var row := theme.get_color(&"selected_row", DesignColors.THEME_TYPE)
 	theme.set_stylebox(
-		&"normal", &"LayerFrameButton", _create(Color.TRANSPARENT, 3, Vector2i(4, 0))
+		&"normal", &"LayerFrameButton", _create(Color.TRANSPARENT, CELL_RADIUS, Vector2i(4, 0))
 	)
-	theme.set_stylebox(&"hover", &"LayerFrameButton", _create(hover, 3, Vector2i(4, 0)))
+	theme.set_stylebox(&"hover", &"LayerFrameButton", _create(hover, CELL_RADIUS, Vector2i(4, 0)))
 	for item: StringName in [&"pressed", &"hover_pressed"]:
-		theme.set_stylebox(item, &"LayerFrameButton", _create(row, 3, Vector2i(4, 0)))
+		theme.set_stylebox(item, &"LayerFrameButton", _create(row, CELL_RADIUS, Vector2i(4, 0)))
+
+
+## Only vertical ones, since the color picker of the engine uses horizontal ones for its colors.
+static func _set_sliders(theme: Theme) -> void:
+	@warning_ignore("integer_division")
+	var radius := SLIDER_LINE_WIDTH / 2
+	var colors: Dictionary[StringName, StringName] = {
+		&"slider": &"border", &"grabber_area": &"value", &"grabber_area_highlight": &"value"
+	}
+	for item in colors:
+		var color := theme.get_color(colors[item], DesignColors.THEME_TYPE)
+		theme.set_stylebox(item, &"VSlider", _create(color, radius, Vector2i(radius, 0)))
 
 
 static func _set_tabs(theme: Theme, primary: Color, accent: Color, strong_text: Color) -> void:
