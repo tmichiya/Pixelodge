@@ -27,6 +27,7 @@ var _last_session_last_project := ""
 
 @onready var top_menu_container: Panel = $MenuAndUI/TopMenuContainer
 @onready var main_ui: DockableContainer = $MenuAndUI/UI/DockableContainer
+@onready var global_tool_options: GlobalToolOptions = $MenuAndUI/UI/GlobalToolOptions
 ## Dialog used to open images and project (.pxo) files.
 @onready var open_sprite_dialog: FileDialog = $Dialogs/OpenSprite
 ## Dialog used to save project (.pxo) files.

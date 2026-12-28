@@ -5,6 +5,7 @@ extends ConfirmationDialog
 enum Toolbar { MAIN, TOOLS }
 
 const LIST_SIZE := Vector2(240, 320)
+const TOOL_OPTIONS_CATEGORY := "Tool options"
 
 var toolbar_button := OptionButton.new()
 var category_button := OptionButton.new()
@@ -74,6 +75,8 @@ func _init(main_toolbar: MainToolbar) -> void:
 
 func open() -> void:
 	_commands = MainToolbar.find_commands()
+	for item in MainToolbar.TOOL_OPTIONS:
+		_commands.erase(item)  # Some of them are also in a menu.
 	_items[Toolbar.MAIN] = _main_toolbar.items.duplicate()
 	var shown_tools := PackedStringArray()
 	for tool_name in Tools.get_tool_order():
@@ -176,6 +179,7 @@ func _refresh_all() -> void:
 		var category := _commands[action].category
 		if category_button.get_item_text(category_button.item_count - 1) != category:
 			category_button.add_item(category)
+	category_button.add_item(TOOL_OPTIONS_CATEGORY)
 	_refresh_current()
 	_refresh_available()
 
@@ -192,8 +196,11 @@ func _refresh_available() -> void:
 		for item: String in [MainToolbar.ZOOM_LEVEL, MainToolbar.SPACE]:
 			if item not in items:
 				_add_to_list(available_list, item)
-	for item: String in _commands if is_main else Tools.tools:
-		if item in items or (is_main and not category in ["", _commands[item].category]):
+	var all_items := PackedStringArray(Tools.tools.keys())
+	if is_main:
+		all_items = PackedStringArray(_commands.keys()) + MainToolbar.TOOL_OPTIONS
+	for item in all_items:
+		if item in items or (is_main and not category in ["", _get_category(item)]):
 			continue
 		if search.is_empty() or search in tr(_get_text(item)).to_lower():
 			_add_to_list(available_list, item)
@@ -205,6 +212,10 @@ func _refresh_current() -> void:
 		_add_to_list(current_list, item)
 
 
+func _get_category(item: String) -> String:
+	return _commands[item].category if item in _commands else TOOL_OPTIONS_CATEGORY
+
+
 func _get_text(item: String) -> String:
 	if item == MainToolbar.SEPARATOR:
 		return "――――"
@@ -214,6 +225,8 @@ func _get_text(item: String) -> String:
 		return "Align the rest to the right"
 	if _get_toolbar() == Toolbar.TOOLS:
 		return Tools.tools[item].display_name
+	if item in MainToolbar.TOOL_OPTIONS:
+		return Global.control.global_tool_options.get_item_text(item)
 	# Commands of extensions that are not enabled do not exist.
 	return _commands[item].get_text() if item in _commands else item
 
@@ -222,6 +235,8 @@ func _add_to_list(list: ItemList, item: String) -> void:
 	var icon: Texture2D = null
 	if _get_toolbar() == Toolbar.TOOLS:
 		icon = Tools.tools[item].icon
+	elif item in MainToolbar.TOOL_OPTIONS:
+		icon = Global.control.global_tool_options.get_item_icon(item)
 	elif item in _commands:
 		icon = _commands[item].get_icon()
 	var index := list.add_item(_get_text(item), icon)

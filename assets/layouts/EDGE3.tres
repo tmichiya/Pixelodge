@@ -97,32 +97,19 @@ resource_name = "Tabs"
 script = ExtResource("1_jxh43")
 names = PackedStringArray("Color Picker", "Reference Images")
 
-[sub_resource type="Resource" id="Resource_e17"]
-resource_name = "Tabs"
-script = ExtResource("1_jxh43")
-names = PackedStringArray("Global Tool Options")
-
-[sub_resource type="Resource" id="Resource_e18"]
-resource_name = "Split"
-script = ExtResource("2_lw52w")
-direction = 1
-percent = 0.12
-first = SubResource("Resource_e17")
-second = SubResource("Resource_e11")
-
 [sub_resource type="Resource" id="Resource_e19"]
 resource_name = "Split"
 script = ExtResource("2_lw52w")
 direction = 1
-percent = 0.55
+percent = 0.62
 first = SubResource("Resource_e16")
-second = SubResource("Resource_e18")
+second = SubResource("Resource_e11")
 
 [sub_resource type="Resource" id="Resource_e20"]
 resource_name = "Split"
 script = ExtResource("2_lw52w")
 direction = 1
-percent = 0.28
+percent = 0.36
 first = SubResource("Resource_e15")
 second = SubResource("Resource_e19")
 

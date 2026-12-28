@@ -7285,3 +7285,11 @@ msgstr "表示範囲の枠\nドラッグで表示位置を移動"
 #. Found in the menu of the parts of a sprite clip.
 msgid "Edit the source image"
 msgstr "元の絵を編集"
+
+#. The name of a button with a list, next to the buttons of the tool options in the main toolbar.
+msgid "Position of the symmetry guides"
+msgstr "対称の中心の位置"
+
+#. The name of a button with a list, next to the buttons of the tool options in the main toolbar.
+msgid "Choose the edit unit"
+msgstr "編集単位の選択"

@@ -1,5 +1,9 @@
 class_name MissingPanels
-## Adds the panels of newer versions to layouts that have been saved by older ones.
+## Adds the panels of newer versions to layouts that have been saved by older ones,
+## and removes what is left of the ones that do not exist anymore.
+
+## They are in the main toolbar now.
+const REMOVED_PANELS: PackedStringArray = ["Global Tool Options"]
 
 
 static func add_to_layout(layout: DockableLayout) -> void:
@@ -8,6 +12,10 @@ static func add_to_layout(layout: DockableLayout) -> void:
 	_add_missing_panel(layout, "Sprite Clips", "Animation Timeline")
 	_add_missing_panel(layout, "Sprite Frame", "Canvas Preview")
 	_add_missing_panel(layout, "Animation Preview", "Canvas Preview", Vector2i(400, 440))
+	for panel_name in REMOVED_PANELS:  # The container removes them from the tabs.
+		layout.hidden_tabs.erase(panel_name)
+		if layout.windows.has(panel_name):
+			layout.save_window_properties(panel_name, {})
 
 
 ## Layouts that were saved before a panel existed would show it in their first tab group.
