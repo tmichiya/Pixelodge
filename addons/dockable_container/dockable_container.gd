@@ -23,7 +23,7 @@ const DRAG_TYPES: PackedStringArray = [
 	"tab_container_tab", "tabc_element", "tab", PanelTitle.DRAG_TYPE
 ]
 
-@export var tab_alignment := TabBar.ALIGNMENT_CENTER:
+@export var tab_alignment := TabBar.ALIGNMENT_LEFT:
 	get:
 		return _tab_align
 	set(value):
@@ -89,7 +89,7 @@ var _menu_contents: Array[Control] = []
 var _drag_position := Vector2.ZERO
 var _is_drag_released := false
 var _has_titles := false
-var _tab_align := TabBar.ALIGNMENT_CENTER
+var _tab_align := TabBar.ALIGNMENT_LEFT
 var _tabs_visible := true
 var _use_hidden_tabs_for_min_size := false
 var _hide_single_tab := false

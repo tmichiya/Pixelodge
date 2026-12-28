@@ -11,8 +11,11 @@ const MARGIN := 4
 const INACTIVE_ALPHA := 0.7
 const DOT_SIZE := 2.0
 const DOT_DISTANCE := 5.0
-## The space that the dots need next to a text, or in a direction without a text.
+## The width of the area with the dots. The last dot ends there,
+## so the space to the name is the margin of the tabs, with and without tabs.
 const DOTS_LENGTH := 20.0
+## The center of the dots.
+const DOTS_POSITION := 13.0
 const SIDE_WIDTH := 9.0
 const SMALLEST_TEXT_WIDTH := 48.0
 
@@ -60,20 +63,25 @@ func _draw() -> void:
 		)
 	if not _is_hovered:
 		color.a *= INACTIVE_ALPHA
-	if side == SIDE_LEFT or is_beside_tabs:
-		draw_dots(self, size / 2, side == SIDE_LEFT, color)
+	var dots_center := Vector2(DOTS_POSITION, floorf(size.y / 2))
+	if side == SIDE_LEFT:
+		draw_dots(self, size / 2, true, color)
+		return
+	if is_beside_tabs:
+		draw_dots(self, dots_center, false, color)
 		return
 	_text_line.clear()
 	_text_line.add_string(
 		tr(panel.get_tab_title(0)), get_theme_font(&"font", &"BoldLabel"), _get_font_size()
 	)
-	var text_width := size.x - DOTS_LENGTH * 2
+	var text_left := get_text_position()
+	var text_width := size.x - text_left - MARGIN
 	if text_width < SMALLEST_TEXT_WIDTH:
 		draw_dots(self, size / 2, false, color)
 		return
-	draw_dots(self, Vector2(DOTS_LENGTH / 2, size.y / 2), false, color)
+	draw_dots(self, dots_center, false, color)
 	_text_line.width = text_width
-	var text_position := Vector2(DOTS_LENGTH, (size.y - _text_line.get_size().y) / 2)
+	var text_position := Vector2(text_left, (size.y - _text_line.get_size().y) / 2)
 	_text_line.draw(get_canvas_item(), text_position, text_color)
 
 
@@ -100,6 +108,11 @@ func get_thickness() -> float:
 	if side == SIDE_LEFT:
 		return SIDE_WIDTH
 	return _get_font_size() + MARGIN
+
+
+## Returns the distance between the left side of the panel and its name.
+func get_text_position() -> float:
+	return DOTS_LENGTH + get_theme_stylebox(&"tab_selected", &"TabBar").get_margin(SIDE_LEFT)
 
 
 static func draw_dots(control: Control, center: Vector2, is_vertical: bool, color: Color) -> void:
