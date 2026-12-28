@@ -7,6 +7,7 @@ signal items_changed
 
 const SEPARATOR := "|"
 const ZOOM_LEVEL := "zoom_level"  ## The button that shows the zoom level and a list of others.
+const SPACE := ">"  ## Moves the items after it to the right end.
 const DEFAULT_ITEMS: PackedStringArray = [
 	"new_file",
 	"open_file",
@@ -31,11 +32,25 @@ const DEFAULT_ITEMS: PackedStringArray = [
 	"rotate_view_clockwise",
 	"tile_horizontally",
 	"tile_vertically",
+	SPACE,
+	"toggle_color_panels",
+	"toggle_layer_panel",
+	"toggle_navigator_panel",
+	"toggle_sprite_panel",
+]
+## The items that did not exist in older versions. They are added once to customized toolbars.
+const NEW_ITEMS: PackedStringArray = [
+	SPACE,
+	"toggle_color_panels",
+	"toggle_layer_panel",
+	"toggle_navigator_panel",
+	"toggle_sprite_panel",
 ]
 const CONFIG_SECTION := "toolbars"
 const CONFIG_KEY := "main"
+const ADDED_ITEMS_CONFIG_KEY := "main_added_items"
 
-## The names of the input actions of the commands, [constant SEPARATOR]
+## The names of the input actions of the commands, [constant SEPARATOR], [constant SPACE]
 ## or [constant ZOOM_LEVEL].
 var items: PackedStringArray
 
@@ -89,10 +104,26 @@ func _init() -> void:
 func _ready() -> void:
 	_container.add_theme_constant_override("h_separation", 2)
 	add_child(_container)
-	items = Global.config_cache.get_value(CONFIG_SECTION, CONFIG_KEY, DEFAULT_ITEMS)
+	items = _load_items()
 	# The menus of extensions are only available after they have been loaded.
 	Global.pixelorama_opened.connect(refresh)
 	refresh()
+
+
+func _load_items() -> PackedStringArray:
+	var saved_items = Global.config_cache.get_value(CONFIG_SECTION, CONFIG_KEY, null)
+	if saved_items == null:
+		return DEFAULT_ITEMS
+	var loaded_items: PackedStringArray = saved_items
+	var added_items: PackedStringArray = Global.config_cache.get_value(
+		CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, PackedStringArray()
+	)
+	for item in NEW_ITEMS:
+		if item not in added_items and item not in loaded_items:
+			loaded_items.append(item)
+	Global.config_cache.set_value(CONFIG_SECTION, CONFIG_KEY, loaded_items)
+	Global.config_cache.set_value(CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, NEW_ITEMS)
+	return loaded_items
 
 
 func _process(_delta: float) -> void:
@@ -141,6 +172,7 @@ static func _find_commands_in(
 func set_items(new_items: PackedStringArray) -> void:
 	items = new_items
 	Global.config_cache.set_value(CONFIG_SECTION, CONFIG_KEY, items)
+	Global.config_cache.set_value(CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, NEW_ITEMS)
 	Global.config_cache.save(Global.CONFIG_PATH)
 	refresh()
 
@@ -156,6 +188,11 @@ func refresh() -> void:
 	for item in items:
 		if item == SEPARATOR:
 			_container.add_child(VSeparator.new())
+		elif item == SPACE:
+			var space := Control.new()
+			space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_container.add_child(space)
 		elif item == ZOOM_LEVEL:
 			_add_zoom_button()
 		elif item in _commands and not item in _buttons:

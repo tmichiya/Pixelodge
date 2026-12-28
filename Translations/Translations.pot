@@ -7175,3 +7175,35 @@ msgstr ""
 #. Palette gradients
 msgid "Number of colors:"
 msgstr ""
+
+#. Panel buttons
+msgid "Color and palette"
+msgstr ""
+
+#. Panel buttons
+msgid "Navigator"
+msgstr ""
+
+#. Panel buttons
+msgid "Show or hide panels"
+msgstr ""
+
+#. Panel buttons
+msgid "Align the rest to the right"
+msgstr ""
+
+#. Panel buttons
+msgid "Toggle color panels"
+msgstr ""
+
+#. Panel buttons
+msgid "Toggle layer panel"
+msgstr ""
+
+#. Panel buttons
+msgid "Toggle navigator panel"
+msgstr ""
+
+#. Panel buttons
+msgid "Toggle sprite panel"
+msgstr ""

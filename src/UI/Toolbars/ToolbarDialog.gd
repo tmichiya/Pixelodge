@@ -188,8 +188,10 @@ func _refresh_available() -> void:
 	if category_button.selected > 0:
 		category = category_button.get_item_text(category_button.selected)
 	var is_main := _get_toolbar() == Toolbar.MAIN
-	if is_main and category.is_empty() and not MainToolbar.ZOOM_LEVEL in items:
-		_add_to_list(available_list, MainToolbar.ZOOM_LEVEL)
+	if is_main and category.is_empty():
+		for item: String in [MainToolbar.ZOOM_LEVEL, MainToolbar.SPACE]:
+			if item not in items:
+				_add_to_list(available_list, item)
 	for item: String in _commands if is_main else Tools.tools:
 		if item in items or (is_main and not category in ["", _commands[item].category]):
 			continue
@@ -208,6 +210,8 @@ func _get_text(item: String) -> String:
 		return "――――"
 	if item == MainToolbar.ZOOM_LEVEL:
 		return "Zoom level"
+	if item == MainToolbar.SPACE:
+		return "Align the rest to the right"
 	if _get_toolbar() == Toolbar.TOOLS:
 		return Tools.tools[item].display_name
 	# Commands of extensions that are not enabled do not exist.
