@@ -5,7 +5,9 @@ extends VBoxContainer
 enum ClipOption { ADD, DUPLICATE, REMOVE, MOVE_LEFT, MOVE_RIGHT, PROPERTIES }
 enum LayerOption { ADD, ADD_GROUP, DUPLICATE, REMOVE, INHERIT, VISIBLE, LABEL_COLOR, PROPERTIES }
 enum FrameOption { ADD, DUPLICATE, REMOVE, INCLUDE, DURATION, ADD_TAG }
-enum PartOption { COPY, PASTE, INSERT, APPEND, REMOVE, IMPORT_AREAS, IMPORT_FRAMES, PROPERTIES }
+enum PartOption {
+	COPY, PASTE, INSERT, APPEND, REMOVE, IMPORT_AREAS, IMPORT_FRAMES, PROPERTIES, EDIT_SOURCE
+}
 
 const REGISTER_ORDER_ID := 100
 const IMPORT_ID := 200
@@ -214,6 +216,7 @@ func _setup_menus() -> void:
 	_fill_menu(
 		part_menu,
 		{
+			PartOption.EDIT_SOURCE: "Edit the source image",
 			PartOption.COPY: "Copy parts",
 			PartOption.PASTE: "Paste parts",
 			PartOption.INSERT: "Insert parts as new frames",
@@ -388,6 +391,9 @@ func _show_part_menu() -> void:
 			is_enabled = _sprites.can_paste()
 		elif option >= PartOption.IMPORT_AREAS:
 			is_enabled = has_current
+		if option == PartOption.EDIT_SOURCE:
+			var part := _get_current_part()
+			is_enabled = part != null and part.has_source(Global.current_project.file)
 		part_menu.set_item_disabled(part_menu.get_item_index(option), not is_enabled)
 	_popup_menu(part_menu)
 
@@ -520,6 +526,26 @@ func _on_part_menu_id_pressed(id: int) -> void:
 			_show_import_dialog(true)
 		PartOption.PROPERTIES:
 			source_dialog.open(_sprites)
+		PartOption.EDIT_SOURCE:
+			edit_source()
+
+
+## Shows the frame that the current part comes from on the canvas.
+func edit_source() -> void:
+	var part := _get_current_part()
+	var file := Global.current_project.file
+	if part == null or not part.has_source(file):
+		return
+	Global.transform_content_confirmed.emit()
+	file.set_active_asset(part.asset)
+	part.asset.selected_cels.clear()
+	part.asset.change_cel(part.asset.frames.find(part.frame))
+
+
+## Returns the part that can be seen in the current cell, even if it belongs to a previous frame.
+func _get_current_part() -> SpritePart:
+	var clip := _sprites.get_current()
+	return clip.get_part(clip.current_frame, clip.layers[clip.current_layer], true)
 
 
 func _on_clip_dialog_confirmed() -> void:

@@ -77,7 +77,10 @@ func set_active_asset(asset: Project) -> void:
 	asset.project_current_palette_name = old_asset.project_current_palette_name
 	asset.has_changed = has_changed
 	if tab_index == Global.current_project_index:
+		var was_shown := asset.cameras_offset[0] != Vector2.ZERO
 		Global.current_project_index = tab_index
+		if not was_shown:
+			Global.canvas.camera_zoom(asset)
 	assets_changed.emit()
 
 
