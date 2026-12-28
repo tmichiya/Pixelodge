@@ -148,6 +148,9 @@ enum WindowMenu {
 	ICON_PACK,
 	NEXT_PROJECT,
 	PREVIOUS_PROJECT,
+	ADD_PALETTE_FILE,
+	REPLACE_WITH_PALETTE_FILE,
+	EXPORT_PALETTE,
 }
 ## Enumeration of items present in the Image Menu.
 enum ProjectMenu {

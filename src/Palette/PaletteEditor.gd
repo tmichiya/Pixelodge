@@ -208,6 +208,23 @@ func sort(option: Palettes.SortOptions) -> void:
 	apply("Sort Palette", result)
 
 
+## Replaces all colors with the ones of [param new_palette]. In indexed mode, the colors that
+## the images use stay where they are if there is no new one for them.
+func replace_colors(new_palette: Palette) -> void:
+	finish_editing()
+	var palette := Palettes.current_palette
+	var result := create_result(palette)
+	result.colors = new_palette.get_color_data()
+	result.width = new_palette.width
+	result.height = new_palette.height
+	if Global.current_project.is_indexed():
+		for index in PaletteColorTools.find_used_indices(Global.current_project, palette):
+			if not result.colors.has(index):
+				result.colors[index] = Palette.PaletteColor.new(palette.colors[index].color, index)
+	result.fit_height()
+	apply("Replace palette colors", result)
+
+
 ## Returns the unchanged contents of [param palette], to be modified and used in [method apply].
 static func create_result(palette: Palette) -> PaletteColorTools.Result:
 	var result := PaletteColorTools.Result.new()

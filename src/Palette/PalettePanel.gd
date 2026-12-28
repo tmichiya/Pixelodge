@@ -14,6 +14,7 @@ var context_menu := PaletteContextMenu.new()
 var apply_to_image_button := Button.new()
 var palette_tabs := PaletteTabs.new()
 var registered_palettes_button := RegisteredPalettesButton.new()
+var file_commands := PaletteFileCommands.new()
 
 var create_palette_dialog: ConfirmationDialog:
 	get:
@@ -85,6 +86,7 @@ func _ready() -> void:
 				Palettes.auto_add_colors = sort_button_popup.is_item_checked(0)
 	)
 
+	add_child(file_commands)
 	add_child(context_menu)
 	context_menu.delete_requested.connect(remove_colors)
 	context_menu.edit_requested.connect(
@@ -448,24 +450,7 @@ func _project_switched() -> void:
 
 
 func _on_edit_palette_dialog_exported(path := "") -> void:
-	var image := Palettes.current_palette.convert_to_image()
-	if OS.has_feature("web"):
-		JavaScriptBridge.download_buffer(
-			image.save_png_to_buffer(), Palettes.current_palette.name, "image/png"
-		)
 	if path.is_empty():
-		return
-	var extension := path.get_extension().to_lower()
-	match extension:
-		"png":
-			image.save_png(path)
-		"jpg", "jpeg":
-			image.save_jpg(path)
-		"webp":
-			image.save_webp(path)
-		"pal":
-			Palettes.export_pal_palette(Palettes.current_palette, path)
-		"gpl":
-			Palettes.export_gpl(Palettes.current_palette, path)
-		"json":
-			Palettes.current_palette.save_to_file(path)
+		file_commands.download()
+	else:
+		file_commands.export_file(path, edit_palette_dialog)

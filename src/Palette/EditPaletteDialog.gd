@@ -32,7 +32,7 @@ func _ready() -> void:
 	export_file_dialog.use_native_dialog = Global.use_native_file_dialogs
 	# Add delete and export buttons to edit palette dialog
 	delete_button = add_button("Delete", false, DELETE_ACTION)
-	add_button("Export", false, EXPORT_ACTION)
+	add_button("Export to file", false, EXPORT_ACTION)
 
 
 func open(current_palette: Palette) -> void:
@@ -42,7 +42,6 @@ func open(current_palette: Palette) -> void:
 		comment_input.text = current_palette.comment
 		width_input.value = current_palette.width
 		height_input.value = current_palette.height
-		export_file_dialog.current_file = current_palette.name
 
 		# Store original size so it can be compared with changed values
 		# and warning can be shown if it is reduced
@@ -92,6 +91,7 @@ func _on_EditPaletteDialog_custom_action(action: StringName) -> void:
 		if OS.has_feature("web"):
 			exported.emit()
 		else:
+			PaletteFileCommands.setup_export_dialog(export_file_dialog, Palettes.current_palette)
 			export_file_dialog.popup_centered_clamped()
 
 
