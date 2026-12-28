@@ -13,6 +13,10 @@ enum Cleanup { MERGE_DUPLICATES, CLEAR_UNUSED, COMPACT, REDUCE }
 
 enum GradientMode { RGB, HSV, OKLAB }
 
+## The hues in OKHSL that shadows and lights are shifted to.
+const SHADOW_HUE := 264.0
+const LIGHT_HUE := 110.0
+
 
 ## The contents that a palette will have after cleaning it up.
 class Result:
@@ -288,6 +292,53 @@ static func create_gradient(
 		colors[0] = from
 	if count > 1:
 		colors[-1] = to
+	return colors
+
+
+## Returns [param count] variations of [param color] from dark to light, with the color itself at
+## [method get_original_shade_index]. [param brightness_range] is how close the first and the last
+## one are to black and white. [param hue_shift] is by how many degrees their hues change,
+## but they never go further than blue and yellow.
+static func create_shades(
+	color: Color, count: int, brightness_range: float, hue_shift: float
+) -> PackedColorArray:
+	var colors := PackedColorArray()
+	var original_index := get_original_shade_index(count)
+	for i in count:
+		if i == original_index:
+			colors.append(color)
+			continue
+		var is_shadow := i < original_index
+		var steps := original_index if is_shadow else count - 1 - original_index
+		var weight := absi(i - original_index) / float(steps)
+		var lightness := lerpf(color.ok_hsl_l, 0.0 if is_shadow else 1.0, weight * brightness_range)
+		var hue := rad_to_deg(
+			rotate_toward(
+				color.ok_hsl_h * TAU,
+				deg_to_rad(SHADOW_HUE if is_shadow else LIGHT_HUE),
+				deg_to_rad(hue_shift * weight)
+			)
+		)
+		# Grays have no hue, and stay gray.
+		var saturation := color.ok_hsl_s if color.s > 0 else 0.0
+		colors.append(
+			Color.from_ok_hsl(fposmod(hue / 360.0, 1.0), saturation, lightness, color.a).clamp()
+		)
+	return colors
+
+
+static func get_original_shade_index(count: int) -> int:
+	return count / 2
+
+
+## Fills a rectangle by mixing the colors of its corners, which are in the order
+## top left, top right, bottom left, bottom right. Returns the colors row by row.
+static func mix_corners(corners: PackedColorArray, size: Vector2i) -> PackedColorArray:
+	var colors := PackedColorArray()
+	var left := create_gradient(GradientMode.OKLAB, corners[0], corners[2], size.y)
+	var right := create_gradient(GradientMode.OKLAB, corners[1], corners[3], size.y)
+	for y in size.y:
+		colors.append_array(create_gradient(GradientMode.OKLAB, left[y], right[y], size.x))
 	return colors
 
 

@@ -444,6 +444,21 @@ func find_empty_index(start_index := 0) -> int:
 	return colors_max
 
 
+## Returns the first of [param count] empty swatches that follow each other, in one row if it is
+## wide enough. If there are not enough of them, returns the first index after the last color row.
+func find_empty_range(count: int) -> int:
+	var step := width if count > width else 1
+	for start in range(0, colors_max, step):
+		if count <= width and start % width + count > width:
+			continue
+		if start + count > colors_max:
+			break
+		if range(start, start + count).all(func(index: int) -> bool: return not colors.has(index)):
+			return start
+	var last_index: int = colors.keys().max() if not colors.is_empty() else -1
+	return ceili((last_index + 1) / float(width)) * width
+
+
 ## Makes an un-referenced copy of the color_data. Useful for undo/redo.
 static func duplicate_color_data(
 	color_data: Dictionary[int, PaletteColor]

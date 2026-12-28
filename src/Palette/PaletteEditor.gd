@@ -168,6 +168,22 @@ func duplicate_colors(indices: PackedInt32Array) -> void:
 	apply("Duplicate palette color", result)
 
 
+## Adds several colors beside each other, in one row if it is wide enough.
+## The palette grows if there is no space. Returns the index of the first color.
+func add_colors(colors: PackedColorArray) -> int:
+	finish_editing()
+	var palette := Palettes.current_palette
+	if not is_instance_valid(palette) or colors.is_empty():
+		return -1
+	var first_index := palette.find_empty_range(colors.size())
+	var result := create_result(palette)
+	for i in colors.size():
+		result.colors[first_index + i] = Palette.PaletteColor.new(colors[i], first_index + i)
+	result.fit_height()
+	apply("Add palette colors", result)
+	return first_index
+
+
 ## Moves, copies or inserts the dragged colors. Returns the indices where they are afterwards.
 func arrange(
 	indices: PackedInt32Array, source: int, target: int, mode: PaletteArrangement.Mode
