@@ -7293,3 +7293,11 @@ msgstr "対称の中心の位置"
 #. The name of a button with a list, next to the buttons of the tool options in the main toolbar.
 msgid "Choose the edit unit"
 msgstr "編集単位の選択"
+
+#. The tooltip of a button at the top of a window.
+msgid "Minimize"
+msgstr "最小化"
+
+#. The tooltip of a button at the top of a window.
+msgid "Maximize"
+msgstr "最大化"

@@ -35,6 +35,11 @@ const RADIO_CHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16"
 <circle cx="8" cy="8" r="7" fill="%s"/><circle cx="8" cy="8" r="3" fill="%s"/></svg>"""
 const RADIO_UNCHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
 <circle cx="8" cy="8" r="6.25" fill="none" stroke="%s" stroke-width="1.5"/></svg>"""
+const MINIMIZE_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+<path d="M3.5 8h9" stroke="%s" stroke-width="1.3" stroke-linecap="round"/></svg>"""
+const MAXIMIZE_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+<rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="none" stroke="%s"
+stroke-width="1.3"/></svg>"""
 const CLOSE_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
 <path d="M4 4 12 12M12 4 4 12" stroke="%s" stroke-width="2" stroke-linecap="round"/></svg>"""
 const UP_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8">
@@ -316,6 +321,8 @@ static func _set_icons(theme: Theme, text: Color, accent: Color) -> void:
 		theme.set_icon(icon, &"TabContainer", gear)
 	theme.set_icon(&"close", &"Window", close)
 	theme.set_icon(&"close_pressed", &"Window", close)
+	theme.set_icon(&"minimize", &"Window", DPITexture.create_from_string(MINIMIZE_SVG % line))
+	theme.set_icon(&"maximize", &"Window", DPITexture.create_from_string(MAXIMIZE_SVG % line))
 	theme.set_constant(&"modulate_arrow", &"OptionButton", 1)
 	for direction: String in ["up", "down"]:
 		var svg := UP_SVG if direction == "up" else DOWN_SVG

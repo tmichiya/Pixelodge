@@ -16,8 +16,10 @@ const SCALED_WINDOWS_GROUP := &"ScaledWindows"
 const SMALLEST_SIZE := Vector2i(120, 40)
 ## The size of a window without saved data, if the content is smaller.
 const SMALLEST_DEFAULT_SIZE := Vector2i(240, 160)
-## The position of a new window relative to the mouse, which is then on the title bar.
-const DROP_OFFSET := Vector2(-40, 12)
+## The position of a new window relative to the mouse, which is then on its header.
+const DROP_OFFSET := Vector2(-40, -12)
+## The same for a window inside of the main one, whose title bar is above it.
+const EMBEDDED_DROP_OFFSET := Vector2(-40, 12)
 ## The part of the window, in pixels, that has to be on a screen so that it can be moved.
 const SMALLEST_VISIBLE_SIZE := Vector2i(64, 16)
 const GRIP_HEIGHT := 10.0
@@ -29,17 +31,19 @@ var contents: Array[Control] = []
 var window_content: Control
 var prevent_data_erasure := false
 var smallest_default_size := SMALLEST_DEFAULT_SIZE
-## If [code]false[/code], the dots of the window are on a thin strip without a name.
+## If [code]false[/code], the dots of the window are on a thin strip without a name,
+## unless this is where the button that closes the window is.
 var has_title := true:
 	set(value):
 		has_title = value
-		_grip.is_high = value
+		_grip.is_high = value or is_instance_valid(_frame)
 var _is_initialized := false
 var _hidden_contents: Array[Control] = []
 var _shown_tabs: Array[Control] = []
 var _owners: Dictionary[Control, Node] = {}
 var _background := Panel.new()
 var _header := HBoxContainer.new()
+var _frame: WindowFrame  ## Only windows outside of the main one have it.
 var _grip := WindowGrip.new()
 var _tab_bar := TabBar.new()
 var _save_timer := Timer.new()
@@ -51,8 +55,7 @@ var _is_dragged := false
 var _first_size := Vector2i.ZERO
 
 
-## The dots at the top of the window. Unlike the title bar, which belongs to the system,
-## they can have a menu.
+## The dots and the name at the top of the window, which move it and have a menu.
 class WindowGrip:
 	extends Control
 
@@ -96,8 +99,6 @@ class WindowGrip:
 			return
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			menu_requested.emit(get_global_transform_with_canvas() * event.position)
-		elif event.button_index == MOUSE_BUTTON_LEFT and not get_window().is_embedded():
-			get_window().start_drag()
 
 
 ## Returns [code]true[/code] if windows outside of the main window can be created.
@@ -106,6 +107,11 @@ static func can_be_native() -> bool:
 		DisplayServer.has_feature(DisplayServer.FEATURE_SUBWINDOWS)
 		and not Engine.is_embedded_in_editor()
 	)
+
+
+## Returns the position of a new window relative to the mouse.
+static func get_drop_offset() -> Vector2:
+	return DROP_OFFSET if can_be_native() else EMBEDDED_DROP_OFFSET
 
 
 ## [param default_rect] is used if [param data] does not have a position and a size.
@@ -139,6 +145,14 @@ func _init(new_contents: Array[Control], data := {}, default_rect := Rect2i()) -
 	_tab_bar.tab_rmb_clicked.connect(_on_tab_rmb_clicked)
 	_header.add_child(_tab_bar)
 	add_child(_header)
+	if force_native:
+		_frame = WindowFrame.new(self)
+		_grip.gui_input.connect(_frame.handle_title_input)
+		_tab_bar.gui_input.connect(_on_tab_bar_gui_input)
+		_header.add_child(
+			WindowFrame.create_button(&"close", "Close", WindowFrame.request_close.bind(self))
+		)
+		add_child(_frame, false, INTERNAL_MODE_BACK)
 	_save_timer.one_shot = true
 	_save_timer.wait_time = 0.3
 	_save_timer.timeout.connect(save_data)
@@ -151,7 +165,7 @@ func _notification(what: int) -> void:
 		_queue_save()
 
 
-## The title bar belongs to the system or to the main window, which do not send its events.
+## While the window is moved by the system or by the main window, there are no events.
 func _process(_delta: float) -> void:
 	if not _is_initialized:
 		return
@@ -197,7 +211,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func serialize() -> Dictionary:
-	var data := {"size": size, "position": position}
+	var rect := Rect2i(position, size)
+	if is_instance_valid(_frame):
+		rect = _frame.get_restored_rect()
+	var data := {"size": rect.size, "position": rect.position}
 	if contents.size() > 1:
 		data["tabs"] = PackedStringArray(contents.map(func(c: Control): return c.name))
 	return data
@@ -213,6 +230,8 @@ func save_data() -> void:
 
 
 func _queue_save() -> void:
+	if is_instance_valid(_frame) and _frame.is_maximized:
+		return
 	if _is_initialized and _save_timer.is_inside_tree():
 		_save_timer.start()
 
@@ -227,8 +246,10 @@ func _deserialize(data: Dictionary, default_rect: Rect2i) -> void:
 		content_scale_factor = get_tree().root.content_scale_factor
 	_update_contents()
 	size_changed.connect(window_size_changed)
-	var header_size := Vector2i(0, ceili(_get_header_height() * content_scale_factor))
-	var default_size := (default_rect.size + header_size).max(smallest_default_size)
+	var margin := _get_margin()
+	var frame_size := Vector2(margin * 2, _get_header_height() + margin) * content_scale_factor
+	var default_size := default_rect.size + Vector2i(frame_size.ceil())
+	default_size = default_size.max(smallest_default_size)
 	var rect := Rect2i(data.get("position", default_rect.position), data.get("size", default_size))
 	if not _is_reachable(rect):
 		rect.position = _get_main_rect().get_center() - rect.size / 2
@@ -243,7 +264,9 @@ func _deserialize(data: Dictionary, default_rect: Rect2i) -> void:
 ## Returns [code]false[/code] if the title bar would be outside of all screens,
 ## for example because a screen has been disconnected.
 func _is_reachable(rect: Rect2i) -> bool:
-	var title_bar := Rect2i(rect.position - Vector2i(0, 16), Vector2i(rect.size.x, 32))
+	var title_bar := Rect2i(rect.position, Vector2i(rect.size.x, 32))
+	if not force_native:
+		title_bar.position.y -= 16
 	var areas: Array[Rect2i] = []
 	if force_native:
 		for i in DisplayServer.get_screen_count():
@@ -267,7 +290,8 @@ func window_size_changed() -> void:
 	var header_height := _get_header_height()
 	_header.position = Vector2.ZERO
 	_header.size = Vector2(content_rect.size.x, header_height)
-	content_rect = content_rect.grow_side(SIDE_TOP, -header_height)
+	var margin := _get_margin()
+	content_rect = content_rect.grow_individual(-margin, -header_height, -margin, -margin)
 	var padded_rect := DockableReferenceControl.get_padded_rect(window_content, content_rect.size)
 	window_content.position = content_rect.position + padded_rect.position
 	window_content.size = padded_rect.size
@@ -286,6 +310,17 @@ func _place_at_first() -> void:
 
 func _get_header_height() -> float:
 	return _header.get_combined_minimum_size().y
+
+
+## Returns the space at the sides and at the bottom, where the window can be resized.
+func _get_margin() -> float:
+	return _frame.get_margin() if is_instance_valid(_frame) else 0.0
+
+
+## The window can also be moved by the empty part beside the tabs.
+func _on_tab_bar_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse and _tab_bar.get_tab_idx_at_point(event.position) == -1:
+		_frame.handle_title_input(event)
 
 
 func get_visible_contents() -> Array[Control]:
@@ -351,10 +386,11 @@ func _update_contents() -> void:
 	_tab_bar.set_block_signals(false)
 	_tab_bar.visible = visible_contents.size() > 1
 	var has_tabs := _tab_bar.visible
-	_grip.text = window_content.name if has_title and not has_tabs else &""
+	var has_name := has_title or is_instance_valid(_frame)
+	_grip.text = window_content.name if has_name and not has_tabs else &""
 	_grip.size_flags_horizontal = Control.SIZE_FILL if has_tabs else Control.SIZE_EXPAND_FILL
 	var smallest_size := window_content.get_combined_minimum_size()
-	smallest_size.y += _get_header_height()
+	smallest_size += Vector2(_get_margin() * 2, _get_header_height() + _get_margin())
 	if window_content.is_in_group(DockableReferenceControl.PADDED_GROUP):
 		smallest_size.x += DockableReferenceControl.TINY_MARGIN * 2
 	min_size = Vector2i(smallest_size * content_scale_factor).max(SMALLEST_SIZE)

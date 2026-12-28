@@ -293,6 +293,8 @@ func _on_set_system_theme_changed() -> void:
 
 ## Styles the parts of the controls of the engine that a [Theme] cannot change.
 func _on_node_added(node: Node) -> void:
+	if node is Window and not node.is_node_ready():
+		node.ready.connect(DialogFrame.attach.bind(node), CONNECT_ONE_SHOT)
 	if node is TabBar:
 		TabTitles.attach(node)
 	elif node is PopupPanel:
