@@ -7023,3 +7023,55 @@ msgstr ""
 
 msgid "The number of times the animation is repeated in addition to the original animation."
 msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "Load and add"
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "Load and replace"
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "Export to file"
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "EDGE3 palette"
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "Adobe Color Table"
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "JASC Palette"
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "All palette files"
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "This format can't store transparency. All colors will be opaque."
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "This format can only store the first 256 colors."
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "File failed to save. Error code %s (%s)"
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "Load palette"
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "Replace palette colors"
+msgstr ""
+
+#. Used when loading or exporting palettes.
+msgid "The file %s will be overwritten."
+msgstr ""

@@ -150,29 +150,27 @@ func deserialize(json_string: String) -> void:
 
 
 func deserialize_from_dictionary(data: Dictionary) -> void:
-	if data.has("comment"):
-		comment = data.comment
-	if data.has("colors"):
-		for color_data: Dictionary in data.colors:
-			var color_value = color_data.get("color")
-			if color_value == null:
+	comment = str(data.get("comment", comment))
+	var colors_data: Variant = data.get("colors")
+	if colors_data is Array:
+		for color_data: Variant in colors_data:
+			if color_data is not Dictionary:
 				continue
-			var index = color_data.get("index")
-			if index == null:
-				continue
-			var color: Color
-			if typeof(color_value) == TYPE_STRING:
-				color = str_to_var("Color" + color_value)
-			elif typeof(color_value) == TYPE_COLOR:
-				color = color_value
-			var palette_color := PaletteColor.new(color, index)
-			colors[index] = palette_color
-	if data.has("width"):
-		width = data.width
-	if data.has("height"):
-		height = data.height
+			var color: Variant = color_data.get("color")
+			if color is String:
+				color = str_to_var("Color" + color)
+			var index := _to_int(color_data.get("index"), -1)
+			if color is Color and index >= 0:
+				colors[index] = PaletteColor.new(color, index)
+	width = maxi(_to_int(data.get("width"), width), 1)
+	height = maxi(_to_int(data.get("height"), height), 1)
 	colors_max = width * height
-	transparent_index = int(data.get("transparent_index", -1))
+	transparent_index = _to_int(data.get("transparent_index"), -1)
+
+
+## Files that were changed by other programs can have something else in place of a number.
+func _to_int(value: Variant, default: int) -> int:
+	return int(value) if value is int or value is float else default
 
 
 func save_to_file(custom_path: String = path) -> Error:

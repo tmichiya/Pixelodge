@@ -74,6 +74,8 @@ enum ChunkTypes {
 }
 
 const MAGIC := "TAKABO SOFT EDGE3 PROJECT 000"
+## Palette files begin with this, directly followed by the chunks.
+const PALETTES_MAGIC := "TAKABO SOFT EDGE3 PALETTES 000"
 const PROTOCOL_VERSIONS: PackedInt32Array = [1, 2]
 const HEADER_SIZE := 38
 const CHUNK_HEADER_SIZE := 7
@@ -295,6 +297,23 @@ func read(bytes: PackedByteArray, project_name: String) -> Project:
 	return _projects[0]
 
 
+## Returns the palettes of a palette file (.edg3pal), or an empty array if it is damaged.
+func read_palette_file(bytes: PackedByteArray) -> Array[Palette]:
+	var result: Array[Palette] = []
+	var magic := PALETTES_MAGIC.to_ascii_buffer()
+	if bytes.slice(0, magic.size()) != magic:
+		return result
+	var file_chunk := Chunk.new(0, bytes, magic.size(), bytes.size())
+	for chunk in file_chunk.find(ChunkTypes.PALETTES).find_all(ChunkTypes.PALETTE):
+		var palette := _read_palette(chunk)
+		if not is_instance_valid(palette):
+			continue
+		if palette.name.is_empty():
+			palette.name = tr("Palette") + " %s" % (result.size() + 1)
+		result.append(palette)
+	return result
+
+
 func _fail(message: String) -> Project:
 	error = message
 	return null
@@ -340,23 +359,30 @@ func _get_play_order(value: int) -> Motion.PlayOrder:
 
 func _read_palettes(parent: Chunk, project: Project) -> void:
 	for chunk in parent.find_all(ChunkTypes.PALETTE):
-		var colors := PackedColorArray()
-		for color_chunk in chunk.find_all(ChunkTypes.COLOR):
-			colors.append(_read_color(color_chunk.find(ChunkTypes.COLOR_HEADER)))
-		if colors.is_empty():
+		var palette := _read_palette(chunk)
+		if not is_instance_valid(palette):
 			continue
-		var palette_name := chunk.find(ChunkTypes.PALETTE_NAME).get_string()
-		if palette_name.is_empty():
-			palette_name = tr("Palette") + " %s" % (_palettes.size() + 1)
-		palette_name = Palettes.get_valid_name(palette_name, project)
-		var palette := Palettes.fill_imported_palette_with_colors(palette_name, colors, "", 16)
+		if palette.name.is_empty():
+			palette.name = tr("Palette") + " %s" % (_palettes.size() + 1)
+		palette.name = Palettes.get_valid_name(palette.name, project)
 		palette.is_project_palette = true
 		if _is_indexed:
 			palette.transparent_index = _transparent_index
 		_palettes[chunk.find(ChunkTypes.PALETTE_HEADER).get_u32(0)] = palette
-		project.palettes[palette_name] = palette
+		project.palettes[palette.name] = palette
 		if _first_palette_name.is_empty():
-			_first_palette_name = palette_name
+			_first_palette_name = palette.name
+
+
+## Returns [code]null[/code] if the palette has no colors.
+func _read_palette(chunk: Chunk) -> Palette:
+	var colors := PackedColorArray()
+	for color_chunk in chunk.find_all(ChunkTypes.COLOR):
+		colors.append(_read_color(color_chunk.find(ChunkTypes.COLOR_HEADER)))
+	if colors.is_empty():
+		return null
+	var palette_name := chunk.find(ChunkTypes.PALETTE_NAME).get_string()
+	return Palettes.fill_imported_palette_with_colors(palette_name, colors, "", 16)
 
 
 func _read_color(header: Chunk) -> Color:

@@ -10,8 +10,6 @@ enum NewPalettePresetType {EMPTY, FROM_CURRENT_PALETTE, FROM_CURRENT_SPRITE, FRO
 ## Color options when user creates a new palette from current sprite or selection
 enum GetColorsFrom { CURRENT_FRAME, CURRENT_CEL, ALL_FRAMES }
 const DEFAULT_PALETTE_NAME := "Default"
-## Used to mark empty slots during some export formats like gpl.
-const EMPTY_SLOT_TAG := "PixeloramaEmptySlot"
 ## Maximum allowed width of imported palettes.
 const MAX_IMPORT_PAL_WIDTH := 1 << 14
 var palettes_write_path := Global.home_data_directory.path_join("Palettes")
@@ -199,10 +197,18 @@ func save_palette(palette: Palette = current_palette) -> void:
 
 ## Adds [param new_palette] to the current file as one step of the undo history.
 func add_palette(new_palette: Palette, action_name: String) -> void:
+	add_palettes([new_palette], action_name)
+
+
+## Adds [param new_palettes] to the current file as one step of the undo history,
+## and selects the first one.
+func add_palettes(new_palettes: Array[Palette], action_name: String) -> void:
 	editor.finish_editing()
 	var undo_redo := Global.current_project.undo_redo
 	undo_redo.create_action(action_name)
-	undo_redo_add_palette(new_palette)
+	# All of them are inserted at the same place, so the last one has to be the first one.
+	for i in range(new_palettes.size() - 1, -1, -1):
+		undo_redo_add_palette(new_palettes[i])
 	undo_redo.add_do_method(Global.undo_or_redo.bind(false))
 	undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
 	undo_redo.commit_action()
@@ -552,180 +558,32 @@ func _get_palette_priority_file_map(looking_paths: PackedStringArray) -> Array[P
 	return final_list
 
 
-## Adds a palette file to the registered palettes. Unless [param is_initialising] is
-## [code]true[/code], the palette is also added to the current file.
+## Adds the palettes of a file to the registered palettes. Unless [param is_initialising] is
+## [code]true[/code], they are also added to the current file.
 func import_palette_from_path(path: String, make_copy := false, is_initialising := false) -> void:
-	var is_duplicate := false
-	if does_palette_exist(path.get_basename().get_file(), null):
-		is_duplicate = true
-
-	var palette: Palette = null
-	if FileAccess.file_exists(path):
-		var palette_ext := path.to_lower().get_extension()
-		if palette_ext in Global.SUPPORTED_IMAGE_TYPES:
-			var image := Image.new()
-			var err := image.load(path)
-			if !err:
-				palette = _import_image_palette(path, image)
-		elif palette_ext == "gpl":
-			var text := FileAccess.open(path, FileAccess.READ).get_as_text()
-			palette = _import_gpl(path, text)
-		elif palette_ext == "pal":
-			var text := FileAccess.open(path, FileAccess.READ).get_as_text()
-			palette = _import_pal_palette(path, text)
-		elif palette_ext == "json":
-			var text := FileAccess.open(path, FileAccess.READ).get_as_text()
-			palette = Palette.new(path.get_basename().get_file())
-			palette.path = path
-			palette.deserialize(text)
-
-	if is_instance_valid(palette):
-		if is_duplicate:
-			# Change name for duplicate entries
+	var new_palettes := PaletteFiles.load_file(path)
+	if new_palettes.is_empty():
+		if is_initialising:
+			push_error("Can't load the palette file '%s'." % path)
+		else:
+			popup_load_error(path)
+		return
+	for palette in new_palettes:
+		if make_copy:
+			palette.name = palette.name.validate_filename()
+		if not is_initialising or does_palette_exist(path.get_file().get_basename(), null):
 			palette.name = get_valid_name(palette.name, null)
+		palette.path = path
 		if make_copy:
 			palette.path = ""  # Do not change the original file
 			save_palette(palette)  # Makes a copy of the palette
 		palettes[palette.name] = palette
 		if not is_initialising:
 			use_registered_palette(palette.name)
-	else:
-		Global.popup_error(tr("Can't load file '%s'.\nThis is not a valid palette file.") % [path])
 
 
-func export_gpl(palette: Palette, path: String) -> void:
-	var palette_file := FileAccess.open(path, FileAccess.WRITE)
-	if FileAccess.get_open_error() != OK:
-		return
-	palette_file.store_line("GIMP Palette")
-	# Metadata
-	palette_file.store_line("#Palette Name: %s" % palette.name)
-	palette_file.store_line(
-		"#Description: %s" % palette.comment.replace("\n", " ").replace("\r", "")
-	)
-	palette_file.store_line("#Colors: %s" % palette.colors_max)
-	# Set columns
-	if palette.width < 255:
-		palette_file.store_line("Columns: %s" % str(palette.width))
-	# Colors
-	for i in palette.colors_max:
-		var color := Color.BLACK
-		var comment: String = EMPTY_SLOT_TAG
-		if i in palette.colors:
-			color = palette.colors[i].color
-			comment = color.to_html(false)
-		palette_file.store_line(str(color.r8, "\t", color.g8, "\t", color.b8, "\t", comment))
-	palette_file.close()
-
-
-## Refer to app/core/gimppalette-load.c of the GNU Image Manipulation Program for the "living spec"
-func _import_gpl(path: String, text: String) -> Palette:
-	var result: Palette = null
-	var lines := text.split("\n")
-	var line_number := 0
-	var palette_name := path.get_basename().get_file()
-	var comments := ""
-	var columns := 0
-	var empty_slots := PackedInt32Array()
-	var colors := PackedColorArray()
-
-	for line in lines:
-		# Check if the file is a valid palette
-		if line_number == 0:
-			if not "GIMP Palette" in line:
-				return result
-
-		# Comments
-		if line.begins_with("#"):
-			comments += line.trim_prefix("#") + "\n"
-			# Some programs output palette name in a comment for old format
-			if line.begins_with("#Palette Name: "):
-				palette_name = line.replace("#Palette Name: ", "").strip_edges()
-		elif line.begins_with("Name: "):
-			palette_name = line.replace("Name: ", "").strip_edges()
-		elif line.begins_with("Columns: "):
-			# The width of the palette.
-			line = line.trim_prefix("Columns: ").strip_edges()
-			if !line.is_valid_int():
-				continue
-			columns = line.to_int()
-		elif line_number > 0 && line.length() >= 9:
-			line = line.replace("\t", " ")
-			var color_data: PackedStringArray = line.split(" ", false, 4)
-			var red: float = color_data[0].to_float() / 255.0
-			var green: float = color_data[1].to_float() / 255.0
-			var blue: float = color_data[2].to_float() / 255.0
-			var color := Color(red, green, blue)
-			if color_data.size() >= 4:
-				colors.append(color)
-				if color_data[3] == EMPTY_SLOT_TAG:
-					empty_slots.append(colors.size() - 1)  # Pixelorama is meant to ignore this slot
-			else:
-				colors.append(color)
-		line_number += 1
-
-	if line_number > 0:
-		return fill_imported_palette_with_colors(
-			palette_name, colors, comments, columns, empty_slots
-		)
-	return result
-
-
-func export_pal_palette(palette: Palette, path: String) -> void:
-	var palette_file := FileAccess.open(path, FileAccess.WRITE)
-	if FileAccess.get_open_error() != OK:
-		return
-	palette_file.store_line("JASC-PAL")
-	palette_file.store_line("0100")
-	palette_file.store_line(str(palette.colors.size()))
-	var palette_indices := palette.colors.keys()
-	palette_indices.sort()
-	for i in palette_indices:
-		var color: Color = palette.colors[i].color
-		palette_file.store_line(str(color.r8, " ", color.g8, " ", color.b8))
-	palette_file.close()
-
-
-func _import_pal_palette(path: String, text: String) -> Palette:
-	var result: Palette = null
-	var colors := PackedColorArray()
-	var lines := text.split("\n")
-
-	if not "JASC-PAL" in lines[0] or not "0100" in lines[1]:
-		return result
-
-	var num_colors := int(lines[2])
-
-	for i in range(3, num_colors + 3):
-		if i >= lines.size():
-			printerr("Pal palette has less colors than expected")
-			break
-		if lines[i].strip_edges().is_empty():
-			continue
-		var color_data := lines[i].split(" ")
-		var red := color_data[0].to_float() / 255.0
-		var green := color_data[1].to_float() / 255.0
-		var blue := color_data[2].to_float() / 255.0
-
-		var color := Color(red, green, blue)
-		colors.append(color)
-
-	return fill_imported_palette_with_colors(path.get_basename().get_file(), colors)
-
-
-func _import_image_palette(path: String, image: Image) -> Palette:
-	var colors: PackedColorArray = []
-	var height := image.get_height()
-	var width := image.get_width()
-
-	# Iterate all pixels and store unique colors to palette
-	for y in range(0, height):
-		for x in range(0, width):
-			var color := image.get_pixel(x, y)
-			if !colors.has(color):
-				colors.append(color)
-
-	return fill_imported_palette_with_colors(path.get_basename().get_file(), colors)
+func popup_load_error(path: String) -> void:
+	Global.popup_error(tr("Can't load file '%s'.\nThis is not a valid palette file.") % [path])
 
 
 ## Fills a new [Palette] with colors. Used when importing files. Dimensions are

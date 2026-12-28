@@ -79,7 +79,7 @@ static func open_aseprite_file(path: String) -> void:
 	ase_file.get_32()
 	var palette_entry_index := ase_file.get_8()  # Represents transparent color in indexed mode
 	ase_file.get_buffer(3)  # To ignore
-	var number_of_colors := ase_file.get_16()
+	var _number_of_colors := ase_file.get_16()
 	var pixel_width := ase_file.get_8()
 	var pixel_height := ase_file.get_8()
 	if pixel_width > 0 and pixel_height > 0:  # They are ignored if one of them is zero.
@@ -314,21 +314,7 @@ static func open_aseprite_file(path: String) -> void:
 							tag.repeat = repeat
 						new_project.animation_tags.append(tag)
 				ChunkTypes.PALETTE:
-					var _palette_size := ase_file.get_32()
-					var first_index_to_change := ase_file.get_32()
-					var last_index_to_change := ase_file.get_32()
-					ase_file.get_buffer(8)  # For future
-					var colors: PackedColorArray
-					for k in range(first_index_to_change, last_index_to_change + 1):
-						var flags := ase_file.get_16()
-						var red := ase_file.get_8()
-						var green := ase_file.get_8()
-						var blue := ase_file.get_8()
-						var alpha := ase_file.get_8()
-						colors.append(Color.from_rgba8(red, green, blue, alpha))
-						if flags & 1 == 1:
-							_add_unread(unread_contents, "Names of palette colors")
-							var _name := parse_aseprite_string(ase_file)
+					var colors := _read_palette_colors(ase_file, unread_contents)
 					var palette_name := "Imported Palette %s" % palettes.size()
 					var correct_name := Palettes.get_valid_name(palette_name, new_project)
 					var palette := Palettes.fill_imported_palette_with_colors(correct_name, colors)
@@ -340,16 +326,9 @@ static func open_aseprite_file(path: String) -> void:
 				ChunkTypes.OLD_PALETTE_1, ChunkTypes.OLD_PALETTE_2:
 					# NOTE: Aseprite still uses ChunkTypes.OLD_PALETTE_1 in newwe versions in order
 					# to store small palettes (which don't contain alpha)
-					var n_of_packets := ase_file.get_16()
-					var colors: PackedColorArray
-					for packet in n_of_packets:
-						var _n_entries_skip := ase_file.get_8()
-						var _n_of_colors := ase_file.get_8()
-						for color in number_of_colors:
-							var red := ase_file.get_8()
-							var green := ase_file.get_8()
-							var blue := ase_file.get_8()
-							colors.append(Color.from_rgba8(red, green, blue))
+					var colors := _read_old_palette_colors(
+						ase_file, chunk_type == ChunkTypes.OLD_PALETTE_2
+					)
 					var palette_name := "Imported Palette %s" % palettes.size()
 					var correct_name := Palettes.get_valid_name(palette_name, new_project)
 					var palette := Palettes.fill_imported_palette_with_colors(correct_name, colors)
@@ -494,6 +473,93 @@ static func open_aseprite_file(path: String) -> void:
 	new_project.file.unread_contents = unread_contents
 	Global.projects.append(new_project)
 	OpenSave.set_new_project_tab(new_project, path)
+
+
+## Returns the palette of the first frame, or [code]null[/code] if the file is damaged.
+static func read_palette(path: String) -> Palette:
+	const FILE_HEADER_SIZE := 128
+	const FRAME_HEADER_SIZE := 16
+	var ase_file := FileAccess.open(path, FileAccess.READ)
+	if ase_file == null or ase_file.get_length() < FILE_HEADER_SIZE + FRAME_HEADER_SIZE:
+		return null
+	ase_file.seek(4)
+	if ase_file.get_16() != 0xA5E0:
+		return null
+	ase_file.seek(12)
+	var color_depth := ase_file.get_16()
+	ase_file.seek(28)
+	var transparent_index := ase_file.get_8()
+	ase_file.seek(FILE_HEADER_SIZE)
+	var frame_end := mini(FILE_HEADER_SIZE + ase_file.get_32(), ase_file.get_length())
+	if ase_file.get_16() != 0xF1FA:
+		return null
+	var colors := PackedColorArray()
+	var pos := FILE_HEADER_SIZE + FRAME_HEADER_SIZE
+	while pos + 6 <= frame_end:
+		ase_file.seek(pos)
+		var chunk_size := ase_file.get_32()
+		var chunk_type := ase_file.get_16()
+		if chunk_size < 6 or pos + chunk_size > frame_end:
+			break
+		if chunk_type == ChunkTypes.PALETTE:
+			colors = _read_palette_colors(ase_file)
+			break
+		if chunk_type in [ChunkTypes.OLD_PALETTE_1, ChunkTypes.OLD_PALETTE_2]:
+			# There can be a newer chunk with the same colors and their transparency.
+			colors = _read_old_palette_colors(ase_file, chunk_type == ChunkTypes.OLD_PALETTE_2)
+		pos += chunk_size
+	if colors.is_empty():
+		return null
+	var is_index_valid := color_depth == 8 and transparent_index < colors.size()
+	if is_index_valid:
+		colors[transparent_index].a = 1.0  # The index already tells that it is transparent.
+	var palette := Palettes.fill_imported_palette_with_colors(
+		path.get_file().get_basename(), colors, "", 16
+	)
+	if is_index_valid:
+		palette.transparent_index = transparent_index
+	return palette
+
+
+static func _read_palette_colors(
+	ase_file: FileAccess, unread_contents := PackedStringArray()
+) -> PackedColorArray:
+	var _palette_size := ase_file.get_32()
+	var first_index_to_change := ase_file.get_32()
+	var last_index_to_change := ase_file.get_32()
+	ase_file.get_buffer(8)  # For future
+	var colors: PackedColorArray
+	for k in range(first_index_to_change, last_index_to_change + 1):
+		var flags := ase_file.get_16()
+		var red := ase_file.get_8()
+		var green := ase_file.get_8()
+		var blue := ase_file.get_8()
+		var alpha := ase_file.get_8()
+		if ase_file.eof_reached():
+			break
+		colors.append(Color.from_rgba8(red, green, blue, alpha))
+		if flags & 1 == 1:
+			_add_unread(unread_contents, "Names of palette colors")
+			var _name := parse_aseprite_string(ase_file)
+	return colors
+
+
+## In the oldest format, the channels go from 0 to 63.
+static func _read_old_palette_colors(ase_file: FileAccess, has_6_bits: bool) -> PackedColorArray:
+	var colors: PackedColorArray
+	for packet in ase_file.get_16():
+		for i in ase_file.get_8():  # The entries that are skipped
+			colors.append(Color.BLACK)
+		var number_of_colors := ase_file.get_8()
+		for i in 256 if number_of_colors == 0 else number_of_colors:
+			var rgb := PackedInt32Array([ase_file.get_8(), ase_file.get_8(), ase_file.get_8()])
+			if ase_file.eof_reached():
+				return colors
+			if has_6_bits:
+				for channel in 3:
+					rgb[channel] = roundi(mini(rgb[channel], 63) * 255 / 63.0)
+			colors.append(Color.from_rgba8(rgb[0], rgb[1], rgb[2]))
+	return colors
 
 
 static func _add_unread(unread_contents: PackedStringArray, text: String) -> void:

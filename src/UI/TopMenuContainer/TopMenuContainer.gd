@@ -215,6 +215,7 @@ var _sprite_export_dialog: SpriteExportDialog
 @onready var main: Control = $"../.."
 @onready var main_ui: DockableContainer = main.find_child("DockableContainer")
 @onready var ui_elements := main_ui.get_children()
+@onready var palette_panel: PalettePanel = main_ui.get_node("Palettes")
 @onready var main_menu_button: MenuButton = $MarginContainer/HBoxContainer/MainMenuButton
 @onready var menu_bar: MenuBar = $MarginContainer/HBoxContainer/MenuBar
 @onready var file_menu: PopupMenu = $MarginContainer/HBoxContainer/MenuBar/File
@@ -922,6 +923,11 @@ func _on_panel_menu_opening(menu: PopupMenu, contents: Array[Control]) -> void:
 	if main_toolbar in contents:
 		menu.add_separator()
 		menu.add_item("Customize toolbars", Global.WindowMenu.TOOLBARS)
+	if palette_panel in contents:
+		menu.add_separator()
+		menu.add_item("Load and add", Global.WindowMenu.ADD_PALETTE_FILE)
+		menu.add_item("Load and replace", Global.WindowMenu.REPLACE_WITH_PALETTE_FILE)
+		menu.add_item("Export to file", Global.WindowMenu.EXPORT_PALETTE)
 
 
 func _get_bars() -> Dictionary[Bars, Control]:
@@ -1555,6 +1561,12 @@ func window_menu_id_pressed(id: int) -> void:
 			_switch_project(1)
 		Global.WindowMenu.PREVIOUS_PROJECT:
 			_switch_project(-1)
+		Global.WindowMenu.ADD_PALETTE_FILE:
+			palette_panel.file_commands.open_import_dialog(false)
+		Global.WindowMenu.REPLACE_WITH_PALETTE_FILE:
+			palette_panel.file_commands.open_import_dialog(true)
+		Global.WindowMenu.EXPORT_PALETTE:
+			palette_panel.file_commands.open_export_dialog()
 		_ when id >= FIRST_WINDOW_ID and id < MenuBuilder.FIRST_SUBMENU_ID:
 			Global.tabs.current_tab = id - FIRST_WINDOW_ID
 		_:

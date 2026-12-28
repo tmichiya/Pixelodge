@@ -582,6 +582,7 @@ func _notification(what: int) -> void:
 
 
 func _on_files_dropped(files: PackedStringArray) -> void:
+	var palette_files: PaletteFileCommands = top_menu_container.palette_panel.file_commands
 	for file in files:
 		if not FileAccess.file_exists(file):
 			# If the file doesn't exist, it could be a URL. This can occur when dragging
@@ -592,6 +593,8 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 			)
 			download_confirmation.popup_centered_clamped()
 			url_to_download = file
+		elif palette_files.can_drop_file(file):
+			palette_files.add_from_file(file)
 		else:
 			OpenSave.handle_loading_file(file)
 	if splash_dialog.visible:

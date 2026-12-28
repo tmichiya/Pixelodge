@@ -82,7 +82,7 @@ func handle_loading_file(file: String, force_import_dialog_on_images := false) -
 	elif file_ext == "tscn":  # Godot scene file
 		return
 
-	elif file_ext == "gpl" or file_ext == "pal" or file_ext == "json":
+	elif file_ext in PaletteFiles.PALETTE_EXTENSIONS:
 		Palettes.import_palette_from_path(file, true)
 
 	elif file_ext in ["pck", "zip"]:  # Godot resource pack file

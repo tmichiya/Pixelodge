@@ -7035,3 +7035,55 @@ msgstr "基準点を画像か選択範囲の中心に配置"
 
 msgid "The number of times the animation is repeated in addition to the original animation."
 msgstr "追加の繰り返し回数"
+
+#. Used when loading or exporting palettes.
+msgid "Load and add"
+msgstr "読み込んで追加"
+
+#. Used when loading or exporting palettes.
+msgid "Load and replace"
+msgstr "読み込んで置き換え"
+
+#. Used when loading or exporting palettes.
+msgid "Export to file"
+msgstr "書き出し"
+
+#. Used when loading or exporting palettes.
+msgid "EDGE3 palette"
+msgstr "EDGE3パレット"
+
+#. Used when loading or exporting palettes.
+msgid "Adobe Color Table"
+msgstr "Adobe カラーテーブル"
+
+#. Used when loading or exporting palettes.
+msgid "JASC Palette"
+msgstr "JASCパレット"
+
+#. Used when loading or exporting palettes.
+msgid "All palette files"
+msgstr "すべてのパレットファイル"
+
+#. Used when loading or exporting palettes.
+msgid "This format can't store transparency. All colors will be opaque."
+msgstr "この形式は透明度を保存できません。すべての色が不透明になります。"
+
+#. Used when loading or exporting palettes.
+msgid "This format can only store the first 256 colors."
+msgstr "この形式に保存できるのは最初の256色だけです。"
+
+#. Used when loading or exporting palettes.
+msgid "File failed to save. Error code %s (%s)"
+msgstr "ファイルを保存できませんでした。エラーコード %s (%s)"
+
+#. Used when loading or exporting palettes.
+msgid "Load palette"
+msgstr "パレットの読み込み"
+
+#. Used when loading or exporting palettes.
+msgid "Replace palette colors"
+msgstr "パレットの色の置き換え"
+
+#. Used when loading or exporting palettes.
+msgid "The file %s will be overwritten."
+msgstr "%s を上書きします。"

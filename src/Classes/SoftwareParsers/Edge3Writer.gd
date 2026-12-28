@@ -68,6 +68,13 @@ func write(file: ProjectFile) -> PackedByteArray:
 	return result
 
 
+## Returns the contents of a palette file (.edg3pal), which always has 256 colors.
+func write_palette_file(palette: Palette) -> PackedByteArray:
+	_palettes = [palette]
+	_color_count = MAX_COLORS
+	return Edge3Parser.PALETTES_MAGIC.to_ascii_buffer() + _write_palettes()
+
+
 func _add_note(text: String) -> void:
 	if not text in notes:
 		notes.append(text)
