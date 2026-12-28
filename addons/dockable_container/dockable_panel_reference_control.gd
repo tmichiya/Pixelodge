@@ -57,19 +57,25 @@ func _get_minimum_size() -> Vector2:
 
 ## Returns the area of the control that is shown, relative to this container.
 func get_content_rect() -> Rect2:
-	var rect := Rect2(Vector2.ZERO, size)
-	if not _reference_to or not _reference_to.is_in_group(PADDED_GROUP):
+	if not _reference_to:
+		return Rect2(Vector2.ZERO, size)
+	return get_padded_rect(_reference_to, size)
+
+
+## Returns the area that [param control] uses in a panel with the size [param panel_size].
+static func get_padded_rect(control: Control, panel_size: Vector2) -> Rect2:
+	var rect := Rect2(Vector2.ZERO, panel_size)
+	if not control.is_in_group(PADDED_GROUP):
 		return rect
-	var minimum_size := _reference_to.get_combined_minimum_size()
-	minimum_size.x = maxf(minimum_size.x, _get_scrolled_width(_reference_to))
-	var weight := clampf(inverse_lerp(NARROW_WIDTH, WIDE_WIDTH, size.x), 0.0, 1.0)
+	var minimum_size := control.get_combined_minimum_size()
+	minimum_size.x = maxf(minimum_size.x, _get_scrolled_width(control, panel_size.y))
+	var weight := clampf(inverse_lerp(NARROW_WIDTH, WIDE_WIDTH, panel_size.x), 0.0, 1.0)
 	var margin := roundf(lerpf(NARROW_MARGIN, WIDE_MARGIN, weight))
-	if size.x < TINY_WIDTH:
+	if panel_size.x < TINY_WIDTH:
 		margin = TINY_MARGIN
-	margin = clampf(floorf((size.x - minimum_size.x) / 2), TINY_MARGIN, margin)
-	var top := clampf(size.y - minimum_size.y, 0.0, NARROW_MARGIN)
-	rect = rect.grow_individual(-margin, -top, -margin, 0)
-	return rect
+	margin = clampf(floorf((panel_size.x - minimum_size.x) / 2), TINY_MARGIN, margin)
+	var top := clampf(panel_size.y - minimum_size.y, 0.0, NARROW_MARGIN)
+	return rect.grow_individual(-margin, -top, -margin, 0)
 
 
 func _reposition_reference() -> void:
@@ -80,7 +86,7 @@ func _reposition_reference() -> void:
 
 ## Returns the width that a panel needs to show everything without a horizontal scroll bar,
 ## which is not a part of the minimum size of a [ScrollContainer].
-func _get_scrolled_width(control: Control) -> float:
+static func _get_scrolled_width(control: Control, height: float) -> float:
 	var extra := 0.0
 	var scroll := control as ScrollContainer
 	if not scroll and control.get_child_count() > 0:
@@ -93,7 +99,7 @@ func _get_scrolled_width(control: Control) -> float:
 	for child in scroll.get_children():
 		if child is Control and child.visible:
 			content_size = content_size.max(child.get_combined_minimum_size())
-	if content_size.y > size.y:
+	if content_size.y > height:
 		extra += scroll.get_v_scroll_bar().get_combined_minimum_size().x
 	return content_size.x + extra
 
