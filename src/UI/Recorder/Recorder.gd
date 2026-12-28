@@ -92,7 +92,7 @@ class Recorder:
 	var actions_done := -1
 	var frames_captured := 0
 	var save_directory := ""
-	var cursor_image := CrossCursor.create_image(1)
+	var cursor_image := CrossCursor.create_image(Global.shrink)
 	var _last_mouse_position := Vector2i.MAX
 	var _start_size := Vector2i.ZERO
 

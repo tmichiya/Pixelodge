@@ -5,7 +5,10 @@ signal save_file_dialog_opened(opened: bool)
 ## Emitted when the dialog closes. The path is empty if it has been canceled.
 signal save_path_chosen(path: String)
 
-const TOOL_ICON_OFFSET := Vector2(18, 18)  ## The position of the tool icon next to the mouse.
+## The centers of the tool icons next to the mouse, at the lower corners of [CrossCursor].
+## The cross is centered on the pixel of the mouse, so its center is half a pixel further.
+const LEFT_TOOL_ICON_OFFSET := Vector2(13, 13)
+const RIGHT_TOOL_ICON_OFFSET := Vector2(-12, 13)
 const SPLASH_DIALOG_SCENE_PATH := "res://src/UI/Dialogs/SplashDialog.tscn"
 
 var opensprite_file_selected := false
@@ -300,8 +303,8 @@ func _input(event: InputEvent) -> void:
 		if event.unicode != 0 and not (event.is_command_or_control_pressed() or event.alt_pressed):
 			# Otherwise, the shortcuts that are a single letter would run while writing.
 			get_viewport().set_input_as_handled()
-	left_cursor.position = get_global_mouse_position() + TOOL_ICON_OFFSET
-	right_cursor.position = get_global_mouse_position() + TOOL_ICON_OFFSET * Vector2(-1, 1)
+	left_cursor.position = get_global_mouse_position() + LEFT_TOOL_ICON_OFFSET
+	right_cursor.position = get_global_mouse_position() + RIGHT_TOOL_ICON_OFFSET
 
 
 func _project_switched() -> void:
@@ -440,7 +443,7 @@ func set_mobile_fullscreen_safe_area() -> void:
 func set_custom_cursor() -> void:
 	if Global.native_cursors:
 		return
-	var cursor_image := CrossCursor.create_image(maxi(roundi(Global.shrink), 1))
+	var cursor_image := CrossCursor.create_image(CrossCursor.get_system_scale())
 	Input.set_custom_mouse_cursor(
 		ImageTexture.create_from_image(cursor_image),
 		Input.CURSOR_CROSS,
