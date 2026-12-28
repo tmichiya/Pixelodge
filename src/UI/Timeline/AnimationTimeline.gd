@@ -1413,7 +1413,7 @@ func _on_opacity_keyframe_button_pressed() -> void:
 		var layer := project.layers[idx_pair[1]]
 		layer.add_keyframe_undo_redo("opacity", frame_idx, project, layer.opacity)
 	opacity_keyframe_button.texture_normal = KeyframeButton.KEYFRAME_ICON
-	opacity_keyframe_button.self_modulate = Color.WHITE
+	KeyframeMark.set_changed(opacity_keyframe_button, false)
 
 
 func _on_timeline_settings_close_requested() -> void:
@@ -1511,12 +1511,12 @@ func _update_layer_settings_ui(animate_opacity := false) -> void:
 		opacity = animated_opacity
 		layer.opacity = opacity
 		ShaderLoader.get_proper_keyframe_texture(opacity_keyframe_button, layer, "opacity")
-		opacity_keyframe_button.self_modulate = Color.WHITE
+		KeyframeMark.set_changed(opacity_keyframe_button, false)
 	else:
 		if is_equal_approx(opacity, animated_opacity):
-			opacity_keyframe_button.self_modulate = Color.WHITE
+			KeyframeMark.set_changed(opacity_keyframe_button, false)
 		else:
-			opacity_keyframe_button.self_modulate = Color.ORANGE
+			KeyframeMark.set_changed(opacity_keyframe_button, true)
 	opacity_slider.value = opacity * 100
 	opacity_slider.value_changed.connect(_on_opacity_slider_value_changed)
 	var blend_mode_index := blend_modes_button.get_item_index(layer.blend_mode)

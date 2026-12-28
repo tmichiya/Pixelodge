@@ -116,15 +116,8 @@ var preferences: Array[Preference] = [
 		true
 	),
 	Preference.new("stamp_drag_threshold", "Tools/ToolOptions/StampThresholdSlider", "value", 4),
-	Preference.new(
-		"left_tool_color", "Tools/ToolOptions/LeftToolColorButton", "color", DesignColors.LEFT_TOOL
-	),
-	Preference.new(
-		"right_tool_color",
-		"Tools/ToolOptions/RightToolColorButton",
-		"color",
-		DesignColors.RIGHT_TOOL
-	),
+	Preference.new("left_tool_color", "Tools/ToolOptions/LeftToolColorButton", "color"),
+	Preference.new("right_tool_color", "Tools/ToolOptions/RightToolColorButton", "color"),
 	Preference.new("draw_with_finger", "Touch/TouchOptions/DrawWithFinger", "button_pressed", true),
 	Preference.new("undo_with_tap", "Touch/TouchOptions/UndoWithTap", "button_pressed", true),
 	Preference.new("redo_with_tap", "Touch/TouchOptions/RedoWithTap", "button_pressed", true),
@@ -491,6 +484,8 @@ func _on_Preference_value_changed(value, pref: Preference, button: RestoreDefaul
 	var disable: bool = Global.get(prop) == default_value
 	if typeof(value) == TYPE_COLOR:
 		disable = Global.get(prop).is_equal_approx(default_value)
+	if disable and prop in ToolColors.PREFERENCES:
+		Global.config_cache.erase_section_key("preferences", prop)  # Follows the theme again.
 	button.set_disabled_status(disable)
 
 
@@ -522,7 +517,22 @@ func _update_themes(_theme: Theme = null) -> void:
 	theme_preset_option_button.select(idx)
 
 
+func _update_tool_colors() -> void:
+	for pref in preferences:
+		if (
+			pref.prop_name not in ToolColors.PREFERENCES
+			or not is_instance_valid(pref.default_button)
+		):
+			continue
+		var value: Color = Global.get(pref.prop_name)
+		pref.default_value = DesignColors.get_color(ToolColors.PREFERENCES[pref.prop_name])
+		pref.default_button.default_value = pref.default_value
+		pref.default_button.set_disabled_status(value.is_equal_approx(pref.default_value))
+		right_side.get_node(pref.node_path).set(pref.value_type, value)
+
+
 func _on_theme_switched() -> void:
+	_update_tool_colors()
 	if Global.theme_preset_index == Themes.CUSTOM_THEME_INDEX:
 		return
 	var theme_color_preferences: Array[Preference] = [

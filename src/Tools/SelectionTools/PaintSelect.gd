@@ -370,7 +370,7 @@ func _create_image_indicator(image: Image) -> BitMap:
 
 
 func draw_indicator(left: bool) -> void:
-	var color := Global.left_tool_color if left else Global.right_tool_color
+	var color := ToolColors.get_line_color(left)
 	draw_indicator_at(_cursor, Vector2i.ZERO, color)
 
 

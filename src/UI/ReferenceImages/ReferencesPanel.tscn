@@ -384,7 +384,7 @@ dialog_autowrap = true
 
 [node name="Overlay" type="CanvasLayer" parent="." unique_id=1572617690]
 
-[node name="DragHighlight" type="ColorRect" parent="Overlay" unique_id=1311141168]
+[node name="DragHighlight" type="ColorRect" parent="Overlay" unique_id=1311141168 groups=["DropHighlights"]]
 color = Color(0, 0.741176, 1, 0.501961)
 
 [connection signal="pressed" from="ScrollContainer/Container/Tools/MoveImageLeftBtn" to="." method="_on_move_image_left_pressed"]

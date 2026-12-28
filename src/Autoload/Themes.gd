@@ -70,6 +70,8 @@ var themes: Array[ThemeVariation] = [
 		DesignColors.PIXELODGE
 	),
 ]
+## See [method DesignColors.is_outlined].
+var _is_outlined := false
 
 
 class ThemeVariation:
@@ -204,6 +206,9 @@ func apply_theme(base_theme_var: ThemeVariation) -> void:
 	Global.control.theme = theme
 	change_clear_color()
 	update_icon_color()
+	_is_outlined = DesignColors.is_outlined()
+	ToolColors.update()
+	get_tree().set_group(&"DropHighlights", &"color", DesignColors.get_color(&"drop_area"))
 	Global.config_cache.save(Global.CONFIG_PATH)
 	theme_switched.emit()
 
@@ -248,26 +253,53 @@ func update_icon_color() -> void:
 	change_icon_colors()
 
 
+## Selected buttons have a brighter icon if they do not have a background.
+## Only icons with one of the two colors are changed, since others have colors with a meaning.
+func update_button_icon(button: Button) -> void:
+	if IconPack.current and IconPack.current.is_colored:
+		return
+	var normal := Color(Global.modulate_icon_color, 1.0)
+	var selected := normal
+	if DesignColors.is_outlined():
+		selected = DesignColors.get_color(&"selected_text")
+	var is_selected := button.button_pressed
+	if button is ToolButton:
+		is_selected = button.is_tool_selected()
+	for child in button.get_children():
+		if child is not TextureRect:
+			continue
+		var color := Color(child.modulate, 1.0)
+		if color.is_equal_approx(normal) or color.is_equal_approx(selected):
+			var alpha: float = child.modulate.a
+			child.modulate = Color(selected if is_selected else normal, alpha)
+			return
+
+
 func change_icon_colors() -> void:
 	for node in get_tree().get_nodes_in_group(&"UIButtons"):
-		if node is TextureRect or node is Sprite2D or node is NinePatchRect:
-			node.modulate = Global.modulate_icon_color
-		elif node is TextureButton:
-			node.modulate = Global.modulate_icon_color
-			if node.disabled and not node is RestoreDefaultButton:
-				node.modulate.a = 0.5
-		elif node is Button:
-			var texture: TextureRect
-			for child in node.get_children():
-				if child is TextureRect and child.name != "Background":
-					texture = child
-					break
-			if is_instance_valid(texture):
-				if node.theme_type_variation.is_empty():
-					node.theme_type_variation = &"IconButton"
-				texture.modulate = Global.modulate_icon_color
-				if node.disabled:
-					texture.modulate.a = 0.5
+		_change_icon_color(node)
+
+
+func _change_icon_color(node: Node) -> void:
+	if node is TextureRect or node is Sprite2D or node is NinePatchRect:
+		node.modulate = Global.modulate_icon_color
+	elif node is TextureButton:
+		node.modulate = Global.modulate_icon_color
+		if node.disabled and not node is RestoreDefaultButton:
+			node.modulate.a = 0.5
+	elif node is Button:
+		var texture: TextureRect
+		for child in node.get_children():
+			if child is TextureRect and child.name != "Background":
+				texture = child
+				break
+		if is_instance_valid(texture):
+			if node.theme_type_variation.is_empty():
+				node.theme_type_variation = &"IconButton"
+			texture.modulate = Global.modulate_icon_color
+			if node.disabled:
+				texture.modulate.a = 0.5
+			node.queue_redraw()
 
 
 func get_font() -> Font:
@@ -293,6 +325,9 @@ func _on_set_system_theme_changed() -> void:
 
 ## Styles the parts of the controls of the engine that a [Theme] cannot change.
 func _on_node_added(node: Node) -> void:
+	# Dialogs that are loaded later than the theme would keep their white icons.
+	if _is_outlined and node.is_in_group(&"UIButtons") and not node.is_node_ready():
+		node.ready.connect(_change_icon_color.bind(node), CONNECT_ONE_SHOT)
 	if node is Window and not node.is_node_ready():
 		node.ready.connect(DialogFrame.attach.bind(node), CONNECT_ONE_SHOT)
 	if node is TabBar:
@@ -302,6 +337,11 @@ func _on_node_added(node: Node) -> void:
 			KeyBadge.replace_tooltip(node)
 	elif node.get_class() == "Button":
 		var button := node as Button
+		# Buttons are also drawn again if their state changes without a signal.
+		# A button that moves to another parent is added again.
+		var update_icon := update_button_icon.bind(button)
+		if not button.draw.is_connected(update_icon):
+			button.draw.connect(update_icon)
 		if button.text.is_empty() and button.theme_type_variation.is_empty():
 			button.theme_type_variation = &"IconButton"
 	elif node is AcceptDialog:

@@ -643,10 +643,7 @@ func _is_playing_audio() -> void:
 	var layer_class := project.layers[layer] as AudioLayer
 	var audio_length := layer_class.get_audio_length()
 	var frame_pos := frame_class.position_in_seconds(project, layer_class.playback_frame)
-	var audio_color := Color.LIGHT_GRAY
-	var pressed_stylebox := Global.control.theme.get_stylebox(&"pressed", &"CelButton")
-	if pressed_stylebox is StyleBoxFlat:
-		audio_color = pressed_stylebox.border_color
+	var audio_color := DesignColors.get_color(&"value")
 	var is_last_frame := frame + 1 > project.get_motion_range().y
 	if not is_last_frame:
 		is_last_frame = (

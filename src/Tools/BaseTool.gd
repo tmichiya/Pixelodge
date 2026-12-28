@@ -193,7 +193,7 @@ func _get_spacing_offset(pos: Vector2i) -> Vector2i:
 
 func draw_indicator(left: bool) -> void:
 	var rect := Rect2(_cursor, Vector2.ONE)
-	var color := Global.left_tool_color if left else Global.right_tool_color
+	var color := ToolColors.get_line_color(left)
 	Global.canvas.indicators.draw_rect(rect, color, false)
 
 

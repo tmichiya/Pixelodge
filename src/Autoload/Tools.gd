@@ -844,6 +844,7 @@ func update_tool_buttons() -> void:
 		else:
 			right_background.visible = is_right_tool
 			left_background.anchor_right = 0.5
+		child.queue_redraw()
 
 
 func update_hint_tooltips() -> void:

@@ -61,7 +61,7 @@ func _draw_below_numbers() -> void:
 func _draw_line(control: Control, x: float, top: float, bottom: float) -> void:
 	if bottom > top:
 		var rect := Rect2(roundf(x - LINE_WIDTH / 2), top, LINE_WIDTH, bottom - top)
-		control.draw_rect(rect, DesignColors.get_color(&"value"))
+		control.draw_rect(rect, DesignColors.get_color(&"current_line"))
 
 
 func _get_frame_button() -> Control:

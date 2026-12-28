@@ -11,6 +11,7 @@ const HEADER_TEXT := Color(0.93, 0.93, 0.93)
 var _body_color: Color
 var _header_color: Color
 var _text_color: Color
+var _header_text_color := HEADER_TEXT
 
 
 ## [param background] is the color of the tooltips in the current theme.
@@ -20,6 +21,9 @@ func _init(tool: Tools.Tool, icon: Texture2D, background: Color) -> void:
 	_body_color = get_body_color(background)
 	_header_color = get_header_color(background)
 	_text_color = Color(0.1, 0.1, 0.1) if _is_light(_body_color) else Color(0.86, 0.86, 0.86)
+	if DesignColors.is_outlined():
+		_text_color = DesignColors.get_color(&"text")
+		_header_text_color = _text_color
 	var lines := ToolHints.get_lines(tool)
 	_add_header(tool, icon, lines.is_empty())
 	if not lines.is_empty():
@@ -73,9 +77,9 @@ func _add_header(tool: Tools.Tool, icon: Texture2D, is_alone: bool) -> void:
 	texture_rect.texture = icon
 	texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	if not (IconPack.current and IconPack.current.is_colored):
-		texture_rect.modulate = HEADER_TEXT
+		texture_rect.modulate = _header_text_color
 	row.add_child(texture_rect)
-	var name_label := _create_label(tr(tool.display_name), HEADER_TEXT)
+	var name_label := _create_label(tr(tool.display_name), _header_text_color)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 	var shortcuts := ToolHints.get_shortcuts(tool)

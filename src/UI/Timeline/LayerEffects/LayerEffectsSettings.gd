@@ -133,7 +133,7 @@ func _set_proper_keyframe_texture(effect: LayerEffect, effect_param_container: C
 			effect.params[param_node.name] = value
 			if keyframe_button is TextureButton:
 				ShaderLoader.get_proper_keyframe_texture(keyframe_button, effect, param_node.name)
-				keyframe_button.self_modulate = Color.WHITE
+				KeyframeMark.set_changed(keyframe_button, false)
 
 
 func _add_effect_to_list(i: int) -> void:
@@ -385,9 +385,9 @@ func _set_parameter(value, param: String, effect: LayerEffect, layer: BaseLayer)
 		if keyframe_button is not TextureButton:
 			continue
 		if value != effect.get_animated_property(frame_index, param):
-			keyframe_button.self_modulate = Color.ORANGE
+			KeyframeMark.set_changed(keyframe_button, true)
 		else:
-			keyframe_button.self_modulate = Color.WHITE
+			KeyframeMark.set_changed(keyframe_button, false)
 
 
 func _load_parameter_texture(
@@ -423,7 +423,7 @@ func _on_keyframe_changed(param_name: String, effect: LayerEffect, effect_index:
 		if keyframe_button is not TextureButton:
 			continue
 		ShaderLoader.get_proper_keyframe_texture(keyframe_button, effect, param_node.name)
-		keyframe_button.self_modulate = Color.WHITE
+		KeyframeMark.set_changed(keyframe_button, false)
 
 
 func _on_enabled_button_toggled(button_pressed: bool) -> void:

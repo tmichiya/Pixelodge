@@ -5,6 +5,8 @@ class_name ThemeShapes
 ## is in this class, so that it can be changed in one place.
 
 const CONTROL_RADIUS := 2
+## The outline of selected buttons, and the background of the control below the mouse.
+const BUTTON_RADIUS := 4
 ## The cels of the timeline
 const CELL_RADIUS := 1
 const CHECK_BOX_SIZE := 18
@@ -80,13 +82,28 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 	var accent := palette[3]
 	var text := palette[5]
 	var strong_text := Color.WHITE if primary.get_luminance() < 0.5 else Color.BLACK
-	var pressed_text := Color.WHITE if pressed.get_luminance() < 0.5 else Color.BLACK
+	var pressed_text := theme.get_color(&"selected_text", DesignColors.THEME_TYPE)
+	var icon := theme.get_color(&"icon", DesignColors.THEME_TYPE)
+	var is_outlined := theme.get_color(&"selected_fill", DesignColors.THEME_TYPE).a == 0.0
+	if is_outlined:
+		strong_text = text
 	var outline := Color(secondary, 0.6)
 
-	_set_buttons(theme, accent, pressed)
+	_set_buttons(theme, accent)
 	for type: StringName in [&"Button", &"MenuButton", &"MenuBar", &"PopupMenu", &"OptionButton"]:
 		theme.set_color(&"font_hover_color", type, strong_text)
-	theme.set_color(&"font_focus_color", &"Button", text)
+	theme.set_color(&"font_color", &"Button", icon)
+	theme.set_color(&"font_focus_color", &"Button", icon)
+	theme.set_color(&"icon_normal_color", &"Button", icon)
+	theme.set_color(&"modulate_color", &"Icons", icon)
+	if is_outlined:
+		for state: StringName in [&"pressed", &"hover_pressed", &"hover"]:
+			theme.set_color("icon_%s_color" % state, &"Button", text)
+	# The text of these is a value, and not the name of an action.
+	for item: StringName in [&"font_color", &"font_focus_color"]:
+		theme.set_color(item, &"OptionButton", text)
+	for item: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
+		theme.set_color(item, &"OptionButton", pressed_text)
 	theme.set_color(&"font_pressed_color", &"Button", pressed_text)
 	theme.set_color(&"font_hover_pressed_color", &"Button", pressed_text)
 	for type: StringName in [&"CheckBox", &"CheckButton"]:
@@ -117,7 +134,8 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 		&"TooltipPanel",
 		_create(tooltip_color, CONTROL_RADIUS, CONTROL_MARGIN, 1, outline)
 	)
-	theme.set_stylebox(&"hover", &"PopupMenu", _create(pressed, CONTROL_RADIUS, CONTROL_MARGIN))
+	var menu_hover := theme.get_color(&"hover", DesignColors.THEME_TYPE) if is_outlined else pressed
+	theme.set_stylebox(&"hover", &"PopupMenu", _create(menu_hover, BUTTON_RADIUS, CONTROL_MARGIN))
 	theme.set_color(&"font_hover_color", &"PopupMenu", pressed_text)
 	for item: StringName in [&"embedded_border", &"embedded_unfocused_border"]:
 		_set_radius(theme, item, &"Window", WINDOW_RADIUS)
@@ -157,35 +175,60 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 	_set_sliders(theme)
 	_set_tabs(theme, primary, accent, strong_text)
 	_set_labels(theme)
-	_set_icons(theme, text, pressed)
+	_set_icons(theme, text, theme.get_color(&"check", DesignColors.THEME_TYPE))
 
 
-static func _set_buttons(theme: Theme, accent: Color, pressed: Color) -> void:
+static func _set_buttons(theme: Theme, accent: Color) -> void:
+	var selected := theme.get_color(&"selected", DesignColors.THEME_TYPE)
+	var selected_fill := theme.get_color(&"selected_fill", DesignColors.THEME_TYPE)
 	var hover := theme.get_color(&"hover", DesignColors.THEME_TYPE)
 	var styles: Dictionary[StringName, Color] = {
 		&"normal": Color.TRANSPARENT,
 		&"hover": hover,
-		&"pressed": pressed,
-		&"hover_pressed": pressed.lerp(accent, 0.2),
+		&"pressed": selected_fill,
+		&"hover_pressed": hover if selected_fill.a == 0.0 else selected_fill.lerp(accent, 0.2),
 		&"disabled": Color.TRANSPARENT,
+	}
+	# The outline cannot be seen if there is also a background.
+	var outlines: Dictionary[StringName, Color] = {
+		&"pressed": selected,
+		&"hover_pressed": selected if selected_fill.a == 0.0 else styles[&"hover_pressed"],
 	}
 	var border := theme.get_color(&"border", DesignColors.THEME_TYPE)
 	for item in styles:
-		var is_pressed := item == &"pressed" or item == &"hover_pressed"
-		var border_color := styles[item] if is_pressed else border
+		var border_color: Color = outlines.get(item, border)
+		theme.set_stylebox(
+			item, &"Button", _create(styles[item], BUTTON_RADIUS, CONTROL_MARGIN, 1, border_color)
+		)
+		# These look like text fields.
 		var stylebox := _create(styles[item], CONTROL_RADIUS, CONTROL_MARGIN, 1, border_color)
-		theme.set_stylebox(item, &"Button", stylebox)
+		theme.set_stylebox(item, &"OptionButton", stylebox)
 		if item != &"hover_pressed":
 			# Used instead of the others in languages that are written from right to left.
 			theme.set_stylebox(item + "_mirrored", &"OptionButton", stylebox)
-	theme.set_stylebox(&"focus", &"Button", _create_focus(accent))
+	theme.set_stylebox(&"focus", &"Button", _create_focus(accent, BUTTON_RADIUS))
+	theme.set_stylebox(&"focus", &"OptionButton", _create_focus(accent))
 
 	# Buttons that only have an icon do not need a background until they are being used.
 	theme.set_type_variation(&"IconButton", &"Button")
 	for item in styles:
 		theme.set_stylebox(
-			item, &"IconButton", _create(styles[item], CONTROL_RADIUS, CONTROL_MARGIN)
+			item,
+			&"IconButton",
+			_create(
+				styles[item],
+				BUTTON_RADIUS,
+				CONTROL_MARGIN,
+				1 if item in outlines else 0,
+				outlines.get(item, Color.TRANSPARENT)
+			)
 		)
+	if selected_fill.a == 0.0:
+		for type: StringName in [&"Button", &"IconButton", &"OptionButton"]:
+			var radius := CONTROL_RADIUS if type == &"OptionButton" else BUTTON_RADIUS
+			for item in outlines:
+				var frame := SharpFrame.new(selected, radius, CONTROL_MARGIN, styles[item])
+				theme.set_stylebox(item, type, frame)
 	# The button that confirms a dialog
 	theme.set_type_variation(&"PrimaryButton", &"Button")
 	var primary := theme.get_color(&"text", DesignColors.THEME_TYPE)
@@ -197,7 +240,7 @@ static func _set_buttons(theme: Theme, accent: Color, pressed: Color) -> void:
 		elif item != &"normal":
 			color = primary.lerp(primary_text, 0.15 if item == &"hover" else 0.3)
 		theme.set_stylebox(
-			item, &"PrimaryButton", _create(color, CONTROL_RADIUS, CONTROL_MARGIN, 1, color)
+			item, &"PrimaryButton", _create(color, BUTTON_RADIUS, CONTROL_MARGIN, 1, color)
 		)
 	for item: StringName in [
 		&"font_color",
@@ -215,7 +258,7 @@ static func _set_buttons(theme: Theme, accent: Color, pressed: Color) -> void:
 				item, type, _create(Color.TRANSPARENT, CONTROL_RADIUS, CHECK_BOX_MARGIN)
 			)
 		for item: StringName in [&"hover", &"hover_pressed"]:
-			var stylebox := _create(Color(hover, 0.5), CONTROL_RADIUS, CHECK_BOX_MARGIN)
+			var stylebox := _create(Color(hover, 0.5), BUTTON_RADIUS, CHECK_BOX_MARGIN)
 			theme.set_stylebox(item, type, stylebox)
 
 	# The buttons of the timeline touch each other, so they only have small corners.
@@ -242,6 +285,17 @@ static func _set_timeline(theme: Theme) -> void:
 			colors[item], CELL_RADIUS, Vector2i.ZERO, 1, Color(colors[item], 0.0)
 		)
 		theme.set_stylebox(item, &"CelButton", stylebox)
+	var selected := theme.get_color(&"selected", DesignColors.THEME_TYPE)
+	var is_outlined := theme.get_color(&"selected_fill", DesignColors.THEME_TYPE).a == 0.0
+	(theme.get_stylebox(&"hover", &"CelButton") as StyleBoxFlat).set_corner_radius_all(
+		BUTTON_RADIUS
+	)
+	if is_outlined:
+		for item: StringName in [&"pressed", &"hover_pressed"]:
+			var color := filled if item == &"pressed" else hover
+			theme.set_stylebox(
+				item, &"CelButton", SharpFrame.new(selected, BUTTON_RADIUS, Vector2i.ZERO, color)
+			)
 	var row := theme.get_color(&"selected_row", DesignColors.THEME_TYPE)
 	theme.set_stylebox(
 		&"normal", &"LayerFrameButton", _create(Color.TRANSPARENT, CELL_RADIUS, Vector2i(4, 0))
@@ -249,6 +303,19 @@ static func _set_timeline(theme: Theme) -> void:
 	theme.set_stylebox(&"hover", &"LayerFrameButton", _create(hover, CELL_RADIUS, Vector2i(4, 0)))
 	for item: StringName in [&"pressed", &"hover_pressed"]:
 		theme.set_stylebox(item, &"LayerFrameButton", _create(row, CELL_RADIUS, Vector2i(4, 0)))
+	# The numbers of the frames
+	theme.set_type_variation(&"FrameNumberButton", &"LayerFrameButton")
+	theme.set_stylebox(
+		&"hover", &"FrameNumberButton", _create(hover, BUTTON_RADIUS, Vector2i(4, 0))
+	)
+	if is_outlined:
+		for item: StringName in [&"pressed", &"hover_pressed"]:
+			var color := Color.TRANSPARENT if item == &"pressed" else hover
+			theme.set_stylebox(
+				item,
+				&"FrameNumberButton",
+				SharpFrame.new(selected, BUTTON_RADIUS, Vector2i(4, 0), color)
+			)
 
 
 ## Only vertical ones, since the color picker of the engine uses horizontal ones for its colors.
@@ -302,6 +369,8 @@ static func _set_icons(theme: Theme, text: Color, accent: Color) -> void:
 	var line := "#" + Color(text, 1.0).lerp(Color.GRAY, 0.4).to_html(false)
 	var fill := "#" + accent.to_html(false)
 	var mark := "#fff" if accent.get_luminance() < 0.4 else "#1b1b1b"
+	if theme.get_color(&"selected_fill", DesignColors.THEME_TYPE).a == 0.0:
+		mark = "#" + theme.get_color(&"text", DesignColors.THEME_TYPE).to_html(false)
 	var icons: Dictionary[StringName, DPITexture] = {
 		&"checked": DPITexture.create_from_string(CHECKED_SVG % [fill, mark]),
 		&"unchecked": DPITexture.create_from_string(UNCHECKED_SVG % line),
@@ -365,8 +434,8 @@ static func _create(
 
 
 ## Only an outline, which is drawn over the control that has the focus.
-static func _create_focus(color: Color) -> StyleBoxFlat:
-	var stylebox := _create(Color.TRANSPARENT, CONTROL_RADIUS, CONTROL_MARGIN, 1, color)
+static func _create_focus(color: Color, radius := CONTROL_RADIUS) -> StyleBoxFlat:
+	var stylebox := _create(Color.TRANSPARENT, radius, CONTROL_MARGIN, 1, color)
 	stylebox.draw_center = false
 	return stylebox
 

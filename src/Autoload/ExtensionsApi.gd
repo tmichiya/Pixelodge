@@ -420,6 +420,9 @@ class ThemeAPI:
 							colors[border_color_key] = s_box.border_color.to_html()
 							var shadow_color_key := main_key % "shadow_color"
 							colors[shadow_color_key] = s_box.shadow_color.to_html()
+						elif s_box is SharpFrame:
+							colors[main_key % "background_color"] = s_box.background.to_html()
+							colors[main_key % "border_color"] = s_box.color.to_html()
 						elif s_box is StyleBoxLine:
 							var color_key := main_key % "color"
 							colors[color_key] = s_box.color.to_html()
@@ -444,7 +447,12 @@ class ThemeAPI:
 				var color_html := data[key]
 				if Color.html_is_valid(color_html):
 					var color = Color.html(data[key])
-					if s_box is StyleBoxFlat:
+					if s_box is SharpFrame:
+						if name_and_theme_type[2] == "background_color":
+							s_box.background = color
+						elif name_and_theme_type[2] == "border_color":
+							s_box.color = color
+					elif s_box is StyleBoxFlat:
 						match name_and_theme_type[2]:
 							"background_color":
 								if !s_box.draw_center and debug_mode:

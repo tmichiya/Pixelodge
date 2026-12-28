@@ -64,6 +64,8 @@ func _notification(what: int) -> void:
 func _update_icons() -> void:
 	for i in _level_buttons.size():
 		var color := _level_buttons[i].get_theme_color(&"font_color", &"Button")
+		if DesignColors.is_outlined():
+			color = Color.WHITE  # The button has different colors for its icon.
 		_level_buttons[i].icon = PenDithering.create_icon(i + 1, color)
 
 

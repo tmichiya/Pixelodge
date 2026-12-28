@@ -9,6 +9,7 @@ const MASK_HIDE_ICON := preload("res://assets/graphics/layers/mask_hide.svg")
 const HIERARCHY_DEPTH_PIXEL_SHIFT := 24
 ## The width of the line that shows whether the layer is a group.
 const TYPE_LINE_WIDTH := 3.0
+const GROUP_LINE_GAP := 6.0
 const ARRAY_TEXTURE_TYPES: Array[Texture2D] = [
 	preload("res://assets/graphics/layers/type_icons/layer_pixel.svg"),
 	preload("res://assets/graphics/layers/type_icons/layer_group.svg"),
@@ -113,9 +114,17 @@ func _draw() -> void:
 	var layers := Global.current_project.layers
 	if layer_index >= layers.size():
 		return
-	var color := &"folder" if layers[layer_index] is GroupLayer else &"selected"
+	var is_group := layers[layer_index] is GroupLayer
+	var color := DesignColors.get_color(&"folder" if is_group else &"selected")
 	var rect := Rect2(0.0, 1.0, TYPE_LINE_WIDTH, size.y - 2.0)
-	draw_rect(rect, DesignColors.get_color(color))
+	if not is_group:
+		draw_rect(rect, color)
+		return
+	# The line of groups is interrupted, so that not only the color is different.
+	rect.size.y = floorf((rect.size.y - GROUP_LINE_GAP) / 2)
+	draw_rect(rect, color)
+	rect.position.y = size.y - 1.0 - rect.size.y
+	draw_rect(rect, color)
 
 
 func _on_cel_switched() -> void:
