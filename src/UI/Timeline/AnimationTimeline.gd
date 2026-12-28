@@ -43,7 +43,9 @@ var global_layer_expand := true
 var _shown_motion: Motion
 var _motion_update_queued := false
 var _plays_once := false
+var _timer_fps := 6.0  ## The frame rate that the animation timer has been started with.
 var _tag_playback := TagPlayback.new()
+var _playback_clock := PlaybackClock.new()
 
 @onready var animation_timer: Timer = $AnimationTimer
 @onready var tag_spacer: Control = %TagSpacer
@@ -76,7 +78,8 @@ var _tag_playback := TagPlayback.new()
 @onready var move_frame_right: Button = %MoveFrameRight
 @onready var play_backwards: Button = %PlayBackwards
 @onready var play_forward: Button = %PlayForward
-@onready var fps_spinbox: ValueSlider = %FPSValue
+@onready var fps_slider: FrameRateSlider = %FPSValue
+@onready var playback_scroll_container: ScrollContainer = %AnimationToolsScrollContainer
 @onready var onion_skinning_button: BaseButton = %OnionSkinning
 @onready var cel_size_slider: ValueSlider = %CelSizeSlider
 @onready var loop_animation_button: BaseButton = %LoopAnim
@@ -112,7 +115,9 @@ func _ready() -> void:
 	add_layer_list.get_popup().id_pressed.connect(on_add_layer_list_id_pressed)
 	frame_scroll_bar.value_changed.connect(_frame_scroll_changed)
 	animation_timer.wait_time = 1 / Global.current_project.fps
-	fps_spinbox.value = Global.current_project.fps
+	playback_scroll_container.get_h_scroll_bar().changed.connect(
+		_show_playback_buttons, CONNECT_DEFERRED
+	)
 	_fill_blend_modes_option_button()
 	# Config loading.
 	layer_frame_h_split.split_offset = Global.config_cache.get_value("timeline", "layer_size", 0)
@@ -837,8 +842,14 @@ func _on_PlayBackwards_toggled(button_pressed: bool) -> void:
 	play_animation(button_pressed, false)
 
 
-## Called on each frame of the animation
 func _on_AnimationTimer_timeout() -> void:
+	_play_next_frame()
+	if not animation_timer.is_stopped():
+		_playback_clock.proceed(animation_timer)
+
+
+## Called on each frame of the animation
+func _play_next_frame() -> void:
 	if first_frame == last_frame:
 		play_forward.button_pressed = false
 		play_backwards.button_pressed = false
@@ -880,7 +891,7 @@ func _on_AnimationTimer_timeout() -> void:
 				LoopType.PINGPONG:
 					animation_forward = false
 					animation_looped.emit()
-					_on_AnimationTimer_timeout()
+					_play_next_frame()
 
 	else:
 		if project.current_frame > first_frame:
@@ -909,7 +920,7 @@ func _on_AnimationTimer_timeout() -> void:
 				LoopType.PINGPONG:
 					animation_forward = true
 					animation_looped.emit()
-					_on_AnimationTimer_timeout()
+					_play_next_frame()
 	animation_canon_frame = project.current_frame
 
 
@@ -999,6 +1010,7 @@ func play_animation(play: bool, forward_dir: bool) -> void:
 		animation_canon_frame = project.current_frame
 		animation_timer.wait_time = PlaybackSpeedMenu.get_wait_time(frame, project)
 		animation_timer.start()
+		_playback_clock.begin(animation_timer)
 		animation_forward = forward_dir != project.get_current_motion().starts_backwards()
 		animation_started.emit(forward_dir)
 	else:
@@ -1040,9 +1052,20 @@ func _on_FirstFrame_pressed() -> void:
 	Global.current_project.change_cel(Global.current_project.get_motion_range().x, -1)
 
 
-func _on_FPSValue_value_changed(value: float) -> void:
-	Global.current_project.fps = value
-	animation_timer.wait_time = 1.0 / Global.current_project.fps
+## Also changes how long the current frame is still displayed if the animation is playing.
+func _on_fps_changed() -> void:
+	var fps := Global.current_project.fps
+	if not animation_timer.is_stopped() and not is_equal_approx(fps, _timer_fps):
+		animation_timer.start(maxf(animation_timer.time_left * _timer_fps / fps, 0.001))
+		_playback_clock.begin(animation_timer)
+	_timer_fps = fps
+
+
+## The buttons that do not fit are on the left side. The ones for the playback stay visible.
+func _show_playback_buttons() -> void:
+	var end := playback_scroll_container.get_h_scroll_bar().max_value
+	playback_scroll_container.scroll_horizontal = int(end)
+	playback_scroll_container.ensure_control_visible(play_forward)
 
 
 func _on_PastOnionSkinning_value_changed(value: float) -> void:
@@ -1607,7 +1630,9 @@ func _toggle_layer_buttons() -> void:
 
 func project_changed() -> void:
 	var project := Global.current_project
-	fps_spinbox.value = project.fps
+	_on_fps_changed()
+	if not project.fps_changed.is_connected(_on_fps_changed):
+		project.fps_changed.connect(_on_fps_changed)
 	_toggle_frame_buttons()
 	_toggle_layer_buttons()
 	# These must be removed from tree immediately to not mess up the indices of

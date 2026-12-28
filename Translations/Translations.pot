@@ -7207,3 +7207,55 @@ msgstr ""
 #. Panel buttons
 msgid "Toggle sprite panel"
 msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Animation Preview"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Common values"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Frames per second"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Play the animation"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Speed of the preview"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Rotate 90° clockwise"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Animation to play"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Current motion"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Motion list"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Fit to the panel"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Checkerboard background"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Background color"
+msgstr ""
+
+#. Found in the animation preview panel.
+msgid "Change frame rate"
+msgstr ""

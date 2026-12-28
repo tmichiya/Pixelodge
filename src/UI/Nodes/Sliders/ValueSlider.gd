@@ -62,6 +62,10 @@ const SMALLEST_WIDTH_WITH_LINE := 80.0
 		_value_up_button.visible = v
 		_value_down_button.visible = v
 		_update_minimum_width()
+## If true, the arrows also change the value by snap_step, unless Control is held.
+@export var arrows_snap := false
+## If true, whole numbers are displayed without decimals.
+@export var hide_unneeded_decimals := false
 @export var echo_arrow_time := 0.075
 @export var allow_global_input_events := false:
 	set(v):
@@ -385,6 +389,12 @@ func _confirm_text(confirm := true) -> void:
 	_reset_display(true)
 
 
+## Uses the number that is being typed, if there is one.
+func finish_typing() -> void:
+	if state == TYPING:
+		_line_edit.release_focus()
+
+
 func set_value_no_signal_update_display(new_value: float) -> void:
 	set_value_no_signal(new_value)
 	_reset_display()
@@ -510,10 +520,15 @@ func _get_drag_length() -> float:
 	return size.x
 
 
+## Returns [param number] the way it is displayed, including the unit.
+func get_value_text(number: float) -> String:
+	return (_format_number(number) + " " + tr(suffix)).strip_edges()
+
+
 func _create_value_line(number: float) -> TextLine:
 	var line := TextLine.new()
 	line.add_string(
-		(_format_number(number) + " " + tr(suffix)).strip_edges(),
+		get_value_text(number),
 		get_theme_font(&"font", &"ValueSlider"),
 		get_theme_font_size(&"font_size", &"ValueSlider")
 	)
@@ -561,6 +576,8 @@ func _format_number(number: float) -> String:
 		var decimal_str := split_str[1]
 		if str_to_var(decimal_str) != 0:
 			n_of_decimals = split_str[1].length()
+	if hide_unneeded_decimals and is_equal_approx(number, roundf(number)):
+		n_of_decimals = 0
 	var float_str := format_string % [0, n_of_decimals, number]
 	if localize_numeral_system:
 		float_str = text_server.format_number(float_str)
@@ -573,7 +590,7 @@ func _on_value_button_down(direction: int) -> void:
 	_start_value = value
 	drag_started.emit()
 	# Direction is either 1 or -1
-	value += (snap_step if Input.is_action_pressed("ctrl") else step) * direction
+	value += _get_arrow_step() * direction
 	arrow_is_held = direction
 	_timer.wait_time = echo_arrow_time * 8  # 0.6 with the default value
 	_timer.one_shot = true
@@ -586,12 +603,16 @@ func _on_value_button_up() -> void:
 	_timer.stop()
 
 
+func _get_arrow_step() -> float:
+	return snap_step if Input.is_action_pressed("ctrl") != arrows_snap else step
+
+
 ## Echo behavior. If the user keeps pressing the button, the value keeps changing.
 func _on_timer_timeout() -> void:
 	if arrow_is_held == 0:
 		_timer.stop()
 		return
-	value += (snap_step if Input.is_action_pressed("ctrl") else step) * arrow_is_held
+	value += _get_arrow_step() * arrow_is_held
 	if _timer.one_shot:
 		_timer.wait_time = echo_arrow_time
 		_timer.one_shot = false
