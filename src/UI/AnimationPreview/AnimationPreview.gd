@@ -17,7 +17,6 @@ const TILE_H_ICON := preload("res://assets/graphics/toolbar/tile_horizontal.svg"
 const TILE_V_ICON := preload("res://assets/graphics/toolbar/tile_vertical.svg")
 const CHECKER_ICON := preload("res://assets/graphics/misc/checkerboard.svg")
 const FIT_ICON := preload("res://assets/graphics/misc/fit.svg")
-const SPEEDS: PackedFloat32Array = [0.5, 0.75, 1, 1.5, 2]
 const CURRENT_MOTION_ID := 0
 const FIRST_MOTION_ID := 1
 const FIRST_CLIP_ID := 100000
@@ -31,7 +30,7 @@ var playback := AnimationPlayback.new()
 var view := AnimationPreviewView.new()
 var play_button: Button
 var frame_rate_slider := FrameRateSlider.new()
-var speed_slider := PresetSlider.new()
+var speed_slider := PlaybackSpeedSlider.new()
 var source_button := MenuButton.new()
 var checker_button: Button
 var color_button := ColorPickerButton.new()
@@ -90,16 +89,6 @@ func _create_playback_buttons() -> Control:
 	play_options.get_popup().id_pressed.connect(func(_id: int): playback.play_once())
 	buttons.add_child(play_options)
 	buttons.add_child(frame_rate_slider)
-
-	speed_slider.presets = SPEEDS
-	speed_slider.slider.min_value = SPEEDS[0]
-	speed_slider.slider.max_value = SPEEDS[-1]
-	speed_slider.slider.step = 0.05
-	speed_slider.slider.snap_step = 0.25
-	speed_slider.slider.suffix = "x"
-	speed_slider.slider.custom_minimum_size = Vector2(64, 24)
-	speed_slider.slider.tooltip_text = "Speed of the preview"
-	speed_slider.display(1)
 	speed_slider.value_edited.connect(func(value: float): playback.speed = value)
 	buttons.add_child(speed_slider)
 

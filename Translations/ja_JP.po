@@ -7271,3 +7271,13 @@ msgstr "背景色"
 #. Found in the animation preview panel.
 msgid "Change frame rate"
 msgstr "フレームレートを変更"
+
+#. Found in the canvas preview.
+msgid "Animation mode"
+msgstr "アニメーションモード"
+
+#. Found in the canvas preview. Tooltip of a button that shows the frame.
+msgid ""
+"Frame of the visible area\n"
+"Drag it to move the view"
+msgstr "表示範囲の枠\nドラッグで表示位置を移動"

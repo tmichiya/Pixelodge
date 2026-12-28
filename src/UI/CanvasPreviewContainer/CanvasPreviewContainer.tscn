@@ -46,7 +46,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 3
 mouse_default_cursor_shape = 2
-min_value = 1.0
+min_value = 0.1
 max_value = 5.0
 step = 0.01
 value = 1.0
@@ -80,12 +80,12 @@ unique_name_in_owner = true
 script = ExtResource("5_ge2km")
 index = 2
 
-[node name="Animation" type="HBoxContainer" parent="VBox" unique_id=1328469717]
+[node name="Animation" type="HFlowContainer" parent="VBox" unique_id=1328469717]
 layout_mode = 2
 
 [node name="PlayButton" type="Button" parent="VBox/Animation" unique_id=1578705779 groups=["UIButtons"]]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(20, 20)
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
@@ -104,18 +104,9 @@ offset_bottom = 8.0
 mouse_default_cursor_shape = 2
 texture = ExtResource("6")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="VBox/Animation" unique_id=524830466]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Mode" type="HBoxContainer" parent="VBox/Animation/VBoxContainer" unique_id=2086290509]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="VBox/Animation/VBoxContainer/Mode" unique_id=1920647195]
-layout_mode = 2
-text = "Animation mode:"
-
-[node name="OptionButton" type="OptionButton" parent="VBox/Animation/VBoxContainer/Mode" unique_id=646642218]
+[node name="OptionButton" type="OptionButton" parent="VBox/Animation" unique_id=646642218]
+custom_minimum_size = Vector2(120, 26)
+tooltip_text = "Animation mode"
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -128,19 +119,19 @@ popup/item_0/id = 0
 popup/item_1/text = "Current frame as spritesheet"
 popup/item_1/id = 1
 
-[node name="Options" type="FoldableContainer" parent="VBox/Animation/VBoxContainer" unique_id=968849488]
+[node name="Options" type="FoldableContainer" parent="VBox" unique_id=968849488]
 visible = false
 layout_mode = 2
 theme_type_variation = &"CollapsibleContainer"
 folded = true
 title = "Spritesheet options"
 
-[node name="GridContainer" type="GridContainer" parent="VBox/Animation/VBoxContainer/Options" unique_id=1886995117]
+[node name="GridContainer" type="GridContainer" parent="VBox/Options" unique_id=1886995117]
 visible = false
 layout_mode = 2
 columns = 2
 
-[node name="HFrames" type="TextureProgressBar" parent="VBox/Animation/VBoxContainer/Options/GridContainer" unique_id=926775710]
+[node name="HFrames" type="TextureProgressBar" parent="VBox/Options/GridContainer" unique_id=926775710]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -157,7 +148,7 @@ stretch_margin_bottom = 3
 script = ExtResource("8")
 prefix = "Horizontal frames:"
 
-[node name="VFrames" type="TextureProgressBar" parent="VBox/Animation/VBoxContainer/Options/GridContainer" unique_id=393251188]
+[node name="VFrames" type="TextureProgressBar" parent="VBox/Options/GridContainer" unique_id=393251188]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -174,7 +165,7 @@ stretch_margin_bottom = 3
 script = ExtResource("8")
 prefix = "Vertical frames:"
 
-[node name="StartFrame" type="TextureProgressBar" parent="VBox/Animation/VBoxContainer/Options/GridContainer" unique_id=1427742430]
+[node name="StartFrame" type="TextureProgressBar" parent="VBox/Options/GridContainer" unique_id=1427742430]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
@@ -192,7 +183,7 @@ stretch_margin_bottom = 3
 script = ExtResource("8")
 prefix = "Start frame:"
 
-[node name="EndFrame" type="TextureProgressBar" parent="VBox/Animation/VBoxContainer/Options/GridContainer" unique_id=1405399283]
+[node name="EndFrame" type="TextureProgressBar" parent="VBox/Options/GridContainer" unique_id=1405399283]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
@@ -214,8 +205,8 @@ prefix = "End frame:"
 [connection signal="mouse_entered" from="VBox/HBox/PreviewViewportContainer" to="." method="_on_PreviewViewportContainer_mouse_entered"]
 [connection signal="mouse_exited" from="VBox/HBox/PreviewViewportContainer" to="." method="_on_PreviewViewportContainer_mouse_exited"]
 [connection signal="toggled" from="VBox/Animation/PlayButton" to="." method="_on_PlayButton_toggled"]
-[connection signal="item_selected" from="VBox/Animation/VBoxContainer/Mode/OptionButton" to="." method="_on_OptionButton_item_selected"]
-[connection signal="value_changed" from="VBox/Animation/VBoxContainer/Options/GridContainer/HFrames" to="." method="_on_HFrames_value_changed"]
-[connection signal="value_changed" from="VBox/Animation/VBoxContainer/Options/GridContainer/VFrames" to="." method="_on_VFrames_value_changed"]
-[connection signal="value_changed" from="VBox/Animation/VBoxContainer/Options/GridContainer/StartFrame" to="." method="_on_StartFrame_value_changed"]
-[connection signal="value_changed" from="VBox/Animation/VBoxContainer/Options/GridContainer/EndFrame" to="." method="_on_EndFrame_value_changed"]
+[connection signal="item_selected" from="VBox/Animation/OptionButton" to="." method="_on_OptionButton_item_selected"]
+[connection signal="value_changed" from="VBox/Options/GridContainer/HFrames" to="." method="_on_HFrames_value_changed"]
+[connection signal="value_changed" from="VBox/Options/GridContainer/VFrames" to="." method="_on_VFrames_value_changed"]
+[connection signal="value_changed" from="VBox/Options/GridContainer/StartFrame" to="." method="_on_StartFrame_value_changed"]
+[connection signal="value_changed" from="VBox/Options/GridContainer/EndFrame" to="." method="_on_EndFrame_value_changed"]
