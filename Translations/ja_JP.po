@@ -7281,3 +7281,7 @@ msgid ""
 "Frame of the visible area\n"
 "Drag it to move the view"
 msgstr "表示範囲の枠\nドラッグで表示位置を移動"
+
+#. Found in the menu of the parts of a sprite clip.
+msgid "Edit the source image"
+msgstr "元の絵を編集"
