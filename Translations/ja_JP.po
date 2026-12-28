@@ -3678,10 +3678,6 @@ msgstr "HSVグラデーション"
 msgid "Oklab gradient"
 msgstr "Oklabグラデーション"
 
-#. An error message.
-msgid "Choose the first and the last color of the gradient as the left and right colors, with at least one swatch between them."
-msgstr "グラデーションの両端の色を、左の色と右の色に設定してください。間に1マス以上必要です。"
-
 #. A submenu of the palette panel's menu.
 msgid "Clean Up Colors"
 msgstr "色の整理"
@@ -7127,3 +7123,67 @@ msgstr "明度"
 #. Found in the color picker.
 msgid "Color lightness"
 msgstr "輝度"
+
+#. Palette gradients
+msgid "Create shadows and lights"
+msgstr "影と光を作る"
+
+#. Palette gradients
+msgid "Mix the colors of four corners"
+msgstr "4つの角の色を混ぜる"
+
+#. Palette gradients
+msgid "Add to palette"
+msgstr "パレットに追加"
+
+#. Palette gradients
+msgid "Brightness range:"
+msgstr "明暗の幅:"
+
+#. Palette gradients
+msgid "Hue shift:"
+msgstr "色相のずれ:"
+
+#. Palette gradients
+msgid "Shadows turn blue, lights turn yellow. 0 keeps the hue."
+msgstr "影は青、光は黄へ。0で色相そのまま"
+
+#. Palette gradients
+msgid "Choose how to create colors"
+msgstr "色の作り方を選択"
+
+#. Palette gradients
+msgid "Use the selected colors of the palette"
+msgstr "パレットの選択色を使う"
+
+#. Palette gradients
+msgid "Select at least two colors in the palette first."
+msgstr "先にパレットで2色以上を選択"
+
+#. Palette gradients
+msgid "Select a rectangle of swatches that has a color in each of its four corners."
+msgstr "四角い範囲を選び、4つの角のマスに色を入れてください。"
+
+#. Palette gradients
+msgid "Select the swatches from the first to the last color of the gradient, or choose the two colors as the main and secondary color. At least one swatch has to be between them."
+msgstr "グラデーションの両端までのマスを選択するか、両端の色をメイン色とサブ色に設定してください。間に1マス以上必要です。"
+
+#. Palette gradients
+msgid "Create palette gradient"
+msgstr "パレットのグラデーションを作成"
+
+#. Palette gradients
+msgid "Mix palette corner colors"
+msgstr "パレットの4つの角の色を混ぜる"
+
+#. Palette gradients
+msgid "Add palette colors"
+msgstr "パレットに色を追加"
+
+#. Palette gradients
+msgid "%s\nFill the selected swatches between the first and the last color"
+msgstr "%s\n選択したマスの両端の色の間を埋める"
+
+#. Palette gradients
+msgid "Number of colors:"
+msgstr "色数:"

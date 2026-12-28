@@ -4,6 +4,8 @@ extends Container
 const CREATE_PALETTE_SCENE_PATH := "res://src/Palette/CreatePaletteDialog.tscn"
 const EDIT_PALETTE_SCENE_PATH := "res://src/Palette/EditPaletteDialog.tscn"
 const APPLY_TO_IMAGE_ICON := preload("res://assets/graphics/palette/apply_to_image.svg")
+const GRADIENT_ICON := preload("res://assets/graphics/palette/gradient.svg")
+const LIST_ICON := preload("res://assets/graphics/misc/value_arrow.svg")
 
 var edited_swatch_index := -1
 var sort_submenu := PopupMenu.new()
@@ -12,6 +14,9 @@ var select_submenu := PopupMenu.new()
 var gradient_submenu := PopupMenu.new()
 var context_menu := PaletteContextMenu.new()
 var apply_to_image_button := Button.new()
+var gradient_button := Button.new()
+var gradient_list_button := Button.new()
+var gradient_menu := PaletteGradientMenu.new()
 var palette_tabs := PaletteTabs.new()
 var registered_palettes_button := RegisteredPalettesButton.new()
 var file_commands := PaletteFileCommands.new()
@@ -23,6 +28,13 @@ var create_palette_dialog: ConfirmationDialog:
 			create_palette_dialog.saved.connect(_on_create_palette_dialog_saved)
 			add_child(create_palette_dialog)
 		return create_palette_dialog
+var shades_dialog: PaletteShadesDialog:
+	get:
+		if not is_instance_valid(shades_dialog):
+			shades_dialog = PaletteShadesDialog.new()
+			shades_dialog.colors_confirmed.connect(_on_shades_confirmed)
+			add_child(shades_dialog)
+		return shades_dialog
 var edit_palette_dialog: ConfirmationDialog:
 	get:
 		if not is_instance_valid(edit_palette_dialog):
@@ -34,6 +46,8 @@ var edit_palette_dialog: ConfirmationDialog:
 			edit_palette_dialog.saved.connect(_on_edit_palette_dialog_saved)
 			add_child(edit_palette_dialog)
 		return edit_palette_dialog
+
+var _gradient_mode := PaletteColorTools.GradientMode.RGB
 
 @onready var palette_grid: PaletteGrid = $"%PaletteGrid"
 
@@ -74,6 +88,7 @@ func _ready() -> void:
 	palette_grid.get_parent().add_sibling(palette_tabs)
 	palette_tabs.get_parent().move_child(palette_tabs, palette_grid.get_parent().get_index())
 	apply_to_image_button.add_sibling(registered_palettes_button)
+	_setup_gradient_buttons()
 	Palettes.palette_selected.connect(func(_name: String): toggle_add_delete_buttons())
 	Global.project_switched.connect(_project_switched)
 	Global.palette_panel_updated.connect(redraw_current_palette)
@@ -97,6 +112,11 @@ func _ready() -> void:
 	# Hide presets from color picker
 	hidden_color_picker.get_picker().presets_visible = false
 	hidden_color_picker.get_picker().visibility_changed.connect(_on_colorpicker_visibility_changed)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_update_gradient_tooltip()
 
 
 ## Deletes colors with the same key as the edit menu, while the mouse is above the palette.
@@ -230,44 +250,154 @@ func clean_up_palette(mode: PaletteColorTools.Cleanup) -> void:
 
 
 ## Fills the swatches between two colors with a gradient. Uses the selected swatches,
-## or if there are none, those from the left color to the right color.
+## or if there are none, those from the main color to the secondary color.
 func create_gradient(mode: PaletteColorTools.GradientMode) -> void:
+	_set_gradient_mode(mode)
 	var palette := Palettes.current_palette
 	if not is_instance_valid(palette):
 		return
-	var indices := palette_grid.selected_indices.duplicate()
-	if indices.is_empty():
-		var from := Palettes.left_selected_color
-		var to := Palettes.right_selected_color
-		if from != -1 and to != -1:
-			var step := 1 if to >= from else -1
-			indices = PackedInt32Array(range(from, to + step, step))
+	var indices := palette_grid.get_selection_or_range()
 	if (
 		indices.size() < 3
 		or palette.get_color(indices[0]) == null
 		or palette.get_color(indices[-1]) == null
 	):
-		(
-			Global
-			. popup_error(
-				tr(
-					(
-						"Choose the first and the last color of the gradient as the left and right colors, "
-						+ "with at least one swatch between them."
-					)
-				)
-			)
+		var message := (
+			"Select the swatches from the first to the last color of the gradient, or choose the "
+			+ "two colors as the main and secondary color. At least one swatch has to be between them."
 		)
+		Global.popup_error(tr(message))
 		return
-	var selected_indices := palette_grid.selected_indices.duplicate()
-	var result := PaletteEditor.create_result(palette)
 	var colors := PaletteColorTools.create_gradient(
 		mode, palette.get_color(indices[0]), palette.get_color(indices[-1]), indices.size()
 	)
+	_fill_swatches(indices, colors, "Create palette gradient")
+
+
+## Fills the selected rectangle by mixing the colors of its corners.
+func mix_corner_colors() -> void:
+	var palette := Palettes.current_palette
+	if not is_instance_valid(palette):
+		return
+	var rect := palette_grid.get_selected_rect()
+	var corners := PackedColorArray()
+	if mini(rect.size.x, rect.size.y) >= 2 and rect.get_area() > 4:
+		for index in palette_grid.get_corners(rect):
+			if palette.get_color(index) != null:
+				corners.append(palette.get_color(index))
+	if corners.size() < 4:
+		Global.popup_error(
+			tr("Select a rectangle of swatches that has a color in each of its four corners.")
+		)
+		return
+	var indices := PackedInt32Array()
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			indices.append(y * palette.width + x)
+	if not palette_grid.selected_indices.is_empty():
+		palette_grid.selected_indices = indices
+	_fill_swatches(
+		indices, PaletteColorTools.mix_corners(corners, rect.size), "Mix palette corner colors"
+	)
+
+
+func _fill_swatches(
+	indices: PackedInt32Array, colors: PackedColorArray, action_name: String
+) -> void:
+	var selected_indices := palette_grid.selected_indices.duplicate()
+	var result := PaletteEditor.create_result(Palettes.current_palette)
 	for i in indices.size():
 		result.colors[indices[i]] = Palette.PaletteColor.new(colors[i], indices[i])
-	Palettes.editor.apply("Create palette gradient", result)
+	Palettes.editor.apply(action_name, result)
 	palette_grid.selected_indices = selected_indices
+
+
+## Opens the dialog for the shadows and lights of [param color].
+func open_shades_dialog(color: Color) -> void:
+	if is_instance_valid(Palettes.current_palette):
+		shades_dialog.open(color)
+
+
+## Uses the only selected color, or the one that is chosen in the color picker.
+func _open_shades_dialog_for_selection() -> void:
+	var color := Tools.get_assigned_color(Tools.picking_color_for)
+	var indices := palette_grid.selected_indices
+	if indices.size() == 1 and is_instance_valid(Palettes.current_palette):
+		var selected_color = Palettes.current_palette.get_color(indices[0])
+		if selected_color != null:
+			color = selected_color
+	open_shades_dialog(color)
+
+
+func _on_shades_confirmed(colors: PackedColorArray) -> void:
+	var first_index := Palettes.editor.add_colors(colors)
+	if first_index == -1:
+		return
+	# The last ones first, so that all of them are visible after scrolling.
+	for i in range(colors.size() - 1, -1, -1):
+		palette_grid.flash_swatch(first_index + i)
+
+
+func _set_gradient_mode(mode: PaletteColorTools.GradientMode) -> void:
+	_gradient_mode = mode
+	Global.config_cache.set_value("palettes", "gradient_mode", mode)
+	for menu: PaletteGradientMenu in [gradient_menu, context_menu.gradient_menu]:
+		menu.check_mode(mode)
+	_update_gradient_tooltip()
+
+
+func _update_gradient_tooltip() -> void:
+	gradient_button.tooltip_text = (
+		tr("%s\nFill the selected swatches between the first and the last color")
+		% tr(PaletteGradientMenu.GRADIENT_NAMES[_gradient_mode])
+	)
+
+
+func _setup_gradient_buttons() -> void:
+	var container := HBoxContainer.new()
+	container.add_theme_constant_override(&"separation", 0)
+	_setup_icon_button(gradient_button, GRADIENT_ICON)
+	gradient_button.pressed.connect(func(): create_gradient(_gradient_mode))
+	container.add_child(gradient_button)
+	_setup_icon_button(gradient_list_button, LIST_ICON)
+	gradient_list_button.tooltip_text = "Choose how to create colors"
+	gradient_list_button.toggle_mode = true
+	gradient_list_button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	gradient_list_button.add_child(gradient_menu)
+	gradient_list_button.pressed.connect(
+		func():
+			var rect := gradient_list_button.get_global_rect()
+			gradient_menu.reset_size()
+			gradient_menu.popup_on_parent(
+				Rect2(rect.position + Vector2(0, rect.size.y), Vector2.ONE)
+			)
+	)
+	gradient_menu.popup_hide.connect(gradient_list_button.set_pressed_no_signal.bind(false))
+	container.add_child(gradient_list_button)
+	apply_to_image_button.add_sibling(container)
+	for menu: PaletteGradientMenu in [gradient_menu, context_menu.gradient_menu]:
+		menu.gradient_requested.connect(create_gradient)
+		menu.corners_requested.connect(mix_corner_colors)
+	gradient_menu.shades_requested.connect(_open_shades_dialog_for_selection)
+	context_menu.shades_requested.connect(open_shades_dialog)
+	_set_gradient_mode(
+		Global.config_cache.get_value(
+			"palettes", "gradient_mode", PaletteColorTools.GradientMode.RGB
+		)
+	)
+
+
+func _setup_icon_button(button: Button, icon: Texture2D) -> void:
+	var texture_rect := TextureRect.new()
+	texture_rect.texture = icon
+	texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	texture_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	texture_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_rect.modulate = Global.modulate_icon_color
+	button.add_child(texture_rect)
+	button.custom_minimum_size = Vector2(24, 24)
+	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	button.add_to_group(&"UIButtons")
 
 
 func _on_select_submenu_id_pressed(id: int) -> void:
@@ -294,18 +424,9 @@ func _on_lock_grid_toggled(toggled_on: bool) -> void:
 
 
 func _setup_apply_to_image_button() -> void:
-	var texture_rect := TextureRect.new()
-	texture_rect.texture = APPLY_TO_IMAGE_ICON
-	texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	texture_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	texture_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_rect.modulate = Global.modulate_icon_color
-	apply_to_image_button.add_child(texture_rect)
-	apply_to_image_button.custom_minimum_size = Vector2(24, 24)
+	_setup_icon_button(apply_to_image_button, APPLY_TO_IMAGE_ICON)
 	apply_to_image_button.toggle_mode = true
 	apply_to_image_button.button_pressed = Palettes.editor.is_applied_to_image
-	apply_to_image_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	apply_to_image_button.add_to_group(&"UIButtons")
 	apply_to_image_button.toggled.connect(
 		func(toggled_on: bool): Palettes.editor.is_applied_to_image = toggled_on
 	)

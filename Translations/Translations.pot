@@ -3668,10 +3668,6 @@ msgstr ""
 msgid "Oklab gradient"
 msgstr ""
 
-#. An error message.
-msgid "Choose the first and the last color of the gradient as the left and right colors, with at least one swatch between them."
-msgstr ""
-
 #. A submenu of the palette panel's menu.
 msgid "Clean Up Colors"
 msgstr ""
@@ -7114,4 +7110,68 @@ msgstr ""
 
 #. Found in the color picker.
 msgid "Color lightness"
+msgstr ""
+
+#. Palette gradients
+msgid "Create shadows and lights"
+msgstr ""
+
+#. Palette gradients
+msgid "Mix the colors of four corners"
+msgstr ""
+
+#. Palette gradients
+msgid "Add to palette"
+msgstr ""
+
+#. Palette gradients
+msgid "Brightness range:"
+msgstr ""
+
+#. Palette gradients
+msgid "Hue shift:"
+msgstr ""
+
+#. Palette gradients
+msgid "Shadows turn blue, lights turn yellow. 0 keeps the hue."
+msgstr ""
+
+#. Palette gradients
+msgid "Choose how to create colors"
+msgstr ""
+
+#. Palette gradients
+msgid "Use the selected colors of the palette"
+msgstr ""
+
+#. Palette gradients
+msgid "Select at least two colors in the palette first."
+msgstr ""
+
+#. Palette gradients
+msgid "Select a rectangle of swatches that has a color in each of its four corners."
+msgstr ""
+
+#. Palette gradients
+msgid "Select the swatches from the first to the last color of the gradient, or choose the two colors as the main and secondary color. At least one swatch has to be between them."
+msgstr ""
+
+#. Palette gradients
+msgid "Create palette gradient"
+msgstr ""
+
+#. Palette gradients
+msgid "Mix palette corner colors"
+msgstr ""
+
+#. Palette gradients
+msgid "Add palette colors"
+msgstr ""
+
+#. Palette gradients
+msgid "%s\nFill the selected swatches between the first and the last color"
+msgstr ""
+
+#. Palette gradients
+msgid "Number of colors:"
 msgstr ""

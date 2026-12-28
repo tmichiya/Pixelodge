@@ -4,9 +4,11 @@ extends PopupMenu
 
 signal delete_requested(indices: PackedInt32Array)
 signal edit_requested(index: int)
+signal shades_requested(color: Color)
 
 enum { DELETE, EDIT, DUPLICATE, COPY_CODE, SELECT_IN_IMAGE, SET_SECONDARY }
 
+var gradient_menu := PaletteGradientMenu.new()
 var _index := -1
 var _indices := PackedInt32Array()
 
@@ -19,6 +21,15 @@ func _init() -> void:
 	add_item("Copy color code", COPY_CODE)
 	add_item("Select this color in the image", SELECT_IN_IMAGE)
 	add_item("Use as secondary color", SET_SECONDARY)
+	add_separator()
+	add_child(gradient_menu)
+	add_submenu_node_item("Create Gradient", gradient_menu)
+	gradient_menu.shades_requested.connect(
+		func():
+			var palette := Palettes.current_palette
+			if is_instance_valid(palette) and palette.get_color(_index) != null:
+				shades_requested.emit(palette.get_color(_index))
+	)
 	id_pressed.connect(_on_id_pressed)
 
 

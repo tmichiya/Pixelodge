@@ -218,14 +218,63 @@ func select_swatch(mouse_button: int, palette_index: int, old_palette_index: int
 
 
 ## Selects all swatches from [param from_index] to [param to_index].
-## If both are in the same column, only the swatches of that column are selected.
 func select_range(from_index: int, to_index: int) -> void:
+	selected_indices = get_range(mini(from_index, to_index), maxi(from_index, to_index))
+
+
+## Returns all indices from [param from_index] to [param to_index].
+## If both are in the same column, only the swatches of that column are included.
+func get_range(from_index: int, to_index: int) -> PackedInt32Array:
 	var step := 1
 	if from_index % current_palette.width == to_index % current_palette.width:
 		step = current_palette.width
-	var first := mini(from_index, to_index)
-	var last := maxi(from_index, to_index)
-	selected_indices = PackedInt32Array(range(first, last + 1, step))
+	if to_index < from_index:
+		step = -step
+	return PackedInt32Array(range(from_index, to_index + signi(step), step))
+
+
+## Returns the selected swatches, or if there are none, those from the main color
+## to the secondary color.
+func get_selection_or_range() -> PackedInt32Array:
+	if not selected_indices.is_empty():
+		return selected_indices.duplicate()
+	var from := Palettes.left_selected_color
+	var to := Palettes.right_selected_color
+	if not is_instance_valid(current_palette) or from == -1 or to == -1:
+		return PackedInt32Array()
+	return get_range(from, to)
+
+
+## Returns the rectangle of swatches that is selected, in columns and rows. If the selection
+## does not have the shape of a rectangle, its first and last swatch are opposite corners.
+func get_selected_rect() -> Rect2i:
+	var indices := get_selection_or_range()
+	if indices.is_empty():
+		return Rect2i()
+	if selected_indices.is_empty():
+		return _get_rect_between(indices[0], indices[-1])
+	var rect := _get_rect_between(indices[0], indices[0])
+	for index in indices:
+		rect = rect.merge(_get_rect_between(index, index))
+	if get_corners(rect).all(func(index: int) -> bool: return index in indices):
+		return rect
+	return _get_rect_between(indices[0], indices[-1])
+
+
+## Returns the indices of the corners in the order
+## top left, top right, bottom left, bottom right.
+func get_corners(rect: Rect2i) -> Array[int]:
+	var width := current_palette.width
+	var first := rect.position.y * width + rect.position.x
+	var last_row := first + (rect.size.y - 1) * width
+	return [first, first + rect.size.x - 1, last_row, last_row + rect.size.x - 1]
+
+
+func _get_rect_between(index_1: int, index_2: int) -> Rect2i:
+	var width := current_palette.width
+	var cell_1 := Vector2i(index_1 % width, index_1 / width)
+	var cell_2 := Vector2i(index_2 % width, index_2 / width)
+	return Rect2i(cell_1.min(cell_2), (cell_1 - cell_2).abs() + Vector2i.ONE)
 
 
 ## Adds a color to the ones that are selected together, or removes it.
