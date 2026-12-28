@@ -70,12 +70,12 @@ static func _make_readable(
 ) -> Color:
 	for i in 10:
 		var mixed := color.lerp(text, i / 10.0)
-		if _get_contrast(mixed, background) >= min_contrast:
+		if get_contrast(mixed, background) >= min_contrast:
 			return mixed
 	return text
 
 
-static func _get_contrast(a: Color, b: Color) -> float:
+static func get_contrast(a: Color, b: Color) -> float:
 	var luminance_a := a.srgb_to_linear().get_luminance() + 0.05
 	var luminance_b := b.srgb_to_linear().get_luminance() + 0.05
 	return maxf(luminance_a, luminance_b) / minf(luminance_a, luminance_b)

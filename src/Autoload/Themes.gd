@@ -223,6 +223,8 @@ func apply_font_size(theme: Theme) -> void:
 		theme.set_font_size(&"font_size", type, Global.font_size - 1)
 	for type: StringName in [&"BoldLabel", &"ContentLabel"]:
 		theme.set_font_size(&"font_size", type, Global.font_size)
+	var key_size := maxi(Global.font_size - KeyBadge.FONT_SIZE_DIFFERENCE, KeyBadge.MIN_FONT_SIZE)
+	theme.set_font_size(&"font_size", KeyBadge.TYPE, key_size)
 
 
 func change_clear_color() -> void:
@@ -293,6 +295,9 @@ func _on_set_system_theme_changed() -> void:
 func _on_node_added(node: Node) -> void:
 	if node is TabBar:
 		TabTitles.attach(node)
+	elif node is PopupPanel:
+		if node.theme_type_variation == &"TooltipPanel":
+			KeyBadge.replace_tooltip(node)
 	elif node.get_class() == "Button":
 		var button := node as Button
 		if button.text.is_empty() and button.theme_type_variation.is_empty():

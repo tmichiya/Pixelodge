@@ -319,6 +319,7 @@ static func generate_theme(theme_var: Themes.ThemeVariation) -> Theme:
 	)
 	var frame := _get_fixed(fixed_colors, "frame", "background", palette[1].darkened(0.2))
 	DesignColors.add_to(theme, palette, frame, pressed, fixed_colors)
+	KeyBadge.add_to(theme)
 	if not theme_var.has_custom_colors():
 		var bg := palette[0]
 		var primary := palette[1]

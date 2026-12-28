@@ -4,8 +4,6 @@ extends VBoxContainer
 
 const HEADER_MARGIN := Vector2i(8, 4)
 const BODY_MARGIN := Vector2i(8, 5)
-const KEY_MARGIN := Vector2i(5, 0)
-const KEY_RADIUS := 3
 ## Backgrounds that are darker than this get lighter, or else the strip could not be darker.
 const MIN_LUMINANCE := 0.012
 const HEADER_TEXT := Color(0.93, 0.93, 0.93)
@@ -85,7 +83,8 @@ func _add_header(tool: Tools.Tool, icon: Texture2D, is_alone: bool) -> void:
 		var space := Control.new()
 		space.custom_minimum_size.x = 8
 		row.add_child(space)
-		row.add_child(_create_label("  ".join(shortcuts), Color(HEADER_TEXT, 0.7)))
+		for shortcut in shortcuts:
+			row.add_child(KeyBadge.new(shortcut))
 
 
 func _add_body(lines: Array[ToolHints.Line]) -> void:
@@ -107,12 +106,11 @@ func _add_body(lines: Array[ToolHints.Line]) -> void:
 		if line.input.is_empty():
 			rows.add_child(_create_label(line.text, _text_color))
 			continue
-		var input_label := _create_label(line.input, Color(_text_color, 0.7))
+		var input_label: Label
 		if line.is_key:
-			input_label.add_theme_color_override(&"font_color", _text_color)
-			var stylebox := _create_stylebox(_body_color.darkened(0.16), KEY_MARGIN)
-			stylebox.set_corner_radius_all(KEY_RADIUS)
-			input_label.add_theme_stylebox_override(&"normal", stylebox)
+			input_label = KeyBadge.new(line.input)
+		else:
+			input_label = _create_label(line.input, Color(_text_color, 0.7))
 		input_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		grid.add_child(input_label)
 		grid.add_child(_create_label(line.text, _text_color))

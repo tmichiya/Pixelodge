@@ -104,7 +104,11 @@ static func get_key(action: String) -> String:
 	var events := InputMap.action_get_events(action)
 	if events.is_empty():
 		return ""
-	return events[0].as_text().trim_suffix(" - Physical").trim_suffix(" (Physical)")
+	return get_event_text(events[0])
+
+
+static func get_event_text(event: InputEvent) -> String:
+	return event.as_text().trim_suffix(" - Physical").trim_suffix(" (Physical)")
 
 
 ## Returns the keys that choose [param tool], for the left and for the right mouse button.
