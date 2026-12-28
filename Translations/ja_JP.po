@@ -4729,7 +4729,7 @@ msgid "Go To Previous Motion"
 msgstr "前のモーションへ"
 
 msgid "Canvas Preview"
-msgstr "キャンバスプレビュー"
+msgstr "ナビゲーター"
 
 #. Name of a panel that enlarges the surroundings of the mouse cursor.
 msgid "Magnifier"
@@ -7187,3 +7187,35 @@ msgstr "%s\n選択したマスの両端の色の間を埋める"
 #. Palette gradients
 msgid "Number of colors:"
 msgstr "色数:"
+
+#. Panel buttons
+msgid "Color and palette"
+msgstr "色とパレット"
+
+#. Panel buttons
+msgid "Navigator"
+msgstr "ナビゲーター"
+
+#. Panel buttons
+msgid "Show or hide panels"
+msgstr "パネルの表示切り替え"
+
+#. Panel buttons
+msgid "Align the rest to the right"
+msgstr "ここから右に寄せる"
+
+#. Panel buttons
+msgid "Toggle color panels"
+msgstr "色とパレットの表示切り替え"
+
+#. Panel buttons
+msgid "Toggle layer panel"
+msgstr "レイヤーの表示切り替え"
+
+#. Panel buttons
+msgid "Toggle navigator panel"
+msgstr "ナビゲーターの表示切り替え"
+
+#. Panel buttons
+msgid "Toggle sprite panel"
+msgstr "スプライトの表示切り替え"

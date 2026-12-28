@@ -130,6 +130,7 @@ var guides_submenu := PopupMenu.new()
 var layer_display_submenu := PopupMenu.new()
 var rotation_submenu := PopupMenu.new()
 var toolbars_submenu := PopupMenu.new()
+var panel_toggles_menu: PanelTogglesMenu
 var window_mode_submenu := PopupMenu.new()
 var effects_menu := PopupMenu.new()
 var filter_submenu := PopupMenu.new()
@@ -1039,6 +1040,9 @@ func _setup_panels_submenu() -> void:
 	populate_panels_submenu()
 	panels_submenu.id_pressed.connect(_panels_submenu_id_pressed)
 	MenuBuilder.add_submenu(view_menu, "Panels", panels_submenu)
+	panel_toggles_menu = PanelTogglesMenu.new(main_ui)
+	panel_toggles_menu.panels_toggled.connect(_update_panel_checks)
+	MenuBuilder.add_submenu(view_menu, "Show or hide panels", panel_toggles_menu)
 
 
 func populate_panels_submenu() -> void:

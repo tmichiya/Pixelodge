@@ -539,6 +539,17 @@ func _on_window_close_requested(window: FloatingWindow) -> void:
 			hide_by_user(content)
 
 
+## Shows a hidden panel where it has been before, which is either inside of this container
+## or in its own window.
+func show_in_place(content: Control) -> void:
+	set_control_hidden(content, false)
+	var window := get_floating_window(content)
+	if window:
+		window.show_content(content)
+	else:
+		_show_docked(content)
+
+
 ## Shows a hidden panel in its own window.
 func show_in_window(content: Control) -> void:
 	var window := get_floating_window(content)

@@ -4038,6 +4038,22 @@ left_filled_ellipse_tool={
 "script": null
 )]
 }
+toggle_color_panels={
+"deadzone": 0.2,
+"events": []
+}
+toggle_layer_panel={
+"deadzone": 0.2,
+"events": []
+}
+toggle_navigator_panel={
+"deadzone": 0.2,
+"events": []
+}
+toggle_sprite_panel={
+"deadzone": 0.2,
+"events": []
+}
 tile_horizontally={
 "deadzone": 0.2,
 "events": []
