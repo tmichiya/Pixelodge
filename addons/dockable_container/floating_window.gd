@@ -57,7 +57,7 @@ class WindowGrip:
 
 	func _draw() -> void:
 		var color := get_theme_color(&"font_color", &"Label")
-		PanelTitle.draw_dots(self, size / 2, false, color)
+		PanelTitle.draw_dots(self, Vector2(PanelTitle.DOTS_POSITION, size.y / 2), false, color)
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is not InputEventMouseButton or not event.pressed:

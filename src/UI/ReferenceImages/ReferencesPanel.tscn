@@ -36,15 +36,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Header" type="HBoxContainer" parent="ScrollContainer/Container" unique_id=640638121]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="Label" type="Label" parent="ScrollContainer/Container/Header" unique_id=2106618956]
-layout_mode = 2
-theme_type_variation = &"HeaderSmall"
-text = "Reference Images"
-
 [node name="Tip" type="Label" parent="ScrollContainer/Container" unique_id=1667876678]
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
@@ -216,6 +207,7 @@ texture = ExtResource("6_7v0q5")
 custom_minimum_size = Vector2(0, 200)
 clip_contents = true
 layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 1
 
 [node name="ImportTip" type="Label" parent="ScrollContainer/Container/Images" unique_id=1582779925]

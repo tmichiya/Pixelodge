@@ -46,6 +46,14 @@ stroke-linejoin="round"><path d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 
 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12"/>
 <path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1
 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z"/><path d="m2 22 .414-.414"/></g></svg>"""
+## The gear of res://assets/graphics/misc/settings.svg.
+const MENU_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.9"
+stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34
+2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33
+4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0
+1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>
+<circle cx="12" cy="12" r="3"/></g></svg>"""
 const SLIDER_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8">
 <rect width="8" height="8" rx="3" fill="#fff"/></svg>"""
 
@@ -277,6 +285,11 @@ static func _set_icons(theme: Theme, text: Color, accent: Color) -> void:
 	# The icons of the engine are always white, which makes them invisible in light themes.
 	var close := DPITexture.create_from_string(CLOSE_SVG % line)
 	theme.set_icon(&"close", &"TabBar", close)
+	# The menus of the panels. The dots on the left side of the panels are for moving them.
+	for icon: StringName in [&"menu", &"menu_highlight"]:
+		var color := line if icon == &"menu" else "#" + Color(text, 1.0).to_html(false)
+		var gear := DPITexture.create_from_string(MENU_SVG.replace("#fff", color))
+		theme.set_icon(icon, &"TabContainer", gear)
 	theme.set_icon(&"close", &"Window", close)
 	theme.set_icon(&"close_pressed", &"Window", close)
 	theme.set_constant(&"modulate_arrow", &"OptionButton", 1)

@@ -47,6 +47,8 @@ static func _draw_selected_tab(tab_bar: TabBar) -> void:
 	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.width = minf(ceilf(line.get_line_width()), right - left + margin * 2)
 	var center := Vector2((left + right) / 2, rect.get_center().y)
+	if after == 0.0 and not tab_bar.is_layout_rtl():
+		center.x = left + line.width / 2  # Titles start at the same position in all panels.
 	line.draw(tab_bar.get_canvas_item(), (center - line.get_size() / 2).floor(), color)
 	if tab_bar.theme_type_variation == &"FileTabBar":
 		return
