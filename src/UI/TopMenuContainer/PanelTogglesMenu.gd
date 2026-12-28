@@ -5,7 +5,7 @@ extends PopupMenu
 
 signal panels_toggled
 
-enum Toggle { COLORS, LAYERS, NAVIGATOR, SPRITES }
+enum Toggle { COLORS, LAYERS, NAVIGATOR, SPRITES, ANIMATION_PREVIEW }
 
 ## The names of the panels of each item. All of them are shown and hidden together.
 const PANEL_NAMES := {
@@ -13,6 +13,7 @@ const PANEL_NAMES := {
 	Toggle.LAYERS: ["Animation Timeline"],
 	Toggle.NAVIGATOR: ["Canvas Preview"],
 	Toggle.SPRITES: ["Sprite Clips"],
+	Toggle.ANIMATION_PREVIEW: ["Animation Preview"],
 }
 
 var _container: DockableContainer
@@ -50,6 +51,12 @@ func _init(container: DockableContainer) -> void:
 		"Sprite Clips",
 		&"toggle_sprite_panel",
 		preload("res://assets/graphics/toolbar/panel_sprites.svg")
+	)
+	_add_toggle(
+		Toggle.ANIMATION_PREVIEW,
+		"Animation Preview",
+		&"toggle_animation_preview_panel",
+		preload("res://assets/graphics/toolbar/panel_animation.svg")
 	)
 	id_pressed.connect(toggle_panels)
 

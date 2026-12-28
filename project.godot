@@ -4054,6 +4054,10 @@ toggle_sprite_panel={
 "deadzone": 0.2,
 "events": []
 }
+toggle_animation_preview_panel={
+"deadzone": 0.2,
+"events": []
+}
 tile_horizontally={
 "deadzone": 0.2,
 "events": []

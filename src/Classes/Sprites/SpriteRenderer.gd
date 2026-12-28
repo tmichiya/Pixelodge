@@ -11,6 +11,7 @@ var _sources: Dictionary[Frame, Dictionary] = {}
 var _frames: Dictionary[int, Texture2D] = {}
 var _asset_keys: Dictionary[Project, int] = {}
 var _asset_keys_time := -1
+var _frame_versions: Dictionary[Frame, int] = {}
 
 
 func _init(file: ProjectFile) -> void:
@@ -21,6 +22,13 @@ func clear() -> void:
 	_sources.clear()
 	_frames.clear()
 	_asset_keys.clear()
+	_frame_versions.clear()
+
+
+## Has to be called to see changes of [param frame] that are not a part of the undo history yet,
+## for example while the user is drawing.
+func refresh_frame(frame: Frame) -> void:
+	_frame_versions[frame] = _frame_versions.get(frame, 0) + 1
 
 
 ## Returns a number that changes if any of the assets look different than before.
@@ -117,7 +125,7 @@ func blend_parts(clip: SpriteClip, parts: Array[SpritePart]) -> Image:
 
 
 func _get_source_image(asset: Project, frame: Frame) -> Image:
-	var key := _get_asset_key(asset)
+	var key := get_source_key(asset, frame)
 	if frame in _sources and _sources[frame].key == key:
 		return _sources[frame].image
 	var image := Image.create(asset.size.x, asset.size.y, false, Image.FORMAT_RGBA8)
@@ -126,10 +134,15 @@ func _get_source_image(asset: Project, frame: Frame) -> Image:
 	return image
 
 
+## Returns a number that changes if [param frame] of [param asset] looks different than before.
+func get_source_key(asset: Project, frame: Frame) -> int:
+	return [_get_asset_key(asset), frame.get_instance_id(), _frame_versions.get(frame, 0)].hash()
+
+
 func _get_part_key(part: SpritePart) -> Array:
 	if not part.has_source(_file):
 		return [0, part.get_appearance()]
-	return [_get_asset_key(part.asset), part.frame.get_instance_id(), part.get_appearance()]
+	return [get_source_key(part.asset, part.frame), part.get_appearance()]
 
 
 ## The keys can't change in the middle of a frame of the application.

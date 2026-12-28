@@ -46,6 +46,9 @@ var _save_timer := Timer.new()
 var _last_rect := Rect2i()
 var _drag_start := Vector2i.ZERO
 var _is_dragged := false
+## If it is not zero, the window has never been shown yet. It appears with this size, which does
+## not include the display scale, at the center of the main window.
+var _first_size := Vector2i.ZERO
 
 
 ## The dots at the top of the window. Unlike the title bar, which belongs to the system,
@@ -202,6 +205,8 @@ func serialize() -> Dictionary:
 
 ## Emits [signal data_changed] if the window has been moved or resized.
 func save_data() -> void:
+	if _first_size != Vector2i.ZERO:
+		return
 	_save_timer.stop()
 	if _is_initialized:
 		data_changed.emit(name, serialize())
@@ -213,6 +218,8 @@ func _queue_save() -> void:
 
 
 func _deserialize(data: Dictionary, default_rect: Rect2i) -> void:
+	if data.has("size") and not data.has("position"):
+		_first_size = data.size
 	for content in contents:
 		content.get_parent().remove_child(content)
 		add_child(content)
@@ -264,6 +271,16 @@ func window_size_changed() -> void:
 	var padded_rect := DockableReferenceControl.get_padded_rect(window_content, content_rect.size)
 	window_content.position = content_rect.position + padded_rect.position
 	window_content.size = padded_rect.size
+	_queue_save()
+
+
+func _place_at_first() -> void:
+	if _first_size == Vector2i.ZERO or not _is_initialized:
+		return
+	size = Vector2i(_first_size * content_scale_factor)
+	position = _get_main_rect().get_center() - size / 2
+	_first_size = Vector2i.ZERO
+	_last_rect = Rect2i(position, size)
 	_queue_save()
 
 
@@ -341,6 +358,8 @@ func _update_contents() -> void:
 	if window_content.is_in_group(DockableReferenceControl.PADDED_GROUP):
 		smallest_size.x += DockableReferenceControl.TINY_MARGIN * 2
 	min_size = Vector2i(smallest_size * content_scale_factor).max(SMALLEST_SIZE)
+	if not visible_contents.is_empty():
+		_place_at_first()
 	visible = not visible_contents.is_empty()
 	window_size_changed()
 

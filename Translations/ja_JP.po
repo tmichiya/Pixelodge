@@ -7219,3 +7219,55 @@ msgstr "ナビゲーターの表示切り替え"
 #. Panel buttons
 msgid "Toggle sprite panel"
 msgstr "スプライトの表示切り替え"
+
+#. Found in the animation preview panel.
+msgid "Animation Preview"
+msgstr "アニメーションプレビュー"
+
+#. Found in the animation preview panel.
+msgid "Common values"
+msgstr "よく使う値"
+
+#. Found in the animation preview panel.
+msgid "Frames per second"
+msgstr "1秒あたりのフレーム数"
+
+#. Found in the animation preview panel.
+msgid "Play the animation"
+msgstr "アニメーションを再生"
+
+#. Found in the animation preview panel.
+msgid "Speed of the preview"
+msgstr "プレビューだけの再生速度"
+
+#. Found in the animation preview panel.
+msgid "Rotate 90° clockwise"
+msgstr "右に90°回転"
+
+#. Found in the animation preview panel.
+msgid "Animation to play"
+msgstr "再生するアニメーション"
+
+#. Found in the animation preview panel.
+msgid "Current motion"
+msgstr "編集中のモーション"
+
+#. Found in the animation preview panel.
+msgid "Motion list"
+msgstr "モーション"
+
+#. Found in the animation preview panel.
+msgid "Fit to the panel"
+msgstr "全体を表示"
+
+#. Found in the animation preview panel.
+msgid "Checkerboard background"
+msgstr "市松模様の背景"
+
+#. Found in the animation preview panel.
+msgid "Background color"
+msgstr "背景色"
+
+#. Found in the animation preview panel.
+msgid "Change frame rate"
+msgstr "フレームレートを変更"

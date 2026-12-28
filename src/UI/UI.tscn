@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" uid="uid://bassetpane1e3" path="res://src/UI/Assets/AssetPanel.tscn" id="26_assets"]
 [ext_resource type="PackedScene" uid="uid://bspritepane1e3" path="res://src/UI/Sprites/SpritePanel.tscn" id="27_sprites"]
 [ext_resource type="PackedScene" uid="uid://bspriteframe1e" path="res://src/UI/Sprites/SpriteFramePanel.tscn" id="28_sframe"]
+[ext_resource type="Script" path="res://src/UI/AnimationPreview/AnimationPreview.gd" id="29_anim"]
 [ext_resource type="Script" path="res://src/UI/Views/ViewArea.gd" id="27_views"]
 [ext_resource type="Script" uid="uid://bvvbi3x82xnut" path="res://addons/dockable_container/layout_split.gd" id="27"]
 [ext_resource type="Script" uid="uid://bfi1mm158ge5l" path="res://addons/dockable_container/dockable_container.gd" id="35"]
@@ -365,6 +366,12 @@ layout_mode = 2
 [node name="Sprite Frame" parent="DockableContainer" unique_id=1284471925 instance=ExtResource("28_sframe")]
 visible = false
 layout_mode = 2
+
+[node name="Animation Preview" type="ScrollContainer" parent="DockableContainer" unique_id=1284471926 groups=["PaddedPanels"]]
+visible = false
+custom_minimum_size = Vector2(160, 160)
+layout_mode = 2
+script = ExtResource("29_anim")
 
 [node name="Color Picker" parent="DockableContainer" unique_id=1359696669 groups=["PaddedPanels"] instance=ExtResource("17")]
 layout_mode = 2

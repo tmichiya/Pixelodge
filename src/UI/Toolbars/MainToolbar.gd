@@ -37,6 +37,7 @@ const DEFAULT_ITEMS: PackedStringArray = [
 	"toggle_layer_panel",
 	"toggle_navigator_panel",
 	"toggle_sprite_panel",
+	"toggle_animation_preview_panel",
 ]
 ## The items that did not exist in older versions. They are added once to customized toolbars.
 const NEW_ITEMS: PackedStringArray = [
@@ -45,6 +46,7 @@ const NEW_ITEMS: PackedStringArray = [
 	"toggle_layer_panel",
 	"toggle_navigator_panel",
 	"toggle_sprite_panel",
+	"toggle_animation_preview_panel",
 ]
 const CONFIG_SECTION := "toolbars"
 const CONFIG_KEY := "main"
