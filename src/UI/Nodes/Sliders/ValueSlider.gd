@@ -18,8 +18,10 @@ const VALUE_ARROW_ICON := preload("uid://ct8wn8m6x4m54")
 const VALUE_ARROW_HOVER_ICON := preload("uid://bq8h66v4ie8xl")
 const VALUE_ARROW_PRESS_ICON := preload("uid://hhxenhteahv6")
 const VALUE_SLIDER_ICON := preload("uid://c7u0yofrpm50a")
-## The space of the arrow buttons, which the text does not use.
-const ARROW_WIDTH := 14
+## The space of the arrows and beside them, which the text does not use.
+## There are 8 pixels between the number and the arrows.
+const ARROW_WIDTH := 18
+const TEXT_MARGIN := 2.0
 const MINIMUM_HEIGHT := 26
 const SPACE := 8.0
 const LINE_WIDTH := 2.0
@@ -59,6 +61,7 @@ const SMALLEST_WIDTH_WITH_LINE := 80.0
 			return
 		_value_up_button.visible = v
 		_value_down_button.visible = v
+		_update_minimum_width()
 @export var echo_arrow_time := 0.075
 @export var allow_global_input_events := false:
 	set(v):
@@ -77,6 +80,9 @@ var _value_up_button := TextureButton.new()
 var _value_down_button := TextureButton.new()
 var _timer := Timer.new()
 var _is_hovered := false
+## The width that has been chosen from the outside, without the space that the numbers need.
+var _chosen_minimum_width := 0.0
+var _needed_minimum_width := -1.0
 
 
 func _init() -> void:
@@ -94,6 +100,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	value_changed.connect(_on_value_changed)
+	changed.connect(_update_minimum_width)
 	set_process_unhandled_input(allow_global_input_events)
 	_reset_display(true)
 	if not Engine.is_editor_hint():  # Pixelorama specific code
@@ -287,41 +294,42 @@ func _setup_nodes() -> void:
 	_line_edit.gui_input.connect(_on_line_edit_gui_input)
 	add_child(_line_edit)
 
-	var value_up_texture_size := Vector2.ONE
-	if is_instance_valid(_value_up_button.texture_normal):
-		value_up_texture_size = _value_up_button.texture_normal.get_size()
 	_value_up_button.scale.y = -1
 	_value_up_button.anchor_left = 1
 	_value_up_button.anchor_right = 1
-	_value_up_button.offset_left = -value_up_texture_size.x - 3
-	_value_up_button.offset_top = value_up_texture_size.y
-	_value_up_button.offset_right = -3
-	_value_up_button.offset_bottom = value_up_texture_size.y * 2
 	_value_up_button.focus_mode = Control.FOCUS_NONE
 	_value_up_button.add_to_group("UIButtons")
 	_value_up_button.button_down.connect(_on_value_button_down.bind(1))
 	_value_up_button.button_up.connect(_on_value_button_up)
 	add_child(_value_up_button)
 
-	var value_down_texture_size := Vector2.ONE
-	if is_instance_valid(_value_down_button.texture_normal):
-		value_down_texture_size = _value_down_button.texture_normal.get_size()
 	_value_down_button.anchor_left = 1
 	_value_down_button.anchor_top = 1
 	_value_down_button.anchor_right = 1
 	_value_down_button.anchor_bottom = 1
-	_value_down_button.offset_left = -value_down_texture_size.x - 3
-	_value_down_button.offset_top = -value_up_texture_size.y
-	_value_down_button.offset_right = -3
-	_value_down_button.offset_bottom = 0
 	_value_down_button.focus_mode = Control.FOCUS_NONE
 	_value_down_button.add_to_group("UIButtons")
 	_value_down_button.button_down.connect(_on_value_button_down.bind(-1))
 	_value_down_button.button_up.connect(_on_value_button_up)
 	add_child(_value_down_button)
+	_place_arrows()
 
 	_timer.timeout.connect(_on_timer_timeout)
 	add_child(_timer)
+
+
+## The arrows are in the corners on the right side. Their size depends on the theme.
+func _place_arrows() -> void:
+	var up_size := _value_up_button.get_combined_minimum_size()
+	_value_up_button.offset_left = -up_size.x
+	_value_up_button.offset_right = 0
+	_value_up_button.offset_top = up_size.y
+	_value_up_button.offset_bottom = up_size.y * 2
+	var down_size := _value_down_button.get_combined_minimum_size()
+	_value_down_button.offset_left = -down_size.x
+	_value_down_button.offset_right = 0
+	_value_down_button.offset_top = -down_size.y
+	_value_down_button.offset_bottom = 0
 
 
 func _on_value_changed(_value: float) -> void:
@@ -418,6 +426,7 @@ func _reset_display(theme_has_changed := false) -> void:
 		_line_edit.add_theme_font_size_override(
 			&"font_size", get_theme_font_size(&"font_size", &"ValueSlider")
 		)
+		_place_arrows()
 		editable = editable  # Call the setter
 		# Everything is drawn by this class.
 		tint_under = Color.TRANSPARENT
@@ -430,11 +439,33 @@ func _reset_display(theme_has_changed := false) -> void:
 		for item: StringName in [&"normal", &"read_only"]:
 			_line_edit.add_theme_stylebox_override(item, line_edit_style_box)
 	_line_edit.text = _format_float_string()
+	_update_minimum_width()
 
 
 func _get_text_area() -> Rect2:
-	var width := size.x - (ARROW_WIDTH if show_arrows else 0) - 4.0
-	return Rect2(2.0, 0.0, maxf(width, 1.0), size.y)
+	var width := size.x - (ARROW_WIDTH if show_arrows else 0) - TEXT_MARGIN * 2
+	return Rect2(TEXT_MARGIN, 0.0, maxf(width, 1.0), size.y)
+
+
+## Makes the slider wide enough for the longest number of its range,
+## so that numbers are not cut off, and the width does not change together with the value.
+func _update_minimum_width() -> void:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		return
+	if custom_minimum_size.x != _needed_minimum_width:
+		_chosen_minimum_width = custom_minimum_size.x
+	var width := _get_longest_value_width() + TEXT_MARGIN * 2
+	if show_arrows:
+		width += ARROW_WIDTH
+	_needed_minimum_width = maxf(_chosen_minimum_width, ceilf(width))
+	custom_minimum_size.x = _needed_minimum_width
+
+
+func _get_longest_value_width() -> float:
+	var width := 0.0
+	for number: float in [min_value, max_value, value]:
+		width = maxf(width, _create_value_line(number).get_line_width())
+	return width
 
 
 ## Returns the area of the line, without its thickness.
@@ -446,9 +477,7 @@ func _get_line_rect() -> Rect2:
 		var font := get_theme_font(&"font", &"Label")
 		var font_size := get_theme_font_size(&"font_size", &"Label")
 		name_width = font.get_string_size(display_name, 0, -1, font_size).x + SPACE
-	var value_width := 0.0
-	for number: float in [min_value, max_value, value]:
-		value_width = maxf(value_width, _create_value_line(number).get_line_width())
+	var value_width := _get_longest_value_width()
 	var start := area.position.x + name_width + GRABBER_RADIUS
 	var length := area.end.x - value_width - SPACE - GRABBER_RADIUS - start
 	if length >= SMALLEST_LINE_LENGTH:

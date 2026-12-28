@@ -39,6 +39,10 @@ stroke-linecap="round"/></svg>"""
 const DOWN_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8">
 <path d="M3 2.5 6 5.5 9 2.5" fill="none" stroke="%s" stroke-width="1.5"
 stroke-linecap="round"/></svg>"""
+## The arrows of [ValueSlider], which are close to its height so that they are easy to press.
+const VALUE_ARROW_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="13">
+<path d="M5 4.5 8 7.5 11 4.5" fill="none" stroke="#fff" stroke-opacity="%s" stroke-width="1.5"
+stroke-linecap="round" stroke-linejoin="round"/></svg>"""
 ## The pipette of Lucide, see res://assets/graphics/Lucide-License.txt.
 const SCREEN_PICKER_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 viewBox="0 0 24 24"><g fill="none" stroke="%s" stroke-width="1.9" stroke-linecap="round"
@@ -302,6 +306,10 @@ static func _set_icons(theme: Theme, text: Color, accent: Color) -> void:
 	theme.set_icon(
 		&"screen_picker", &"ColorPicker", DPITexture.create_from_string(SCREEN_PICKER_SVG % line)
 	)
+	var arrow_alphas := {&"arrow_normal": 0.8, &"arrow_hover": 1.0, &"arrow_pressed": 1.0}
+	for icon: StringName in arrow_alphas:
+		var value_arrow := DPITexture.create_from_string(VALUE_ARROW_SVG % arrow_alphas[icon])
+		theme.set_icon(icon, &"ValueSlider", value_arrow)
 	var slider := DPITexture.create_from_string(SLIDER_SVG)
 	theme.set_icon(&"texture_under", &"ValueSlider", slider)
 	theme.set_icon(&"texture_progress", &"ValueSlider", slider)
