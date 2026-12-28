@@ -20,7 +20,9 @@ var frame_index := 0:
 		else:  # The animation of the canvas preview is playing
 			if material != animation_material:
 				material = animation_material
+var speed := 1.0  ## Does not affect the frame rate of the project.
 var _tag_playback := TagPlayback.new()
+var _playback_clock := PlaybackClock.new()
 
 @onready var animation_timer: Timer = $AnimationTimer
 @onready var transparent_checker = get_parent().get_node("TransparentChecker") as ColorRect
@@ -40,7 +42,7 @@ func _draw() -> void:
 			if animation_timer.is_stopped():
 				frame_index = project.current_frame
 			var frame := project.frames[frame_index]
-			animation_timer.wait_time = frame.get_duration_in_seconds(project.fps)
+			animation_timer.wait_time = frame.get_duration_in_seconds(project.fps) / speed
 			# Placeholder so we can have a material here.
 			var image_to_draw := project.empty_image_texture
 			draw_texture(image_to_draw, Vector2.ZERO)
@@ -106,13 +108,14 @@ func _on_AnimationTimer_timeout() -> void:
 			if TagPlayback.is_needed(project):
 				frame_index = next_tag_frame
 			var frame := project.frames[frame_index]
-			animation_timer.wait_time = frame.get_duration_in_seconds(project.fps)
+			animation_timer.wait_time = frame.get_duration_in_seconds(project.fps) / speed
 
 		Mode.SPRITESHEET:
 			frame_index += 1
-			animation_timer.wait_time = 1.0 / Global.current_project.fps
+			animation_timer.wait_time = 1.0 / Global.current_project.fps / speed
 	animation_timer.set_one_shot(true)
 	animation_timer.start()
+	_playback_clock.proceed(animation_timer)
 	queue_redraw()
 
 

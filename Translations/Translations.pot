@@ -7259,3 +7259,13 @@ msgstr ""
 #. Found in the animation preview panel.
 msgid "Change frame rate"
 msgstr ""
+
+#. Found in the canvas preview.
+msgid "Animation mode"
+msgstr ""
+
+#. Found in the canvas preview. Tooltip of a button that shows the frame.
+msgid ""
+"Frame of the visible area\n"
+"Drag it to move the view"
+msgstr ""
