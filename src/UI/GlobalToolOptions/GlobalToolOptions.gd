@@ -1,22 +1,36 @@
-extends PanelContainer
-
-const SCROLL_BAR_WIDTH := 8.0
+class_name GlobalToolOptions
+extends Control
+## The options that are shared by the drawing tools. Their buttons are shown by [MainToolbar],
+## and the ones that are not in it are the children of this hidden node.
 
 var _last_edit_unit := 1  ## The unit that the button turns on.
 
-@onready var grid_container: GridContainer = find_child("GridContainer")
-@onready var horizontal_mirror: BaseButton = grid_container.get_node("Horizontal")
-@onready var vertical_mirror: BaseButton = grid_container.get_node("Vertical")
-@onready var diagonal_xy_mirror: BaseButton = grid_container.get_node("DiagonalXY")
-@onready var diagonal_x_minus_y_mirror: BaseButton = grid_container.get_node("DiagonalXMinusY")
-@onready var mirror_options: MenuButton = %MirrorOptions
-@onready var pixel_perfect: BaseButton = grid_container.get_node("PixelPerfect")
-@onready var alpha_lock: BaseButton = grid_container.get_node("AlphaLock")
-@onready var hidden_area_lock: BaseButton = grid_container.get_node("HiddenAreaLock")
-@onready var edit_unit: BaseButton = grid_container.get_node("EditUnit")
-@onready var edit_unit_options: MenuButton = %EditUnitOptions
-@onready var dynamics: Button = $"%Dynamics"
-@onready var dynamics_panel: PopupPanel = $DynamicsPanel
+@onready var horizontal_mirror: Button = $Horizontal
+@onready var vertical_mirror: Button = $Vertical
+@onready var diagonal_xy_mirror: Button = $DiagonalXY
+@onready var diagonal_x_minus_y_mirror: Button = $DiagonalXMinusY
+@onready var mirror_options: MenuButton = $MirrorOptions
+@onready var pixel_perfect: Button = $PixelPerfect
+@onready var alpha_lock: Button = $AlphaLock
+@onready var hidden_area_lock: Button = $HiddenAreaLock
+@onready var edit_unit: Button = $EditUnit
+@onready var edit_unit_options: MenuButton = $EditUnitOptions
+@onready var dynamics: Button = $Dynamics
+@onready var dynamics_panel: PopupPanel = $Dynamics/DynamicsPanel
+## The buttons by the names of the items of the toolbar, which are also their input actions.
+@onready var buttons: Dictionary[String, Button] = {
+	"horizontal_mirror": horizontal_mirror,
+	"vertical_mirror": vertical_mirror,
+	"diagonal_xy_mirror": diagonal_xy_mirror,
+	"diagonal_x_minus_y_mirror": diagonal_x_minus_y_mirror,
+	"mirror_options": mirror_options,
+	"pixel_perfect": pixel_perfect,
+	"alpha_lock": alpha_lock,
+	"hidden_area_lock": hidden_area_lock,
+	"edit_unit": edit_unit,
+	"edit_unit_options": edit_unit_options,
+	"dynamics": dynamics,
+}
 
 
 func _ready() -> void:
@@ -43,12 +57,35 @@ func reset_options() -> void:
 	Tools.edit_unit.active = 0
 
 
-func _on_resized() -> void:
-	var button_width := horizontal_mirror.custom_minimum_size.x
-	var width := size.x - get_theme_stylebox(&"panel").get_minimum_size().x
-	if width < button_width * grid_container.get_child_count():
-		width -= SCROLL_BAR_WIDTH
-	grid_container.columns = maxi(1, floori(width / button_width))
+## The shortcuts of buttons only work while they are visible, but the ones that have been removed
+## from the toolbar, or that are in a hidden one, should still be usable with the keyboard.
+func _shortcut_input(event: InputEvent) -> void:
+	if not event.is_pressed() or event.is_echo():
+		return
+	for button: Button in buttons.values():
+		if button.shortcut == null or not button.shortcut.matches_event(event):
+			continue
+		if button.is_visible_in_tree() and button.get_window() == get_window():
+			continue
+		button.button_pressed = not button.button_pressed
+		button.pressed.emit()
+		get_viewport().set_input_as_handled()
+		return
+
+
+## Returns the name of an option in the list of the items of the toolbar.
+func get_item_text(item: String) -> String:
+	return tr(buttons[item].tooltip_text).get_slice("\n", 0)
+
+
+func get_item_icon(item: String) -> Texture2D:
+	return (buttons[item].get_node("TextureRect") as TextureRect).texture
+
+
+## Moves a button back to this node.
+func take_back(button: Button) -> void:
+	button.get_parent().remove_child(button)
+	add_child(button)
 
 
 func _on_Horizontal_toggled(toggled_on: bool) -> void:
@@ -177,7 +214,7 @@ func _update_edit_unit() -> void:
 
 
 func _on_Dynamics_pressed() -> void:
-	var pos := dynamics.global_position + Vector2(0, 32)
+	var pos := dynamics.global_position + Vector2(0, dynamics.size.y + 4)
 	dynamics_panel.popup_on_parent(Rect2(pos, dynamics_panel.size))
 
 

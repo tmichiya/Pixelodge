@@ -32,6 +32,18 @@ const DEFAULT_ITEMS: PackedStringArray = [
 	"rotate_view_clockwise",
 	"tile_horizontally",
 	"tile_vertically",
+	SEPARATOR,
+	"horizontal_mirror",
+	"vertical_mirror",
+	"diagonal_xy_mirror",
+	"diagonal_x_minus_y_mirror",
+	"mirror_options",
+	"pixel_perfect",
+	"alpha_lock",
+	"hidden_area_lock",
+	"edit_unit",
+	"edit_unit_options",
+	"dynamics",
 	SPACE,
 	"toggle_color_panels",
 	"toggle_layer_panel",
@@ -48,17 +60,34 @@ const NEW_ITEMS: PackedStringArray = [
 	"toggle_sprite_panel",
 	"toggle_animation_preview_panel",
 ]
+## The items whose buttons belong to [GlobalToolOptions]. If they are new, they are added
+## after [constant TOOL_OPTIONS_NEIGHBOR].
+const TOOL_OPTIONS: PackedStringArray = [
+	"horizontal_mirror",
+	"vertical_mirror",
+	"diagonal_xy_mirror",
+	"diagonal_x_minus_y_mirror",
+	"mirror_options",
+	"pixel_perfect",
+	"alpha_lock",
+	"hidden_area_lock",
+	"edit_unit",
+	"edit_unit_options",
+	"dynamics",
+]
+const TOOL_OPTIONS_NEIGHBOR := "tile_vertically"
 const CONFIG_SECTION := "toolbars"
 const CONFIG_KEY := "main"
 const ADDED_ITEMS_CONFIG_KEY := "main_added_items"
 
-## The names of the input actions of the commands, [constant SEPARATOR], [constant SPACE]
-## or [constant ZOOM_LEVEL].
+## The names of the input actions of the commands, [constant TOOL_OPTIONS],
+## [constant SEPARATOR], [constant SPACE] or [constant ZOOM_LEVEL].
 var items: PackedStringArray
 
 var _container := HFlowContainer.new()
 var _commands: Dictionary[String, Command] = {}
 var _buttons: Dictionary[String, Button] = {}
+var _option_buttons: Array[Button] = []  ## The buttons of [GlobalToolOptions].
 var _zoom_button: MenuButton
 
 
@@ -123,9 +152,31 @@ func _load_items() -> PackedStringArray:
 	for item in NEW_ITEMS:
 		if item not in added_items and item not in loaded_items:
 			loaded_items.append(item)
+	_add_tool_options(loaded_items, added_items)
 	Global.config_cache.set_value(CONFIG_SECTION, CONFIG_KEY, loaded_items)
-	Global.config_cache.set_value(CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, NEW_ITEMS)
+	Global.config_cache.set_value(CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, NEW_ITEMS + TOOL_OPTIONS)
 	return loaded_items
+
+
+## Adds the tool options that did not exist in older versions between two separators.
+func _add_tool_options(loaded_items: PackedStringArray, added_items: PackedStringArray) -> void:
+	var new_options := PackedStringArray()
+	for item in TOOL_OPTIONS:
+		if item not in added_items and item not in loaded_items:
+			new_options.append(item)
+	if new_options.is_empty():
+		return
+	var index := loaded_items.find(TOOL_OPTIONS_NEIGHBOR) + 1
+	if index == 0:
+		index = loaded_items.find(SPACE)
+	if index == -1:
+		index = loaded_items.size()
+	if index > 0 and loaded_items[index - 1] != SEPARATOR:
+		new_options.insert(0, SEPARATOR)
+	if index < loaded_items.size() and loaded_items[index] not in [SEPARATOR, SPACE]:
+		new_options.append(SEPARATOR)
+	for i in new_options.size():
+		loaded_items.insert(index + i, new_options[i])
 
 
 func _process(_delta: float) -> void:
@@ -174,13 +225,17 @@ static func _find_commands_in(
 func set_items(new_items: PackedStringArray) -> void:
 	items = new_items
 	Global.config_cache.set_value(CONFIG_SECTION, CONFIG_KEY, items)
-	Global.config_cache.set_value(CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, NEW_ITEMS)
+	Global.config_cache.set_value(CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, NEW_ITEMS + TOOL_OPTIONS)
 	Global.config_cache.save(Global.CONFIG_PATH)
 	refresh()
 
 
 ## Creates the buttons.
 func refresh() -> void:
+	var tool_options: GlobalToolOptions = Global.control.global_tool_options
+	for button in _option_buttons:
+		tool_options.take_back(button)
+	_option_buttons.clear()
 	for child in _container.get_children():
 		_container.remove_child(child)
 		child.queue_free()
@@ -197,6 +252,13 @@ func refresh() -> void:
 			_container.add_child(space)
 		elif item == ZOOM_LEVEL:
 			_add_zoom_button()
+		elif item in TOOL_OPTIONS:
+			if (
+				is_instance_valid(tool_options)
+				and tool_options.buttons[item] not in _option_buttons
+			):
+				tool_options.buttons[item].reparent(_container, false)
+				_option_buttons.append(tool_options.buttons[item])
 		elif item in _commands and not item in _buttons:
 			_add_button(_commands[item])
 	items_changed.emit()
@@ -204,7 +266,9 @@ func refresh() -> void:
 
 
 func is_empty() -> bool:
-	return _buttons.is_empty() and not is_instance_valid(_zoom_button)
+	if not _buttons.is_empty() or not _option_buttons.is_empty():
+		return false
+	return not is_instance_valid(_zoom_button)
 
 
 func _add_zoom_button() -> void:

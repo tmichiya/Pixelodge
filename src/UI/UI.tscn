@@ -89,29 +89,17 @@ resource_name = "Tabs"
 script = ExtResource("36")
 names = PackedStringArray("Color Picker")
 
-[sub_resource type="Resource" id="Resource_c7hpy"]
-resource_name = "Tabs"
-script = ExtResource("36")
-names = PackedStringArray("Global Tool Options")
-
 [sub_resource type="Resource" id="Resource_56tpw"]
 resource_name = "Tabs"
 script = ExtResource("36")
 names = PackedStringArray("Recorder")
-
-[sub_resource type="Resource" id="Resource_fhmn0"]
-resource_name = "Split"
-script = ExtResource("27")
-direction = 1
-first = SubResource("Resource_c7hpy")
-second = SubResource("Resource_56tpw")
 
 [sub_resource type="Resource" id="Resource_u1u2a"]
 resource_name = "Split"
 script = ExtResource("27")
 direction = 1
 first = SubResource("Resource_fcw5v")
-second = SubResource("Resource_fhmn0")
+second = SubResource("Resource_56tpw")
 
 [sub_resource type="Resource" id="Resource_6eonw"]
 resource_name = "Split"
@@ -376,9 +364,6 @@ script = ExtResource("29_anim")
 [node name="Color Picker" parent="DockableContainer" unique_id=1359696669 groups=["PaddedPanels"] instance=ExtResource("17")]
 layout_mode = 2
 
-[node name="Global Tool Options" parent="DockableContainer" unique_id=187407303 groups=["PaddedPanels"] instance=ExtResource("10")]
-layout_mode = 2
-
 [node name="Left Tool Options" type="ScrollContainer" parent="DockableContainer" unique_id=1020831561 groups=["PaddedPanels"]]
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
@@ -425,6 +410,8 @@ layout_mode = 2
 [node name="Recorder" parent="DockableContainer" unique_id=184365863 groups=["PaddedPanels"] instance=ExtResource("13")]
 visible = false
 layout_mode = 2
+
+[node name="GlobalToolOptions" parent="." unique_id=187407303 instance=ExtResource("10")]
 
 [connection signal="item_rect_changed" from="DockableContainer/Main Canvas" to="." method="_on_main_canvas_item_rect_changed"]
 [connection signal="visibility_changed" from="DockableContainer/Main Canvas" to="." method="_on_main_canvas_visibility_changed"]

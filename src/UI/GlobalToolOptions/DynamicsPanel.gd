@@ -13,6 +13,7 @@ var recommended_max_velocity: int = Tools.mouse_velocity_max
 @onready var limits_header: HBoxContainer = %LimitsHeader
 @onready var thresholds_header: HBoxContainer = %ThresholdsHeader
 @onready var max_velocity_slider: ValueSlider = %MaxVelocitySlider
+@onready var size_max_increment: ValueSlider = %SizeMaxIncrement
 @onready var alpha_group := alpha_pressure_button.button_group
 @onready var size_group := size_pressure_button.button_group
 
@@ -118,9 +119,9 @@ func _on_alpha_max_value_changed(value: float) -> void:
 
 func _on_size_max_value_changed(value: float) -> void:
 	Tools.brush_size_max_increment = int(value)
-	%SizeMaxIncrement.prefix = "Brush size +"
+	size_max_increment.prefix = "Brush size +"
 	if value < 0:
-		%SizeMaxIncrement.prefix = "Brush size "
+		size_max_increment.prefix = "Brush size "
 	Global.dynamics_changed.emit()
 
 
