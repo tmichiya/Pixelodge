@@ -31,7 +31,7 @@ func _draw() -> void:
 		return
 	var rect := _panel.get_full_rect()
 	rect.position -= global_position
-	draw_rect(rect.grow(-0.5), get_theme_color(&"selected", DesignColors.THEME_TYPE), false, 1.0)
+	draw_style_box(SharpFrame.new(get_theme_color(&"selected", &"Design")), rect)
 
 
 func _set_panel_at(global_point: Vector2) -> void:

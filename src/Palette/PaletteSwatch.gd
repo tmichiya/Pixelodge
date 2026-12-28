@@ -7,9 +7,9 @@ signal dropped(source_index: int, new_index: int)
 
 const DEFAULT_COLOR := Color(0.0, 0.0, 0.0, 0.0)
 const TRANSPARENT_INDEX_COLOR := Color(0.1, 0.9, 0.2)
-const SELECTION_COLOR := Color(1.0, 0.65, 0.0)
-const DROP_COLOR := Color(0.2, 0.8, 1.0)
 const DROP_WIDTH := 3.0
+## The size of the corner of selected swatches, relative to that of the swatch.
+const SELECTION_CORNER := 0.4
 const EMPTY_BORDER_ALPHA := 0.3
 const FLASH_WIDTH := 4.0
 const FLASH_TIME := 0.8
@@ -103,7 +103,7 @@ func _draw() -> void:
 			Rect2(margin - Vector2.ONE, size - margin * 2 + Vector2(2, 2)), Color.WHITE, false, 1
 		)
 	if is_selected:
-		draw_rect(Rect2(Vector2.ONE, size), SELECTION_COLOR, false, 3)
+		_draw_selection()
 	if is_transparent_index:
 		# Green frame, like in Edge3
 		draw_rect(Rect2(Vector2.ONE, size), TRANSPARENT_INDEX_COLOR, false, 2)
@@ -112,7 +112,7 @@ func _draw() -> void:
 	if _flash_alpha > 0:
 		draw_rect(
 			Rect2(Vector2.ZERO, size).grow(-FLASH_WIDTH / 2),
-			Color(SELECTION_COLOR, _flash_alpha),
+			Color(get_theme_color(&"mark", &"Design"), _flash_alpha),
 			false,
 			FLASH_WIDTH
 		)
@@ -134,14 +134,29 @@ func _draw() -> void:
 		draw_string(font, str_pos, text, HORIZONTAL_ALIGNMENT_RIGHT, -1, size.x / 2, text_color)
 
 
+## A thick frame with a filled corner, which is different from the thin one of the current color.
+func _draw_selection() -> void:
+	var color := get_theme_color(&"mark", &"Design")
+	var length := size.x * SELECTION_CORNER
+	var corner := PackedVector2Array(
+		[Vector2(size.x, 0), Vector2(size.x, length), Vector2(size.x - length, 0)]
+	)
+	var line := PackedVector2Array([Vector2(size.x - length, 0), Vector2(size.x, length)])
+	draw_rect(Rect2(Vector2.ONE * 2, size - Vector2.ONE * 4), Color.BLACK, false, 3)
+	draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE * 2), color, false, 2)
+	draw_colored_polygon(corner, color)
+	draw_polyline(line, Color.BLACK, 1.0)
+
+
 ## A frame, with a plus if the color is copied, or a bar on the left if it is inserted.
 func _draw_drop_target() -> void:
+	var drop_color := get_theme_color(&"drop", &"Design")
 	var rect := Rect2(Vector2.ZERO, size).grow(-DROP_WIDTH / 2)
 	draw_rect(rect, Color.BLACK, false, DROP_WIDTH + 2)
-	draw_rect(rect, DROP_COLOR, false, DROP_WIDTH)
+	draw_rect(rect, drop_color, false, DROP_WIDTH)
 	if drop_mode == PaletteArrangement.Mode.COPY:
 		var length := size / 4
-		for line_color: Color in [Color.BLACK, DROP_COLOR]:
+		for line_color: Color in [Color.BLACK, drop_color]:
 			var width := DROP_WIDTH + 2 if line_color == Color.BLACK else DROP_WIDTH
 			var center := size / 2
 			draw_line(
@@ -151,7 +166,7 @@ func _draw_drop_target() -> void:
 				center - Vector2(0, length.y), center + Vector2(0, length.y), line_color, width
 			)
 	elif drop_mode == PaletteArrangement.Mode.INSERT:
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x / 4 + DROP_WIDTH, size.y)), DROP_COLOR)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x / 4 + DROP_WIDTH, size.y)), drop_color)
 
 
 ## Shows a bright frame that disappears again.

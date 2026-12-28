@@ -1159,7 +1159,7 @@ text = "Color mode"
 
 [node name="NewTileMapLayerDialog" parent="." unique_id=1437009536 instance=ExtResource("29_t0mtf")]
 
-[node name="DragHighlight" type="ColorRect" parent="." unique_id=1509617810]
+[node name="DragHighlight" type="ColorRect" parent="." unique_id=1509617810 groups=["DropHighlights"]]
 visible = false
 z_index = 2
 layout_mode = 0

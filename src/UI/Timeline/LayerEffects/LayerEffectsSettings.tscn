@@ -39,7 +39,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="DragHighlight" type="ColorRect" parent="." unique_id=1534278724]
+[node name="DragHighlight" type="ColorRect" parent="." unique_id=1534278724 groups=["DropHighlights"]]
 visible = false
 layout_mode = 2
 mouse_filter = 2

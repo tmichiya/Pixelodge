@@ -4,14 +4,6 @@ extends Control
 
 var box_selecting := false
 var box_rect := Rect2()
-var box_color := Color.SKY_BLUE
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED:
-		var pressed_cel_button_stylebox := get_theme_stylebox(&"pressed", &"CelButton")
-		if pressed_cel_button_stylebox is StyleBoxFlat:
-			box_color = pressed_cel_button_stylebox.bg_color
 
 
 func _on_gui_input(event: InputEvent) -> void:
@@ -34,4 +26,4 @@ func _on_gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	if box_selecting:
-		draw_rect(box_rect, box_color)
+		draw_style_box(get_theme_stylebox(&"pressed", &"CelButton"), box_rect.abs())

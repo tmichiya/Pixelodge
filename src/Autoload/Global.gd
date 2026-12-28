@@ -469,7 +469,7 @@ var share_options_between_tools := false:
 		share_options_between_tools_changed.emit(share_options_between_tools)
 		Tools.attempt_config_share(MOUSE_BUTTON_LEFT)
 ## Found in Preferences. The left tool color.
-var left_tool_color := DesignColors.LEFT_TOOL:
+var left_tool_color := DesignColors.PIXELODGE["left_tool"]:
 	set(value):
 		if value == left_tool_color:
 			return
@@ -481,7 +481,7 @@ var left_tool_color := DesignColors.LEFT_TOOL:
 			background.modulate = value
 		Tools._slots[MOUSE_BUTTON_LEFT].tool_node.color_rect.color = value
 ## Found in Preferences. The right tool color.
-var right_tool_color := DesignColors.RIGHT_TOOL:
+var right_tool_color := DesignColors.PIXELODGE["right_tool"]:
 	set(value):
 		if value == right_tool_color:
 			return
@@ -971,6 +971,7 @@ func _ready() -> void:
 	current_project.fill_color = default_fill_color
 
 	InterfaceFont.convert_old_setting(config_cache)
+	ToolColors.convert_old_settings(config_cache)
 	# Load preferences from the config file
 	if config_cache.has_section("preferences"):
 		for pref in config_cache.get_section_keys("preferences"):

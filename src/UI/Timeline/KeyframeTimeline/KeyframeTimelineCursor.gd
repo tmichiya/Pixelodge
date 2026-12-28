@@ -28,9 +28,7 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED:
-		var pressed_cel_button_stylebox := get_theme_stylebox(&"pressed", &"CelButton")
-		if pressed_cel_button_stylebox is StyleBoxFlat:
-			cursor_color = pressed_cel_button_stylebox.border_color
+		cursor_color = get_theme_color(&"value", &"Design")
 
 
 func _on_keyframe_timeline_frame_display_gui_input(event: InputEvent) -> void:

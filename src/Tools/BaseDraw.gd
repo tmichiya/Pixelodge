@@ -684,7 +684,7 @@ func remove_unselected_parts_of_brush(brush: Image, dst: Vector2i) -> Image:
 
 
 func draw_indicator(left: bool) -> void:
-	var color := Global.left_tool_color if left else Global.right_tool_color
+	var color := ToolColors.get_line_color(left)
 	var snapped_position := snap_position(_cursor)
 	if Tools.is_placing_tiles():
 		var tilemap_cel := Global.current_project.get_current_cel() as CelTileMap
