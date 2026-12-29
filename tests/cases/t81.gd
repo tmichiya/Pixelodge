@@ -1,0 +1,62 @@
+func demo():
+	var pr = await fresh(Vector2i(48, 32)); pr.name = "sample"
+	var im = Image.create(48, 32, false, Image.FORMAT_RGBA8); var cs = [Color("5b6ee1"), Color("6abe30"), Color("fbf236"), Color("d95763")]
+	for y in 32: for x in 48:
+		var d = Vector2(x - 24, y - 16).length()
+		if d < 13: im.set_pixel(x, y, cs[int(d / 3.5) % 4])
+	paint(im); Global.animation_timeline.add_frame(); await w(); Global.animation_timeline.add_frame(); await w(); Global.animation_timeline.on_add_layer_list_id_pressed(0); await w(3); pr.change_cel(0, 0); await w(5); Global.camera.fit_to_frame(pr.size); await w(5)
+var ui; var t
+func gr(c): return c.get_global_rect()
+func panel_of(n):
+	for i in range(0, ui._panel_container.get_child_count()):
+		var q = ui._panel_container.get_child(i)
+		if n in q.leaf.names: return q
+func bars(): return t.window_bar
+func near(a, b): return absf(a - b) < 1.6
+func column(n: String, edges = true):
+	var b = gr(bars()); var c = gr(panel_of("Main Canvas"))
+	ok(n + ": as wide as the canvas " + str(b) + str(c), near(b.position.x, c.position.x) and near(b.end.x, c.end.x))
+	var tl = panel_of("Animation Timeline")
+	if tl: ok(n + ": below the timeline", b.position.y >= gr(tl).end.y - 1 and gr(tl).position.y >= c.end.y - 1)
+	ok(n + ": just above the status bar", near(b.end.y, gr(t.status_bar).position.y))
+	if edges:
+		ok(n + ": tools reach the status bar", near(gr(panel_of("Tools")).end.y, gr(t.status_bar).position.y))
+		ok(n + ": right side reaches the status bar", near(maxf(gr(panel_of("Palettes")).end.y, gr(panel_of("Left Tool Options")).end.y), gr(t.status_bar).position.y))
+	for bar in [t.dithering_toolbar, t.brush_size_toolbar]:
+		var all = true
+		for x in bar._container.get_children(): all = all and gr(bar).grow(1).encloses(gr(x))
+		ok(n + ": all buttons inside " + bar.name, all)
+	ok(n + ": status bar is full width", near(gr(t.status_bar).size.x, t.main.size.x))
+func _ready():
+	await start(); t = Global.top_menu_container; ui = t.main_ui
+	get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1920, 1080); get_window().position = Vector2i(6000, 100); await w(20); await demo()
+	var ids = {}; for i in Global.layouts.size(): ids[Global.layouts[i].resource_path.get_file().get_basename()] = i
+	for l in ["Default", "EDGE3"]:
+		t.set_layout(ids[l]); await w(12); await column(l)
+	ok("order", t.dithering_toolbar.global_position.y < t.brush_size_toolbar.global_position.y and t.brush_size_toolbar.global_position.y < t.window_bar.global_position.y)
+	# splits
+	var root = ui.layout.root.second; var old = root.percent; root.percent = .3; await w(8); await column("wider left"); root.percent = old
+	var inner = root.second if root.second is DockableLayoutSplit and root.second.is_horizontal() else root.first
+	if inner is DockableLayoutSplit:
+		var o = inner.percent; inner.percent = .25; await w(8); await column("wider right"); await shot("bars_narrow"); inner.percent = o; await w(8)
+	# narrow
+	get_window().size = Vector2i(1000, 760); get_window().position = Vector2i(6000, 100); await w(12); await column("small window", false); await shot("bars_small")
+	get_window().size = Vector2i(1920, 1080); get_window().position = Vector2i(6000, 100); await w(12); await column("large again")
+	# scale
+	get_window().content_scale_factor = 1.5; await w(12); await column("scale 1.5", false); await shot("bars_scale"); get_window().content_scale_factor = 1; await w(12)
+	# floating and hidden
+	var tl = ui.find_child("Animation Timeline", false)
+	ui.make_floating(tl, Vector2i(6000, 1300)); await w(8); await column("floating timeline"); ui.make_docked(tl); await w(8); await column("docked timeline")
+	ui.set_control_hidden(tl, true); await w(8); await column("hidden timeline"); ui.set_control_hidden(tl, false); await w(8)
+	var mc = ui.find_child("Main Canvas", false)
+	ui.make_floating(mc, Vector2i(6000, 1300)); await w(8)
+	ok("floating canvas: bars below timeline", near(gr(bars()).size.x, gr(panel_of("Animation Timeline")).size.x)); ui.make_docked(mc); await w(8); await column("docked canvas")
+	var tools = ui.find_child("Tools", false); ui.set_control_hidden(tools, true); await w(8); ok("hidden tools: starts at the left " + str(gr(bars())), gr(bars()).position.x < 12); ui.set_control_hidden(tools, false); await w(8)
+	# view menu
+	var h = gr(bars()).size.y
+	t._toggle_zen_mode(); await w(8); ok("zen: canvas fills " + str(gr(panel_of("Main Canvas"))), not bars().is_visible_in_tree() and near(gr(panel_of("Main Canvas")).end.y, gr(ui).end.y)); t._toggle_zen_mode(); await w(8); await column("after zen")
+	for i in 25: var q = Project.new([], "a long file name %s" % i, Vector2i(4, 4)); q.layers.append(PixelLayer.new(q)); q.frames.append(q.new_empty_frame()); Global.projects.append(q)
+	await w(10); await column("many files"); await shot("bars_files")
+	t.set_layout(ids["Tallscreen"]); await w(12); await column("Tallscreen", false)
+	get_window().size = Vector2i(800, 1000); get_window().position = Vector2i(6000, 100); await w(12); await column("Tallscreen tall", false); await shot("bars_tall")
+	t.set_layout(ids["EDGE3"]); await w(5); done()

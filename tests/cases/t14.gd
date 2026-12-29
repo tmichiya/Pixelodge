@@ -1,0 +1,20 @@
+func _ready():
+	await start()
+	var t = Global.top_menu_container; var c = Global.camera; var z = t.zoom_menu
+	await fresh(Vector2i(100, 60))
+	await p(z, "1/4"); ok("quarter", is_equal_approx(c.zoom.x, .25))
+	z.about_to_popup.emit(); ok("quarter checked", z.reduced_submenu.is_item_checked(2))
+	await p(z, "8x"); ok("8x", c.zoom.x == 8); z.about_to_popup.emit(); ok("8x checked", z.is_item_checked(z.get_item_index(3008)))
+	await p(z, "Zoom in"); await get_tree().create_timer(.3).timeout; ok("zoom in", c.zoom.x > 8)
+	await p(z, "Fit to window"); var fit = c.zoom.x
+	await p(z, "3x"); await p(z, "Set the current zoom as the default")
+	c.zoom = Vector2(9, 9); Global.canvas.camera_zoom(); await w(4); ok("default used", c.zoom.x == 3); z.about_to_popup.emit(); ok("text " + z.default_submenu.get_item_text(1), z.default_submenu.get_item_text(1) == "300%")
+	await p(z.default_submenu, "Fit to window"); Global.canvas.camera_zoom(); await w(4); ok("fit default %s %s" % [fit, c.zoom.x], is_equal_approx(c.zoom.x, fit))
+	ok("parse", Array(ZoomMenu.parse_levels("5, 1、abc 7 5 900,-3")) == [1, 5, 7])
+	await p(z, "Edit zoom levels..."); var d = Global.control.get_child(-1); await shot("zoomdlg")
+	var e = d.find_children("*", "LineEdit", true, false)[0]; e.text = "1, 5"; d.get_ok_button().pressed.emit(); await w(4)
+	await p(z, "5x"); ok("5x", c.zoom.x == 5); ok("no 8x", z.get_item_index(3008) == -1); ok("dialog closed", Global.can_draw and not is_instance_valid(d))
+	var b = Global.control.find_children("*", "MenuButton", true, false).filter(func(x): return x.tooltip_text == "Zoom level")
+	b[0].get_popup().about_to_popup.emit(); ok("toolbar", b[0].get_popup().item_count == 2); b[0].get_popup().id_pressed.emit(3001); ok("toolbar 1", c.zoom.x == 1)
+	z.set_levels(ZoomMenu.LEVELS); z.popup(Rect2i(300, 40, 10, 10)); z.default_submenu.popup(Rect2i(700, 300, 10, 10)); await shot("zoom")
+	done()
