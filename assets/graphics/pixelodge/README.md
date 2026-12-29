@@ -2,9 +2,9 @@
 
 | ファイル | 使う所 | 今の大きさ |
 |---|---|---|
-| `splash_art.png` | 起動画面の絵 | 368×150 |
+| `splash_art.png` | 起動画面の絵。起動した直後に出る絵にも、一部を切り取って使う | 368×150 |
 | `logo_text.png` | 起動画面の名前の文字(背景は透明) | 47×9 |
-| `logo_icon.png` | 家のマーク(背景は透明)。起動画面、「Pixelodgeについて」、ヘルプのメニュー、アプリのアイコン | 16×16 |
+| `logo_icon.png` | 家のマーク(背景は透明)。起動画面、起動した直後に出る絵、「Pixelodgeについて」、ヘルプのメニュー、アプリのアイコン | 16×16 |
 
 ## 差し替える手順
 
@@ -17,4 +17,6 @@
    ```
 
    `assets/graphics/icons` の `icon.ico`(Windowsのexe)、`icon.icns`(macOS)、`icon.png`、`pxo.ico`、Androidのアイコンと、`assets/graphics/splash.png` が新しくなる。
+
+   `splash.png` は1280×720(16:9)で、起動したときの窓と同じ形にしてある。Godotは絵を窓の高さに合わせるので、これより横長にすると左右が切れる。`splash_art.png` を差し替えたら、`make_icons.py` の初めにある `BOOT_CROP_POSITION`(切り取る場所の左上)と `BOOT_CROP_WIDTH`(切り取る幅)を、絵に合わせて変える。マークと名前は、切り取ったあとで左上に重ねる。
 3. Godotのエディタで開き直し、書き出す。
