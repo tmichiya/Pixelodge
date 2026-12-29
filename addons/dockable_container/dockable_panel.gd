@@ -68,12 +68,13 @@ func _notification(what: int) -> void:
 
 ## The line and the background of the title are below the tabs and the content.
 func _draw() -> void:
-	var rect := Rect2(Vector2.ZERO, size).grow_side(title.side, get_title_thickness())
+	var rect := _add_title(Rect2(Vector2.ZERO, size))
 	if title.visible:
-		draw_style_box(
-			get_theme_stylebox(&"tabbar_background", &"TabContainer"),
-			Rect2(rect.position, title.size)
-		)
+		var background := get_theme_stylebox(&"tabbar_background", &"TabContainer")
+		draw_style_box(background, Rect2(rect.position, title.size))
+		var end := get_end_thickness()
+		if end > 0.0:
+			draw_style_box(background, Rect2(size.x, 0, end, size.y))
 	PanelOutline.draw(self, rect)
 
 
@@ -138,11 +139,21 @@ func get_header_rect() -> Rect2:
 
 ## Returns the global area of the panel and its title.
 func get_full_rect() -> Rect2:
-	return get_global_rect().grow_side(title.side, get_title_thickness())
+	return _add_title(get_global_rect())
+
+
+func _add_title(rect: Rect2) -> Rect2:
+	rect = rect.grow_side(title.side, get_title_thickness())
+	return rect.grow_side(SIDE_RIGHT, get_end_thickness())
 
 
 func get_title_thickness() -> float:
 	return title.get_thickness() if title.visible else 0.0
+
+
+## Returns the width of the area at the right side with the button of the menu.
+func get_end_thickness() -> float:
+	return title.get_end_thickness() if title.visible else 0.0
 
 
 ## Prevents that the controls with a name in [param locked_names] can be dragged.
@@ -185,7 +196,7 @@ func get_layout_minimum_size() -> Vector2:
 	var is_beside := title.side == SIDE_LEFT
 	return (
 		get_combined_minimum_size()
-		+ (Vector2(thickness, 0) if is_beside else Vector2(0, thickness))
+		+ (Vector2(thickness + get_end_thickness(), 0) if is_beside else Vector2(0, thickness))
 	)
 
 

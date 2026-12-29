@@ -24,14 +24,18 @@ const DROP_OFFSET := Vector2(-40, -12)
 const EMBEDDED_DROP_OFFSET := Vector2(-40, 12)
 ## The part of the window, in pixels, that has to be on a screen so that it can be moved.
 const SMALLEST_VISIBLE_SIZE := Vector2i(64, 16)
-const GRIP_HEIGHT := 10.0
+## The height of the grip without a name. The small icon of the menu has to fit in it.
+const GRIP_HEIGHT := 16.0
 const PanelTitle := preload("panel_title.gd")
+const EmptyArea := preload("empty_area.gd")
 
 ## The panels of the window. If there are several of them, they have tabs.
 var contents: Array[Control] = []
 ## The panel that is shown.
 var window_content: Control
 var prevent_data_erasure := false
+## The panels that show the image, which use the right button to draw.
+var main_names := PackedStringArray()
 var smallest_default_size := SMALLEST_DEFAULT_SIZE
 ## If [code]false[/code], the dots of the window are on a thin strip without a name,
 ## unless this is where the button that closes the window is.
@@ -39,7 +43,6 @@ var has_title := true:
 	set(value):
 		has_title = value
 		_grip.is_high = value or is_instance_valid(_frame)
-		_menu_button.visible = _grip.is_high
 var _is_initialized := false
 var _hidden_contents: Array[Control] = []
 var _shown_tabs: Array[Control] = []
@@ -166,6 +169,9 @@ func _init(new_contents: Array[Control], data := {}, default_rect := Rect2i()) -
 	)
 	_header.add_child(_menu_button)
 	add_child(_header)
+	var empty_area := EmptyArea.new()
+	empty_area.pressed.connect(_on_empty_area_pressed)
+	add_child(empty_area)
 	if force_native:
 		_frame = WindowFrame.new(self)
 		_grip.gui_input.connect(_frame.handle_title_input)
@@ -441,6 +447,23 @@ func _on_tab_changed(tab: int) -> void:
 func _on_tab_rmb_clicked(tab: int) -> void:
 	var content: Array[Control] = [get_visible_contents()[tab]]
 	menu_requested.emit(content, get_mouse_position())
+
+
+## Opens the menu if the right button has been pressed where the panel has nothing else.
+func _on_empty_area_pressed(control: Control, at_position: Vector2) -> void:
+	var root: Control
+	for part: Control in [window_content, _header, _background]:
+		if part == control or part.is_ancestor_of(control):
+			root = part
+			break
+	if not root or _grip == control:
+		return
+	if root != _header and window_content.name in main_names:
+		return
+	if EmptyArea.is_empty(control, root, at_position):
+		set_input_as_handled()
+		var content: Array[Control] = [window_content]
+		menu_requested.emit(content, at_position)
 
 
 ## Removes the window without its panels, and also its saved position,

@@ -24,6 +24,11 @@ func _ready() -> void:
 	_setup_buttons()
 
 
+## The right button does nothing here, see [DockableContainer].
+func is_empty_at(_point: Vector2) -> bool:
+	return true
+
+
 func _gui_input(event: InputEvent) -> void:
 	var checker: ColorRect = $VBox/HBox/PreviewViewportContainer/SubViewport/TransparentChecker
 	if event is InputEventMouseButton:
