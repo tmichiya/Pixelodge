@@ -969,14 +969,6 @@ msgstr "整数ズーム"
 msgid "Restricts the value to be an integer multiple of 100%"
 msgstr "100%の整数倍に固定"
 
-#. Found in the preferences, under Canvas.
-msgid "Scroll with the mouse wheel"
-msgstr "マウスホイールでスクロール"
-
-#. Found in the preferences, under Canvas. Tooltip of the "Scroll with the mouse wheel" preference.
-msgid "The mouse wheel scrolls vertically, Shift + wheel scrolls horizontally and Ctrl + wheel zooms. Holding Space and dragging with the left mouse button moves the canvas. If this is disabled, the wheel zooms and holding Space is enough to move the canvas."
-msgstr "ホイール: 縦、Shift+ホイール: 横、Ctrl+ホイール: 拡大縮小、Space+左ドラッグ: 移動\nオフの場合　ホイール: 拡大縮小、Space: 移動"
-
 msgid "Tablet pressure sensitivity:"
 msgstr "タブレットの圧力感度:"
 
@@ -1103,14 +1095,6 @@ msgstr "単一ツールモード"
 #. Found in the preferences, under the Tools category. Tooltip of the "Single tool mode" preference.
 msgid "If this is enabled, the right mouse button will always activate the same tool as the left mouse button."
 msgstr "右ボタンも左ボタンと同じツールを使用"
-
-#. Found in the preferences, under the Tools category.
-msgid "Edge3-style pencil mouse operations"
-msgstr "Edge3式のペンのマウス操作"
-
-#. Found in the preferences, under the Tools category. Tooltip of the "Edge3-style pencil mouse operations" preference.
-msgid "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
-msgstr "右クリック: 左の色を取得、右ダブルクリック: 右の色を取得\n右ドラッグ: スタンプを取得、Ctrl+左クリック: 塗りつぶし\nオフ: 右ボタンは右ツール（左がペンの場合のみ有効）"
 
 #. Found in the preferences, under the Tools category.
 msgid "Stamp drag threshold"
@@ -10167,3 +10151,105 @@ msgstr "幅"
 
 msgid "SpotLight"
 msgstr "スポットライト"
+
+msgid "Mouse controls"
+msgstr "マウス操作"
+
+msgid "Mouse controls..."
+msgstr "マウス操作..."
+
+msgid "Wheel"
+msgstr "ホイール"
+
+msgid "Wheel:"
+msgstr "ホイール:"
+
+msgid "%s + wheel"
+msgstr "%s+ホイール"
+
+msgid "%s + wheel:"
+msgstr "%s+ホイール:"
+
+msgid "Add a combination"
+msgstr "組み合わせを追加"
+
+msgid "Remove the combination"
+msgstr "組み合わせを削除"
+
+msgid "Buttons of the pencil"
+msgstr "ペンのときのボタン"
+
+msgid "Right click:"
+msgstr "右クリック:"
+
+msgid "Right double-click:"
+msgstr "右ダブルクリック:"
+
+msgid "Right drag:"
+msgstr "右ドラッグ:"
+
+msgid "Ctrl + left click:"
+msgstr "Ctrl+左クリック:"
+
+msgid "Ctrl + Alt + left click:"
+msgstr "Ctrl+Alt+左クリック:"
+
+msgid "Ctrl + click"
+msgstr "Ctrl+クリック"
+
+msgid "Ctrl + Alt + click"
+msgstr "Ctrl+Alt+クリック"
+
+msgid "Middle button"
+msgstr "中ボタン"
+
+msgid "Middle drag:"
+msgstr "中ドラッグ:"
+
+msgid "Zoom in and out"
+msgstr "拡大縮小"
+
+msgid "Scroll vertically"
+msgstr "縦にスクロール"
+
+msgid "Scroll horizontally"
+msgstr "横にスクロール"
+
+msgid "Pen size"
+msgstr "ペンのサイズ"
+
+msgid "Rotate the canvas"
+msgstr "キャンバスを回転"
+
+msgid "Previous or next frame"
+msgstr "前後のフレーム"
+
+msgid "Previous or next layer"
+msgstr "前後のレイヤー"
+
+msgid "Previous or next color of the palette"
+msgstr "パレットの前後の色"
+
+msgid "Pick the left color"
+msgstr "左の色を取得"
+
+msgid "Pick the right color"
+msgstr "右の色を取得"
+
+msgid "Capture a stamp"
+msgstr "スタンプを取得"
+
+msgid "Move the canvas"
+msgstr "キャンバスを移動"
+
+msgid "Use the right tool"
+msgstr "右のツールを使用"
+
+msgid "Select the layer at the cursor"
+msgstr "カーソル位置のレイヤーを選択"
+
+msgid "Select the layer"
+msgstr "レイヤーを選択"
+
+msgid "Restore the defaults"
+msgstr "初期設定に戻す"

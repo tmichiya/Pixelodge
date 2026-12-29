@@ -21,6 +21,7 @@ var active_multi_state_tools := 0:
 		active_multi_state_tools = clamp(value, 0, 2)
 var active_button := -1
 var edge3_pen := Edge3PenInput.new()
+var mouse_controls := MouseControls.new()
 ## The mouse button whose color is changed by the color picker.
 var picking_color_for := MOUSE_BUTTON_LEFT:
 	set(value):
@@ -411,6 +412,7 @@ func _ready() -> void:
 	)
 	pixel_perfect = Global.config_cache.get_value("tools", "pixel_perfect", false)
 	alpha_locked = Global.config_cache.get_value("tools", "alpha_locked", false)
+	mouse_controls.load_config()
 	edit_unit.load_config()
 	dithering.load_config()
 	hidden_area_lock.enabled = Global.config_cache.get_value("tools", "hidden_area_lock", false)
@@ -606,6 +608,11 @@ func quick_assign_tool_revert(button: int, allow_refresh := false) -> void:
 	if not prev_tool_names[button].is_empty():
 		assign_tool(prev_tool_names[button], button, allow_refresh)
 	prev_tool_names[button] = ""
+
+
+func revert_quick_tools() -> void:
+	quick_assign_tool_revert(MOUSE_BUTTON_RIGHT)
+	quick_assign_tool_revert(MOUSE_BUTTON_LEFT)
 
 
 func default_color() -> void:
@@ -865,7 +872,7 @@ func update_tool_cursors() -> void:
 	var left_tool: Tool = tools[_slots[MOUSE_BUTTON_LEFT].tool_node.name]
 	Global.control.left_cursor.texture = left_tool.cursor_icon
 	var right_tool: Tool = tools[_slots[MOUSE_BUTTON_RIGHT].tool_node.name]
-	if edge3_pen.is_active():
+	if edge3_pen.is_active() and not mouse_controls.uses_right_tool():
 		right_tool = tools["ColorPicker"]
 	Global.control.right_cursor.texture = right_tool.cursor_icon
 
@@ -874,7 +881,7 @@ func draw_indicator() -> void:
 	if (
 		Global.right_square_indicator_visible
 		and not Global.single_tool_mode
-		and not edge3_pen.is_active()
+		and (not edge3_pen.is_active() or mouse_controls.uses_right_tool())
 	):
 		_slots[MOUSE_BUTTON_RIGHT].tool_node.draw_indicator(false)
 	if Global.left_square_indicator_visible:
@@ -907,7 +914,7 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 	if button != -1 and is_pressed:
 		if _cancel_with_opposite_button(event, button):
 			return
-		if not _is_dragging():
+		if not is_dragging():
 			hidden_area_lock.clear_cache()
 			_drag_button = button
 			var other_button := (
@@ -920,7 +927,11 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 			return  # The drag moves the canvas instead.
 
 	var draw_pos := position
-	if Input.is_action_pressed(&"change_layer_automatically", true):
+	# The combinations of the pencil can be changed in the settings of the mouse.
+	var is_pen_click := button == MOUSE_BUTTON_LEFT and edge3_pen.is_active()
+	if is_pen_click and mouse_controls.get_left_click_action() != -1:
+		pass
+	elif Input.is_action_pressed(&"change_layer_automatically", true):
 		if event.is_action(&"activate_left_tool"):
 			if _slots[MOUSE_BUTTON_LEFT].tool_node is not BaseSelectionTool:
 				change_layer_automatically(draw_pos)
@@ -929,6 +940,11 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 			if _slots[MOUSE_BUTTON_RIGHT].tool_node is not BaseSelectionTool:
 				change_layer_automatically(draw_pos)
 				return
+
+	elif button == MOUSE_BUTTON_LEFT and is_pressed and active_button == -1:
+		if mouse_controls.should_select_layer(_slots[MOUSE_BUTTON_LEFT].tool_node):
+			change_layer_automatically(draw_pos)
+			return
 
 	if button != -1 and edge3_pen.handle_button(button, is_pressed, draw_pos):
 		return
@@ -976,7 +992,7 @@ func handle_draw(position: Vector2i, event: InputEvent) -> void:
 			_last_position = position
 			_slots[MOUSE_BUTTON_LEFT].tool_node.cursor_move(position)
 			_slots[MOUSE_BUTTON_RIGHT].tool_node.cursor_move(position)
-			if active_button != -1 and not edge3_pen.is_filling():
+			if active_button != -1 and not edge3_pen.handle_move(draw_pos):
 				_slots[active_button].tool_node.draw_move(draw_pos)
 
 	var project := Global.current_project
@@ -1009,7 +1025,7 @@ func ignore_until_release() -> void:
 	_ignore_until_release = true
 
 
-func _is_dragging() -> bool:
+func is_dragging() -> bool:
 	return active_button != -1 or edge3_pen.is_busy()
 
 
@@ -1022,7 +1038,7 @@ func _cancel_with_opposite_button(event: InputEvent, button: int) -> bool:
 		if Input.is_action_pressed(other):
 			return true
 		_ignore_until_release = false
-	if not Global.cancel_drag_with_opposite_button or not _is_dragging():
+	if not Global.cancel_drag_with_opposite_button or not is_dragging():
 		return false
 	if button == _drag_button:
 		return false
@@ -1093,13 +1109,12 @@ func _on_single_tool_mode_changed(mode: bool) -> void:
 		update_tool_buttons()
 
 
+## Selects the topmost visible layer that has a color at [param pos], if there is any.
 func change_layer_automatically(pos: Vector2i) -> void:
 	var project := Global.current_project
 	pos = project.tiles.get_canon_position(pos)
 	if pos.x < 0 or pos.y < 0:
 		return
-	var image := Image.new()
-	image.copy_from(project.get_current_cel().get_image())
 	if pos.x > project.size.x - 1 or pos.y > project.size.y - 1:
 		return
 	var curr_frame := project.frames[project.current_frame]
@@ -1107,7 +1122,9 @@ func change_layer_automatically(pos: Vector2i) -> void:
 		var layer_index := (project.layers.size() - 1) - layer
 		if project.layers[layer_index].is_visible_in_hierarchy():
 			var cel := curr_frame.cels[layer_index]
-			image = cel.get_image()
+			var image := cel.get_image()
+			if image == null or _is_transparent_in_hierarchy(cel, project.layers[layer_index]):
+				continue
 			var cel_rect := cel.get_cel_rect()
 			if not cel_rect.has_point(pos):
 				continue
@@ -1122,3 +1139,13 @@ func change_layer_automatically(pos: Vector2i) -> void:
 
 				project.change_cel(-1, layer_index)
 				break
+
+
+func _is_transparent_in_hierarchy(cel: BaseCel, layer: BaseLayer) -> bool:
+	if is_zero_approx(cel.get_final_opacity(layer)):
+		return true
+	var frame := layer.project.frames[layer.project.current_frame]
+	for group in layer.get_ancestors():
+		if is_zero_approx(frame.cels[group.index].get_final_opacity(group)):
+			return true
+	return false

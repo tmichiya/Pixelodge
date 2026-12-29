@@ -1,7 +1,7 @@
 extends BaseDrawTool
 
 ## What a right click does when the current effect has an opposite one.
-## Only relevant when [member Global.edge3_pen_mouse] is enabled.
+## Only relevant while [method Edge3PenInput.is_active].
 enum RightClick { NONE, APPLY_OPPOSITE, SWITCH_TO_OPPOSITE }
 
 const PERCENTAGE_EFFECTS: Array[PenEffectOp.Effect] = [

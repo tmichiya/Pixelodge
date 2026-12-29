@@ -10,6 +10,7 @@ enum Cameras { MAIN, SECOND, SMALL }
 
 const CAMERA_SPEED_RATE := 15.0
 const WHEEL_SCROLL_STEP := 60.0  ## In screen pixels.
+const DRAG_ZOOM_BASE := 1.01  ## How much a drag of one pixel zooms.
 const RIGHT_ANGLE := PI / 2.0
 const ROTATION_SNAP := deg_to_rad(5.0)
 
@@ -62,6 +63,7 @@ var auto_release_gui_focus := true
 
 var _finger_angle := 0.0
 var _is_left_button_drag := false
+var _middle_drag := MouseControls.MiddleDrag.NONE  ## What the held middle button does.
 
 @onready var viewport := get_viewport()
 
@@ -89,9 +91,10 @@ func _input(event: InputEvent) -> void:
 		get_window().gui_release_focus()
 	if !Global.can_draw:
 		drag = false
+		_middle_drag = MouseControls.MiddleDrag.NONE
 		return
 	mouse_pos = viewport_container.get_local_mouse_position()
-	if Global.edge3_canvas_scroll and _handle_edge3_input(event):
+	if _handle_edge3_input(event):
 		return
 	if event is InputEventKey and Global.is_writing_text():
 		return
@@ -137,9 +140,7 @@ func _input(event: InputEvent) -> void:
 ## because the keyboard shortcut of the pan action is being held.
 static func is_pan_key_pressed() -> bool:
 	return (
-		Global.edge3_canvas_scroll
-		and Input.is_action_pressed(&"pan")
-		and not Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)
+		Input.is_action_pressed(&"pan") and not Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)
 	)
 
 
@@ -302,16 +303,25 @@ func _update_viewport_transform() -> void:
 	viewport.canvas_transform = xform.affine_inverse()
 
 
-## Scrolls and zooms with the wheel like Edge3, and pans by dragging with the left button while
-## holding the pan shortcut. Returns [code]true[/code] if [param event] has been consumed.
+## Handles the wheel and the middle button as chosen in [MouseControls], and pans by dragging with
+## the left button while holding the pan shortcut.
+## Returns [code]true[/code] if [param event] has been consumed.
 func _handle_edge3_input(event: InputEvent) -> bool:
 	if event is InputEventKey and event.is_action(&"pan"):
 		return true  # Nothing moves until the left button is pressed.
 	if event is InputEventPanGesture and event.ctrl_pressed:
 		zoom_camera(-event.delta.y * 0.5)
 		return true
+	if event is InputEventMouseMotion and _middle_drag != MouseControls.MiddleDrag.NONE:
+		_handle_middle_drag(event)
+		return true
 	if event is not InputEventMouseButton:
 		return false
+	if event.button_index == MOUSE_BUTTON_MIDDLE and index != Cameras.SMALL:
+		_middle_drag = MouseControls.MiddleDrag.NONE
+		if event.pressed:
+			_middle_drag = Tools.mouse_controls.middle_drag
+		return true
 	if event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed and is_pan_key_pressed():
 			drag = true
@@ -320,10 +330,37 @@ func _handle_edge3_input(event: InputEvent) -> bool:
 			drag = false
 			_is_left_button_drag = false
 		return false
-	return _handle_wheel(event)
+	if index == Cameras.SMALL:
+		return _handle_small_wheel(event)
+	if not Tools.mouse_controls.handle_wheel(event, self):
+		return false
+	# Do not let the shortcuts that also use the wheel react to this.
+	viewport_container.get_viewport().set_input_as_handled()
+	return true
 
 
-func _handle_wheel(event: InputEventMouseButton) -> bool:
+## Moves the view by the steps of the wheel in [param direction].
+func scroll(direction: Vector2, factor: float) -> void:
+	factor = clampf(factor, 0.5, 4.0)
+	offset += screen_to_canvas_direction(direction) * WHEEL_SCROLL_STEP * factor / zoom
+	update_transparent_checker_offset()
+
+
+func _handle_middle_drag(event: InputEventMouseMotion) -> void:
+	match _middle_drag:
+		MouseControls.MiddleDrag.MOVE_CANVAS:
+			offset -= screen_to_canvas_direction(event.relative) / zoom
+			update_transparent_checker_offset()
+		MouseControls.MiddleDrag.ZOOM:
+			var new_zoom := zoom * pow(DRAG_ZOOM_BASE, -event.relative.y)
+			zoom = new_zoom.clamp(zoom_out_max, zoom_in_max)
+		MouseControls.MiddleDrag.ROTATE:
+			var to := event.position - get_viewport_rect().size * 0.5
+			camera_angle -= (to - event.relative).angle_to(to)
+
+
+## The wheel of the navigator always scrolls, and zooms with Ctrl.
+func _handle_small_wheel(event: InputEventMouseButton) -> bool:
 	if event.alt_pressed or event.meta_pressed:
 		return false
 	var direction := Vector2.ZERO
@@ -343,16 +380,14 @@ func _handle_wheel(event: InputEventMouseButton) -> bool:
 	if event.ctrl_pressed:
 		if direction.y != 0.0:
 			zoom_camera(-direction.y)
-			# Do not let the brush size, which can also be changed with Ctrl + wheel, react to this.
+			# Do not let the shortcuts that also use the wheel react to this.
 			viewport_container.get_viewport().set_input_as_handled()
 		return true
 	# Some systems already turn Shift + wheel into a horizontal scroll.
 	if event.shift_pressed and direction.x == 0.0:
 		direction = Vector2(direction.y, 0.0)
 	# The factor is 0 on systems that do not support it, and can be tiny on slow turns.
-	var factor := clampf(event.factor, 0.5, 4.0) if event.factor > 0.0 else 1.0
-	offset += screen_to_canvas_direction(direction) * WHEEL_SCROLL_STEP * factor / zoom
-	update_transparent_checker_offset()
+	scroll(direction, event.factor if event.factor > 0.0 else 1.0)
 	return true
 
 

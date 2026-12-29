@@ -33,6 +33,7 @@ const DEFAULT_ITEMS: PackedStringArray = [
 	"tile_horizontally",
 	"tile_vertically",
 	SEPARATOR,
+	"mouse_controls",
 	"horizontal_mirror",
 	"vertical_mirror",
 	"diagonal_xy_mirror",
@@ -63,6 +64,7 @@ const NEW_ITEMS: PackedStringArray = [
 ## The items whose buttons belong to [GlobalToolOptions]. If they are new, they are added
 ## after [constant TOOL_OPTIONS_NEIGHBOR].
 const TOOL_OPTIONS: PackedStringArray = [
+	"mouse_controls",
 	"horizontal_mirror",
 	"vertical_mirror",
 	"diagonal_xy_mirror",

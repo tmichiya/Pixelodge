@@ -8,7 +8,7 @@ const ALLOWED := [
 	"^Pixelodge( UI JP)?$", "v?\\d+\\.\\d+\\.\\d+", "://|^/|^[A-Z]:/|flatpak override", "^\\d+ FPS$", "^\\d+x\\d+ - ", "^\\d+px X \\d+px$", "^\\.\\w+; ",
 	"^((Ctrl|Alt|Shift|Meta|Command|Control)(\\+| / |$))+", "^(Kp \\w+|Escape|Enter|Space|Equal|Minus|Tab|Home|End|Delete|Insert|QuoteLeft|Comma|Period|Backspace|Left|Right|Up|Down|Page ?Up|Page ?Down|F\\d+)$", " - Physical$",
 	"^((Left|Middle|Right) Mouse Button|Mouse (Wheel|Thumb) .*|(Left|Right|Middle) Button|Wheel \\w+ Button|Button( \\d+.*)?|Axis( \\d+.*)?)$",
-	"MIT License", "^©", "\\[[a-z]{2}_[A-Z]{2}\\]$", "\\.(pxo|edg3|aseprite|ase|png|gif|psd|kra|ora)$", "^(CC0?|PDM|OFL|FAL|OGA)-|^(Public-Domain|Unlicense|ARR|Royalty-Free|Rights-Managed|\\w+-License|\\w+-Use-Only)$",
+	"MIT License", "^©", "\\[[a-z]{2}_[A-Z]{2}\\]$", "backup\\)-\\d", "\\.(pxo|edg3|aseprite|ase|png|gif|psd|kra|ora)$", "^(CC0?|PDM|OFL|FAL|OGA)-|^(Public-Domain|Unlicense|ARR|Royalty-Free|Rights-Managed|\\w+-License|\\w+-Use-Only)$",
 ]
 # these show the names of files, brushes, palettes, people and licenses
 const NAMES := ["/AboutDialog/", "/FileBrushContainer/", "/PatternContainer/", "/Palettes/PaletteVBoxContainer/@TabBar"]
@@ -43,6 +43,7 @@ func one(n, where):
 	elif "text" in n and not n is OptionButton: note(n.text, where)
 	for p in ["suffix", "prefix", "title", "suffix_x", "suffix_y"]:
 		if p in n and n.get(p) is String: note(n.get(p), where)
+	if n is FramePaletteButton or n is RegisteredPalettesButton: return # names of palettes, also of the ones of the tests before this
 	if n is PopupMenu or n is OptionButton or n is ItemList: items(n, where)
 	if n is MenuButton: items(n.get_popup(), where)
 	if n is TabBar or n is TabContainer:
@@ -54,7 +55,7 @@ func walk(n):
 	for c in n.get_children(): if c != self: walk(c)
 func result(n):
 	for t in found: print("DBG LEFT ", JSON.stringify(t), "  @ ", found[t])
-	ok("%s: %s texts without a translation" % [n, found.size()], found.is_empty()); found.clear()
+	ok("%s: %s texts without a translation%s" % [n, found.size(), "" if found.is_empty() else " %s" % [found]], found.is_empty()); found.clear()
 func wide(page):
 	return page.find_children("*", "Control", true, false).any(func(c): return c.is_visible_in_tree() and c.size.x > page.get_parent().size.x + 1)
 func files(path, res):

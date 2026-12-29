@@ -87,6 +87,7 @@ static func get_lines(tool: Tools.Tool) -> Array[Line]:
 		elif not input.is_empty():
 			input = _translate(input)
 		lines.append(Line.new(input, keys, _translate(hint[1])))
+	lines.append_array(_get_mouse_lines(tool).slice(0, MAX_LINES - lines.size()))
 	# The tools of extensions have a text with placeholders for the keys.
 	if not tool.extra_hint.is_empty():
 		var key_texts: Array[String] = []
@@ -97,6 +98,26 @@ static func get_lines(tool: Tools.Tool) -> Array[Line]:
 		if not key_texts.is_empty():
 			text = text % key_texts
 		lines.append(Line.new("", PackedStringArray(), text))
+	return lines
+
+
+## Returns what a left click with Ctrl does, which can be changed in [MouseControls] for the pencil.
+static func _get_mouse_lines(tool: Tools.Tool) -> Array[Line]:
+	var lines: Array[Line] = []
+	var actions: Dictionary[String, int] = {}
+	if tool.name == "Pencil":
+		var pen := Tools.mouse_controls.pen
+		actions["Ctrl + click"] = pen[MouseControls.PenInput.CTRL_LEFT_CLICK]
+		actions["Ctrl + Alt + click"] = pen[MouseControls.PenInput.CTRL_ALT_LEFT_CLICK]
+	elif StringName(tool.name) in MouseControls.LAYER_SELECT_TOOLS:
+		actions["Ctrl + click"] = MouseControls.PenAction.SELECT_LAYER
+	for input in actions:
+		if actions[input] == MouseControls.PenAction.NONE:
+			continue
+		var text := MouseControlsPopup.PEN_ACTIONS[actions[input]]
+		if actions[input] == MouseControls.PenAction.SELECT_LAYER:
+			text = "Select the layer"
+		lines.append(Line.new(_translate(input), PackedStringArray(), _translate(text)))
 	return lines
 
 

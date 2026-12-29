@@ -3,8 +3,11 @@ extends Control
 ## The options that are shared by the drawing tools. Their buttons are shown by [MainToolbar],
 ## and the ones that are not in it are the children of this hidden node.
 
+var mouse_controls_popup := MouseControlsPopup.new()
+
 var _last_edit_unit := 1  ## The unit that the button turns on.
 
+@onready var mouse_controls: Button = $MouseControls
 @onready var horizontal_mirror: Button = $Horizontal
 @onready var vertical_mirror: Button = $Vertical
 @onready var diagonal_xy_mirror: Button = $DiagonalXY
@@ -19,6 +22,7 @@ var _last_edit_unit := 1  ## The unit that the button turns on.
 @onready var dynamics_panel: PopupPanel = $Dynamics/DynamicsPanel
 ## The buttons by the names of the items of the toolbar, which are also their input actions.
 @onready var buttons: Dictionary[String, Button] = {
+	"mouse_controls": mouse_controls,
 	"horizontal_mirror": horizontal_mirror,
 	"vertical_mirror": vertical_mirror,
 	"diagonal_xy_mirror": diagonal_xy_mirror,
@@ -35,6 +39,9 @@ var _last_edit_unit := 1  ## The unit that the button turns on.
 
 func _ready() -> void:
 	Tools.options_reset.connect(reset_options)
+	add_child(mouse_controls_popup)
+	mouse_controls.pressed.connect(open_mouse_controls)
+	KeyBadge.set_action(mouse_controls, &"mouse_controls")
 	mirror_options.get_popup().id_pressed.connect(_on_mirror_options_id_pressed)
 	horizontal_mirror.button_pressed = Tools.horizontal_mirror
 	vertical_mirror.button_pressed = Tools.vertical_mirror
@@ -86,6 +93,10 @@ func get_item_icon(item: String) -> Texture2D:
 func take_back(button: Button) -> void:
 	button.get_parent().remove_child(button)
 	add_child(button)
+
+
+func open_mouse_controls() -> void:
+	mouse_controls_popup.open(mouse_controls)
 
 
 func _on_Horizontal_toggled(toggled_on: bool) -> void:

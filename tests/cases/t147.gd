@@ -2,7 +2,7 @@ func bt(a): return Global.control.global_tool_options.buttons[a]
 func _ready():
 	await start(); var top = Global.top_menu_container; var ui = top.main_ui; var tb = top.main_toolbar; var g = Global.control.global_tool_options; await w(8)
 	var O = Array(MainToolbar.TOOL_OPTIONS); var kids = tb._container.get_children(); var idx = kids.find(tb._buttons["tile_vertically"])
-	ok("order", kids[idx + 1] is VSeparator and range(11).all(func(i): return kids[idx + 2 + i] == bt(O[i]))); ok("then space", kids[idx + 13].size_flags_horizontal & Control.SIZE_EXPAND)
+	ok("order", kids[idx + 1] is VSeparator and kids[idx + 2] == bt("mouse_controls") and range(12).all(func(i): return kids[idx + 2 + i] == bt(O[i]))); ok("then space", kids[idx + 14].size_flags_horizontal & Control.SIZE_EXPAND)
 	ok("sizes", O.all(func(a): return bt(a).size.x >= 24 and bt(a).size.y >= 24 and bt(a).is_visible_in_tree())); ok("no panel", ui.find_child("Global Tool Options", true, false) == null and not "Global Tool Options" in ui.layout.get_names())
 	print("LABEL ", O.map(func(a): return tr(bt(a).tooltip_text)) if O is Array else Array(O).map(func(a): return tr(bt(a).tooltip_text)))
 	await shot("to_main"); var tools = {"horizontal_mirror": "horizontal_mirror", "vertical_mirror": "vertical_mirror", "diagonal_xy_mirror": "diagonal_xy_mirror", "diagonal_x_minus_y_mirror": "diagonal_x_minus_y_mirror", "pixel_perfect": "pixel_perfect", "alpha_lock": "alpha_locked"}
@@ -25,7 +25,7 @@ func _ready():
 	bt("mirror_options").show_popup(); await w(5); var mp = bt("mirror_options").get_popup(); ok("mirror menu %s" % mp.position, mp.visible and mp.item_count == 2); mp.hide()
 	Global.current_project.x_symmetry_point = 3; mp.id_pressed.emit(0); ok("center", Global.current_project.x_symmetry_point == Global.current_project.size.x - 1)
 	var ep = bt("edit_unit_options").get_popup(); ep.id_pressed.emit(2); ok("unit 2", Tools.edit_unit.active == 2 and bt("edit_unit").button_pressed and ep.is_item_checked(ep.get_item_index(2))); ep.id_pressed.emit(2); ok("unit off", Tools.edit_unit.active == 0)
-	ep.id_pressed.emit(3); await w(5); var dl = g.get_children().filter(func(c): return c is Window); ok("unit dialog", dl.size() == 1 and dl[0].visible); await shot("to_unit"); if dl: dl[0].hide()
+	ep.id_pressed.emit(3); await w(5); var dl = g.get_children().filter(func(c): return c is EditUnitDialog); ok("unit dialog", dl.size() == 1 and dl[0].visible); await shot("to_unit"); if dl: dl[0].hide()
 	for k in [1.0, 1.5, 2.0]:
 		Global.shrink = k; Global.control.set_display_scale(); await w(8); bt("dynamics").pressed.emit(); await w(8); var dp = g.dynamics_panel; var br = bt("dynamics").get_global_rect(); ok("dynamics %s %s %s" % [k, dp.position, br], dp.visible)
 		if dp.is_embedded(): print("LABEL b ", dp.position, dp.size, br, get_viewport().get_visible_rect().size); ok("below", absf(dp.position.y - br.end.y) < 12 and Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size).grow(3).encloses(Rect2(dp.position, dp.size)))

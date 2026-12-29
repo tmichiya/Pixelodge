@@ -955,14 +955,6 @@ msgstr ""
 msgid "Restricts the value to be an integer multiple of 100%"
 msgstr ""
 
-#. Found in the preferences, under Canvas.
-msgid "Scroll with the mouse wheel"
-msgstr ""
-
-#. Found in the preferences, under Canvas. Tooltip of the "Scroll with the mouse wheel" preference.
-msgid "The mouse wheel scrolls vertically, Shift + wheel scrolls horizontally and Ctrl + wheel zooms. Holding Space and dragging with the left mouse button moves the canvas. If this is disabled, the wheel zooms and holding Space is enough to move the canvas."
-msgstr ""
-
 msgid "Tablet pressure sensitivity:"
 msgstr ""
 
@@ -1088,14 +1080,6 @@ msgstr ""
 
 #. Found in the preferences, under the Tools category. Tooltip of the "Single tool mode" preference.
 msgid "If this is enabled, the right mouse button will always activate the same tool as the left mouse button."
-msgstr ""
-
-#. Found in the preferences, under the Tools category.
-msgid "Edge3-style pencil mouse operations"
-msgstr ""
-
-#. Found in the preferences, under the Tools category. Tooltip of the "Edge3-style pencil mouse operations" preference.
-msgid "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
 msgstr ""
 
 #. Found in the preferences, under the Tools category.
@@ -10151,4 +10135,106 @@ msgid "Width"
 msgstr ""
 
 msgid "SpotLight"
+msgstr ""
+
+msgid "Mouse controls"
+msgstr ""
+
+msgid "Mouse controls..."
+msgstr ""
+
+msgid "Wheel"
+msgstr ""
+
+msgid "Wheel:"
+msgstr ""
+
+msgid "%s + wheel"
+msgstr ""
+
+msgid "%s + wheel:"
+msgstr ""
+
+msgid "Add a combination"
+msgstr ""
+
+msgid "Remove the combination"
+msgstr ""
+
+msgid "Buttons of the pencil"
+msgstr ""
+
+msgid "Right click:"
+msgstr ""
+
+msgid "Right double-click:"
+msgstr ""
+
+msgid "Right drag:"
+msgstr ""
+
+msgid "Ctrl + left click:"
+msgstr ""
+
+msgid "Ctrl + Alt + left click:"
+msgstr ""
+
+msgid "Ctrl + click"
+msgstr ""
+
+msgid "Ctrl + Alt + click"
+msgstr ""
+
+msgid "Middle button"
+msgstr ""
+
+msgid "Middle drag:"
+msgstr ""
+
+msgid "Zoom in and out"
+msgstr ""
+
+msgid "Scroll vertically"
+msgstr ""
+
+msgid "Scroll horizontally"
+msgstr ""
+
+msgid "Pen size"
+msgstr ""
+
+msgid "Rotate the canvas"
+msgstr ""
+
+msgid "Previous or next frame"
+msgstr ""
+
+msgid "Previous or next layer"
+msgstr ""
+
+msgid "Previous or next color of the palette"
+msgstr ""
+
+msgid "Pick the left color"
+msgstr ""
+
+msgid "Pick the right color"
+msgstr ""
+
+msgid "Capture a stamp"
+msgstr ""
+
+msgid "Move the canvas"
+msgstr ""
+
+msgid "Use the right tool"
+msgstr ""
+
+msgid "Select the layer at the cursor"
+msgstr ""
+
+msgid "Select the layer"
+msgstr ""
+
+msgid "Restore the defaults"
 msgstr ""
