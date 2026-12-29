@@ -12,6 +12,14 @@ signal edit_finished
 
 const LIST_ICON := preload("res://assets/graphics/misc/value_arrow.svg")
 
+## If [code]true[/code], the button is on the left of the number,
+## so that the number is aligned to those of the sliders above and below it.
+@export var is_list_first := false:
+	set(value):
+		is_list_first = value
+		alignment = ALIGNMENT_END if value else ALIGNMENT_BEGIN
+		move_child(list_button, 0 if value else -1)
+
 var slider := ValueSlider.new()
 var list_button := MenuButton.new()
 var presets: PackedFloat32Array = []

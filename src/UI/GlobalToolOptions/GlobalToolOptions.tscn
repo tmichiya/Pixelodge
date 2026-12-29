@@ -323,6 +323,7 @@ texture = ExtResource("6")
 stretch_mode = 3
 
 [node name="DynamicsPanel" type="PopupPanel" parent="Dynamics" unique_id=142986690]
+theme_type_variation = &"SettingsPopup"
 canvas_item_default_texture_filter = 0
 oversampling_override = 1.0
 size = Vector2i(300, 334)

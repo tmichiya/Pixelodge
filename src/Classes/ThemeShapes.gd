@@ -12,7 +12,8 @@ const DIGIT_OFFSET := 2
 const CELL_RADIUS := 1
 const CHECK_BOX_SIZE := 18
 const PANEL_RADIUS := 1
-const WINDOW_RADIUS := 0
+## The outermost corners of menus, popups, dialogs, and windows outside of the main one.
+const WINDOW_RADIUS := 8
 ## The thickness of the lines of sliders, see [ValueSlider].
 const SLIDER_LINE_WIDTH := 4
 const SHADOW_SIZE := 3
@@ -29,6 +30,7 @@ const STATUS_BAR_MARGIN := Vector2i(8, 0)
 const CHECK_BOX_MARGIN := Vector2i(4, 3)
 const TAB_MARGIN := Vector2i(12, 4)
 const POPUP_MARGIN := Vector2i(4, 4)
+const SETTINGS_POPUP_MARGIN := Vector2i(14, 12)
 
 const CHECKED_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18">
 <rect width="18" height="18" rx="1" fill="%s"/>
@@ -138,10 +140,14 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 	_set_radius(theme, &"panel", &"AcceptDialog", PANEL_RADIUS)
 	var popup_color := theme.get_color(&"panel", DesignColors.THEME_TYPE)
 	var tooltip_color := theme.get_color(&"hover", DesignColors.THEME_TYPE)
-	var popup := _create(popup_color, PANEL_RADIUS, POPUP_MARGIN, 1, outline)
+	var popup := _create(popup_color, WINDOW_RADIUS, POPUP_MARGIN, 1, outline)
 	_add_shadow(popup)
 	theme.set_stylebox(&"panel", &"PopupMenu", popup)
 	theme.set_stylebox(&"panel", &"PopupPanel", popup.duplicate())
+	# Popups that contain several settings, with the same space around them as dialogs.
+	theme.set_type_variation(&"SettingsPopup", &"PopupPanel")
+	var settings_popup := _create(popup_color, WINDOW_RADIUS, SETTINGS_POPUP_MARGIN, 1, outline)
+	theme.set_stylebox(&"panel", &"SettingsPopup", _add_shadow(settings_popup))
 	theme.set_stylebox(
 		&"panel",
 		&"TooltipPanel",
@@ -152,6 +158,9 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 	theme.set_color(&"font_hover_color", &"PopupMenu", pressed_text)
 	for item: StringName in [&"embedded_border", &"embedded_unfocused_border"]:
 		_set_radius(theme, item, &"Window", WINDOW_RADIUS)
+		var border := theme.get_stylebox(item, &"Window") as StyleBoxFlat
+		if border:
+			_add_shadow(border)
 
 	# Text fields and lists
 	for type: StringName in [&"LineEdit", &"TextEdit"]:

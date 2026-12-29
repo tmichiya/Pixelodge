@@ -986,10 +986,10 @@ func _setup_window_mode_submenu() -> void:
 		&"toggle_fullscreen"
 	)
 	window_mode_submenu.add_item("Window Opacity", Global.WindowMenu.WINDOW_OPACITY)
-	# Disable window opacity item if per pixel transparency is not allowed
+	# Disable window opacity item if the main window may not be transparent
 	window_mode_submenu.set_item_disabled(
 		window_mode_submenu.get_item_index(Global.WindowMenu.WINDOW_OPACITY),
-		!ProjectSettings.get_setting("display/window/per_pixel_transparency/allowed")
+		not Global.window_transparency
 	)
 	window_mode_submenu.hide_on_checkable_item_selection = false
 	window_mode_submenu.id_pressed.connect(window_menu_id_pressed)

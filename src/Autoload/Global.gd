@@ -229,6 +229,7 @@ const RUNNING_FILE_PATH := "user://.running"
 const CONFIG_PATH := "user://config.ini"
 ## The file used to save preferences that use [method _save_to_override_file].
 const OVERRIDE_FILE := "user://override.cfg"
+const MAIN_WINDOW_TRANSPARENCY := "display/window/per_pixel_transparency/main_window"
 ## The name of folder containing Pixelorama preferences.
 const HOME_SUBDIR_NAME := "pixelorama"
 ## The name of folder that contains subdirectories for users to place brushes, palettes, patterns.
@@ -663,13 +664,12 @@ var max_undo_steps := 0:
 		max_undo_steps = value
 		for project in projects:
 			project.undo_redo.max_steps = max_undo_steps
-## Found in Preferences. Affects the per_pixel_transparency project setting.
-## If [code]true[/code], it allows for the window to be transparent.
-## This affects performance, so keep it [code]false[/code] if you don't need it.
 var update_continuously := false:
 	set(value):
 		update_continuously = value
 		OS.low_processor_usage_mode = !value
+## Found in Preferences. If [code]true[/code], it allows for the main window to be transparent.
+## This affects performance, so keep it [code]false[/code] if you don't need it.
 var window_transparency := false:
 	set(value):
 		if value == window_transparency:
@@ -942,9 +942,7 @@ func _init() -> void:
 	if ProjectSettings.get_setting("display/window/tablet_driver") == "winink":
 		tablet_driver = 1
 	single_window_mode = ProjectSettings.get_setting("display/window/subwindows/embed_subwindows")
-	window_transparency = ProjectSettings.get_setting(
-		"display/window/per_pixel_transparency/allowed"
-	)
+	_load_window_transparency()
 	dummy_audio_driver = ProjectSettings.get_setting("audio/driver/driver") == "Dummy"
 
 
@@ -1973,6 +1971,16 @@ func on_resource_proj_updated(resource_proj: ResourceProject, value_changed: Cal
 		popup_error(warnings)
 
 
+func _load_window_transparency() -> void:
+	window_transparency = ProjectSettings.get_setting(MAIN_WINDOW_TRANSPARENCY, false)
+	# Older versions saved it as the project setting that also affects the round corners of windows.
+	var old_file := ConfigFile.new()
+	var old_key := "window/per_pixel_transparency/allowed"
+	if old_file.load(OVERRIDE_FILE) == OK and old_file.has_section_key("display", old_key):
+		window_transparency = old_file.get_value("display", old_key)
+		_save_to_override_file.call_deferred()
+
+
 ## This method is used to write project setting overrides to the override.cfg file, located
 ## in the same directory as the executable.
 ## We use this method instead of [method ProjectSettings.save_custom] because that copies
@@ -1984,7 +1992,9 @@ func _save_to_override_file() -> void:
 	var file := FileAccess.open(OVERRIDE_FILE, FileAccess.WRITE)
 	file.store_line("[display]\n")
 	file.store_line("window/subwindows/embed_subwindows=%s" % single_window_mode)
-	file.store_line("window/per_pixel_transparency/allowed=%s" % window_transparency)
+	file.store_line(
+		"%s=%s" % [MAIN_WINDOW_TRANSPARENCY.trim_prefix("display/"), window_transparency]
+	)
 	if dummy_audio_driver:
 		file.store_line("[audio]\n")
 		file.store_line('driver/driver="Dummy"')

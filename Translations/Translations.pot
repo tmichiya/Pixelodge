@@ -7397,3 +7397,55 @@ msgstr ""
 #. Found in the menus of the panels and of the layouts.
 msgid "The file does not contain any panel."
 msgstr ""
+
+#. Found in the settings of the timeline.
+msgid "Onion Skinning"
+msgstr ""
+
+#. Found in the settings of the timeline.
+msgid "Playback speed:"
+msgstr ""
+
+#. Found in the settings of the timeline.
+msgid "Past frames:"
+msgstr ""
+
+#. Found in the settings of the timeline.
+msgid "Future frames:"
+msgstr ""
+
+#. Found in the settings of the timeline.
+msgid "Frames"
+msgstr ""
+
+#. Found in the properties of layers.
+msgid "Ignore in onion skinning:"
+msgstr ""
+
+#. Found in the properties of layers.
+msgid "Use cel image for effects:"
+msgstr ""
+
+#. Found in the properties of layers.
+msgid "Export tileset"
+msgstr ""
+
+#. Found in the dynamics of the tools.
+msgid "Size max:"
+msgstr ""
+
+#. Found in the dynamics of the tools.
+msgid "Brush size +"
+msgstr ""
+
+#. Found in the dynamics of the tools.
+msgid "Max velocity:"
+msgstr ""
+
+#. Found in the dynamics of the tools.
+msgid "Pixels per sec"
+msgstr ""
+
+#. Found in the menu of a tile.
+msgid "Edit tile"
+msgstr ""

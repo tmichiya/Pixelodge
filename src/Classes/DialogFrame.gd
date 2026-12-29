@@ -5,6 +5,8 @@ extends WindowFrame
 
 var title_bar := TitleBar.new()
 
+## Some windows have nothing behind their title bar. They would be transparent there.
+var _background := Panel.new()
 var _is_updating := false
 var _reserved_height := 0.0  ## The height by which the content has been moved.
 var _closed_size := Vector2i.ZERO
@@ -54,6 +56,10 @@ static func attach(window: Window) -> void:
 
 func _init(window: Window) -> void:
 	super(window)
+	_background.z_index = RenderingServer.CANVAS_ITEM_Z_MIN
+	_background.mouse_filter = MOUSE_FILTER_IGNORE
+	_background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(_background)
 	title_bar.mouse_filter = MOUSE_FILTER_STOP
 	title_bar.gui_input.connect(handle_title_input)
 	title_bar.close_button = create_button(&"close", "Close", request_close.bind(window))
@@ -65,12 +71,14 @@ func _init(window: Window) -> void:
 
 func _ready() -> void:
 	super()
+	_update_background()
 	_update_title()
 	_reserve_space()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED and is_node_ready() and not _is_updating:
+		_update_background()
 		_reserve_space.call_deferred()
 	elif what == NOTIFICATION_TRANSLATION_CHANGED:
 		_update_title()
@@ -78,7 +86,13 @@ func _notification(what: int) -> void:
 
 func update_layout() -> void:
 	super()
-	title_bar.size = Vector2(size.x, title_bar.get_combined_minimum_size().y)
+	title_bar.size = Vector2(size.x - get_margin(), title_bar.get_combined_minimum_size().y)
+
+
+func _update_background() -> void:
+	var stylebox := get_theme_stylebox(&"panel", &"AcceptDialog")
+	if _background.get_theme_stylebox(&"panel") != stylebox:
+		_background.add_theme_stylebox_override(&"panel", stylebox)
 
 
 func _update_title() -> void:
