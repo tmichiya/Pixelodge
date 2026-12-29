@@ -33,6 +33,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if get_tree().current_scene.is_writing_text:
 		return
+	# Alt alone is a quick tool, but the pencil has its own operation for Ctrl + Alt.
+	if event is InputEventKey and event.pressed and event.keycode == KEY_CTRL:
+		if Input.is_key_pressed(KEY_ALT) and Tools.prev_tool_names[MOUSE_BUTTON_LEFT] == "Pencil":
+			Tools.revert_quick_tools()
 	var tool_activated := Tools.active_multi_state_tools > 0
 
 	for action in FILLED_SHAPE_TOOLS:

@@ -618,6 +618,9 @@ func _setup_edit_menu() -> void:
 	edit_menu.add_separator()
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.BACKUP_SETTINGS, "Backup settings...")
 	MenuBuilder.add_item(edit_menu, Global.EditMenu.KEYBOARD_SHORTCUTS, "Keyboard shortcuts...")
+	MenuBuilder.add_item(
+		edit_menu, Global.EditMenu.MOUSE_CONTROLS, "Mouse controls...", &"mouse_controls"
+	)
 	appearance_submenu.add_item("Theme settings...")
 	appearance_submenu.add_item("Icon pack")
 	appearance_submenu.index_pressed.connect(
@@ -1481,6 +1484,8 @@ func edit_menu_id_pressed(id: int) -> void:
 			Global.transform_content_canceled.emit()
 		Global.EditMenu.KEYBOARD_SHORTCUTS:
 			_open_preferences("Shortcuts")
+		Global.EditMenu.MOUSE_CONTROLS:
+			Global.control.global_tool_options.open_mouse_controls()
 		Global.EditMenu.BACKUP_SETTINGS:
 			_open_preferences("Backup")
 		Global.EditMenu.THEME:

@@ -35,6 +35,13 @@ func _draw() -> void:
 
 func _input(event: InputEvent) -> void:
 	apparent_width = WIDTH / get_viewport().canvas_transform.get_scale().x
+	var action := Tools.mouse_controls.get_left_click_action()
+	if (
+		mode == Global.MeasurementMode.NONE
+		and Tools.edge3_pen.is_active()
+		and not action in [-1, MouseControls.PenAction.SELECT_LAYER]
+	):
+		return
 	if event.is_action_released(&"change_layer_automatically"):
 		update_measurement(Global.MeasurementMode.NONE)
 	elif event.is_action(&"change_layer_automatically"):

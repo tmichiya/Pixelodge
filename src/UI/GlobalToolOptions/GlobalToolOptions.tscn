@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://wo0hqxkst808"]
 
+[ext_resource type="Texture2D" path="res://assets/graphics/misc/mouse_controls.svg" id="22_mouse"]
 [ext_resource type="Texture2D" path="res://assets/graphics/misc/edit_unit_1_off.svg" id="21_unit"]
 [ext_resource type="Texture2D" path="res://assets/graphics/misc/hidden_area_lock_off.svg" id="20_hidden"]
 [ext_resource type="Texture2D" uid="uid://cjrokejjsp5dm" path="res://assets/graphics/misc/horizontal_mirror_off.svg" id="1"]
@@ -86,6 +87,25 @@ gradient = SubResource("3")
 visible = false
 mouse_filter = 2
 script = ExtResource("3")
+
+[node name="MouseControls" type="Button" parent="." unique_id=911700021 groups=["UIButtons"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 0
+focus_mode = 0
+tooltip_text = "Mouse controls"
+mouse_default_cursor_shape = 2
+
+[node name="TextureRect" type="TextureRect" parent="MouseControls" unique_id=911700022]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("22_mouse")
+stretch_mode = 3
 
 [node name="Horizontal" type="Button" parent="." unique_id=1430786735 groups=["UIButtons"]]
 custom_minimum_size = Vector2(24, 24)
