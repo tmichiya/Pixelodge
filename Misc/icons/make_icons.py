@@ -13,7 +13,17 @@ SOURCE = ROOT / "assets/graphics/pixelodge"
 ICONS = ROOT / "assets/graphics/icons"
 TILE = (29, 29, 30, 255)  # "panel" of DESIGN.md
 PAPER = (208, 208, 212, 255)  # "text" of DESIGN.md
-BOOT_WIDTH = 1104
+
+# The boot picture has the same shape as the window at the start, see project.godot. Godot makes it
+# as high as the window, so a wider picture would be cut off at both sides.
+BOOT_SIZE = (1280, 720)
+# The upper left corner of the part of splash_art.png that is used, and its width in pixels.
+# Its height follows from BOOT_SIZE. Change them after replacing the picture.
+BOOT_CROP_POSITION = (74, 3)
+BOOT_CROP_WIDTH = 256
+# The upper left corner of the mark, and the space between it and the name.
+BOOT_MARK_POSITION = (40, 36)
+BOOT_NAME_DISTANCE = 14
 
 
 def fit(image: Image.Image, box: tuple[int, int]) -> Image.Image:
@@ -74,16 +84,28 @@ def make_android_icons(logo: Image.Image) -> None:
     make_app_icon(logo, 192).save(folder / "android_main_icon.png")
 
 
+def crop_boot_part(art: Image.Image) -> Image.Image:
+    """Cuts out the part for the boot picture. It is moved or made smaller to fit into the art."""
+    aspect = BOOT_SIZE[0] / BOOT_SIZE[1]
+    width = round(min(BOOT_CROP_WIDTH, art.width, art.height * aspect))
+    height = round(width / aspect)
+    left = min(BOOT_CROP_POSITION[0], art.width - width)
+    top = min(BOOT_CROP_POSITION[1], art.height - height)
+    return art.crop((left, top, left + width, top + height))
+
+
 def make_boot_picture(logo: Image.Image, text: Image.Image) -> None:
     """The picture that is shown until the main window has loaded."""
     art = Image.open(SOURCE / "splash_art.png").convert("RGBA")
-    height = round(art.height * BOOT_WIDTH / art.width)
-    is_smaller = art.width < BOOT_WIDTH
-    boot = art.resize((BOOT_WIDTH, height), Image.NEAREST if is_smaller else Image.LANCZOS)
-    mark = fit(logo, (72, 72))
+    part = crop_boot_part(art)
+    is_smaller = part.width < BOOT_SIZE[0]
+    boot = part.resize(BOOT_SIZE, Image.NEAREST if is_smaller else Image.LANCZOS)
+    mark = fit(logo, (80, 80))
     name = fit(text, (400, 54))
-    boot.alpha_composite(mark, (30, 24))
-    boot.alpha_composite(name, (30 + mark.width + 12, 24 + (mark.height - name.height) // 2))
+    left, top = BOOT_MARK_POSITION
+    boot.alpha_composite(mark, (left, top))
+    name_left = left + mark.width + BOOT_NAME_DISTANCE
+    boot.alpha_composite(name, (name_left, top + (mark.height - name.height) // 2))
     boot.convert("RGB").save(ROOT / "assets/graphics/splash.png", optimize=True)
 
 
