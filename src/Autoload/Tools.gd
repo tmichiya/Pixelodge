@@ -2,6 +2,7 @@
 extends Node
 
 signal tool_changed(tool_name: String, button: int)
+signal picking_color_for_changed
 signal color_changed(color_info: Dictionary, button: int)
 @warning_ignore("unused_signal")
 signal selected_tile_index_changed(tile_index: int)
@@ -20,7 +21,13 @@ var active_multi_state_tools := 0:
 		active_multi_state_tools = clamp(value, 0, 2)
 var active_button := -1
 var edge3_pen := Edge3PenInput.new()
-var picking_color_for := MOUSE_BUTTON_LEFT
+## The mouse button whose color is changed by the color picker.
+var picking_color_for := MOUSE_BUTTON_LEFT:
+	set(value):
+		if picking_color_for == value:
+			return
+		picking_color_for = value
+		picking_color_for_changed.emit()
 var horizontal_mirror := false
 var vertical_mirror := false
 var diagonal_xy_mirror := false

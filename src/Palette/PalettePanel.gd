@@ -87,7 +87,8 @@ func _ready() -> void:
 	palette_tabs.edit_requested.connect(_on_EditPalette_pressed)
 	palette_grid.get_parent().add_sibling(palette_tabs)
 	palette_tabs.get_parent().move_child(palette_tabs, palette_grid.get_parent().get_index())
-	apply_to_image_button.add_sibling(registered_palettes_button)
+	add_color_button.get_parent().add_child(registered_palettes_button)
+	add_color_button.get_parent().move_child(registered_palettes_button, 0)
 	_setup_gradient_buttons()
 	Palettes.palette_selected.connect(func(_name: String): toggle_add_delete_buttons())
 	Global.project_switched.connect(_project_switched)
@@ -507,8 +508,9 @@ func _on_PaletteGrid_swatch_dropped(
 	palette_grid.selected_indices = new_indices if is_group else PackedInt32Array()
 
 
-## The color is assigned to the one of the two colors that is chosen in the color picker,
-## or to the other one if Alt is held. With Shift or Ctrl, several colors can be selected.
+## The main color becomes the one of the swatch, and is also chosen in the color picker. If Alt is
+## held, the secondary color changes instead. An empty swatch gets the color of the pen.
+## With Shift or Ctrl, several colors can be selected.
 func _on_PaletteGrid_swatch_pressed(mouse_button: int, index: int) -> void:
 	# NOTE: here index is relative to palette, not the grid
 	if mouse_button == MOUSE_BUTTON_MIDDLE:
@@ -520,9 +522,7 @@ func _on_PaletteGrid_swatch_pressed(mouse_button: int, index: int) -> void:
 		if not is_empty_swatch:
 			context_menu.open(index, palette_grid.selected_indices)
 		return
-	var target := Tools.picking_color_for
-	if Input.is_key_pressed(KEY_ALT):
-		target = MOUSE_BUTTON_LEFT + MOUSE_BUTTON_RIGHT - target
+	var target := MOUSE_BUTTON_RIGHT if Input.is_key_pressed(KEY_ALT) else MOUSE_BUTTON_LEFT
 	# Gets previously selected color index
 	var old_index := Palettes.current_palette_get_selected_color_index(target)
 	if Input.is_key_pressed(KEY_SHIFT) and old_index != -1:  # Select many colors
@@ -533,6 +533,8 @@ func _on_PaletteGrid_swatch_pressed(mouse_button: int, index: int) -> void:
 			palette_grid.toggle_selection(index)
 		return
 	palette_grid.selected_indices = []
+	if target == MOUSE_BUTTON_LEFT:
+		Tools.picking_color_for = target
 	if is_empty_swatch:
 		Palettes.editor.add_color(Tools.get_assigned_color(target), target, index)
 		return

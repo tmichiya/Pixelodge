@@ -37,7 +37,7 @@ func _ready():
 	# sub color
 	await click(1, MOUSE_BUTTON_LEFT, KEY_ALT); ok("alt click: other color", subc() == "00ff00" and Palettes.right_selected_color == 1)
 	var cp = Global.control.find_child("Color Picker", true, false); var rb = cp.right_color_rect.get_parent(); rb.button_pressed = true; await w(); ok("sub chosen", Tools.picking_color_for == MOUSE_BUTTON_RIGHT)
-	await click(5); ok("click goes to sub", subc() == "0000ff"); var m0 = main(); await click(0, MOUSE_BUTTON_LEFT, KEY_ALT); ok("alt goes to main", main() == "ff0000" and subc() == "0000ff")
+	await click(0); ok("click goes to main", main() == "ff0000" and subc() == "00ff00" and Tools.picking_color_for == MOUSE_BUTTON_LEFT and cp.left_color_rect.get_parent().button_pressed and cp.color_picker.color == Color.RED); rb.button_pressed = true; await click(5, MOUSE_BUTTON_LEFT, KEY_ALT); ok("alt goes to sub", main() == "ff0000" and subc() == "0000ff")
 	Tools.swap_color(); ok("swap", main() == "0000ff" and subc() == "ff0000"); cp.left_color_rect.get_parent().button_pressed = true; await w(); ok("main chosen", Tools.picking_color_for == MOUSE_BUTTON_LEFT)
 	# unlocked
 	await click(0); pan.lock_grid.button_pressed = false; await w(); ok("unlocked", not E.is_locked); h = hist()
