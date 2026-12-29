@@ -117,6 +117,7 @@ func duplicate_asset(asset: Project) -> Project:
 		copy.asset_name = asset.asset_name
 		copy.label_color = asset.label_color
 		copy.export_profile.file_name = asset.asset_name
+		copy.export_profile.directory_path = asset.export_profile.directory_path
 		add_asset(copy, assets.find(asset) + 1)
 	return copy
 

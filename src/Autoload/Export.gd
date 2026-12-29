@@ -99,9 +99,10 @@ class ExportProfile:
 			if default != null and typeof(default) == typeof(value):  # property exists
 				set(key, value)
 
+	## The folder is not included, since it can contain the name of the user.
+	## [ExportFolders] remembers it.
 	func serialize():
 		return {
-			"directory_path": var_to_str(directory_path),
 			"file_name": var_to_str(file_name),
 			"file_format": var_to_str(file_format),
 			"current_tab": var_to_str(current_tab),
@@ -749,6 +750,8 @@ func export_processed_images(
 	# NOTE: export_profile.directory_path is already updated through ExportDialog.gd
 	# we only need to update the current_dir here after the export
 	Global.config_cache.set_value("data", "current_dir", export_profile.directory_path)
+	if project.save_path.get_extension().to_lower() == "pxo":
+		ExportFolders.remember(project.save_path, project.file.assets)
 	return true
 
 

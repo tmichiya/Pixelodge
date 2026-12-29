@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a bug in Pixelorama
+about: Report a bug in Pixelodge
 title: ''
 labels: bug
 assignees: ''
@@ -8,15 +8,15 @@ assignees: ''
 ---
 
 <!-- Please search existing issues for potential duplicates before filing yours:
-https://github.com/Orama-Interactive/Pixelorama/issues?q=is%3Aissue
+https://github.com/tmichiya/Pixelodge/issues?q=is%3Aissue
 -->
 
-**Pixelorama version:**
+**Pixelodge version:**
 <!-- Specify commit hash if using a non-official build. -->
 
 
-**Where did you download Pixelorama from?**
-<!-- Specify where you downloaded Pixelorama from. GitHub Releases, itch.io, Steam, Flatpak, self-built, somewhere else? -->
+**Where did you download Pixelodge from?**
+<!-- Specify where you downloaded Pixelodge from. GitHub, self-built, somewhere else? -->
 
 
 **OS/device including version:**
