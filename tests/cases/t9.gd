@@ -1,0 +1,15 @@
+func _ready():
+	await start()
+	var t = Global.top_menu_container; var fc = t.file_commands; Global.use_native_file_dialogs = false
+	var dir = OS.get_user_data_dir() + "/t9"; DirAccess.make_dir_recursive_absolute(dir)
+	for i in [1,2,10]: dots({Vector2i(i % 8, 0): Color.RED}, Vector2i(8, 6 + i)).save_png(dir + "/walk_%d.png" % i)
+	dots({}).save_png(dir + "/walk_x.png")
+	await p(t.file_menu, "Import image sequence..."); ok("dialog", fc._import_dialog.visible); fc._import_dialog.hide()
+	fc._import_dialog.files_selected.emit(PackedStringArray([dir + "/walk_2.png"])); await w(5)
+	var pr = Global.current_project; ok("frames %s %s %s" % [pr.frames.size(), pr.size, pr.name], pr.frames.size() == 3 and pr.size == Vector2i(8,16) and pr.name == "walk" and Global.projects.size() == 1)
+	var cs = pr.frames.map(func(f): return f.cels[0].offset.x); ok("order %s" % [cs], cs == [1,2,2] and pr.frames[2].cels[0].offset.y == 0); ok("clean", not pr.has_changed)
+	fc.import_image_sequence(PackedStringArray([dir + "/walk_1.png", dir + "/walk_x.png"])); await w(5); ok("two", Global.current_project.frames.size() == 2 and Global.projects.size() == 2)
+	await p(t.file_menu, "Import spritesheet..."); fc._import_dialog.hide(); fc._import_dialog.files_selected.emit(PackedStringArray([dir + "/walk_2.png"])); await w(8)
+	var d = OpenSave.preview_dialogs; ok("sheet dialog", d.size() == 1 and d[0].visible and d[0].current_import_option == 1)
+	await shot("sheet"); d[0].frames_divider.value = Vector2(2, 1); var q = d[0]; q.confirmed.emit(); q.hide(); await w(5); ok("sheet %s" % Global.current_project.frames.size(), Global.current_project.size == Vector2i(4, 8))
+	done()

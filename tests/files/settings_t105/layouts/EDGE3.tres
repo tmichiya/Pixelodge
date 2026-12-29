@@ -1,0 +1,168 @@
+[gd_resource type="Resource" script_class="DockableLayout" format=3]
+
+[ext_resource type="Script" path="res://addons/dockable_container/layout_panel.gd" id="1_pmo67"]
+[ext_resource type="Script" path="res://addons/dockable_container/layout_split.gd" id="2_ehdh6"]
+[ext_resource type="Script" path="res://addons/dockable_container/layout.gd" id="3_71ndh"]
+
+[sub_resource type="Resource" id="Resource_n552i"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Tools")
+
+[sub_resource type="Resource" id="Resource_62lay"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("3D Object Tree", "Tiles")
+
+[sub_resource type="Resource" id="Resource_p86xj"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+direction = 1
+percent = 0.8
+first = SubResource("Resource_n552i")
+second = SubResource("Resource_62lay")
+
+[sub_resource type="Resource" id="Resource_s8vvp"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Main Canvas")
+
+[sub_resource type="Resource" id="Resource_002oq"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Perspective Editor", "Second Canvas")
+
+[sub_resource type="Resource" id="Resource_7ck07"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+percent = 0.8
+first = SubResource("Resource_s8vvp")
+second = SubResource("Resource_002oq")
+
+[sub_resource type="Resource" id="Resource_iwqo5"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Animation Timeline", "Sprite Clips")
+
+[sub_resource type="Resource" id="Resource_lqy6c"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+direction = 1
+percent = 0.68
+first = SubResource("Resource_7ck07")
+second = SubResource("Resource_iwqo5")
+
+[sub_resource type="Resource" id="Resource_wlr5f"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Canvas Preview", "Magnifier", "Assets", "Sprite Frame")
+
+[sub_resource type="Resource" id="Resource_4v5nt"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Recorder")
+
+[sub_resource type="Resource" id="Resource_7qo0q"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+direction = 1
+percent = 0.9
+first = SubResource("Resource_wlr5f")
+second = SubResource("Resource_4v5nt")
+
+[sub_resource type="Resource" id="Resource_bly4l"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Palettes", "Layer FX")
+
+[sub_resource type="Resource" id="Resource_aassq"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Color Picker", "Reference Images")
+
+[sub_resource type="Resource" id="Resource_xajsn"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Global Tool Options")
+
+[sub_resource type="Resource" id="Resource_864ln"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Left Tool Options")
+
+[sub_resource type="Resource" id="Resource_ac44w"]
+resource_name = "Tabs"
+script = ExtResource("1_pmo67")
+names = PackedStringArray("Right Tool Options")
+
+[sub_resource type="Resource" id="Resource_7x6ds"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+first = SubResource("Resource_864ln")
+second = SubResource("Resource_ac44w")
+
+[sub_resource type="Resource" id="Resource_2u0pt"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+direction = 1
+percent = 0.12
+first = SubResource("Resource_xajsn")
+second = SubResource("Resource_7x6ds")
+
+[sub_resource type="Resource" id="Resource_pxdib"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+direction = 1
+percent = 0.55
+first = SubResource("Resource_aassq")
+second = SubResource("Resource_2u0pt")
+
+[sub_resource type="Resource" id="Resource_iawpj"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+direction = 1
+percent = 0.28
+first = SubResource("Resource_bly4l")
+second = SubResource("Resource_pxdib")
+
+[sub_resource type="Resource" id="Resource_ikdl8"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+direction = 1
+percent = 0.25
+first = SubResource("Resource_7qo0q")
+second = SubResource("Resource_iawpj")
+
+[sub_resource type="Resource" id="Resource_kluwa"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+percent = 0.72
+first = SubResource("Resource_lqy6c")
+second = SubResource("Resource_ikdl8")
+
+[sub_resource type="Resource" id="Resource_o7t5v"]
+resource_name = "Split"
+script = ExtResource("2_ehdh6")
+percent = 0.0
+first = SubResource("Resource_p86xj")
+second = SubResource("Resource_kluwa")
+
+[resource]
+resource_name = "EDGE3"
+script = ExtResource("3_71ndh")
+root = SubResource("Resource_o7t5v")
+hidden_tabs = {
+"3D Object Tree": true,
+"Assets": true,
+"Canvas Preview": true,
+"Color Picker Sliders": true,
+"Magnifier": true,
+"Perspective Editor": true,
+"Recorder": true,
+"Second Canvas": true,
+"Sprite Clips": true,
+"Sprite Frame": true,
+"Tiles": true
+}
+save_on_change = true
+layout_reset_path = "res://assets/layouts/EDGE3.tres"

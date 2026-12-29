@@ -1,0 +1,17 @@
+func _ready():
+	await start()
+	var t = Global.top_menu_container
+	var R = Color.RED; var B = Color.BLUE; var G = Color(0,1,0)
+	var pr = await fresh(); Tools.assign_color(R, MOUSE_BUTTON_LEFT); Tools.assign_color(B, MOUSE_BUTTON_RIGHT)
+	await p(t.edit_menu, "Fill"); ok("fill all", at(0,0) == R and at(7,5) == R)
+	await undo(); ok("undo", at(0,0).a == 0)
+	await sel(Rect2i(2,2,2,2)); await p(t.edit_menu, "Fill"); ok("fill sel", at(2,2) == R and at(3,3) == R and at(4,4).a == 0 and pr.has_selection)
+	await key("Delete"); ok("del transparent", at(2,2).a == 0 and not pr.has_selection); await undo(); ok("sel back", pr.has_selection and at(2,2) == R)
+	await p(t.edit_menu, "Secondary color"); ok("checked", EraseColorMenu.is_secondary())
+	await key("Delete"); ok("del sub", at(2,2) == B and not pr.has_selection); await undo(); ok("undo sub", at(2,2) == R and pr.has_selection)
+	await p(t.edit_menu, "Cut"); ok("cut sub", at(3,3) == B)
+	Tools.assign_tool("Eraser", MOUSE_BUTTON_LEFT); await w(); await stroke(MOUSE_BUTTON_LEFT, Vector2i(0,0), Vector2i(3,0)); ok("eraser sub %s" % at(3,0), at(0,0) == B and at(3,0) == B and at(3,1).a == 0)
+	await undo(); ok("eraser undo", at(0,0).a == 0)
+	await p(t.edit_menu, "Transparent color"); await stroke(MOUSE_BUTTON_LEFT, Vector2i(2,2), Vector2i(3,2)); ok("eraser normal", at(2,2).a == 0 and at(3,3) == B)
+	pr = await fresh(Vector2i(8,6), true); var pal = cel().image.palette; Tools.assign_color(pal[7], MOUSE_BUTTON_LEFT); await sel(Rect2i(1,1,2,1)); await p(t.edit_menu, "Fill"); ok("indexed %s" % cel().image.get_palette_index(Vector2i(1,1)-cel().offset), cel().image.get_palette_index(Vector2i(1,1)-cel().offset) == 7 and at(1,1).is_equal_approx(pal[7]))
+	done()

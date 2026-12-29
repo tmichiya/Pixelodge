@@ -1,0 +1,10 @@
+func _ready():
+	await start()
+	var m = Global.top_menu_container.select_menu; var pr = await fresh(Vector2i(12, 10)); await sel(Rect2i(3,4,5,2))
+	var r = pr.selection_map.get_selection_rect(pr)
+	ok("size", SelectionTextMenu.get_text(r, 0) == "3, 4, 5, 2"); ok("edges", SelectionTextMenu.get_text(r, 1) == "3, 4, 7, 5")
+	ok("json", JSON.parse_string(SelectionTextMenu.get_text(r, 2)) == {"x": 3.0, "y": 4.0, "w": 5.0, "h": 2.0})
+	var s = m.find_children("*", "PopupMenu", true, false).filter(func(x): return x is SelectionTextMenu)[0]; s.about_to_popup.emit(); ok("enabled", not s.is_item_disabled(0))
+	await p(m, "Deselect"); s.about_to_popup.emit(); ok("disabled", s.is_item_disabled(0) and s.is_item_disabled(2))
+	m.popup(Rect2i(500, 40, 10, 10)); await shot("selmenu")
+	done()
