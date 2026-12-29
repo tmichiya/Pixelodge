@@ -18,6 +18,7 @@ func _ready() -> void:
 		add_theme_constant_override("margin_" + side, 0)
 	add_theme_constant_override(&"margin_top", SplitHandle.SEPARATION)
 	var panel := PanelContainer.new()
+	PanelOutline.attach(panel, &"StatusBarPanel")
 	add_child(panel)
 	var container := HBoxContainer.new()
 	container.add_theme_constant_override("separation", 16)

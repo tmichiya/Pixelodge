@@ -199,6 +199,7 @@ func apply_theme(base_theme_var: ThemeVariation) -> void:
 			base_theme_var.fixed_colors
 		)
 	var theme := ThemeUtils.generate_theme(theme_var)
+	PanelOutline.add_to(theme)
 	apply_fonts(theme)
 	apply_font_size(theme)
 	Global.control.theme = theme

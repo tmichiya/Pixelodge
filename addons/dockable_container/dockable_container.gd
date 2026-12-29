@@ -758,6 +758,8 @@ func is_control_hidden(child: Control) -> bool:
 ## [param main_names]. The other names are panels that can be beside it in the same column.
 func set_bottom_control(control: Control, main_names: PackedStringArray) -> void:
 	_bottom_area = BottomArea.new(control, main_names)
+	if control is PanelContainer:
+		PanelOutline.attach(control, &"FileTabsPanel")
 	add_child(control, false, Node.INTERNAL_MODE_BACK)
 	queue_sort()
 
@@ -958,6 +960,7 @@ func _calculate_node(result: Array, layout_node: DockableLayoutNode):
 			panel.title.is_low = _has_low_titles
 			panel.title.side = SIDE_LEFT if _is_row(layout_node) and is_toolbar else SIDE_TOP
 			panel.tabs_grip.visible = nodes.size() > 1 or not panel.hide_single_tab
+			panel.update_type()
 			result.append(panel)
 			return panel
 	elif layout_node is DockableLayoutSplit:
@@ -1001,6 +1004,7 @@ func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2)
 		)
 		title.queue_redraw()
 		_panel_container.fit_child_in_rect(control, rect.grow_side(title.side, -thickness))
+		control.queue_redraw()
 	elif control is SplitHandle:
 		var split_rects = control.get_split_rects(rect)
 		_split_container.fit_child_in_rect(control, control.get_grab_rect(split_rects["self"]))

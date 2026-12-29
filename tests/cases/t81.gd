@@ -62,7 +62,7 @@ func _ready():
 	t._toggle_zen_mode(); await w(8); ok("zen: canvas fills " + str(gr(panel_of("Main Canvas"))), not bars().is_visible_in_tree() and near(gr(panel_of("Main Canvas")).end.y, gr(ui).end.y)); t._toggle_zen_mode(); await w(8); await column("after zen")
 	var view = t.view_menu; var full = gr(ui).end.y; await p(view, "Status bar"); ok("hidden status bar: no space", near(gr(ui).end.y, t.main.size.y)); await p(view, "Status bar"); await w(4); ok("status bar is back", near(gr(ui).end.y, full))
 	for c in view.item_count: if view.get_item_id(c) == t.Bars.WINDOW: view.id_pressed.emit(view.get_item_id(c))
-	await w(8); ok("hidden tabs: no space", not bars().visible and near(gr(t.brush_size_toolbar).end.y, gr(ui).end.y)); t._toggle_bar(t.Bars.WINDOW); await w(8); await column("tabs are back")
+	await w(8); ok("hidden tabs: no space", not bars().visible and near(gr(panel_of("Brush size")).end.y, gr(ui).end.y)); t._toggle_bar(t.Bars.WINDOW); await w(8); await column("tabs are back")
 	for i in 25: var q = Project.new([], "a long file name %s" % i, Vector2i(4, 4)); q.layers.append(PixelLayer.new(q)); q.frames.append(q.new_empty_frame()); Global.projects.append(q)
 	await w(10); await column("many files"); await shot("bars_files")
 	t.set_layout(ids["Tallscreen"]); await w(12); await column("Tallscreen", false)

@@ -49,17 +49,19 @@ func _notification(what: int) -> void:
 func _get_minimum_size() -> Vector2:
 	if not _reference_to:
 		return Vector2.ZERO
-	var minimum_size := _reference_to.get_combined_minimum_size()
-	if _reference_to.is_in_group(PADDED_GROUP):
-		minimum_size.x += TINY_MARGIN * 2
-	return minimum_size
+	# The panel already has the smallest margin, see [constant PanelOutline.MARGIN].
+	return _reference_to.get_combined_minimum_size()
 
 
 ## Returns the area of the control that is shown, relative to this container.
 func get_content_rect() -> Rect2:
 	if not _reference_to:
 		return Rect2(Vector2.ZERO, size)
-	return get_padded_rect(_reference_to, size)
+	var rect := get_padded_rect(_reference_to, size + Vector2(PanelOutline.MARGIN * 2, 0))
+	rect.position.x -= PanelOutline.MARGIN
+	if not _reference_to.is_in_group(PADDED_GROUP):
+		return Rect2(Vector2.ZERO, size)
+	return rect
 
 
 ## Returns the area that [param control] uses in a panel with the size [param panel_size].

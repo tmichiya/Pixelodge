@@ -61,6 +61,17 @@ func _notification(what: int) -> void:
 		_order_header.call_deferred()
 
 
+## The line and the background of the title are below the tabs and the content.
+func _draw() -> void:
+	var rect := Rect2(Vector2.ZERO, size).grow_side(title.side, get_title_thickness())
+	if title.visible:
+		draw_style_box(
+			get_theme_stylebox(&"tabbar_background", &"TabContainer"),
+			Rect2(rect.position, title.size)
+		)
+	PanelOutline.draw(self, rect)
+
+
 ## The [TabContainer] moves its menu button when the language changes, as if there were no grip.
 func _order_header() -> void:
 	var tab_bar := get_tab_bar()
@@ -176,3 +187,14 @@ func _handle_tab_visibility() -> void:
 		tabs_visible = _show_tabs
 	# Needed for https://github.com/godotengine/godot/issues/122187
 	get_tab_bar().get_parent().visible = tabs_visible
+
+
+## Leaves space for the line at the sides without tabs or a title.
+func update_type() -> void:
+	var type := PanelOutline.TYPE_WITHOUT_HEADER
+	if title.visible and title.side == SIDE_LEFT:
+		type = PanelOutline.TYPE_BESIDE_HEADER
+	elif title.visible or tabs_visible:
+		type = PanelOutline.TYPE_BELOW_HEADER
+	if theme_type_variation != type:
+		theme_type_variation = type

@@ -16,7 +16,7 @@ const FIRST_SHAPE_ID := 60
 const LAST_MENU_ID := 70
 ## If the panel is not as wide as this, the colors are below the sliders.
 const SMALLEST_WIDTH_FOR_ONE_ROW := 200
-const SMALLEST_SHAPE_HEIGHT := 100
+const SMALLEST_SHAPE_HEIGHT := 92
 
 ## The HBoxContainer parent of the picker shapes.
 var shapes_container: HBoxContainer

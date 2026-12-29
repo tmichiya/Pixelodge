@@ -40,7 +40,7 @@ func _ready():
 	var tl = Global.animation_timeline; await mouse(tl.get_global_rect().end - Vector2(200, 30), MOUSE_BUTTON_LEFT, true, 1); await mouse(tl.get_global_rect().end - Vector2(200, 30), MOUSE_BUTTON_LEFT, false)
 	ok("timeline is active", frame._panel.get_full_rect().has_point(tl.get_global_rect().get_center())); ok("frame lets the mouse through", frame.mouse_filter == Control.MOUSE_FILTER_IGNORE)
 	# tool buttons
-	get_window().size = Vector2i(1400, 904); await w(10) # 900 is 4 pixels too low for all tools
+	get_window().size = Vector2i(1400, 920); await w(10) # 900 is too low for all tools
 	var tb = Tools._tool_buttons; for b in tb.get_children(): if b.visible: ok("tool hit area %s %s" % [b.name, b.size], b.size.x >= 28 and b.size.y >= 28)
 	get_window().size = Vector2i(1400, 1000); await w(10); ok("large %s" % tb.get_child(3).size, tb.get_child(3).size == Vector2(32, 31))
 	get_window().size = Vector2i(1000, 600); await w(10); ok("scrolled %s" % tb.get_child(3).size, tb.get_child(3).size.x >= 24 and tb.get_child(3).size.y >= 24); ok("no sideways scrolling", not tb.scroll_container.get_h_scroll_bar().visible)
