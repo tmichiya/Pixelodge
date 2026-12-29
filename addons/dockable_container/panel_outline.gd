@@ -3,8 +3,8 @@ class_name PanelOutline
 extends RefCounted
 ## The thin line inside of the edges of a panel. The content of the panel begins after it.
 
-## The distance between the edges of the panel and the line.
-const DISTANCE := 2.0
+## The distance between the edges of the panel and the line. The frame of the active panel is there.
+const DISTANCE := 1.0
 ## The space between the edges of the panel and its content.
 const MARGIN := 4
 const TYPE_BELOW_HEADER := &"PanelBelowHeader"
@@ -32,7 +32,9 @@ static func draw(control: Control, rect: Rect2) -> void:
 	if Engine.is_editor_hint():
 		return
 	var color := control.get_theme_color(&"line", &"Design")
-	control.draw_style_box(SharpFrame.new(color), rect.grow(-DISTANCE))
+	var frame := SharpFrame.new(color)
+	frame.inset = DISTANCE
+	control.draw_style_box(frame, rect)
 
 
 ## Adds the line to a panel that is not one of the panels of the [DockableContainer].

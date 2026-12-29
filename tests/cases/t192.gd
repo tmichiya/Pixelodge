@@ -21,7 +21,7 @@ func boxes():
 	return d
 func lines(n):
 	await snap(); var c = DesignColors.get_color(&"line"); var b = boxes(); var bad = []
-	for k in b: if share(b[k], 2, c) < 1: bad.append("%s %.3f" % [k, share(b[k], 2, c)])
+	for k in b: if share(b[k], 1, c) < 1: bad.append("%s %.3f" % [k, share(b[k], 1, c)])
 	ok("%s: %s lines, incomplete: %s" % [n, b.size(), bad], b.size() >= 9 and bad.is_empty())
 	bad = []
 	for q in ui._panel_container.get_children():
@@ -35,7 +35,7 @@ func _ready():
 	ok("tools are large", Tools._tool_buttons.get_child(3).size == Vector2(32, 31)); ok("picker does not scroll", not Global.control.find_child("Color Picker", true, false).get_node("ScrollContainer").get_v_scroll_bar().visible)
 	# the active panel has both frames
 	var f = ui.get_parent().get_node("ActivePanelFrame"); var r = boxes()["Animation Timeline"]; f._set_panel_at(r.position + Vector2(300, 60)); await snap()
-	ok("bright frame of the active panel", share(r, 0, DesignColors.get_color(&"selected")) == 1); ok("and its line", share(r, 2, DesignColors.get_color(&"line")) == 1)
+	ok("bright frame of the active panel", share(r, 0, DesignColors.get_color(&"selected")) == 1); ok("and its line", share(r, 1, DesignColors.get_color(&"line")) == 1)
 	# the timeline does not show the color behind the panels
 	var m = tl.motion_bar.get_global_rect(); ok("band", same(Vector2i(m.get_center()), DesignColors.get_color(&"band")) and same(Vector2i(m.end) - Vector2i(3, 3), Color("262628")))
 	var dark = 0; var g = Rect2i(tl.get_global_rect())
@@ -44,10 +44,13 @@ func _ready():
 	f._panel = null
 	for i in Themes.themes.size(): Themes.change_theme(i); await w(4); await lines("theme %s" % Themes.themes[i].name)
 	Themes.change_theme(Themes.DEFAULT_THEME_INDEX); await w(4)
-	for s in [1.25, 1.5, 2.0]: get_window().size = Vector2i(1900, 1000) if s < 2 else Vector2i(2400, 1500); get_window().content_scale_factor = s; await w(15); await lines("scale %s" % s)
+	for s in [1.25, 1.5, 2.0]:
+		get_window().size = Vector2i(1901, 1001) if s < 2 else Vector2i(2401, 1501); get_window().content_scale_factor = s; await w(15); await lines("scale %s" % s)
+		r = boxes()["Animation Timeline"]; f._set_panel_at(r.position + Vector2(300, 60)); await snap(); ok("scale %s: both frames" % s, share(r, 0, DesignColors.get_color(&"selected")) == 1 and share(r, 1, DesignColors.get_color(&"line")) == 1); f._panel = null
+		ok("scale %s: whole positions" % s, ui._panel_container.get_children().all(func(q): return q.get_full_rect().position == q.get_full_rect().position.round()))
 	get_window().content_scale_factor = 1; get_window().size = Vector2i(1100, 760); await w(15); await lines("small")
 	get_window().size = Vector2i(1600, 1000); await w(15)
 	# a panel that becomes the only one, and a floating one
 	var pal = Global.control.find_child("Palettes", true, false); ui.make_floating(pal, Vector2i(6000, 1300)); await w(8); await lines("floating"); ui.make_docked(pal); await w(8); await lines("docked")
-	Global.top_menu_container._toggle_zen_mode(); await w(8); var q = ui._panel_container.get_child(0); await snap(); ok("only the canvas", ui._panel_container.get_child_count() == 1 and share(q.get_full_rect(), 2, DesignColors.get_color(&"line")) == 1 and q.get_global_rect().grow(-3.9).encloses(q.get_contents()[0].get_global_rect()))
+	Global.top_menu_container._toggle_zen_mode(); await w(8); var q = ui._panel_container.get_child(0); await snap(); ok("only the canvas", ui._panel_container.get_child_count() == 1 and share(q.get_full_rect(), 1, DesignColors.get_color(&"line")) == 1 and q.get_global_rect().grow(-3.9).encloses(q.get_contents()[0].get_global_rect()))
 	Global.top_menu_container._toggle_zen_mode(); await w(8); done()

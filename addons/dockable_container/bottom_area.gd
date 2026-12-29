@@ -57,14 +57,15 @@ func update_lock(content_lock: SizeLock) -> void:
 ## Returns the part of the [param rect] of the column that the control needs.
 func get_control_rect(rect: Rect2) -> Rect2:
 	var height := minf(control.get_combined_minimum_size().y, rect.size.y)
-	return Rect2(rect.position.x, rect.end.y - height, rect.size.x, height)
+	var top := floorf(rect.end.y - height)
+	return Rect2(rect.position.x, top, rect.size.x, rect.end.y - top)
 
 
 ## Returns the part of the [param rect] of the column that is left for the panels.
 func get_content_rect(rect: Rect2) -> Rect2:
 	if control.visible:
 		var height := control.get_combined_minimum_size().y + SplitHandle.SEPARATION
-		rect.size.y = maxf(rect.size.y - height, 0.0)
+		rect.size.y = maxf(floorf(rect.end.y - height) - rect.position.y, 0.0)
 	return rect
 
 

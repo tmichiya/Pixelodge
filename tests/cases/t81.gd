@@ -29,8 +29,8 @@ func column(n: String, edges = true):
 	var above = [gr(panel_of("Main Canvas")).end.y]
 	for q in ui._panel_container.get_children():
 		if q.visible and gr(q).position.x > b.position.x - 1 and gr(q).end.x < b.end.x + 1: above.append(gr(q).end.y)
-	ok(n + ": 4 pixels above the tabs of the files " + str(b.position.y - above.max()), is_equal_approx(b.position.y - above.max(), 4))
-	var sp = t.status_bar.get_child(0); ok(n + ": 4 pixels above the status bar", is_equal_approx(gr(sp).position.y - gr(ui).end.y, 4) and near(b.end.y, gr(ui).end.y))
+	ok(n + ": 2 pixels above the tabs of the files " + str(b.position.y - above.max()), is_equal_approx(b.position.y - above.max(), 2))
+	var sp = t.status_bar.get_child(0); ok(n + ": 2 pixels above the status bar", is_equal_approx(gr(sp).position.y - gr(ui).end.y, 2) and near(b.end.y, gr(ui).end.y))
 	ok(n + ": status bar is full width", near(gr(sp).size.x, t.main.size.x) and near(gr(sp).end.y, t.main.size.y))
 func _ready():
 	await start(); t = Global.top_menu_container; ui = t.main_ui
