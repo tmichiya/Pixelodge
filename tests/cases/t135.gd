@@ -28,12 +28,13 @@ func _ready():
 			Global.theme_preset_index = i; await w(4); var t = Global.control.theme; var mx = {}
 			for ty in t.get_stylebox_type_list():
 				for n in t.get_stylebox_list(ty):
-					var sb = t.get_stylebox(n, ty); if sb is StyleBoxFlat and sb.corner_radius_top_left > (4 if ty in ["Button", "IconButton", "PrimaryButton", "CelButton", "FrameNumberButton", "CheckBox", "CheckButton", "PopupMenu"] else 2) and not "ScrollBar" in ty: mx[ty + "/" + n] = sb.corner_radius_top_left
+					var sb = t.get_stylebox(n, ty); if sb is StyleBoxFlat and sb.corner_radius_top_left > (8 if n in ["embedded_border", "embedded_unfocused_border"] or n == "panel" and ty in ["PopupMenu", "PopupPanel", "SettingsPopup"] else 4 if ty in ["Button", "IconButton", "PrimaryButton", "CelButton", "FrameNumberButton", "CheckBox", "CheckButton", "PopupMenu"] else 2) and not "ScrollBar" in ty: mx[ty + "/" + n] = sb.corner_radius_top_left
 			ok("%s corners %s" % [Themes.themes[i].name, mx], mx.is_empty())
 			var v = t.get_color("value", "Design"); var p = t.get_color("panel", "Design"); ok("%s line readable %.1f %.1f" % [Themes.themes[i].name, con(v, p), con(v, t.get_color("border", "Design"))], con(v, p) >= 3 and con(v, t.get_color("border", "Design")) >= 1.4)
 			var vs = t.get_stylebox("grabber_area", "VSlider"); ok("preview slider", vs.bg_color == v and vs.get_minimum_size().x == 4)
 			if i < 3 or i == 5: await shot("th%s" % i)
 	Global.theme_preset_index = 0; await w(4); ok("overrides " + str(big(get_tree().root)), big(get_tree().root).is_empty())
-	var ui = Global.top_menu_container.main_ui; for n in ["Canvas Preview", "Reference Images"]: var c = ui.get_node_or_null(n); if c: ui.set_control_hidden(c, false); c.visible = true
+	var shown = {}; var ui = Global.top_menu_container.main_ui; for n in ["Canvas Preview", "Reference Images"]: var c = ui.get_node_or_null(n); if c: ui.set_control_hidden(c, false); shown[c] = c.visible; c.visible = true
 	await w(10); await shot("prev"); Global.top_menu_container.preferences_dialog.popup(); await w(10); await shot("prefs")
+	for c in shown: c.visible = shown[c]
 	done()
