@@ -26,7 +26,12 @@ func column(n: String, edges = true):
 		var all = true
 		for x in bar._container.get_children(): all = all and gr(bar).grow(1).encloses(gr(x))
 		ok(n + ": all buttons inside " + bar.name, all)
-	ok(n + ": status bar is full width", near(gr(t.status_bar).size.x, t.main.size.x))
+	var above = [gr(panel_of("Main Canvas")).end.y]
+	for q in ui._panel_container.get_children():
+		if q.visible and gr(q).position.x > b.position.x - 1 and gr(q).end.x < b.end.x + 1: above.append(gr(q).end.y)
+	ok(n + ": 4 pixels above the tabs of the files " + str(b.position.y - above.max()), is_equal_approx(b.position.y - above.max(), 4))
+	var sp = t.status_bar.get_child(0); ok(n + ": 4 pixels above the status bar", is_equal_approx(gr(sp).position.y - gr(ui).end.y, 4) and near(b.end.y, gr(ui).end.y))
+	ok(n + ": status bar is full width", near(gr(sp).size.x, t.main.size.x) and near(gr(sp).end.y, t.main.size.y))
 func _ready():
 	await start(); t = Global.top_menu_container; ui = t.main_ui
 	get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1920, 1080); get_window().position = Vector2i(6000, 100); await w(20); await demo()
@@ -55,6 +60,9 @@ func _ready():
 	# view menu
 	var h = gr(bars()).size.y
 	t._toggle_zen_mode(); await w(8); ok("zen: canvas fills " + str(gr(panel_of("Main Canvas"))), not bars().is_visible_in_tree() and near(gr(panel_of("Main Canvas")).end.y, gr(ui).end.y)); t._toggle_zen_mode(); await w(8); await column("after zen")
+	var view = t.view_menu; var full = gr(ui).end.y; await p(view, "Status bar"); ok("hidden status bar: no space", near(gr(ui).end.y, t.main.size.y)); await p(view, "Status bar"); await w(4); ok("status bar is back", near(gr(ui).end.y, full))
+	for c in view.item_count: if view.get_item_id(c) == t.Bars.WINDOW: view.id_pressed.emit(view.get_item_id(c))
+	await w(8); ok("hidden tabs: no space", not bars().visible and near(gr(t.brush_size_toolbar).end.y, gr(ui).end.y)); t._toggle_bar(t.Bars.WINDOW); await w(8); await column("tabs are back")
 	for i in 25: var q = Project.new([], "a long file name %s" % i, Vector2i(4, 4)); q.layers.append(PixelLayer.new(q)); q.frames.append(q.new_empty_frame()); Global.projects.append(q)
 	await w(10); await column("many files"); await shot("bars_files")
 	t.set_layout(ids["Tallscreen"]); await w(12); await column("Tallscreen", false)

@@ -1007,10 +1007,8 @@ func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2)
 		_fit_panel_and_split_list_to_rect(panel_and_split_list, split_rects["first"])
 		_fit_panel_and_split_list_to_rect(panel_and_split_list, split_rects["second"])
 	elif control is BottomArea:
-		var bottom_rect: Rect2 = control.get_control_rect(rect)
-		fit_child_in_rect(control.control, bottom_rect)
-		rect.size.y -= bottom_rect.size.y
-		_fit_panel_and_split_list_to_rect(panel_and_split_list, rect)
+		fit_child_in_rect(control.control, control.get_control_rect(rect))
+		_fit_panel_and_split_list_to_rect(panel_and_split_list, control.get_content_rect(rect))
 
 
 ## Get the idx'th DockablePanel, reusing an instanced one if possible
