@@ -6,7 +6,8 @@ on:
 
 env:
   GODOT_VERSION: 4.8
-  EXPORT_NAME: Pixelorama
+  # The same as the name in project.godot, which is the name of the app on macOS
+  EXPORT_NAME: Pixelodge
   TAG: v1.2.5
   BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
 
@@ -133,7 +134,7 @@ jobs:
       - name: Setup environment 🔧
         run: |
           export GODOT_VERSION=${GODOT_VERSION}
-          export EXPORT_NAME=Pixelorama
+          export EXPORT_NAME=${EXPORT_NAME}
       - name: Download and extract export templates 💾
         run: |
           mkdir -v -p "/Users/runner/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
