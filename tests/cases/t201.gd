@@ -8,7 +8,7 @@ const ALLOWED := [
 	"^Pixelodge( UI JP)?$", "v?\\d+\\.\\d+\\.\\d+", "://|^/|^[A-Z]:/|flatpak override", "^\\d+ FPS$", "^\\d+x\\d+ - ", "^\\d+px X \\d+px$", "^\\.\\w+; ",
 	"^((Ctrl|Alt|Shift|Meta|Command|Control)(\\+| / |$))+", "^(Kp \\w+|Escape|Enter|Space|Equal|Minus|Tab|Home|End|Delete|Insert|QuoteLeft|Comma|Period|Backspace|Left|Right|Up|Down|Page ?Up|Page ?Down|F\\d+)$", " - Physical$",
 	"^((Left|Middle|Right) Mouse Button|Mouse (Wheel|Thumb) .*|(Left|Right|Middle) Button|Wheel \\w+ Button|Button( \\d+.*)?|Axis( \\d+.*)?)$",
-	"MIT License", "^©", "\\[[a-z]{2}_[A-Z]{2}\\]$", "\\.pxo$", "^(CC0?|PDM|OFL|FAL|OGA)-|^(Public-Domain|Unlicense|ARR|Royalty-Free|Rights-Managed|\\w+-License|\\w+-Use-Only)$",
+	"MIT License", "^©", "\\[[a-z]{2}_[A-Z]{2}\\]$", "\\.(pxo|edg3|aseprite|ase|png|gif|psd|kra|ora)$", "^(CC0?|PDM|OFL|FAL|OGA)-|^(Public-Domain|Unlicense|ARR|Royalty-Free|Rights-Managed|\\w+-License|\\w+-Use-Only)$",
 ]
 # these show the names of files, brushes, palettes, people and licenses
 const NAMES := ["/AboutDialog/", "/FileBrushContainer/", "/PatternContainer/", "/Palettes/PaletteVBoxContainer/@TabBar"]
