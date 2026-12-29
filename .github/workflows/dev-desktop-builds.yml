@@ -16,7 +16,8 @@ concurrency:
 
 env:
   GODOT_VERSION: 4.8
-  EXPORT_NAME: Pixelorama
+  # The same as the name in project.godot, which is the name of the app on macOS
+  EXPORT_NAME: Pixelodge
 
 jobs:
   export-windows:

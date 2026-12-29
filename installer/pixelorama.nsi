@@ -5,7 +5,7 @@
 
 ; Helper variables so that we don't change 20 instances of the version for every update
 
-  !define APPNAME "Pixelorama"
+  !define APPNAME "Pixelodge"
   !define APPVERSION "v1.2.5"
   !define COMPANYNAME "Orama Interactive"
 
@@ -162,7 +162,7 @@
     ; Create folder in Start Menu\Programs and create shortcuts for app and uninstaller
     CreateDirectory "$SMPROGRAMS\${COMPANYNAME}"
 
-    CreateShortCut "$SMPROGRAMS\${COMPANYNAME}\${APPNAME} ${APPVERSION}.lnk" "$INSTDIR\Pixelorama.exe"
+    CreateShortCut "$SMPROGRAMS\${COMPANYNAME}\${APPNAME} ${APPVERSION}.lnk" "$INSTDIR\${APPNAME}.exe"
     CreateShortCut "$SMPROGRAMS\${COMPANYNAME}\Uninstall.lnk" "$INSTDIR\uninstall.exe"
 
   SectionEnd

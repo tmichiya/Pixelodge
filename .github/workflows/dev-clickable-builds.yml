@@ -1,7 +1,8 @@
 name: "dev-clickable-builds"
+# Only started by hand, because it cannot succeed: Ubuntu Touch needs Godot 3.5, which cannot open
+# this project, and there is no "Clickable" export preset.
 on:
-  push:
-    branches: [ master ]
+  workflow_dispatch:
 
 env:
   GODOT_VERSION: 3.5
