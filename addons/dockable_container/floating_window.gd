@@ -318,8 +318,9 @@ func window_size_changed() -> void:
 	var content_rect := Rect2(Vector2.ZERO, Vector2(size) / content_scale_factor)
 	var header_height := _get_header_height()
 	_header.position = Vector2.ZERO
-	_header.size = Vector2(content_rect.size.x, header_height)
 	var margin := _get_margin()
+	# The button at the right end is not in the round corner.
+	_header.size = Vector2(content_rect.size.x - margin, header_height)
 	content_rect = content_rect.grow_individual(-margin, -header_height, -margin, -margin)
 	var padded_rect := DockableReferenceControl.get_padded_rect(window_content, content_rect.size)
 	window_content.position = content_rect.position + padded_rect.position

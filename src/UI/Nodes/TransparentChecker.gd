@@ -59,7 +59,9 @@ func update_transparency(value: float) -> void:
 	# Change the transparency status of the parent viewport and the root viewport
 	if value == 1.0:
 		get_parent().transparent_bg = false
-		get_window().transparent_bg = false
+		# The other windows have round corners.
+		if get_window() == get_tree().root:
+			get_window().transparent_bg = false
 	else:
 		get_parent().transparent_bg = true
 		get_window().transparent_bg = true

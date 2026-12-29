@@ -114,8 +114,6 @@ layout_direction = 2
 expand_mode = 1
 
 [node name="Popup" type="PopupPanel" parent="." unique_id=2114072867]
-unresizable = false
-borderless = false
 
 [node name="ColorPicker" type="ColorPicker" parent="Popup" unique_id=1565192928]
 offset_left = 4.0

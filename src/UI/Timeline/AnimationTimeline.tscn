@@ -1014,23 +1014,13 @@ size_flags_horizontal = 3
 
 [node name="AnimationTimer" type="Timer" parent="." unique_id=334041151]
 
-[node name="TimelineSettings" type="Popup" parent="." unique_id=2082174526]
-position = Vector2i(0, 24)
-size = Vector2i(296, 211)
-unresizable = false
-borderless = false
+[node name="TimelineSettings" type="PopupPanel" parent="." unique_id=2082174526]
+theme_type_variation = &"SettingsPopup"
 
-[node name="MarginContainer" type="MarginContainer" parent="TimelineSettings" unique_id=219861817]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="VBoxContainer" type="VBoxContainer" parent="TimelineSettings" unique_id=1224084716]
+theme_override_constants/separation = 8
 
-[node name="VBoxContainer" type="VBoxContainer" parent="TimelineSettings/MarginContainer" unique_id=1224084716]
-layout_mode = 2
-
-[node name="PlayOnlyTags" type="CheckBox" parent="TimelineSettings/MarginContainer/VBoxContainer" unique_id=1320300698]
+[node name="PlayOnlyTags" type="CheckBox" parent="TimelineSettings/VBoxContainer" unique_id=1320300698]
 layout_mode = 2
 size_flags_horizontal = 0
 tooltip_text = "If it's selected, the animation plays only on the frames that have the same tag.
@@ -1039,19 +1029,22 @@ mouse_default_cursor_shape = 2
 button_pressed = true
 text = "Animation plays only on frames of the same tag"
 
-[node name="GridContainer" type="GridContainer" parent="TimelineSettings/MarginContainer/VBoxContainer" unique_id=60713334]
+[node name="GridContainer" type="GridContainer" parent="TimelineSettings/VBoxContainer" unique_id=60713334]
 layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 6
 columns = 2
 
-[node name="CelSizeLabel" type="Label" parent="TimelineSettings/MarginContainer/VBoxContainer/GridContainer" unique_id=678945992]
+[node name="CelSizeLabel" type="Label" parent="TimelineSettings/VBoxContainer/GridContainer" unique_id=678945992]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Cel size:"
 
-[node name="CelSizeSlider" type="TextureProgressBar" parent="TimelineSettings/MarginContainer/VBoxContainer/GridContainer" unique_id=2047266179]
+[node name="CelSizeSlider" type="TextureProgressBar" parent="TimelineSettings/VBoxContainer/GridContainer" unique_id=2047266179]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(168, 26)
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 8
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ValueSlider"
 nine_patch_stretch = true
@@ -1061,67 +1054,77 @@ stretch_margin_right = 3
 stretch_margin_bottom = 3
 script = ExtResource("26_tfw1u")
 
-[node name="FrameRateLabel" type="Label" parent="TimelineSettings/MarginContainer/VBoxContainer/GridContainer" unique_id=1503377202]
-layout_mode = 2
-text = "Playback speed"
-
-[node name="SettingsFrameRate" type="HBoxContainer" parent="TimelineSettings/MarginContainer/VBoxContainer/GridContainer" unique_id=1503377203]
-unique_name_in_owner = true
+[node name="FrameRateLabel" type="Label" parent="TimelineSettings/VBoxContainer/GridContainer" unique_id=1503377202]
 layout_mode = 2
 size_flags_horizontal = 3
-script = ExtResource("fps_slider")
+text = "Playback speed:"
 
-[node name="HeaderContainer" type="HBoxContainer" parent="TimelineSettings/MarginContainer/VBoxContainer" unique_id=1274596464]
+[node name="SettingsFrameRate" type="HBoxContainer" parent="TimelineSettings/VBoxContainer/GridContainer" unique_id=1503377203]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(168, 26)
+layout_mode = 2
+size_flags_horizontal = 8
+script = ExtResource("fps_slider")
+is_list_first = true
+
+[node name="HeaderContainer" type="HBoxContainer" parent="TimelineSettings/VBoxContainer" unique_id=1274596464]
 layout_mode = 2
 
-[node name="HeaderLabel" type="Label" parent="TimelineSettings/MarginContainer/VBoxContainer/HeaderContainer" unique_id=1308389847]
+[node name="HeaderLabel" type="Label" parent="TimelineSettings/VBoxContainer/HeaderContainer" unique_id=1308389847]
 layout_mode = 2
 theme_type_variation = &"HeaderSmall"
 text = "Onion Skinning"
 
-[node name="HSeparator" type="HSeparator" parent="TimelineSettings/MarginContainer/VBoxContainer/HeaderContainer" unique_id=1734375363]
+[node name="HSeparator" type="HSeparator" parent="TimelineSettings/VBoxContainer/HeaderContainer" unique_id=1734375363]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="OnionSkinningOptionsContainer" type="GridContainer" parent="TimelineSettings/MarginContainer/VBoxContainer" unique_id=1096609160]
+[node name="OnionSkinningOptionsContainer" type="GridContainer" parent="TimelineSettings/VBoxContainer" unique_id=1096609160]
 layout_mode = 2
-theme_override_constants/h_separation = 8
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 6
 columns = 2
 
-[node name="OnionSkinningPast" type="Label" parent="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer" unique_id=1281928770]
-layout_mode = 2
-text = "Past Frames"
-
-[node name="PastOnionSkinning" parent="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer" unique_id=1478567025 instance=ExtResource("9")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 1
-max_value = 10.0
-value = 1.0
-allow_greater = true
-suffix = "Frames"
-
-[node name="OnionSkinningFuture" type="Label" parent="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer" unique_id=2042264277]
-layout_mode = 2
-text = "Future Frames"
-
-[node name="FutureOnionSkinning" parent="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer" unique_id=730269403 instance=ExtResource("9")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 1
-max_value = 10.0
-value = 1.0
-allow_greater = true
-suffix = "Frames"
-
-[node name="PastPlacementLabel" type="Label" parent="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer" unique_id=2019654447]
-layout_mode = 2
-text = "Show past frames:"
-
-[node name="PastPlacement" type="OptionButton" parent="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer" unique_id=1568424220]
-unique_name_in_owner = true
+[node name="OnionSkinningPast" type="Label" parent="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer" unique_id=1281928770]
 layout_mode = 2
 size_flags_horizontal = 3
+text = "Past frames:"
+
+[node name="PastOnionSkinning" parent="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer" unique_id=1478567025 instance=ExtResource("9")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(168, 26)
+layout_mode = 2
+size_flags_horizontal = 8
+max_value = 10.0
+value = 1.0
+allow_greater = true
+suffix = "Frames"
+
+[node name="OnionSkinningFuture" type="Label" parent="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer" unique_id=2042264277]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Future frames:"
+
+[node name="FutureOnionSkinning" parent="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer" unique_id=730269403 instance=ExtResource("9")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(168, 26)
+layout_mode = 2
+size_flags_horizontal = 8
+max_value = 10.0
+value = 1.0
+allow_greater = true
+suffix = "Frames"
+
+[node name="PastPlacementLabel" type="Label" parent="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer" unique_id=2019654447]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Show past frames:"
+
+[node name="PastPlacement" type="OptionButton" parent="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer" unique_id=1568424220]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(168, 26)
+layout_mode = 2
+size_flags_horizontal = 8
 mouse_default_cursor_shape = 2
 item_count = 2
 popup/item_0/text = "Above canvas"
@@ -1129,13 +1132,16 @@ popup/item_0/id = 0
 popup/item_1/text = "Below canvas"
 popup/item_1/id = 1
 
-[node name="FuturePlacementLabel" type="Label" parent="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer" unique_id=197688387]
+[node name="FuturePlacementLabel" type="Label" parent="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer" unique_id=197688387]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Show future frames:"
 
-[node name="FuturePlacement" type="OptionButton" parent="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer" unique_id=1677826652]
+[node name="FuturePlacement" type="OptionButton" parent="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer" unique_id=1677826652]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(168, 26)
 layout_mode = 2
+size_flags_horizontal = 8
 mouse_default_cursor_shape = 2
 item_count = 2
 popup/item_0/text = "Above canvas"
@@ -1143,16 +1149,19 @@ popup/item_0/id = 0
 popup/item_1/text = "Below canvas"
 popup/item_1/id = 1
 
-[node name="OnionSkinningOpacityLabel" type="Label" parent="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer" unique_id=232066947]
+[node name="OnionSkinningOpacityLabel" type="Label" parent="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer" unique_id=232066947]
 layout_mode = 2
-text = "Opacity"
+size_flags_horizontal = 3
+text = "Opacity:"
 
-[node name="OnionSkinningOpacity" parent="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer" unique_id=543504837 instance=ExtResource("9")]
+[node name="OnionSkinningOpacity" parent="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer" unique_id=543504837 instance=ExtResource("9")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(168, 26)
 layout_mode = 2
+size_flags_horizontal = 8
 suffix = "%"
 
-[node name="BlueRedMode" type="CheckBox" parent="TimelineSettings/MarginContainer/VBoxContainer" unique_id=763053732]
+[node name="BlueRedMode" type="CheckBox" parent="TimelineSettings/VBoxContainer" unique_id=763053732]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
@@ -1203,11 +1212,11 @@ color = Color(0, 0.741176, 1, 0.501961)
 [connection signal="timeout" from="AnimationTimer" to="." method="_on_AnimationTimer_timeout"]
 [connection signal="close_requested" from="TimelineSettings" to="." method="_on_timeline_settings_close_requested"]
 [connection signal="visibility_changed" from="TimelineSettings" to="." method="_on_timeline_settings_visibility_changed"]
-[connection signal="toggled" from="TimelineSettings/MarginContainer/VBoxContainer/PlayOnlyTags" to="." method="_on_play_only_tags_toggled"]
-[connection signal="value_changed" from="TimelineSettings/MarginContainer/VBoxContainer/GridContainer/CelSizeSlider" to="." method="_on_cel_size_slider_value_changed"]
-[connection signal="value_changed" from="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer/PastOnionSkinning" to="." method="_on_PastOnionSkinning_value_changed"]
-[connection signal="value_changed" from="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer/FutureOnionSkinning" to="." method="_on_FutureOnionSkinning_value_changed"]
-[connection signal="item_selected" from="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer/PastPlacement" to="." method="_on_PastPlacement_item_selected"]
-[connection signal="item_selected" from="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer/FuturePlacement" to="." method="_on_FuturePlacement_item_selected"]
-[connection signal="value_changed" from="TimelineSettings/MarginContainer/VBoxContainer/OnionSkinningOptionsContainer/OnionSkinningOpacity" to="." method="_on_onion_skinning_opacity_value_changed"]
-[connection signal="toggled" from="TimelineSettings/MarginContainer/VBoxContainer/BlueRedMode" to="." method="_on_BlueRedMode_toggled"]
+[connection signal="toggled" from="TimelineSettings/VBoxContainer/PlayOnlyTags" to="." method="_on_play_only_tags_toggled"]
+[connection signal="value_changed" from="TimelineSettings/VBoxContainer/GridContainer/CelSizeSlider" to="." method="_on_cel_size_slider_value_changed"]
+[connection signal="value_changed" from="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer/PastOnionSkinning" to="." method="_on_PastOnionSkinning_value_changed"]
+[connection signal="value_changed" from="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer/FutureOnionSkinning" to="." method="_on_FutureOnionSkinning_value_changed"]
+[connection signal="item_selected" from="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer/PastPlacement" to="." method="_on_PastPlacement_item_selected"]
+[connection signal="item_selected" from="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer/FuturePlacement" to="." method="_on_FuturePlacement_item_selected"]
+[connection signal="value_changed" from="TimelineSettings/VBoxContainer/OnionSkinningOptionsContainer/OnionSkinningOpacity" to="." method="_on_onion_skinning_opacity_value_changed"]
+[connection signal="toggled" from="TimelineSettings/VBoxContainer/BlueRedMode" to="." method="_on_BlueRedMode_toggled"]

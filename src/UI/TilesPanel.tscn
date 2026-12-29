@@ -289,45 +289,33 @@ size_flags_vertical = 3
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Options" type="Popup" parent="." unique_id=583438229]
+[node name="Options" type="PopupPanel" parent="." unique_id=583438229]
+theme_type_variation = &"SettingsPopup"
 oversampling_override = 1.0
-position = Vector2i(0, 36)
-size = Vector2i(210, 100)
-unresizable = false
-borderless = false
 
-[node name="MarginContainer" type="MarginContainer" parent="Options" unique_id=1946984773]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="ScrollContainer" type="ScrollContainer" parent="Options/MarginContainer" unique_id=1174421718]
-layout_mode = 2
-
-[node name="GridContainer" type="GridContainer" parent="Options/MarginContainer/ScrollContainer" unique_id=766335397]
-layout_mode = 2
-size_flags_horizontal = 3
+[node name="GridContainer" type="GridContainer" parent="Options" unique_id=766335397]
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 6
 columns = 2
 
-[node name="AutotilingLabel" type="Label" parent="Options/MarginContainer/ScrollContainer/GridContainer" unique_id=308149135]
+[node name="AutotilingLabel" type="Label" parent="Options/GridContainer" unique_id=308149135]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Autotiling:"
 
-[node name="AutotilingCheckButton" type="CheckButton" parent="Options/MarginContainer/ScrollContainer/GridContainer" unique_id=292213219]
+[node name="AutotilingCheckButton" type="CheckButton" parent="Options/GridContainer" unique_id=292213219]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "On"
 
-[node name="TileSizeLabel" type="Label" parent="Options/MarginContainer/ScrollContainer/GridContainer" unique_id=258276035]
+[node name="TileSizeLabel" type="Label" parent="Options/GridContainer" unique_id=258276035]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Tile button size:"
 
-[node name="TileSizeSlider" type="TextureProgressBar" parent="Options/MarginContainer/ScrollContainer/GridContainer" unique_id=948811297]
+[node name="TileSizeSlider" type="TextureProgressBar" parent="Options/GridContainer" unique_id=948811297]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 26)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -342,11 +330,11 @@ stretch_margin_right = 3
 stretch_margin_bottom = 3
 script = ExtResource("10_wfr6s")
 
-[node name="ShowEmptyTileLabel" type="Label" parent="Options/MarginContainer/ScrollContainer/GridContainer" unique_id=1992071113]
+[node name="ShowEmptyTileLabel" type="Label" parent="Options/GridContainer" unique_id=1992071113]
 layout_mode = 2
 text = "Show empty tile:"
 
-[node name="ShowEmptyTile" type="CheckButton" parent="Options/MarginContainer/ScrollContainer/GridContainer" unique_id=441019750]
+[node name="ShowEmptyTile" type="CheckButton" parent="Options/GridContainer" unique_id=441019750]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 button_pressed = true
@@ -420,9 +408,9 @@ scroll_fit_content_height = true
 [connection signal="toggled" from="VBoxContainer/MarginContainer/VBoxContainer/Buttons/ModeButtonsContainer/Auto" to="." method="_on_auto_toggled"]
 [connection signal="toggled" from="VBoxContainer/MarginContainer/VBoxContainer/Buttons/ModeButtonsContainer/Stack" to="." method="_on_stack_toggled"]
 [connection signal="pressed" from="VBoxContainer/MarginContainer/VBoxContainer/Buttons/OptionButton" to="." method="_on_option_button_pressed"]
-[connection signal="toggled" from="Options/MarginContainer/ScrollContainer/GridContainer/AutotilingCheckButton" to="." method="_on_autotiling_check_button_toggled"]
-[connection signal="value_changed" from="Options/MarginContainer/ScrollContainer/GridContainer/TileSizeSlider" to="." method="_on_tile_size_slider_value_changed"]
-[connection signal="toggled" from="Options/MarginContainer/ScrollContainer/GridContainer/ShowEmptyTile" to="." method="_on_show_empty_tile_toggled"]
+[connection signal="toggled" from="Options/GridContainer/AutotilingCheckButton" to="." method="_on_autotiling_check_button_toggled"]
+[connection signal="value_changed" from="Options/GridContainer/TileSizeSlider" to="." method="_on_tile_size_slider_value_changed"]
+[connection signal="toggled" from="Options/GridContainer/ShowEmptyTile" to="." method="_on_show_empty_tile_toggled"]
 [connection signal="index_pressed" from="TileButtonPopupMenu" to="." method="_on_tile_button_popup_menu_index_pressed"]
 [connection signal="value_changed" from="TileProperties/GridContainer/TileProbabilitySlider" to="." method="_on_tile_probability_slider_value_changed"]
 [connection signal="text_changed" from="TileProperties/GridContainer/TileUserDataTextEdit" to="." method="_on_tile_user_data_text_edit_text_changed"]

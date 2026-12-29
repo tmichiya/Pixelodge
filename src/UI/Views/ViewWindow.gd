@@ -80,7 +80,7 @@ func _update_layout() -> void:
 	var margin := frame.get_margin()
 	var area := Rect2(Vector2.ZERO, Vector2(size) / content_scale_factor)
 	_header.position = Vector2.ZERO
-	_header.size = Vector2(area.size.x, get_header_height())
+	_header.size = Vector2(area.size.x - margin, get_header_height())
 	area = area.grow_individual(-margin, -_header.size.y, -margin, -margin)
 	host.position = area.position
 	host.size = area.size

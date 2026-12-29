@@ -8,7 +8,6 @@ extends Control
 ## The space between the edges of the window and its content, where the window can be resized.
 const MARGIN := 4.0
 const CORNER_LENGTH := 12.0
-const BORDER_WIDTH := 1.0
 const DRAG_THRESHOLD := 4.0
 ## The cursors of the edges, in the order of [enum DisplayServer.WindowResizeEdge].
 const EDGE_CURSORS: Array[CursorShape] = [
@@ -36,6 +35,8 @@ var _window: Window
 var _edges: Array[Control] = []
 var _restored_rect := Rect2i()
 var _press_position := Vector2.INF
+## It is [code]null[/code] if the corners cannot be transparent.
+var _corners: WindowCorners
 
 
 func _init(window: Window) -> void:
@@ -50,6 +51,9 @@ func _init(window: Window) -> void:
 		edge.gui_input.connect(_on_edge_gui_input.bind(i))
 		add_child(edge, false, INTERNAL_MODE_BACK)
 		_edges.append(edge)
+	if WindowCorners.is_supported():
+		_corners = WindowCorners.new(window)
+		add_child(_corners, false, INTERNAL_MODE_BACK)
 	_window.size_changed.connect(update_layout)
 
 
@@ -60,14 +64,9 @@ func _ready() -> void:
 func _draw() -> void:
 	if is_maximized:
 		return
-	var color := get_theme_color(&"border", &"Design")
-	var rect := Rect2(Vector2.ZERO, size)
-	var horizontal := Vector2(size.x, BORDER_WIDTH)
-	var vertical := Vector2(BORDER_WIDTH, size.y)
-	draw_rect(Rect2(rect.position, horizontal), color)
-	draw_rect(Rect2(rect.end - horizontal, horizontal), color)
-	draw_rect(Rect2(rect.position, vertical), color)
-	draw_rect(Rect2(rect.end - vertical, vertical), color)
+	var radius := ThemeShapes.WINDOW_RADIUS if _corners else 0
+	var border := SharpFrame.new(get_theme_color(&"border", &"Design"), radius)
+	draw_style_box(border, Rect2(Vector2.ZERO, size))
 
 
 ## Returns a button with one of the icons that the theme has for windows.
@@ -119,6 +118,9 @@ func update_layout() -> void:
 		_edges[i].position = rects[i].position
 		_edges[i].size = rects[i].size
 		_edges[i].visible = not is_maximized and not _is_unresizable()
+	if _corners:
+		_corners.visible = not is_maximized
+		_corners.queue_redraw()
 	queue_redraw()
 
 

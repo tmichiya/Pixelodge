@@ -1,5 +1,5 @@
 class_name Brushes
-extends Popup
+extends PopupPanel
 
 signal brush_selected(brush)
 signal brush_removed(brush)

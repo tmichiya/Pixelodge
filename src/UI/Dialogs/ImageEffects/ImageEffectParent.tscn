@@ -100,12 +100,13 @@ popup/item_2/id = 2
 popup/item_3/text = "All projects"
 popup/item_3/id = 3
 
-[node name="AnimateDialog" type="Popup" parent="." unique_id=44308645]
+[node name="AnimateDialog" type="PopupPanel" parent="." unique_id=44308645]
+theme_type_variation = &"SettingsPopup"
 size = Vector2i(350, 200)
-unresizable = false
 
 [node name="AnimatePanel" parent="AnimateDialog" unique_id=912775852 instance=ExtResource("1")]
 unique_name_in_owner = true
+theme_type_variation = &"FlatPanelContainer"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

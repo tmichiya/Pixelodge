@@ -7409,3 +7409,55 @@ msgstr "このファイルは、新しいバージョンで作られています
 #. Found in the menus of the panels and of the layouts.
 msgid "The file does not contain any panel."
 msgstr "このファイルには、使えるパネルがありません。"
+
+#. Found in the settings of the timeline.
+msgid "Onion Skinning"
+msgstr "オニオンスキン"
+
+#. Found in the settings of the timeline.
+msgid "Playback speed:"
+msgstr "再生速度:"
+
+#. Found in the settings of the timeline.
+msgid "Past frames:"
+msgstr "過去のフレーム:"
+
+#. Found in the settings of the timeline.
+msgid "Future frames:"
+msgstr "今後のフレーム:"
+
+#. Found in the settings of the timeline.
+msgid "Frames"
+msgstr "フレーム"
+
+#. Found in the properties of layers.
+msgid "Ignore in onion skinning:"
+msgstr "オニオンスキンに出さない:"
+
+#. Found in the properties of layers.
+msgid "Use cel image for effects:"
+msgstr "エフェクトにセルの画像を使う:"
+
+#. Found in the properties of layers.
+msgid "Export tileset"
+msgstr "タイルセットを書き出し"
+
+#. Found in the dynamics of the tools.
+msgid "Size max:"
+msgstr "最大のサイズ:"
+
+#. Found in the dynamics of the tools.
+msgid "Brush size +"
+msgstr "ブラシサイズ +"
+
+#. Found in the dynamics of the tools.
+msgid "Max velocity:"
+msgstr "最高速度:"
+
+#. Found in the dynamics of the tools.
+msgid "Pixels per sec"
+msgstr "px/秒"
+
+#. Found in the menu of a tile.
+msgid "Edit tile"
+msgstr "タイルを編集"
