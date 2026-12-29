@@ -4,6 +4,8 @@ extends Container
 
 ## Emitted when a panel has been moved to its own window, or back from it.
 signal floating_changed
+## Emitted when the user has locked or unlocked panels.
+signal locks_changed
 ## Emitted when the user has hidden a panel, instead of [method set_control_hidden].
 signal hidden_by_user(control: Control)
 ## Emitted before the menu of some panels is shown, so that items can be added to it.
@@ -11,7 +13,7 @@ signal menu_opening(menu: PopupMenu, contents: Array[Control])
 ## Emitted if an item that has been added by [signal menu_opening] is pressed.
 signal menu_item_pressed(id: int)
 
-enum MenuId { HIDE, MAKE_FLOATING, MAKE_DOCKED }
+enum MenuId { HIDE, MAKE_FLOATING, MAKE_DOCKED, WINDOW_LOCK = 100001, SIZE_LOCK = 100002 }
 
 const SplitHandle := preload("split_handle.gd")
 const DockablePanel := preload("dockable_panel.gd")
@@ -19,6 +21,7 @@ const DragNDropPanel := preload("drag_n_drop_panel.gd")
 const BottomArea := preload("bottom_area.gd")
 const DropTarget := preload("drop_target.gd")
 const PanelTitle := preload("panel_title.gd")
+const SizeLock := preload("size_lock.gd")
 const DRAG_TYPES: PackedStringArray = [
 	"tab_container_tab", "tabc_element", "tab", PanelTitle.DRAG_TYPE
 ]
@@ -214,6 +217,9 @@ func _move_to_target(contents: Array[Control], target: DropTarget) -> void:
 	var leaf := _layout.get_leaf_for_node(first_content)
 	for i in range(1, contents.size()):
 		_layout.move_node_to_leaf(contents[i], leaf, leaf.names.size())
+	for content in contents:
+		if is_size_locked(content):
+			_layout.size_locks[String(content.name)] = Vector2.ZERO  # It keeps its new size.
 	_layout_dirty = true
 	queue_sort()
 	_show_docked.call_deferred(first_content)
@@ -473,6 +479,9 @@ func _add_menus(panel: DockablePanel) -> void:
 		grip.menu_requested.connect(
 			func(at_position: Vector2): open_menu(panel.get_contents(), at_position)
 		)
+	panel.title.menu_button_pressed.connect(
+		func(at_position: Vector2): open_menu(panel.get_contents(), at_position, null, true)
+	)
 	panel.get_tab_bar().tab_rmb_clicked.connect(
 		func(tab: int):
 			var contents: Array[Control] = [panel.get_contents()[tab]]
@@ -485,7 +494,13 @@ func _get_current_content(panel: DockablePanel) -> Array[Control]:
 
 
 ## Shows the options of [param contents] at a position of the viewport of [param from_window].
-func open_menu(contents: Array[Control], at_position: Vector2, from_window: Window = null) -> void:
+## The position is the right side of the menu if [param is_right_aligned] is [code]true[/code].
+func open_menu(
+	contents: Array[Control],
+	at_position: Vector2,
+	from_window: Window = null,
+	is_right_aligned := false
+) -> void:
 	_fill_menu(_menu, contents)
 	if not from_window:
 		from_window = get_window()
@@ -494,6 +509,8 @@ func open_menu(contents: Array[Control], at_position: Vector2, from_window: Wind
 		menu_position += from_window.position
 	elif from_window != get_window():
 		menu_position += from_window.position
+	if is_right_aligned:
+		menu_position.x -= ceili(_menu.get_contents_minimum_size().x * _menu.content_scale_factor)
 	_menu.popup(Rect2i(menu_position, Vector2i.ONE))
 
 
@@ -507,6 +524,13 @@ func _fill_menu(menu: PopupMenu, contents: Array[Control]) -> void:
 		menu.add_item("Move back to the main window", MenuId.MAKE_DOCKED)
 	else:
 		menu.add_item("Make Floating", MenuId.MAKE_FLOATING)
+	menu.set_item_disabled(-1, contents.any(is_window_locked))
+	menu.add_separator()
+	menu.add_check_item("Window lock", MenuId.WINDOW_LOCK)
+	menu.set_item_checked(-1, contents.any(is_window_locked))
+	menu.add_check_item("Size lock", MenuId.SIZE_LOCK)
+	menu.set_item_checked(-1, contents.any(is_size_locked))
+	menu.set_item_disabled(-1, not contents.any(can_lock_size))
 	menu_opening.emit(menu, contents)
 
 
@@ -521,6 +545,10 @@ func _on_menu_id_pressed(id: int) -> void:
 		MenuId.MAKE_DOCKED:
 			for content: Control in contents:
 				make_docked(content)
+		MenuId.WINDOW_LOCK:
+			set_window_locked(contents, not contents.any(is_window_locked))
+		MenuId.SIZE_LOCK:
+			set_size_locked(contents, not contents.any(is_size_locked))
 		_:
 			menu_item_pressed.emit(id)
 
@@ -534,7 +562,8 @@ func hide_by_user(content: Control) -> void:
 func _on_window_close_requested(window: FloatingWindow) -> void:
 	for content in window.get_visible_contents():
 		if content.name in main_names:
-			make_docked(content)
+			if not is_window_locked(content):
+				make_docked(content)
 		else:
 			hide_by_user(content)
 
@@ -556,6 +585,9 @@ func show_in_window(content: Control) -> void:
 	if window:
 		set_control_hidden(content, false)
 		window.grab_focus()
+		return
+	if is_window_locked(content):
+		show_in_place(content)
 		return
 	set_control_hidden(content, false)
 	var window_size := content.get_combined_minimum_size().max(content.size)
@@ -635,6 +667,7 @@ func _convert_to_window(contents: Array[Control], window_position := Vector2i.MA
 	window.dragged.connect(_on_window_dragged.bind(window))
 	window.dropped.connect(_on_window_dropped.bind(window))
 	window.menu_requested.connect(open_menu.bind(window))
+	window.menu_button_pressed.connect(open_menu.bind(window, true))
 	_windows_container.add_child(window)
 	for content in contents:
 		if is_control_hidden(content):
@@ -772,6 +805,111 @@ func _is_own_control(node: Node) -> bool:
 	)
 
 
+func is_window_locked(content: Control) -> bool:
+	return _layout.window_locks.has(String(content.name))
+
+
+## Panels that are locked cannot be moved by the user.
+func set_window_locked(contents: Array, is_locked: bool) -> void:
+	for content: Control in contents:
+		if is_locked:
+			_layout.window_locks[String(content.name)] = true
+		else:
+			_layout.window_locks.erase(String(content.name))
+	_layout.emit_changed()
+	locks_changed.emit()
+
+
+## The main panels use the space that is left by the others.
+func can_lock_size(content: Control) -> bool:
+	return get_siblings(content).all(func(c: Control): return c.name not in main_names)
+
+
+## Returns [code]true[/code] if the size of the panel, or of another one of its tabs, is locked.
+func is_size_locked(content: Control) -> bool:
+	return get_siblings(content).any(
+		func(c: Control): return _layout.size_locks.has(String(c.name))
+	)
+
+
+## All tabs of a panel are locked together, because they have the same size.
+func set_size_locked(contents: Array, is_locked: bool) -> void:
+	var sizes := {}
+	for content: Control in contents:
+		if not can_lock_size(content):
+			continue
+		var panel := _get_panel_of(content)
+		for sibling in get_siblings(content):
+			sizes[String(sibling.name)] = panel.get_full_rect().size if panel else Vector2.ZERO
+	if not is_locked:
+		for split: SplitHandle in _split_container.get_children():
+			if split.is_locked():
+				split.keep_position()
+	for content_name: String in sizes:
+		if not is_locked:
+			_layout.size_locks.erase(content_name)
+		elif not _layout.size_locks.has(content_name) or sizes[content_name] != Vector2.ZERO:
+			_layout.size_locks[content_name] = sizes[content_name]
+	_layout.emit_changed()
+	locks_changed.emit()
+
+
+## Returns the panels that are tabs at the same place, including [param content] itself.
+func get_siblings(content: Control) -> Array[Control]:
+	var window := get_floating_window(content)
+	if window and not is_control_hidden(content):
+		return window.get_visible_contents()
+	var panel := _get_panel_of(content)
+	return panel.get_contents() if panel else ([content] as Array[Control])
+
+
+func _get_panel_of(content: Control) -> DockablePanel:
+	for panel in _get_panels():
+		if content in panel.get_contents():
+			return panel
+	return null
+
+
+## Returns the part of the size of a panel that is locked.
+func _create_size_lock(panel: DockablePanel, nodes: Array[Control], is_row: bool) -> SizeLock:
+	var lock := SizeLock.new()
+	lock.has_main_panel = _has_main_name(nodes)
+	lock.minimum_size = panel.get_layout_minimum_size()
+	if lock.has_main_panel:
+		return lock
+	var locked_size := Vector2.ZERO
+	for node in nodes:
+		locked_size = locked_size.max(_layout.size_locks.get(String(node.name), Vector2.ZERO))
+	var is_toolbar := _are_toolbars(nodes)
+	if locked_size == Vector2.ZERO:
+		if is_toolbar:
+			lock.set_bar(Vector2.AXIS_Y if is_row else Vector2.AXIS_X)
+		return lock
+	# Toolbars are always as long as the space that they are in.
+	if not is_toolbar or not is_row:
+		lock.lock(Vector2.AXIS_X, locked_size.x)
+	if not is_toolbar or is_row:
+		lock.lock(Vector2.AXIS_Y, locked_size.y)
+	return lock
+
+
+## Updates everything that depends on the locks, after the panels have got their place.
+func _apply_locks() -> void:
+	var has_new_size := false
+	for panel in _get_panels():
+		panel.update_window_locks(_layout.window_locks)
+		for content in panel.get_contents():
+			var content_name := String(content.name)
+			if _layout.size_locks.get(content_name, Vector2.ONE) == Vector2.ZERO:
+				_layout.size_locks[content_name] = panel.get_full_rect().size
+				has_new_size = true
+	for window in _get_floating_windows():
+		var contents := window.get_visible_contents()
+		window.update_locks(contents.any(is_window_locked), contents.any(is_size_locked))
+	if has_new_size:
+		_layout.emit_changed.call_deferred()
+
+
 func get_tabs() -> Array[Control]:
 	var tabs: Array[Control] = []
 	for i in get_child_count():
@@ -888,6 +1026,7 @@ func _resort() -> void:
 
 	_untrack_children_after(_panel_container, _current_panel_index)
 	_untrack_children_after(_split_container, _current_split_index)
+	_apply_locks()
 
 
 func _calculate_all(result: Array):
@@ -920,6 +1059,7 @@ func _calculate_panel_and_split_list(result: Array, layout_node: DockableLayoutN
 	var control = _calculate_node(result, layout_node)
 	if control and _bottom_area and layout_node == _bottom_area.column:
 		_bottom_area.content_minimum_size = control.get_layout_minimum_size()
+		_bottom_area.update_lock(control.size_lock)
 		result.append(_bottom_area)
 		return _bottom_area
 	return control
@@ -961,6 +1101,8 @@ func _calculate_node(result: Array, layout_node: DockableLayoutNode):
 			panel.title.side = SIDE_LEFT if _is_row(layout_node) and is_toolbar else SIDE_TOP
 			panel.tabs_grip.visible = nodes.size() > 1 or not panel.hide_single_tab
 			panel.update_type()
+			panel.title.update_menu_button()
+			panel.size_lock = _create_size_lock(panel, nodes, _is_row(layout_node))
 			result.append(panel)
 			return panel
 	elif layout_node is DockableLayoutSplit:
@@ -974,6 +1116,9 @@ func _calculate_node(result: Array, layout_node: DockableLayoutNode):
 			split.layout_split = layout_node
 			split.first_minimum_size = first_result.get_layout_minimum_size()
 			split.second_minimum_size = second_result.get_layout_minimum_size()
+			split.first_lock = first_result.size_lock
+			split.second_lock = second_result.size_lock
+			split.update_lock()
 			result.append(split)
 			return split
 		elif first_result:
@@ -991,6 +1136,7 @@ func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2)
 	var control = panel_and_split_list.pop_back()
 	if control is DockablePanel:
 		var title: PanelTitle = control.title
+		rect = control.size_lock.fit(rect)
 		var is_compact := not title.has_space_for_text(rect.size.x)
 		if title.is_compact != is_compact:
 			title.is_compact = is_compact

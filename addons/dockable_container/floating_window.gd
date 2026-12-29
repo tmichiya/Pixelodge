@@ -10,6 +10,8 @@ signal dragged(mouse: Vector2i)
 signal dropped(mouse: Vector2i, is_canceled: bool)
 ## Emitted when the menu of [param contents] should be opened, at a position of the window.
 signal menu_requested(contents: Array[Control], at_position: Vector2)
+## Emitted when the button of the menu is pressed. The menu ends at the position.
+signal menu_button_pressed(contents: Array[Control], at_position: Vector2)
 
 ## The windows of this group have the same scale as the main window.
 const SCALED_WINDOWS_GROUP := &"ScaledWindows"
@@ -37,6 +39,7 @@ var has_title := true:
 	set(value):
 		has_title = value
 		_grip.is_high = value or is_instance_valid(_frame)
+		_menu_button.visible = _grip.is_high
 var _is_initialized := false
 var _hidden_contents: Array[Control] = []
 var _shown_tabs: Array[Control] = []
@@ -45,6 +48,8 @@ var _background := Panel.new()
 var _header := HBoxContainer.new()
 var _frame: WindowFrame  ## Only windows outside of the main one have it.
 var _grip := WindowGrip.new()
+var _menu_button := PanelTitle.create_menu_button()
+var _is_window_locked := false
 var _tab_bar := TabBar.new()
 var _save_timer := Timer.new()
 var _last_rect := Rect2i()
@@ -72,10 +77,17 @@ class WindowGrip:
 			is_high = value
 			_update_height()
 
+	var is_locked := false:
+		set(value):
+			is_locked = value
+			mouse_default_cursor_shape = CURSOR_ARROW if value else CURSOR_MOVE
+			tooltip_text = PanelTitle.LOCKED_TEXT if value else PanelTitle.DRAG_TEXT
+			queue_redraw()
+
 	func _init() -> void:
 		custom_minimum_size = Vector2(PanelTitle.DOTS_LENGTH, GRIP_HEIGHT)
 		mouse_default_cursor_shape = CURSOR_MOVE
-		tooltip_text = "Drag to move the panel. Right-click for more options."
+		tooltip_text = PanelTitle.DRAG_TEXT
 
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_THEME_CHANGED:
@@ -85,6 +97,8 @@ class WindowGrip:
 
 	func _draw() -> void:
 		var color := get_theme_color(&"font_color", &"Label")
+		if is_locked:
+			color.a *= PanelTitle.LOCKED_ALPHA
 		var center := Vector2(PanelTitle.DOTS_POSITION, floorf(size.y / 2))
 		PanelTitle.draw_dots(self, center, false, color)
 		if not text.is_empty():
@@ -144,6 +158,13 @@ func _init(new_contents: Array[Control], data := {}, default_rect := Rect2i()) -
 	_tab_bar.tab_changed.connect(_on_tab_changed)
 	_tab_bar.tab_rmb_clicked.connect(_on_tab_rmb_clicked)
 	_header.add_child(_tab_bar)
+	_menu_button.custom_minimum_size.x = PanelTitle.MENU_BUTTON_WIDTH
+	_menu_button.pressed.connect(
+		func():
+			var content: Array[Control] = [window_content]
+			menu_button_pressed.emit(content, PanelTitle.get_menu_position(_menu_button))
+	)
+	_header.add_child(_menu_button)
 	add_child(_header)
 	if force_native:
 		_frame = WindowFrame.new(self)
@@ -169,6 +190,8 @@ func _notification(what: int) -> void:
 func _process(_delta: float) -> void:
 	if not _is_initialized:
 		return
+	if _is_window_locked and is_embedded() and position != _last_rect.position:
+		position = _last_rect.position  # The title bar of the engine would still move it.
 	var rect := Rect2i(position, size)
 	var is_pressed := _is_mouse_pressed()
 	if rect.size != _last_rect.size:
@@ -321,6 +344,17 @@ func _get_margin() -> float:
 func _on_tab_bar_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse and _tab_bar.get_tab_idx_at_point(event.position) == -1:
 		_frame.handle_title_input(event)
+
+
+## Prevents that the user moves the window, or changes its size.
+func update_locks(is_window_locked: bool, is_size_locked: bool) -> void:
+	_is_window_locked = is_window_locked
+	_grip.is_locked = is_window_locked
+	if is_instance_valid(_frame):
+		_frame.is_window_locked = is_window_locked
+		_frame.is_size_locked = is_size_locked
+	else:
+		unresizable = is_size_locked
 
 
 func get_visible_contents() -> Array[Control]:

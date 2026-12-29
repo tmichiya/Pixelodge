@@ -3,11 +3,13 @@ extends RefCounted
 ## There is the same space between them as between two panels.
 
 const SplitHandle := preload("split_handle.gd")
+const SizeLock := preload("size_lock.gd")
 
 var control: Control
 ## The part of the layout that is above the control.
 var column: DockableLayoutNode
 var content_minimum_size := Vector2.ZERO
+var size_lock: SizeLock
 
 var _main_names: PackedStringArray
 
@@ -44,6 +46,12 @@ func get_layout_minimum_size() -> Vector2:
 		maxf(content_minimum_size.x, minimum_size.x),
 		content_minimum_size.y + SplitHandle.SEPARATION + minimum_size.y
 	)
+
+
+func update_lock(content_lock: SizeLock) -> void:
+	size_lock = content_lock
+	if control.visible:
+		size_lock.add_bottom(control.get_combined_minimum_size(), SplitHandle.SEPARATION)
 
 
 ## Returns the part of the [param rect] of the column that the control needs.

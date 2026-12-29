@@ -106,6 +106,7 @@ var snap_to_submenu := PopupMenu.new()
 var panels_submenu := PopupMenu.new()
 var views_submenu := PopupMenu.new()
 var layouts_submenu := PopupMenu.new()
+var layout_commands := LayoutCommands.new(self)
 var export_sprites_submenu := PopupMenu.new()
 var recent_projects_submenu := PopupMenu.new()
 var main_toolbar := MainToolbar.new()
@@ -1008,6 +1009,7 @@ func _setup_window_menu() -> void:
 	MenuBuilder.add_submenu(
 		window_menu, "Panels in their own window", FloatingPanelsMenu.new(main_ui, ui_elements)
 	)
+	MenuBuilder.add_submenu(window_menu, "Window locks", PanelLocksMenu.new(main_ui, ui_elements))
 	window_menu.add_separator()
 	window_menu.about_to_popup.connect(_update_window_list)
 	window_menu.id_pressed.connect(window_menu_id_pressed)
@@ -1061,6 +1063,7 @@ func _setup_layouts_submenu() -> void:
 	layouts_submenu.hide_on_checkable_item_selection = false
 	populate_layouts_submenu()
 	layouts_submenu.id_pressed.connect(_layouts_submenu_id_pressed)
+	add_child(layout_commands)
 	MenuBuilder.add_submenu(view_menu, "Layouts", layouts_submenu)
 
 	var saved_layout: int = Global.config_cache.get_value("window", "layout", 0)
@@ -1077,6 +1080,7 @@ func populate_layouts_submenu() -> void:
 	layouts_submenu.add_item("Add Layout")
 	layouts_submenu.add_item(tr("Delete %s") % "Default")
 	layouts_submenu.add_item(tr("Reset %s") % "Default")
+	layout_commands.add_items(layouts_submenu)
 
 
 func _setup_project_menu() -> void:
@@ -1737,11 +1741,10 @@ func set_layout(id: int) -> void:
 	docked_toolbars.add_to_layout(layout)
 	main_ui.layout = layout
 	var layout_name := layout.resource_path.get_basename().get_file()
-	layouts_submenu.set_item_text(layouts_submenu.item_count - 2, tr("Delete %s") % layout_name)
-	layouts_submenu.set_item_text(layouts_submenu.item_count - 1, tr("Reset %s") % layout_name)
-	layouts_submenu.set_item_disabled(
-		layouts_submenu.item_count - 1, layout.layout_reset_path.is_empty()
-	)
+	var delete_index := Global.layouts.size() + 2
+	layouts_submenu.set_item_text(delete_index, tr("Delete %s") % layout_name)
+	layouts_submenu.set_item_text(delete_index + 1, tr("Reset %s") % layout_name)
+	layouts_submenu.set_item_disabled(delete_index + 1, layout.layout_reset_path.is_empty())
 	for i in Global.layouts.size():
 		layouts_submenu.set_item_checked(i, i == id)
 
@@ -1763,48 +1766,23 @@ func _update_panel_checks() -> void:
 
 
 func _on_add_layout_confirmation_confirmed() -> void:
-	var file_name := layout_name_line_edit.text + ".tres"
-	var path := Global.LAYOUT_DIR.path_join(file_name)
 	var layout: DockableLayout
 	if layout_from_option_button.selected == 0:
 		layout = main.main_ui.layout.clone()
 		layout.layout_reset_path = ""
 	else:
 		layout = Global.default_layouts[layout_from_option_button.selected - 1].clone()
-	layout.resource_name = layout_name_line_edit.text
-	layout.resource_path = path
-	var err := ResourceSaver.save(layout, path)
-	if err != OK:
-		print(err)
-		return
-	Global.layouts.append(layout)
-	# Save the layout every time it changes
-	layout.save_on_change = true
-	main.main_ui.layout = layout
-	Global.layouts.sort_custom(
-		func(a: DockableLayout, b: DockableLayout):
-			return a.resource_path.get_file() < b.resource_path.get_file()
-	)
-	var layout_index := Global.layouts.find(layout)
-	populate_layouts_submenu()
-	set_layout(layout_index)
+	layout_commands.add_layout(layout, layout_name_line_edit.text)
 
 
 func _on_delete_layout_confirmation_confirmed() -> void:
 	if Global.layouts.size() <= 1:  # Don't delete any layout if we only have one left.
 		return
 	var layout_name := Global.layouts[selected_layout].resource_path.get_basename().get_file()
-	delete_layout_file(layout_name + ".tres")
+	layout_commands.delete_layout_file(layout_name + ".tres")
 	Global.layouts.remove_at(selected_layout)
 	populate_layouts_submenu()
 	set_layout(0)
-
-
-func delete_layout_file(file_name: String) -> void:
-	var dir := DirAccess.open(Global.LAYOUT_DIR)
-	if not is_instance_valid(dir):
-		return
-	dir.remove(Global.LAYOUT_DIR.path_join(file_name))
 
 
 func _on_add_layout_confirmation_visibility_changed() -> void:

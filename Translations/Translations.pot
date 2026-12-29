@@ -7329,3 +7329,71 @@ msgstr ""
 #. Found in the splash screen, which opens when the app starts.
 msgid "Pixelodge is a fork of Pixelorama, which is published as open source.\nWe would like to thank everyone who has been involved in Pixelorama and its development."
 msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Panel menu"
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Window lock"
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Size lock"
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The window is locked, so it cannot be moved."
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Window locks"
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Turn on the window lock of all windows"
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Turn off the window lock of all windows"
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Turn on the size lock of all windows"
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Turn off the size lock of all windows"
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Import..."
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Export layout"
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Import layout"
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The file %s already exists."
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The layout %s could not be imported."
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The file is damaged, or it is not a layout file."
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The file has been created by a newer version."
+msgstr ""
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The file does not contain any panel."
+msgstr ""

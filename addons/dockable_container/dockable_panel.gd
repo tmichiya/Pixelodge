@@ -4,6 +4,7 @@ extends TabContainer
 signal tab_layout_changed(tab)
 
 const PanelTitle := preload("panel_title.gd")
+const SizeLock := preload("size_lock.gd")
 
 var leaf: DockableLayoutPanel:
 	get:
@@ -27,15 +28,19 @@ var title := PanelTitle.new(self)
 ## Shown beside the tabs, to move all of them.
 var tabs_grip := PanelTitle.new(self, true)
 
+var size_lock: SizeLock
+
 var _leaf: DockableLayoutPanel
 var _show_tabs := true
 var _hide_single_tab := false
+var _locked_tabs: PackedInt32Array = []
 
 
 func _ready() -> void:
 	drag_to_rearrange_enabled = true
 	var tab_bar := get_tab_bar()
 	tab_bar.select_with_rmb = true
+	tab_bar.gui_input.connect(_on_tab_bar_gui_input)
 	tab_bar.get_parent().add_child(tabs_grip)
 	tab_bar.get_parent().move_child(tabs_grip, 0)
 
@@ -138,6 +143,27 @@ func get_full_rect() -> Rect2:
 
 func get_title_thickness() -> float:
 	return title.get_thickness() if title.visible else 0.0
+
+
+## Prevents that the controls with a name in [param locked_names] can be dragged.
+func update_window_locks(locked_names: Dictionary) -> void:
+	var is_any_locked := false
+	_locked_tabs.clear()
+	for i in get_tab_count():
+		var is_locked: bool = locked_names.has(String(get_tab_title(i)))
+		is_any_locked = is_any_locked or is_locked
+		if is_locked:
+			_locked_tabs.append(i)
+		set_tab_tooltip(i, tr(PanelTitle.LOCKED_TEXT) if is_locked else "")
+	title.is_locked = is_any_locked
+	tabs_grip.is_locked = is_any_locked
+
+
+## The engine can only turn off dragging for all tabs, so this is done when a tab is pressed.
+func _on_tab_bar_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var tab := get_tab_bar().get_tab_idx_at_point(event.position)
+		drag_to_rearrange_enabled = not (event.pressed and tab in _locked_tabs)
 
 
 func set_leaf(value: DockableLayoutPanel) -> void:

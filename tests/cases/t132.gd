@@ -47,7 +47,7 @@ func _ready():
 		var bg = src.get_theme_stylebox("tabbar_background", "TabContainer").bg_color; var ink = []
 		for x in width:
 			for y in 16: var q = img.get_pixel(x, y); if absf(q.r - bg.r) > .15: ink.append(x); break
-		print("DBG title ", width, " ", ink); ok("narrow title %d" % width, ink[-1] < width - 2 and (width >= 96 or ink.size() <= 6)); v.free()
+		print("DBG title ", width, " ", ink); ok("narrow title %d" % width, ink[-1] < width - 2 and (width >= 96 or ink.filter(func(x): return x < width - 24).size() <= 6)); v.free()
 	# scales
 	get_window().size = Vector2i(1400, 1000)
 	for s in [1.25, 1.5, 2.0]: Global.shrink = s; Global.control.set_display_scale(); await w(15); await check("scale %s" % s); await grab("s%d" % int(s * 100))
