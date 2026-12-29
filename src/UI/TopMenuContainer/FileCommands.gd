@@ -171,6 +171,7 @@ func duplicate_file() -> void:
 		return
 	OpenSave.open_pxo_file(path, true, false, false)
 	DirAccess.remove_absolute(path)
+	ExportFolders.forget(path)
 	var copy := Global.current_project
 	if copy == project:
 		return

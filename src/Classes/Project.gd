@@ -670,6 +670,8 @@ func deserialize(dict: Dictionary, zip_reader: ZIPReader = null, file: FileAcces
 	next_keyframe_id = dict.get("next_keyframe_id", next_keyframe_id)
 	var exp_settings = dict.get("export_profile", {})
 	if typeof(exp_settings) == TYPE_DICTIONARY:
+		if not exp_settings.is_empty():
+			export_profile.directory_path = ""  # ExportFolders sets it, if the file has none.
 		export_profile.deserialize(exp_settings)
 	if not DirAccess.dir_exists_absolute(export_profile.directory_path):
 		export_profile.directory_path = ""

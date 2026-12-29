@@ -342,8 +342,7 @@ func open_pxo_file(
 		new_project.file.pixel_aspect_ratio = Vector2i(pixel_aspect_ratio[0], pixel_aspect_ratio[1])
 		saved_asset_index = result.get("current_asset", 0)
 		zip_reader.close()
-	if new_project.export_profile.directory_path.is_empty():
-		new_project.export_profile.directory_path = path.get_base_dir()
+	ExportFolders.restore(path, new_project.file.assets)
 
 	if empty_project:
 		Global.project_switched.emit()
@@ -684,6 +683,7 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 		# Remove the .pxo file from memory, as we don't need it anymore
 		DirAccess.remove_absolute(path)
 
+	ExportFolders.remember(path, assets)
 	if autosave:
 		Global.notification_label("Backup saved")
 	else:

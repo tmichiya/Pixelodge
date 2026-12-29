@@ -2,7 +2,7 @@
 Please target the `master` branch.
 
 Before submitting, please read our guideline for contributors:
-https://github.com/Orama-Interactive/Pixelorama/blob/master/CONTRIBUTING.md
+https://github.com/tmichiya/Pixelodge/blob/master/CONTRIBUTING.md
 -->
 
 ## What problem(s) does this PR solve, or what new features does it implement?
