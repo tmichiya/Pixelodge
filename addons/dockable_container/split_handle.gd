@@ -123,8 +123,7 @@ func _get_split_offset(length: float) -> float:
 	var offset := length * layout_split.percent - SEPARATION * 0.5
 	var space := length - SEPARATION
 	if is_locked():
-		var first_strength := first_lock.get_strength(axis, second_lock)
-		if first_strength >= second_lock.get_strength(axis, first_lock):
+		if first_lock.keeps_length(axis, second_lock):
 			offset = first_lock.length[axis]
 		else:
 			offset = space - second_lock.length[axis]
@@ -138,7 +137,7 @@ func _get_split_offset(length: float) -> float:
 	if first + second >= space:
 		return clampf(offset, first, space - second)
 	var missing := first_locked + second_locked - first - second
-	return first + (first_locked - first) * (space - first - second) / missing
+	return roundf(first + (first_locked - first) * (space - first - second) / missing)
 
 
 ## Makes the space between two panels large enough to be dragged.
