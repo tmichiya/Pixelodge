@@ -120,7 +120,7 @@ visible = false
 layout_mode = 2
 text = "Guide to making a repository file"
 
-[node name="NewLink" type="Button" parent="TabContainer/Options/ScrollContainer/CustomStoreLinks/ButtonContainer" unique_id=1957883373]
+[node name="NewLink" type="Button" parent="TabContainer/Options/ScrollContainer/CustomStoreLinks/ButtonContainer" unique_id=1957883373 groups=["UIButtons"]]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 8
