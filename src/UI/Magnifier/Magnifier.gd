@@ -57,6 +57,11 @@ func _process(_delta: float) -> void:
 	_update_view()
 
 
+## All of it has its own menu.
+func is_empty_at(_point: Vector2) -> bool:
+	return false
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is not InputEventMouseButton or not event.pressed:
 		return

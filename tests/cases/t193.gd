@@ -12,11 +12,11 @@ func inside(): return ui._get_panels().all(func(p): return Rect2(ui.get_global_r
 func overlaps(): var l = ui._get_panels(); for i in l.size(): for j in i: if l[i].get_full_rect().grow(-1).intersects(l[j].get_full_rect().grow(-1)): return true
 func _ready():
 	await start(); top = Global.top_menu_container; ui = top.main_ui; add_child(menu); ui.make_docked(n("Animation Preview")); ui.set_control_hidden(n("Animation Preview"), true); await fresh(); get_window().mode = Window.MODE_WINDOWED; await size(1600, 1000)
-	# a gear on every panel, the toolbars only have the menu of the right button
+	# a gear on every panel, also on the toolbars
 	for p in ui._get_panels():
-		var bar = p.get_contents().all(func(c): return c.name in ui.toolbar_names); var b = p.title._menu_button
+		var b = p.title._menu_button
 		if p.tabs_visible: ok("gear beside tabs", p.get_popup() != null and not b.visible)
-		else: ok("gear %s" % p.get_tab_title(0), b.visible != bar and (bar or (is_equal_approx(b.get_global_rect().end.x, p.get_full_rect().end.x) and b.size.x >= 24)))
+		else: ok("gear %s" % p.get_tab_title(0), b.visible and is_equal_approx(b.get_global_rect().end.x, p.get_full_rect().end.x) and b.size.x >= 24)
 	var b = ui._get_panel_of(n("Right Tool Options")).title._menu_button; b.pressed.emit(); await w(3); ok("gear opens the menu", ui._menu.visible and ui._menu_contents == arr([n("Right Tool Options")])); ok("inside of the window", ui._menu.position.x + ui._menu.size.x <= get_window().position.x + get_window().size.x + 1); ui._menu.hide()
 	fill("Color Picker"); ok("items", range(5).map(func(i): return menu.get_item_text(i)) == ["Hide", "Make Floating", "", "Window lock", "Size lock"]); ok("off at first", not menu.is_item_checked(3) and not menu.is_item_checked(4) and ui.layout.window_locks.is_empty() and ui.layout.size_locks.is_empty())
 	ok("japanese", tr("Window lock") == "ウィンドウ固定" and tr("Size lock") == "サイズ固定" and tr("The window is locked, so it cannot be moved.") == "ウィンドウ固定が有効のため動かせません。" and tr("Window locks") == "ウィンドウの固定設定")

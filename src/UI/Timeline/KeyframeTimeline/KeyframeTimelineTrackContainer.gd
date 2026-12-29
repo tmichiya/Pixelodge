@@ -6,6 +6,11 @@ var box_selecting := false
 var box_rect := Rect2()
 
 
+## The right button does nothing here, see [DockableContainer].
+func is_empty_at(_point: Vector2) -> bool:
+	return true
+
+
 func _on_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:

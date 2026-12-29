@@ -155,6 +155,25 @@ func _draw() -> void:
 	_draw_drop_position(text_color)
 
 
+## The right button does nothing where there is no frame, layer or tag.
+func is_empty_at(point: Vector2) -> bool:
+	var clip := _sprites.get_current()
+	var frame_index := get_frame_at(point)
+	var has_frame := frame_index >= 0 and frame_index < clip.frames.size()
+	match get_area_at(point):
+		Area.NONE:
+			return true
+		Area.NUMBERS:
+			return false
+		Area.TAGS:
+			return not clip.tags.any(func(tag): return get_tag_rect(tag).has_point(point))
+		Area.VISIBILITY, Area.LAYERS:
+			return get_layer_at(point) == -1
+		Area.CELLS:
+			return get_layer_at(point) == -1 or not has_frame
+	return not has_frame
+
+
 func _gui_input(event: InputEvent) -> void:
 	if _sprites == null:
 		return

@@ -102,6 +102,11 @@ func _notification(what: int) -> void:
 					drag_speed = diff / get_process_delta_time()
 
 
+## The right button does nothing here, see [DockableContainer].
+func is_empty_at(_point: Vector2) -> bool:
+	return true
+
+
 func _gui_input(event: InputEvent) -> void:
 	if get_child_count() == 0:
 		return

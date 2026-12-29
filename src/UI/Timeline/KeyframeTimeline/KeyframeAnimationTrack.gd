@@ -28,6 +28,11 @@ func _notification(what: int) -> void:
 		line_color = get_theme_color(&"value", &"Design")
 
 
+## Only the tracks of properties have a menu.
+func is_empty_at(_point: Vector2) -> bool:
+	return not is_property
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not is_property:
 		return

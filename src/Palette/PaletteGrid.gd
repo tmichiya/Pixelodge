@@ -85,6 +85,11 @@ func show_drop_target(target: int, mode: PaletteArrangement.Mode) -> void:
 		swatch.drop_mode = mode if swatch.index in targets else -1
 
 
+## The right button does nothing here, see [DockableContainer].
+func is_empty_at(_point: Vector2) -> bool:
+	return true
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.ctrl_pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:

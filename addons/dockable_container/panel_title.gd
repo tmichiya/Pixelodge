@@ -28,6 +28,8 @@ const DOTS_LENGTH := 20.0
 ## The center of the dots.
 const DOTS_POSITION := 13.0
 const SIDE_WIDTH := 9.0
+## The space for the button at the right end of a panel whose title is on its left side.
+const END_WIDTH := 24.0
 const SMALLEST_TEXT_WIDTH := 48.0
 
 var panel: TabContainer
@@ -37,6 +39,11 @@ var side := SIDE_TOP:
 		side = value
 		update_menu_button()
 		queue_redraw()
+## The width of the panel with its title.
+var panel_width := 0.0:
+	set(value):
+		panel_width = value
+		update_menu_button()
 ## If [code]true[/code], the panel is too narrow for its name, so only the dots are shown.
 var is_compact := false
 ## If [code]true[/code], there is not enough space for titles that are as high as tabs.
@@ -147,6 +154,11 @@ func get_thickness() -> float:
 	return get_tab_height(self)
 
 
+## Returns the width of the area at the other end of the panel, which contains the button.
+func get_end_thickness() -> float:
+	return END_WIDTH if side == SIDE_LEFT else 0.0
+
+
 func has_space_for_text(width: float) -> bool:
 	var text_width := width - get_text_position(self) - MARGIN
 	if _is_menu_button_visible():
@@ -154,18 +166,23 @@ func has_space_for_text(width: float) -> bool:
 	return text_width >= SMALLEST_TEXT_WIDTH
 
 
-## The toolbars are too thin for the button, and tabs have their own one.
+## The button is above the panel, or beside it if the title is on the left side.
+## Tabs have their own one.
 func update_menu_button() -> void:
 	if not _menu_button:
 		return
 	_menu_button.visible = _is_menu_button_visible()
+	if side == SIDE_LEFT:
+		_menu_button.position = Vector2(panel_width - END_WIDTH, 0)
+		_menu_button.size = Vector2(END_WIDTH, size.y)
+		return
 	var width := _get_menu_button_width()
 	_menu_button.position = Vector2(size.x - width, 0)
 	_menu_button.size = Vector2(width, size.y)
 
 
 func _is_menu_button_visible() -> bool:
-	return side == SIDE_TOP and not is_beside_tabs and not panel.tabs_visible
+	return not is_beside_tabs and not panel.tabs_visible
 
 
 func _get_menu_button_width() -> float:

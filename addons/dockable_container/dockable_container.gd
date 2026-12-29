@@ -22,6 +22,7 @@ const BottomArea := preload("bottom_area.gd")
 const DropTarget := preload("drop_target.gd")
 const PanelTitle := preload("panel_title.gd")
 const SizeLock := preload("size_lock.gd")
+const EmptyArea := preload("empty_area.gd")
 const DRAG_TYPES: PackedStringArray = [
 	"tab_container_tab", "tabc_element", "tab", PanelTitle.DRAG_TYPE
 ]
@@ -128,6 +129,9 @@ func _ready() -> void:
 	add_child(_split_container, false, Node.INTERNAL_MODE_BACK)
 	_menu.id_pressed.connect(_on_menu_id_pressed)
 	_windows_container.add_child(_menu)
+	var empty_area := EmptyArea.new()
+	empty_area.pressed.connect(_on_empty_area_pressed)
+	_windows_container.add_child(empty_area)
 
 	if not _layout:
 		set_layout(null)
@@ -489,6 +493,24 @@ func _add_menus(panel: DockablePanel) -> void:
 	)
 
 
+## Opens the menu if the right button has been pressed where a panel has nothing else.
+func _on_empty_area_pressed(control: Control, at_position: Vector2) -> void:
+	for panel in _get_panels():
+		if not panel.is_visible_in_tree() or not panel.get_full_rect().has_point(at_position):
+			continue
+		var content := _get_current_content(panel)
+		var is_in_content := content[0] == control or content[0].is_ancestor_of(control)
+		if not is_in_content and control != panel and not panel.is_ancestor_of(control):
+			return
+		# The panels that show the image use the right button to draw.
+		if _has_main_name(content) and not panel.get_header_rect().has_point(at_position):
+			return
+		if EmptyArea.is_empty(control, content[0] if is_in_content else panel, at_position):
+			get_viewport().set_input_as_handled()
+			open_menu(content, at_position)
+		return
+
+
 func _get_current_content(panel: DockablePanel) -> Array[Control]:
 	return [panel.get_contents()[panel.current_tab]]
 
@@ -668,6 +690,7 @@ func _convert_to_window(contents: Array[Control], window_position := Vector2i.MA
 	window.dropped.connect(_on_window_dropped.bind(window))
 	window.menu_requested.connect(open_menu.bind(window))
 	window.menu_button_pressed.connect(open_menu.bind(window, true))
+	window.main_names = main_names
 	_windows_container.add_child(window)
 	for content in contents:
 		if is_control_hidden(content):
@@ -1148,8 +1171,11 @@ func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2)
 			if title.side == SIDE_LEFT
 			else Vector2(rect.size.x, thickness)
 		)
+		title.panel_width = rect.size.x
 		title.queue_redraw()
-		_panel_container.fit_child_in_rect(control, rect.grow_side(title.side, -thickness))
+		rect = rect.grow_side(title.side, -thickness)
+		rect = rect.grow_side(SIDE_RIGHT, -control.get_end_thickness())
+		_panel_container.fit_child_in_rect(control, rect)
 		control.queue_redraw()
 	elif control is SplitHandle:
 		var split_rects = control.get_split_rects(rect)

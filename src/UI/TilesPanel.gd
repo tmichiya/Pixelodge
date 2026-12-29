@@ -82,6 +82,11 @@ func _ready() -> void:
 	tile_size_slider.value = button_size
 
 
+## The right button does nothing here, see [DockableContainer].
+func is_empty_at(_point: Vector2) -> bool:
+	return true
+
+
 func _gui_input(event: InputEvent) -> void:
 	if Input.is_key_pressed(KEY_CTRL):
 		var zoom := 2 * int(event.is_action("zoom_in")) - 2 * int(event.is_action("zoom_out"))
