@@ -17,6 +17,8 @@ const MENU_BUTTON_WIDTH := 32.0
 const COMPACT_MENU_BUTTON_WIDTH := 24.0
 ## Buttons that are lower than this have a smaller icon.
 const SMALL_ICON_HEIGHT := 20.0
+## The dots would cover the line of the panel if they were further to the left.
+const SMALLEST_DOTS_POSITION := 10.0
 const INACTIVE_ALPHA := 0.7
 const DOT_SIZE := 2.0
 const DOT_DISTANCE := 5.0
@@ -102,6 +104,7 @@ func _draw() -> void:
 		return
 	if not has_space_for_text(size.x):
 		var center := Vector2(size.x - _get_menu_button_width(), size.y) / 2
+		center.x = maxf(center.x, SMALLEST_DOTS_POSITION)
 		draw_dots(self, center, false, color)
 		return
 	draw_dots(self, dots_center, false, color)
