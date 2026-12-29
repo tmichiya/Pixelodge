@@ -179,6 +179,7 @@ HScrollBar/styles/scroll_focus = SubResource("19")
 [sub_resource type="ImageTexture" id="ImageTexture_ku1qg"]
 
 [node name="AnimationTimeline" type="Panel" unique_id=2090170827]
+theme_type_variation = &"FilledPanel"
 clip_contents = true
 offset_right = 902.0
 offset_bottom = 160.0

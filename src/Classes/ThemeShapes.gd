@@ -20,8 +20,11 @@ const SHADOW_OFFSET := Vector2(0, 1)
 ## The horizontal and vertical distance between the border of a control and its content.
 const CONTROL_MARGIN := Vector2i(8, 4)
 const PANEL_MARGIN := Vector2i(4, 2)
-const TOOLBAR_MARGIN := Vector2i(4, 1)
-const TOOLS_MARGIN := Vector2i(2, 2)
+## The panels around these already have a margin, see [constant PanelOutline.MARGIN].
+const TOOLBAR_MARGIN := Vector2i(4, 0)
+const TOOLS_MARGIN := Vector2i.ZERO
+const FILE_TABS_MARGIN := Vector2i(4, 4)
+const STATUS_BAR_MARGIN := Vector2i(8, 0)
 const CHECK_BOX_MARGIN := Vector2i(4, 3)
 const TAB_MARGIN := Vector2i(12, 4)
 const POPUP_MARGIN := Vector2i(4, 4)
@@ -115,10 +118,18 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 	# Panels
 	theme.set_stylebox(&"panel", &"Panel", _create(frame, 0, Vector2i.ZERO))
 	theme.set_stylebox(&"panel", &"PanelContainer", _create(primary, PANEL_RADIUS, PANEL_MARGIN))
-	for type: StringName in [&"ToolbarPanel", &"ToolsPanel"]:
-		var margin := TOOLBAR_MARGIN if type == &"ToolbarPanel" else TOOLS_MARGIN
+	var margins: Dictionary[StringName, Vector2i] = {
+		&"ToolbarPanel": TOOLBAR_MARGIN,
+		&"ToolsPanel": TOOLS_MARGIN,
+		&"FileTabsPanel": FILE_TABS_MARGIN,
+		&"StatusBarPanel": STATUS_BAR_MARGIN,
+	}
+	for type in margins:
 		theme.set_type_variation(type, &"PanelContainer")
-		theme.set_stylebox(&"panel", type, _create(primary, PANEL_RADIUS, margin))
+		theme.set_stylebox(&"panel", type, _create(primary, PANEL_RADIUS, margins[type]))
+	# The background of a [Panel] is the color between the panels, except for this one.
+	theme.set_type_variation(&"FilledPanel", &"Panel")
+	theme.set_stylebox(&"panel", &"FilledPanel", _create(primary, 0, Vector2i.ZERO))
 	theme.set_type_variation(&"FlatPanelContainer", &"PanelContainer")
 	theme.set_stylebox(&"panel", &"FlatPanelContainer", _create(Color.TRANSPARENT, 0, PANEL_MARGIN))
 	_set_radius(theme, &"panel", &"FoldableContainer", CONTROL_RADIUS)

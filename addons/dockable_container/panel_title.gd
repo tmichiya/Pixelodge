@@ -58,10 +58,6 @@ func _draw() -> void:
 		return
 	var text_color := get_theme_color(&"font_color", &"BoldLabel")
 	var color := text_color
-	if not is_beside_tabs:
-		draw_style_box(
-			get_theme_stylebox(&"tabbar_background", &"TabContainer"), Rect2(Vector2.ZERO, size)
-		)
 	if not _is_hovered:
 		color.a *= INACTIVE_ALPHA
 	var dots_center := Vector2(DOTS_POSITION, floorf(size.y / 2))

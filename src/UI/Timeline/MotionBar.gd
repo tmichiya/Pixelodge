@@ -46,6 +46,10 @@ func _ready() -> void:
 	_setup_properties_dialog()
 
 
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), get_theme_color(&"band", &"Design"))
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"go_to_next_motion"):
 		select_adjacent_motion(1)
