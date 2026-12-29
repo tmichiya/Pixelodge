@@ -11,6 +11,8 @@ const SPLIT_MOUSE_CURSOR_SHAPE: Array[Control.CursorShape] = [
 	Control.CURSOR_VSPLIT,  # SPLIT_MOUSE_CURSOR_SHAPE[DockableLayoutSplit.Direction.VERTICAL]
 ]
 
+const SizeLock := preload("size_lock.gd")
+
 ## The distance between two panels.
 const SEPARATION := 4
 ## The size of the area that can be dragged, which overlaps the panels.
@@ -23,8 +25,12 @@ var layout_split: DockableLayoutSplit:
 			mouse_default_cursor_shape = SPLIT_MOUSE_CURSOR_SHAPE[layout_split.direction]
 var first_minimum_size: Vector2
 var second_minimum_size: Vector2
+var first_lock: SizeLock
+var second_lock: SizeLock
+var size_lock: SizeLock
 
 var _parent_rect: Rect2
+var _offset := 0.0
 var _mouse_hovering := false
 var _dragging := false
 
@@ -33,7 +39,7 @@ func _draw() -> void:
 	var theme_class := SPLIT_THEME_CLASS[layout_split.direction]
 	var icon := get_theme_icon("grabber", theme_class)
 	var autohide := bool(get_theme_constant("autohide", theme_class))
-	if not icon or (autohide and not _mouse_hovering):
+	if not icon or is_locked() or (autohide and not _mouse_hovering):
 		return
 
 	draw_texture(icon, (size - icon.get_size()) * 0.5)
@@ -85,6 +91,54 @@ func get_layout_minimum_size() -> Vector2:
 		)
 
 
+## Updates what is locked. The border cannot be dragged if this would resize a locked panel.
+func update_lock() -> void:
+	size_lock = SizeLock.combine(first_lock, second_lock, _get_axis(), SEPARATION)
+	mouse_filter = MOUSE_FILTER_IGNORE if is_locked() else MOUSE_FILTER_STOP
+	if is_locked():
+		_dragging = false
+
+
+func is_locked() -> bool:
+	var axis := _get_axis()
+	return first_lock.strength[axis] != SizeLock.NONE or second_lock.strength[axis] != SizeLock.NONE
+
+
+## Makes the current position of the border the one that it has without locked panels.
+func keep_position() -> void:
+	var length := _parent_rect.size[_get_axis()]
+	if length > 0:
+		layout_split.percent = (_offset + SEPARATION * 0.5) / length
+
+
+func _get_axis() -> int:
+	return Vector2.AXIS_X if layout_split.is_horizontal() else Vector2.AXIS_Y
+
+
+## Returns the length of the first part. Panels with a locked size only become smaller
+## if there is no space left that could be taken from the others.
+func _get_split_offset(length: float) -> float:
+	var axis := _get_axis()
+	var offset := length * layout_split.percent - SEPARATION * 0.5
+	var space := length - SEPARATION
+	if is_locked():
+		var first_strength := first_lock.get_strength(axis, second_lock)
+		if first_strength >= second_lock.get_strength(axis, first_lock):
+			offset = first_lock.length[axis]
+		else:
+			offset = space - second_lock.length[axis]
+	var first := first_minimum_size[axis]
+	var second := second_minimum_size[axis]
+	var first_locked := first_lock.minimum_size[axis]
+	var second_locked := second_lock.minimum_size[axis]
+	if first_locked + second_locked <= space:
+		return clampf(offset, first_locked, space - second_locked)
+	if first + second >= space:
+		return clampf(offset, first, space - second)
+	var missing := first_locked + second_locked - first - second
+	return first + (first_locked - first) * (space - first - second) / missing
+
+
 ## Makes the space between two panels large enough to be dragged.
 func get_grab_rect(rect: Rect2) -> Rect2:
 	var extra := (GRAB_SIZE - SEPARATION) * 0.5
@@ -97,13 +151,9 @@ func get_split_rects(rect: Rect2) -> Dictionary:
 	_parent_rect = rect
 	var separation := SEPARATION
 	var origin := rect.position
-	var percent := layout_split.percent
+	_offset = _get_split_offset(rect.size[_get_axis()])
 	if layout_split.is_horizontal():
-		var split_offset := clampf(
-			rect.size.x * percent - separation * 0.5,
-			first_minimum_size.x,
-			rect.size.x - second_minimum_size.x - separation
-		)
+		var split_offset := _offset
 		var second_width := rect.size.x - split_offset - separation
 
 		return {
@@ -113,11 +163,7 @@ func get_split_rects(rect: Rect2) -> Dictionary:
 			Rect2(origin.x + split_offset + separation, origin.y, second_width, rect.size.y),
 		}
 	else:
-		var split_offset := clampf(
-			rect.size.y * percent - separation * 0.5,
-			first_minimum_size.y,
-			rect.size.y - second_minimum_size.y - separation
-		)
+		var split_offset := _offset
 		var second_height := rect.size.y - split_offset - separation
 
 		return {

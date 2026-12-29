@@ -65,6 +65,7 @@ stroke-linejoin="round"><path d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 
 <path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1
 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z"/><path d="m2 22 .414-.414"/></g></svg>"""
 ## The gear of res://assets/graphics/misc/settings.svg.
+const SMALL_SIZE := 'width="12" height="12"'
 const MENU_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.9"
 stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34
@@ -399,6 +400,12 @@ static func _set_icons(theme: Theme, text: Color, accent: Color) -> void:
 		var color := line if icon == &"menu" else "#" + Color(text, 1.0).to_html(false)
 		var gear := DPITexture.create_from_string(MENU_SVG.replace("#fff", color))
 		theme.set_icon(icon, &"TabContainer", gear)
+		# Low titles do not have enough space for the other one.
+		var small_svg := MENU_SVG.replace("#fff", color).replace(
+			'width="16" height="16"', SMALL_SIZE
+		)
+		var small_gear := DPITexture.create_from_string(small_svg)
+		theme.set_icon(&"small_" + icon, &"TabContainer", small_gear)
 	theme.set_icon(&"close", &"Window", close)
 	theme.set_icon(&"close_pressed", &"Window", close)
 	theme.set_icon(&"minimize", &"Window", DPITexture.create_from_string(MINIMIZE_SVG % line))

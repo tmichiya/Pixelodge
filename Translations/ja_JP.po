@@ -7341,3 +7341,71 @@ msgstr "{year}年{month}月{day}日"
 #. Found in the splash screen, which opens when the app starts.
 msgid "Pixelodge is a fork of Pixelorama, which is published as open source.\nWe would like to thank everyone who has been involved in Pixelorama and its development."
 msgstr "Pixelodgeは、オープンソースで公開されている\nPixeloramaのForkソフトです。\nここに、PixeloramaおよびPixeloramaの開発にかかわった\nすべての方々に、感謝申し上げます。"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Panel menu"
+msgstr "パネルのメニュー"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Window lock"
+msgstr "ウィンドウ固定"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Size lock"
+msgstr "サイズ固定"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The window is locked, so it cannot be moved."
+msgstr "ウィンドウ固定が有効のため動かせません。"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Window locks"
+msgstr "ウィンドウの固定設定"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Turn on the window lock of all windows"
+msgstr "すべてのウィンドウのウィンドウ固定をオン"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Turn off the window lock of all windows"
+msgstr "すべてのウィンドウのウィンドウ固定をオフ"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Turn on the size lock of all windows"
+msgstr "すべてのウィンドウのサイズ固定をオン"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Turn off the size lock of all windows"
+msgstr "すべてのウィンドウのサイズ固定をオフ"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Import..."
+msgstr "インポート..."
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Export layout"
+msgstr "レイアウトのエクスポート"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "Import layout"
+msgstr "レイアウトのインポート"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The file %s already exists."
+msgstr "ファイル「%s」は既にあります。"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The layout %s could not be imported."
+msgstr "レイアウト「%s」を読み込めませんでした。"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The file is damaged, or it is not a layout file."
+msgstr "ファイルが壊れているか、レイアウトのファイルではありません。"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The file has been created by a newer version."
+msgstr "このファイルは、新しいバージョンで作られています。"
+
+#. Found in the menus of the panels and of the layouts.
+msgid "The file does not contain any panel."
+msgstr "このファイルには、使えるパネルがありません。"

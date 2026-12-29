@@ -33,6 +33,11 @@ enum { MARGIN_LEFT, MARGIN_RIGHT, MARGIN_TOP, MARGIN_BOTTOM, MARGIN_CENTER }
 		if value != _windows:
 			_windows = value
 			changed.emit()
+## The names of the panels that the user cannot move.
+@export var window_locks := {}
+## The sizes of the panels that keep their size, by the names of the panels. The size is zero until
+## the panel is shown inside of the main window.
+@export var size_locks := {}
 @export var save_on_change := false:
 	set(value):
 		save_on_change = value
@@ -84,6 +89,8 @@ func copy_from(other_layout: DockableLayout) -> void:
 	root = other_layout.root
 	hidden_tabs = other_layout.hidden_tabs
 	windows = other_layout.windows
+	window_locks = other_layout.window_locks
+	size_locks = other_layout.size_locks
 	changed.emit()
 
 

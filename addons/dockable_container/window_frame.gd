@@ -24,6 +24,13 @@ const EDGE_CURSORS: Array[CursorShape] = [
 
 ## If [code]true[/code], the window fills the screen without the task bar.
 var is_maximized := false
+## If [code]true[/code], the window cannot be moved with its title bar.
+var is_window_locked := false
+var is_size_locked := false:
+	set(value):
+		if is_size_locked != value:
+			is_size_locked = value
+			update_layout()
 
 var _window: Window
 var _edges: Array[Control] = []
@@ -111,12 +118,14 @@ func update_layout() -> void:
 	for i in _edges.size():
 		_edges[i].position = rects[i].position
 		_edges[i].size = rects[i].size
-		_edges[i].visible = not is_maximized and not _window.unresizable
+		_edges[i].visible = not is_maximized and not _is_unresizable()
 	queue_redraw()
 
 
 ## Handles the input of the parts of the title bar that move the window.
 func handle_title_input(event: InputEvent) -> void:
+	if is_window_locked:
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_press_position = Vector2.INF
 		if not event.pressed:
@@ -135,6 +144,8 @@ func handle_title_input(event: InputEvent) -> void:
 
 
 func toggle_maximized() -> void:
+	if is_size_locked:
+		return
 	if is_maximized:
 		_set_rect(_restored_rect, false)
 	elif not _window.unresizable:
@@ -154,6 +165,10 @@ func _restore_at(mouse: Vector2) -> void:
 	var x := pixels.x * rect.size.x / maxf(_window.size.x, 1.0)
 	rect.position = _window.position + Vector2i(roundi(pixels.x - x), 0)
 	_set_rect(rect, false)
+
+
+func _is_unresizable() -> bool:
+	return _window.unresizable or is_size_locked
 
 
 func _set_rect(rect: Rect2i, new_is_maximized: bool) -> void:

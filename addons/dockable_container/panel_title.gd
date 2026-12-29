@@ -5,9 +5,18 @@ extends Control
 
 ## Emitted when the menu of the panel should be opened, at a position of the viewport.
 signal menu_requested(at_position: Vector2)
+## Emitted when the button at the right side is pressed. The menu ends at the position.
+signal menu_button_pressed(at_position: Vector2)
 
 const DRAG_TYPE := "dockable_panel"
+const DRAG_TEXT := "Drag to move the panel. Right-click for more options."
+const LOCKED_TEXT := "The window is locked, so it cannot be moved."
 const MARGIN := 4
+const LOCKED_ALPHA := 0.25
+const MENU_BUTTON_WIDTH := 32.0
+const COMPACT_MENU_BUTTON_WIDTH := 24.0
+## Buttons that are lower than this have a smaller icon.
+const SMALL_ICON_HEIGHT := 20.0
 const INACTIVE_ALPHA := 0.7
 const DOT_SIZE := 2.0
 const DOT_DISTANCE := 5.0
@@ -24,6 +33,7 @@ var panel: TabContainer
 var side := SIDE_TOP:
 	set(value):
 		side = value
+		update_menu_button()
 		queue_redraw()
 ## If [code]true[/code], the panel is too narrow for its name, so only the dots are shown.
 var is_compact := false
@@ -32,7 +42,18 @@ var is_low := false
 ## If [code]true[/code], this is beside the tabs and moves all of them.
 var is_beside_tabs := false
 
+## If [code]true[/code], the panel cannot be dragged.
+var is_locked := false:
+	set(value):
+		if is_locked == value:
+			return
+		is_locked = value
+		mouse_default_cursor_shape = CURSOR_ARROW if is_locked else CURSOR_MOVE
+		tooltip_text = LOCKED_TEXT if is_locked else DRAG_TEXT
+		queue_redraw()
+
 var _is_hovered := false
+var _menu_button: Button
 
 
 func _init(new_panel: TabContainer, new_is_beside_tabs := false) -> void:
@@ -40,8 +61,15 @@ func _init(new_panel: TabContainer, new_is_beside_tabs := false) -> void:
 	is_beside_tabs = new_is_beside_tabs
 	if is_beside_tabs:
 		custom_minimum_size.x = DOTS_LENGTH
+	else:
+		_menu_button = create_menu_button()
+		_menu_button.pressed.connect(
+			func(): menu_button_pressed.emit(get_menu_position(_menu_button))
+		)
+		add_child(_menu_button)
+		resized.connect(update_menu_button)
 	mouse_default_cursor_shape = CURSOR_MOVE
-	tooltip_text = "Drag to move the panel. Right-click for more options."
+	tooltip_text = DRAG_TEXT
 
 
 func _notification(what: int) -> void:
@@ -58,7 +86,9 @@ func _draw() -> void:
 		return
 	var text_color := get_theme_color(&"font_color", &"BoldLabel")
 	var color := text_color
-	if not _is_hovered:
+	if is_locked:
+		color.a *= LOCKED_ALPHA
+	elif not _is_hovered:
 		color.a *= INACTIVE_ALPHA
 	var dots_center := Vector2(DOTS_POSITION, floorf(size.y / 2))
 	if side == SIDE_LEFT:
@@ -68,10 +98,11 @@ func _draw() -> void:
 		draw_dots(self, dots_center, false, color)
 		return
 	if not has_space_for_text(size.x):
-		draw_dots(self, size / 2, false, color)
+		var center := Vector2(size.x - _get_menu_button_width(), size.y) / 2
+		draw_dots(self, center, false, color)
 		return
 	draw_dots(self, dots_center, false, color)
-	draw_name(self, tr(panel.get_tab_title(0)), text_color)
+	draw_name(self, tr(panel.get_tab_title(0)), text_color, _get_menu_button_width())
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -82,6 +113,8 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _get_drag_data(_position: Vector2) -> Variant:
+	if is_locked:
+		return null
 	var preview := Label.new()
 	var names := PackedStringArray()
 	for i in panel.get_tab_count():
@@ -102,7 +135,55 @@ func get_thickness() -> float:
 
 
 func has_space_for_text(width: float) -> bool:
-	return width - get_text_position(self) - MARGIN >= SMALLEST_TEXT_WIDTH
+	var text_width := width - get_text_position(self) - MARGIN
+	if _is_menu_button_visible():
+		text_width -= MENU_BUTTON_WIDTH
+	return text_width >= SMALLEST_TEXT_WIDTH
+
+
+## The toolbars are too thin for the button, and tabs have their own one.
+func update_menu_button() -> void:
+	if not _menu_button:
+		return
+	_menu_button.visible = _is_menu_button_visible()
+	var width := _get_menu_button_width()
+	_menu_button.position = Vector2(size.x - width, 0)
+	_menu_button.size = Vector2(width, size.y)
+
+
+func _is_menu_button_visible() -> bool:
+	return side == SIDE_TOP and not is_beside_tabs and not panel.tabs_visible
+
+
+func _get_menu_button_width() -> float:
+	if not _is_menu_button_visible():
+		return 0.0
+	return MENU_BUTTON_WIDTH if has_space_for_text(size.x) else COMPACT_MENU_BUTTON_WIDTH
+
+
+## Returns a button with the same icon as the one beside the tabs of a [TabContainer].
+## It has no minimum size, since some titles are low.
+static func create_menu_button() -> Button:
+	var button := Button.new()
+	button.theme_type_variation = &"IconButton"
+	button.tooltip_text = "Panel menu"
+	button.focus_mode = FOCUS_NONE
+	button.draw.connect(
+		func():
+			var is_hovered := button.is_hovered() or button.button_pressed
+			var icon_name := &"menu_highlight" if is_hovered else &"menu"
+			if button.size.y < SMALL_ICON_HEIGHT:
+				icon_name = &"small_" + icon_name
+			var icon := button.get_theme_icon(icon_name, &"TabContainer")
+			var icon_position := ((button.size - icon.get_size()) / 2).ceil()
+			button.draw_texture(icon, icon_position, Color(1, 1, 1, 1.0 if is_hovered else 0.6))
+	)
+	return button
+
+
+## Returns the lower right corner of [param button] in its viewport.
+static func get_menu_position(button: Button) -> Vector2:
+	return button.get_global_transform_with_canvas() * button.size
 
 
 ## Returns the height of tabs, which titles have too.
@@ -120,7 +201,8 @@ static func get_text_position(control: Control) -> float:
 
 
 ## Draws the name of a panel beside the dots. It is cut off if [param control] is too narrow.
-static func draw_name(control: Control, text: String, color: Color) -> void:
+## [param end] is the space at the right side that is used by something else.
+static func draw_name(control: Control, text: String, color: Color, end := 0.0) -> void:
 	var line := TextLine.new()
 	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.add_string(
@@ -129,7 +211,7 @@ static func draw_name(control: Control, text: String, color: Color) -> void:
 		control.get_theme_font_size(&"font_size", &"Label")
 	)
 	var text_position := get_text_position(control)
-	line.width = maxf(control.size.x - text_position - MARGIN, 1.0)
+	line.width = maxf(control.size.x - text_position - MARGIN - end, 1.0)
 	var y := floorf((control.size.y - line.get_size().y) / 2)
 	line.draw(control.get_canvas_item(), Vector2(text_position, y), color)
 
