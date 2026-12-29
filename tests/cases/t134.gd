@@ -63,7 +63,7 @@ func _ready():
 	fc.replace_with_file(U + "/no.gpl"); await w(); ok("error shown", Global.error_dialog.visible and cols(Palettes.current_palette) == old); Global.error_dialog.hide()
 	fc.add_from_file(U + "/no.act"); await w(); ok("error shown 2", Global.error_dialog.visible); Global.error_dialog.hide()
 	# menu
-	var m = menu(); var tx = []; tx.assign(range(m.item_count).map(func(i): return tr(m.get_item_text(i)))); ok("menu " + str(tx), tx.slice(-3) == ["読み込んで追加", "読み込んで置き換え", "書き出し"])
+	var m = menu(); var tx = []; tx.assign(range(m.item_count).map(func(i): return tr(m.get_item_text(i)))); ok("menu " + str(tx), tx.slice(-5) == ["読み込んで追加", "読み込んで置き換え", "キャンバスの色を追加", "キャンバスの色で置き換え", "書き出し"])
 	for x in [["Load and add", "_import_dialog"], ["Load and replace", "_import_dialog"], ["Export to file", "_export_dialog"]]:
 		Global.use_native_file_dialogs = false; m = menu(); m.id_pressed.connect(Global.top_menu_container.main_ui._on_menu_id_pressed); await p2(m, x[0]); var d = fc.get(x[1]); ok("dialog " + x[0] + tr(d.title), d.visible); if d == fc._export_dialog: ok("file name " + d.current_file, d.current_file.length() > 0)
 		await shot("dlg" + x[1]); d.hide(); await w()
