@@ -32,6 +32,10 @@ func _ready():
 	get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1600, 1000); await w(15)
 	var tl = Global.animation_timeline; for i in 3: tl.add_frame()
 	await w(5); ui.get_parent().get_node("ActivePanelFrame")._panel = null; await lines("default")
+	for q in ui._panel_container.get_children():
+		if q.title.visible and q.title.side == SIDE_LEFT:
+			var p = Vector2i(q.title.get_global_rect().position) + Vector2i(2, floori(q.title.size.y / 2)); var free = range(20).find_custom(func(i): return not same(p + Vector2i(i, 0), im.get_pixelv(p)))
+			ok("6 pixels between the line and the dots of %s: %s" % [q.get_tab_title(0), free], free == 6 and q.get_full_rect().size.y <= 36)
 	ok("tools are large", Tools._tool_buttons.get_child(3).size == Vector2(32, 31)); ok("picker does not scroll", not Global.control.find_child("Color Picker", true, false).get_node("ScrollContainer").get_v_scroll_bar().visible)
 	# the active panel has both frames
 	var f = ui.get_parent().get_node("ActivePanelFrame"); var r = boxes()["Animation Timeline"]; f._set_panel_at(r.position + Vector2(300, 60)); await snap()

@@ -27,7 +27,9 @@ const DOT_DISTANCE := 5.0
 const DOTS_LENGTH := 20.0
 ## The center of the dots.
 const DOTS_POSITION := 13.0
-const SIDE_WIDTH := 9.0
+## The width of the title at the left side of a low panel. There are 6 pixels between its dots
+## and the line of the panel, and about as many between the dots and the content.
+const SIDE_WIDTH := 17.0
 ## The space for the button at the right end of a panel whose title is on its left side.
 const END_WIDTH := 24.0
 const SMALLEST_TEXT_WIDTH := 48.0
