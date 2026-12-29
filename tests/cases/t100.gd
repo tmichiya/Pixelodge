@@ -65,7 +65,7 @@ func _ready():
 	ok("palettes left %s %s" % [gr(panel_of("Palettes")), old], near(panel_of("Palettes").get_full_rect().position.x, 0) and same_leaf("Palettes", "Layer FX") and absf(gr(panel_of("Palettes")).size.x - old.x) < 5); ok("full height", near(panel_of("Palettes").get_full_rect().size.y, area().size.y)); await shot("dk_left")
 	# beside the canvas
 	var r = gr(panel_of("Main Canvas")); await drag(title("Animation Timeline"), Vector2(r.end.x - 8, r.get_center().y)); await check("canvas right")
-	ok("timeline right of the canvas", near(gr(panel_of("Animation Timeline")).position.x, gr(panel_of("Main Canvas")).end.x + 4))
+	ok("timeline right of the canvas", near(gr(panel_of("Animation Timeline")).position.x, gr(panel_of("Main Canvas")).end.x + 2))
 	r = gr(panel_of("Main Canvas")); await drag(title("Color Picker"), Vector2(r.get_center().x, r.end.y - 8)); await check("canvas below"); ok("below the canvas", panel_of("Color Picker").get_full_rect().position.y > gr(panel_of("Main Canvas")).end.y and near(panel_of("Color Picker").get_full_rect().position.x, gr(panel_of("Main Canvas")).position.x))
 	# the top and the bottom of a box, and a tab
 	r = panel_of("Left Tool Options").get_full_rect(); await drag(title("Right Tool Options"), Vector2(r.get_center().x, r.end.y - 6)); await check("below a box"); ok("below", panel_of("Right Tool Options").get_full_rect().position.y > gr(panel_of("Left Tool Options")).end.y)

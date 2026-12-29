@@ -9,6 +9,9 @@ const WIDTH := 1.0
 var background := Color.TRANSPARENT
 var color := Color.WHITE
 var radius := 0
+## The distance between the edges of the area and the frame. It is always the same number of pixels
+## of the screen, so a frame with the inset [constant WIDTH] touches one without it.
+var inset := 0.0
 
 var _stylebox := StyleBoxFlat.new()
 
@@ -39,6 +42,9 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 		scale = Vector2.ONE
 	var start := (transform * rect.position).round()
 	var end := (transform * rect.end).round()
+	var pixels := Vector2.ONE * roundf(inset * scale.x)
+	start += pixels
+	end -= pixels
 	_stylebox.bg_color = background
 	_stylebox.border_color = color
 	_stylebox.set_border_width_all(maxi(roundi(WIDTH * scale.x), 1))

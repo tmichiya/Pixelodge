@@ -14,7 +14,7 @@ const SPLIT_MOUSE_CURSOR_SHAPE: Array[Control.CursorShape] = [
 const SizeLock := preload("size_lock.gd")
 
 ## The distance between two panels.
-const SEPARATION := 4
+const SEPARATION := 2
 ## The size of the area that can be dragged, which overlaps the panels.
 const GRAB_SIZE := 8
 
@@ -117,6 +117,7 @@ func _get_axis() -> int:
 
 ## Returns the length of the first part. Panels with a locked size only become smaller
 ## if there is no space left that could be taken from the others.
+## Panels begin at whole pixels, so that the space between them always has the same size.
 func _get_split_offset(length: float) -> float:
 	var axis := _get_axis()
 	var offset := length * layout_split.percent - SEPARATION * 0.5
@@ -132,7 +133,8 @@ func _get_split_offset(length: float) -> float:
 	var first_locked := first_lock.minimum_size[axis]
 	var second_locked := second_lock.minimum_size[axis]
 	if first_locked + second_locked <= space:
-		return clampf(offset, first_locked, space - second_locked)
+		var largest := maxf(floorf(space - second_locked), first_locked)
+		return clampf(roundf(offset), first_locked, largest)
 	if first + second >= space:
 		return clampf(offset, first, space - second)
 	var missing := first_locked + second_locked - first - second
