@@ -127,17 +127,20 @@ func _create_tileset_tree_item(i: int, root_item: TreeItem) -> void:
 			tex.set_size_override(Vector2i(32, 32))
 			tree_item.set_icon(0, tex)
 			break
-	for j in using_layers.size():
-		if j == 0:
-			item_text += "\n┖╴ Used by: "
-		item_text += using_layers[j].name
-		if j != using_layers.size() - 1:
-			item_text += ", "
+	item_text += _get_users_text(using_layers)
 	tree_item.set_text(0, item_text)
 	tree_item.set_metadata(0, i)
 	tree_item.add_button(0, SAVE_TEXTURE, -1, false, "Export")
 	tree_item.add_button(0, DUPLICATE_TEXTURE, -1, false, "Duplicate")
 	tree_item.add_button(0, REMOVE_TEXTURE, -1, using_layers.size() > 0, "Delete")
+
+
+## Returns a line with the names of the layers that use a tileset.
+func _get_users_text(layers: Array[LayerTileMap]) -> String:
+	if layers.is_empty():
+		return ""
+	var names := PackedStringArray(layers.map(func(layer: BaseLayer) -> String: return layer.name))
+	return "\n┖╴ " + tr("Used by: %s") % ", ".join(names)
 
 
 func _on_tilesets_list_item_activated() -> void:
@@ -175,12 +178,7 @@ func _on_tilesets_list_item_edited() -> void:
 			# Update the entry in the list
 			var item_text := tileset.get_text_info(tileset_index)
 			var using_layers := tileset.find_using_layers(Global.current_project)
-			for j in using_layers.size():
-				if j == 0:
-					item_text += "\n┖╴ Used by: "
-				item_text += using_layers[j].name
-				if j != using_layers.size() - 1:
-					item_text += ", "
+			item_text += _get_users_text(using_layers)
 			item.set_text(0, item_text)
 
 

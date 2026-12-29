@@ -223,7 +223,7 @@ class Recorder:
 		var save_file := str(project.name, "_", frames_captured, ".png")
 		image.save_png(save_directory.path_join(save_file))
 		frames_captured += 1
-		recorder_panel.captured_label.text = str("Saved: ", frames_captured)
+		recorder_panel.captured_label.text = tr("Saved: %s") % frames_captured
 
 
 func _ready() -> void:
@@ -313,8 +313,7 @@ func export_gif(project: Project) -> void:
 	]
 	success = OS.execute(Global.ffmpeg_path, ffmpeg_execute, [], true)
 	if success < 0 or success > 1:
-		var fail_text := """Video failed to export. Make sure you have FFMPEG installed
-			and have set the correct path in the preferences."""
+		var fail_text := "Video failed to export. Ensure that FFMPEG is installed correctly."
 		Global.popup_error(tr(fail_text))
 	if FileAccess.file_exists(path.path_join("palette.png")):
 		DirAccess.remove_absolute(path.path_join("palette.png"))
@@ -346,8 +345,8 @@ func _on_project_switched() -> void:
 		initialize_recording()
 		start_button.set_pressed_no_signal(true)
 		Global.change_button_texturerect(start_button.get_child(0), "stop.svg")
-		captured_label.text = str(
-			"Saved: ", recorded_projects[Global.current_project].frames_captured
+		captured_label.text = (
+			tr("Saved: %s") % recorded_projects[Global.current_project].frames_captured
 		)
 	else:
 		finalize_recording()
@@ -458,13 +457,13 @@ func repopulate_screen_options():
 	target_screen_option.clear()
 	var entry_id: int = 0
 	for i in DisplayServer.get_screen_count():
-		target_screen_option.add_item("Screen %s" % str(i), entry_id)
+		target_screen_option.add_item(tr("Screen %s") % i, entry_id)
 		target_screen_option.set_item_metadata(entry_id, [i, false])
 		entry_id += 1
 	for i in DisplayServer.get_window_list():
 		if options_dialog.get_window_id() == i:
 			continue
-		target_screen_option.add_item("Window %s" % str(entry_id), entry_id)
+		target_screen_option.add_item(tr("Window %s") % entry_id, entry_id)
 		target_screen_option.set_item_metadata(entry_id, [i, true])
 		entry_id += 1
 	target_screen_option.select(clampi(target_window_idx, 0, target_screen_option.item_count - 1))

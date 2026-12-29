@@ -55,9 +55,9 @@ func initiate(start_data := {}, idx := -1) -> void:
 	_deserialize(start_data)
 	# Title of Vanishing point button
 	if idx != -1:  # If the initialization is part of a Redo
-		title.point_text = str("Point: ", idx + 1)
+		title.point_text = tr("Point: %s") % (idx + 1)
 	else:
-		title.point_text = str("Point: ", get_parent().get_child_count())
+		title.point_text = tr("Point: %s") % get_parent().get_child_count()
 	# connect signals
 	color_picker_button.color_changed.connect(_on_color_changed)
 	pos_x.value_changed.connect(_on_pos_value_changed)
@@ -202,7 +202,7 @@ func add_line(loaded_line_data := {}, is_tracker := false) -> void:
 		var index := line_button.get_parent().get_child_count() - 2
 		line_button.get_parent().move_child(line_button, index)
 
-		var line_name := str("Line", line_button.get_index() + 1, " (", absi(line_data.angle), "°)")
+		var line_name := _get_line_name(line_button, line_data.angle)
 		line_button.title = line_name
 
 		var remove_button := line_button.find_child("Delete")
@@ -252,10 +252,14 @@ func refresh(index: int) -> void:
 		refresh_line(index)
 
 
+func _get_line_name(button: Control, angle: float) -> String:
+	return "%s %s (%s°)" % [tr("Line"), button.get_index() + 1, absi(int(angle))]
+
+
 func refresh_line(index: int) -> void:
 	var line_button := line_buttons_container.get_child(index)
 	var line_data = perspective_lines[index].serialize()
-	var line_name := str("Line", line_button.get_index() + 1, " (", absi(line_data.angle), "°)")
+	var line_name := _get_line_name(line_button, line_data.angle)
 	line_button.title = line_name
 	perspective_lines[index].refresh()
 

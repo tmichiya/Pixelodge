@@ -650,7 +650,7 @@ msgid "All Frames"
 msgstr "すべてのフレーム"
 
 msgid "Spritesheet"
-msgstr "Spritesheet"
+msgstr "スプライトシート"
 
 msgid "Animation"
 msgstr "アニメーション"
@@ -726,7 +726,7 @@ msgid "Backwards"
 msgstr "後方から"
 
 msgid "Ping-Pong"
-msgstr "Ping-Pong"
+msgstr "往復"
 
 msgid "Columns"
 msgstr "列"
@@ -756,19 +756,19 @@ msgid "Save a File"
 msgstr "ファイルを保存"
 
 msgid "Go to previous folder."
-msgstr "前のフォルダへ移動します。"
+msgstr "前のフォルダーへ移動"
 
 msgid "Go to next folder."
-msgstr "次のフォルダへ移動します。"
+msgstr "次のフォルダーへ移動"
 
 msgid "Go to parent folder."
-msgstr "親フォルダへ移動します。"
+msgstr "親フォルダーへ移動"
 
 msgid "Path:"
 msgstr "パス:"
 
 msgid "Refresh files."
-msgstr "ファイルを更新する。"
+msgstr "ファイルを更新"
 
 msgid "Toggle the visibility of hidden files."
 msgstr "非表示ファイルの表示を切り替える。"
@@ -1011,7 +1011,7 @@ msgid "Screen orientation:"
 msgstr "画面の向き："
 
 msgid "Dim interface on dialog popup"
-msgstr "ダイアログポップアップ時にインターフェースを薄暗くする"
+msgstr "ダイアログの表示中はインターフェースを暗く表示"
 
 #. Found in the preferences, under the interface section. If enabled, the notification labels appear in the canvas when performing an action, such as when undoing/redoing.
 msgid "Show notification labels"
@@ -1169,7 +1169,7 @@ msgstr "2本指でひねるとキャンバスを回転"
 
 #. Found in the preferences, under the Palettes category. When it is enabled, making a change to a global palette automatically creates a project palette copy with that change. If it is disabled, the change gets applied to the global palette, without creating a project palette copy.
 msgid "Make global palettes read-only"
-msgstr "グローバルパレットを読み取り専用にする"
+msgstr "共通パレットを読み取り専用に設定"
 
 msgid "Small"
 msgstr "小"
@@ -1469,7 +1469,7 @@ msgid "View Splash Screen"
 msgstr "スプラッシュ スクリーンを表示"
 
 msgid "Online Docs"
-msgstr "Online Docs"
+msgstr "オンラインマニュアル"
 
 msgid "Issue Tracker"
 msgstr "課題管理"
@@ -1510,13 +1510,13 @@ msgstr "Pixelodgeについて"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
-msgstr "Pixeloramaの開発を支援する"
+msgstr "Pixeloramaの開発を支援"
 
 msgid "Pixelorama - Pixelate your dreams!"
 msgstr "Pixelorama - 夢をピクセル化しよう!"
 
 msgid "Developed by Orama Interactive"
-msgstr "Developed by Orama Interactive"
+msgstr "開発: Orama Interactive"
 
 msgid "©2019-present by Orama Interactive and contributors"
 msgstr "©2019-present by Orama Interactive and contributors"
@@ -1538,7 +1538,7 @@ msgid "Contributors"
 msgstr "Contributors"
 
 msgid "Donors"
-msgstr "Donors"
+msgstr "寄付者"
 
 msgid "Translators"
 msgstr "翻訳者"
@@ -1661,7 +1661,7 @@ msgstr "リード開発者"
 
 #. Found in the About dialog.
 msgid "UI Designer"
-msgstr "UI Designer"
+msgstr "UIデザイナー"
 
 #. Found in the About dialog. Refers to the people who have contributed code to the project.
 msgid "Authors"
@@ -1707,10 +1707,10 @@ msgid "Ellipse"
 msgstr "楕円形"
 
 msgid "Choose a color for the left tool"
-msgstr "左ツールの色を選択してくだ"
+msgstr "左ツールの色を選択"
 
 msgid "Choose a color for the right tool"
-msgstr "右のツールの色を選択してください"
+msgstr "右ツールの色を選択"
 
 #. Tooltip of the switch colors button found in the color picker panel.
 msgid "Switch left and right colors."
@@ -1725,7 +1725,7 @@ msgstr "色を初期化（左: 黒、右: 白）"
 
 #. Tooltip of the screen color picker button found in the color picker panel.
 msgid "Pick a color from the application window."
-msgstr "アプリケーションウィンドウから色を選択します。"
+msgstr "アプリのウィンドウから色を取得"
 
 #. Tooltip of the color text field found in the color picker panel that lets users change the color by hex code or english name ("red" cannot be translated).
 msgid "Enter a hex code (\"#ff0000\") or named color (\"red\")."
@@ -1733,7 +1733,7 @@ msgstr "16進コード(\"#ff0000\") または名前付きカラー(\"赤\") を�
 
 #. Tooltip of the button found in the color picker panel that lets users change the shape of the color picker.
 msgid "Select a picker shape."
-msgstr "ピッカー形状を選択します。"
+msgstr "ピッカー形状を選択"
 
 #. Refers to color-related options such as sliders that set color channel values like R, G, B and A.
 msgid "Color options"
@@ -1768,11 +1768,11 @@ msgstr "左の色の使用箇所を確認"
 
 #. An error message.
 msgid "This color is not used in the visible layers of this frame."
-msgstr "この色は、このフレームの表示中のレイヤーでは使われていません。"
+msgstr "この色は、このフレームの表示中のレイヤーでは使用されていません。"
 
 #. Text of the Color Usage dialog.
 msgid "The pixels that use this color are blinking on the canvas."
-msgstr "この色を使っている場所が、キャンバス上で点滅しています。"
+msgstr "この色を使用している場所が、キャンバス上で点滅しています。"
 
 #. Button of the Color Usage dialog. Selects the pixels that use the color.
 msgid "Select area"
@@ -1986,7 +1986,7 @@ msgstr "元に戻すの最大ステップ数:"
 
 #. An option found in the preferences, under the Performance section.
 msgid "Pause application when it loses focus"
-msgstr "フォーカスを失ったときにアプリケーションを一時停止する"
+msgstr "フォーカスを失ったときにアプリを一時停止"
 
 #. Found in the preferences, hint of the "Pause application when it loses focus" option.
 msgid "If this is toggled on, when the application's window loses focus, it gets paused. This helps lower CPU usage when idle. The application gets unpaused when the mouse enters the application's window."
@@ -2289,11 +2289,11 @@ msgstr "編集単位の設定"
 
 #. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
 msgid "Use edit unit 2"
-msgstr "編集単位2を使う"
+msgstr "編集単位2を使用"
 
 #. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
 msgid "Use edit unit 1"
-msgstr "編集単位1を使う"
+msgstr "編集単位1を使用"
 
 #. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
 msgid "Edit unit"
@@ -3256,7 +3256,7 @@ msgid "Create colors with alpha component"
 msgstr "アルファコンポーネントを使用して色を作成"
 
 msgid "Get colors only from selection"
-msgstr "選択した色のみを取得します"
+msgstr "選択範囲の色だけを取得"
 
 msgid "Get colors from"
 msgstr "色を取得"
@@ -3439,7 +3439,7 @@ msgid "Set the shortcut"
 msgstr "ショートカットを設定"
 
 msgid "Press a key or a key combination to set the shortcut"
-msgstr "キーまたはキーの組み合わせを押してショートカットを設定します"
+msgstr "キーまたはキーの組み合わせを押して、ショートカットを設定"
 
 msgid "Already assigned"
 msgstr "割り当て済みです"
@@ -3586,13 +3586,13 @@ msgid "Duration"
 msgstr "持続時間"
 
 msgid "Tiled In Both Axis"
-msgstr "両方の軸にタイルされています"
+msgstr "縦と横に連続表示"
 
 msgid "Tiled In X Axis"
-msgstr "X軸にタイルされています"
+msgstr "横に連続表示"
 
 msgid "Tiled In Y Axis"
-msgstr "Y軸にタイルされています"
+msgstr "縦に連続表示"
 
 msgid "Create a new palette"
 msgstr "新しいパレットを作成"
@@ -3826,7 +3826,7 @@ msgstr "標準アイコンのフォルダーを作る..."
 
 #. Used in the dialog that changes the icons of the application.
 msgid "Use the icons in a folder..."
-msgstr "フォルダーのアイコンを使う..."
+msgstr "フォルダーのアイコンを使用..."
 
 #. Used in the dialog that changes the icons of the application.
 msgid "Load the folder again"
@@ -4326,7 +4326,7 @@ msgstr "最初のパーツサイズに合わせる"
 
 #. Found in the panels for sprite animation.
 msgid "Drag every time"
-msgstr "毎回指定する"
+msgstr "毎回指定"
 
 #. Found in the panels for sprite animation.
 msgid "Same size as the clip"
@@ -4626,11 +4626,11 @@ msgstr "画像 %s"
 
 #. An error message.
 msgid "This palette is also used by other image assets of the file."
-msgstr "このパレットは、ファイル内の別の画像アセットでも使われています。"
+msgstr "このパレットは、ファイル内の別の画像アセットでも使用されています。"
 
 #. Found in the menu of a frame button in the timeline, only in indexed mode.
 msgid "Specify a palette per frame"
-msgstr "フレームごとにパレットを指定する"
+msgstr "フレームごとにパレットを指定"
 
 #. Tooltip of a button in the timeline.
 msgid "The palette of the selected frames"
@@ -4658,11 +4658,11 @@ msgstr "やり直し: フレームごとのパレット指定を変更"
 
 #. An error message.
 msgid "This palette is used by cels that are linked to frames with another palette."
-msgstr "このパレットを使うセルが、別のパレットのフレームとリンクしています。"
+msgstr "このパレットを使用するセルが、別のパレットのフレームとリンクしています。"
 
 #. An error message.
 msgid "This palette can't be deleted, because some frames use it."
-msgstr "フレームが使っているため、このパレットは削除できません。"
+msgstr "フレームで使用されているため、このパレットは削除できません。"
 
 #. Shown when an action is redone.
 msgid "Redo: Change motion properties"
@@ -4992,7 +4992,7 @@ msgstr "アニメーション可能プロパティ"
 
 #. Found under certain image effects that support properties that can be animated. Refers to the frame that is currently being previewed.
 msgid "Preview frame:"
-msgstr "前のフレーム:"
+msgstr "プレビューするフレーム:"
 
 #. Found under certain image effects that support properties that can be animated. It is a checkbox that toggles whether a property should be animated or not.
 msgid "Animate"
@@ -5004,7 +5004,7 @@ msgstr "初期値:"
 
 #. Found under certain image effects that support properties that can be animated. Refers to the final value of the property.
 msgid "Final value:"
-msgstr "最終値"
+msgstr "最終値:"
 
 #. Found under certain image effects that support properties that can be animated. A type of interpolation.
 msgid "Quadratic (power of 2)"
@@ -5301,7 +5301,7 @@ msgstr "プレイスオンリーモードの有効化は永続的なアクショ
 
 #: src/UI/TilesPanel.gd
 msgid "Select a tile to place it on the canvas."
-msgstr "キャンバスに配置するタイルを選択します。"
+msgstr "キャンバスに配置するタイルを選択"
 
 #: src/UI/TilesPanel.gd
 msgid "Modify tiles on the canvas."
@@ -5521,11 +5521,11 @@ msgstr "同じファイルを別ウィンドウで開く"
 
 #. An item of the menu bar.
 msgid "Confirm editing"
-msgstr "編集を確定する"
+msgstr "編集を確定"
 
 #. An item of the menu bar.
 msgid "Cancel editing"
-msgstr "編集をキャンセルする"
+msgstr "編集をキャンセル"
 
 #. An item of the menu bar.
 msgid "Paste special"
@@ -5825,7 +5825,7 @@ msgstr "色を追加"
 
 #. Found in the dialogs that replace colors.
 msgid "Swap the colors"
-msgstr "色を交換する"
+msgstr "色を交換"
 
 #. Found in the dialogs that replace colors.
 msgid "The new colors are also replaced with the original ones"
@@ -6541,7 +6541,7 @@ msgstr "画像アセットが選択されていません。"
 
 #. Found in the asset export dialog.
 msgid "This name can't be used for a file: %s"
-msgstr "ファイル名に使えない名前です: %s"
+msgstr "ファイル名に使用できない名前です: %s"
 
 #. Found in the asset export dialog.
 msgid "Several image assets have this name: %s"
@@ -6729,11 +6729,11 @@ msgstr "登録パレットを削除"
 
 #. Palettes of a file and registered palettes.
 msgid "Use in this file"
-msgstr "この絵で使う"
+msgstr "この絵で使用"
 
 #. Palettes of a file and registered palettes.
 msgid "Delete the registered palette \"%s\"?\nThe files that use it keep their own copies."
-msgstr "登録パレット「%s」を削除しますか?\nすでに使っている絵のパレットは変わりません。"
+msgstr "登録パレット「%s」を削除しますか?\nすでに使用している絵のパレットは変わりません。"
 
 #. Palettes of a file and registered palettes.
 msgid "Failed to delete the palette. Error code %s (%s)"
@@ -6842,7 +6842,7 @@ msgstr "モーションの区切りと再生設定"
 
 #. Found in the dialogs for saving a file.
 msgid "Indexed mode, because not all image assets use it"
-msgstr "インデックスモード（使っていないアセットがあるため）"
+msgstr "インデックスモード（使用していないアセットがあるため）"
 
 #. Found in the dialogs for saving a file.
 msgid "Different transparent colors of the palettes"
@@ -7154,7 +7154,7 @@ msgstr "色の作り方を選択"
 
 #. Palette gradients
 msgid "Use the selected colors of the palette"
-msgstr "パレットの選択色を使う"
+msgstr "パレットの選択色を使用"
 
 #. Palette gradients
 msgid "Select at least two colors in the palette first."
@@ -7226,7 +7226,7 @@ msgstr "アニメーションプレビュー"
 
 #. Found in the animation preview panel.
 msgid "Common values"
-msgstr "よく使う値"
+msgstr "よく使用する値"
 
 #. Found in the animation preview panel.
 msgid "Frames per second"
@@ -7316,7 +7316,7 @@ msgstr "Pixeloramaを見る"
 
 #. Found in the splash screen, which opens when the app starts.
 msgid "Support Pixelorama"
-msgstr "Pixeloramaを支援する"
+msgstr "Pixeloramaを支援"
 
 #. Found in the splash screen, which opens when the app starts.
 msgid "Not found"
@@ -7408,7 +7408,7 @@ msgstr "このファイルは、新しいバージョンで作られています
 
 #. Found in the menus of the panels and of the layouts.
 msgid "The file does not contain any panel."
-msgstr "このファイルには、使えるパネルがありません。"
+msgstr "このファイルには、使用できるパネルがありません。"
 
 #. Found in the settings of the timeline.
 msgid "Onion Skinning"
@@ -7436,7 +7436,7 @@ msgstr "オニオンスキンに出さない:"
 
 #. Found in the properties of layers.
 msgid "Use cel image for effects:"
-msgstr "エフェクトにセルの画像を使う:"
+msgstr "エフェクトにセルの画像を使用:"
 
 #. Found in the properties of layers.
 msgid "Export tileset"
@@ -7476,3 +7476,2694 @@ msgstr "このフレームで見えているレイヤーに、色がありませ
 
 msgid "The visible layers have %s colors. Similar colors can be merged into 256 colors."
 msgstr "見えているレイヤーに%s色あります。近い色をまとめて256色にしますか?"
+
+msgid "Cursor movement"
+msgstr "カーソルの移動"
+
+msgid "Move mouse left"
+msgstr "マウスを左へ移動"
+
+msgid "Move mouse right"
+msgstr "マウスを右へ移動"
+
+msgid "Move mouse up"
+msgstr "マウスを上へ移動"
+
+msgid "Move mouse down"
+msgstr "マウスを下へ移動"
+
+msgid "Reference rotate"
+msgstr "参照画像を回転"
+
+msgid "Reference scale"
+msgstr "参照画像を拡大・縮小"
+
+msgid "Reference quick menu"
+msgstr "参照画像のクイックメニュー"
+
+msgid "Cancel reference transform"
+msgstr "参照画像の変形を取り消し"
+
+msgid "Rotate left"
+msgstr "左に回転"
+
+msgid "Rotate right"
+msgstr "右に回転"
+
+msgid "Close project"
+msgstr "プロジェクトを閉じる"
+
+msgid "Camera left"
+msgstr "表示を左へ移動"
+
+msgid "Camera right"
+msgstr "表示を右へ移動"
+
+msgid "Camera up"
+msgstr "表示を上へ移動"
+
+msgid "Camera down"
+msgstr "表示を下へ移動"
+
+msgid "Activate left tool"
+msgstr "左ツールを使用"
+
+msgid "Activate right tool"
+msgstr "右ツールを使用"
+
+msgid "Next project"
+msgstr "次のプロジェクト"
+
+msgid "Previous project"
+msgstr "前のプロジェクト"
+
+msgid "Go to first frame"
+msgstr "最初のフレームへ移動"
+
+msgid "Go to last frame"
+msgstr "最後のフレームへ移動"
+
+msgid "Go to previous frame"
+msgstr "前のフレームへ移動"
+
+msgid "Go to next frame"
+msgstr "次のフレームへ移動"
+
+msgid "Play forward"
+msgstr "再生"
+
+msgid "Rename layer"
+msgstr "レイヤー名を変更"
+
+msgid "Remove layer"
+msgstr "レイヤーを削除"
+
+msgid "Clone layer"
+msgstr "レイヤーを複製"
+
+msgid "Merge down layer"
+msgstr "下のレイヤーと結合"
+
+msgid "Clone cel"
+msgstr "セルを複製"
+
+msgid "Clone Cel"
+msgstr "セルを複製"
+
+msgid "Onion skinning toggle"
+msgstr "オニオンスキンの切り替え"
+
+msgid "Loop toggle"
+msgstr "ループの切り替え"
+
+msgid "Onion skinning settings"
+msgstr "オニオンスキンの設定"
+
+msgid "Go to previous frame with same tag"
+msgstr "同じタグの前のフレームへ移動"
+
+msgid "Go to next frame with same tag"
+msgstr "同じタグの次のフレームへ移動"
+
+msgid "Go to previous layer"
+msgstr "前のレイヤーへ移動"
+
+msgid "Go to next layer"
+msgstr "次のレイヤーへ移動"
+
+msgid "Go to next asset"
+msgstr "次のアセットへ移動"
+
+msgid "Go to previous asset"
+msgstr "前のアセットへ移動"
+
+msgid "Layer visibility"
+msgstr "レイヤーの表示を切り替え"
+
+msgid "Layer lock"
+msgstr "レイヤーのロックを切り替え"
+
+msgid "New group layer"
+msgstr "グループレイヤーを追加"
+
+msgid "Reset colors default"
+msgstr "色を既定値に戻す"
+
+msgid "Horizontal mirror"
+msgstr "左右対称"
+
+msgid "Vertical mirror"
+msgstr "上下対称"
+
+msgid "Alpha lock"
+msgstr "アルファをロック"
+
+msgid "Diagonal xy mirror"
+msgstr "斜め対称(X=Y)"
+
+msgid "Diagonal x minus y mirror"
+msgstr "斜め対称(X=-Y)"
+
+msgid "Quick tools"
+msgstr "クイックツール"
+
+msgid "Change layer automatically"
+msgstr "レイヤーを自動で切り替え"
+
+msgid "Menu"
+msgstr "メニュー"
+
+msgid "File menu"
+msgstr "ファイルメニュー"
+
+msgid "Edit menu"
+msgstr "編集メニュー"
+
+msgid "Image menu"
+msgstr "イメージメニュー"
+
+msgid "Effects menu"
+msgstr "エフェクトメニュー"
+
+msgid "View menu"
+msgstr "表示メニュー"
+
+msgid "Window menu"
+msgstr "ウィンドウメニュー"
+
+msgid "Select menu"
+msgstr "選択範囲メニュー"
+
+msgid "Help menu"
+msgstr "ヘルプメニュー"
+
+msgid "New file"
+msgstr "新規作成"
+
+msgid "Open file"
+msgstr "ファイルを開く"
+
+msgid "Save file"
+msgstr "保存"
+
+msgid "Save file as"
+msgstr "名前を付けて保存"
+
+msgid "Export file"
+msgstr "エクスポート"
+
+msgid "Export file as"
+msgstr "書式を指定してエクスポート"
+
+msgid "Save file copy"
+msgstr "コピーを保存"
+
+msgid "Save all files"
+msgstr "すべて保存"
+
+msgid "Close all projects"
+msgstr "すべて閉じる"
+
+msgid "Show in file manager"
+msgstr "エクスプローラーで表示"
+
+msgid "Copy file path"
+msgstr "パスをコピー"
+
+msgid "Duplicate file"
+msgstr "ファイルを複製"
+
+msgid "Export assets"
+msgstr "アセットPNG一括書き出し"
+
+msgid "Copy merged"
+msgstr "結合してコピー"
+
+msgid "Paste in new layer"
+msgstr "新しいレイヤーに貼り付け"
+
+msgid "Paste in new window"
+msgstr "新しいウィンドウに貼り付け"
+
+msgid "Paste in new asset"
+msgstr "新しいアセットに貼り付け"
+
+msgid "Fill with color"
+msgstr "塗りつぶし"
+
+msgid "Dithering increment"
+msgstr "ディザを濃くする"
+
+msgid "Dithering decrement"
+msgstr "ディザを薄くする"
+
+msgid "Dithering mix colors"
+msgstr "ディザで2色を混ぜる"
+
+msgid "Cycle tools 1"
+msgstr "ツール順次切り替え 1"
+
+msgid "Cycle tools 2"
+msgstr "ツール順次切り替え 2"
+
+msgid "Cycle tools 3"
+msgstr "ツール順次切り替え 3"
+
+msgid "Cycle tools 4"
+msgstr "ツール順次切り替え 4"
+
+msgid "Reset view transform"
+msgstr "表示の回転と反転を初期化"
+
+msgid "Zoom 100"
+msgstr "等倍に切り替え"
+
+msgid "Zoom fit to frame"
+msgstr "ウィンドウに合わせる"
+
+msgid "Toggle animation preview panel"
+msgstr "アニメーションプレビューの表示切り替え"
+
+msgid "Scroll unit up"
+msgstr "編集単位1で上へスクロール"
+
+msgid "Scroll unit down"
+msgstr "編集単位1で下へスクロール"
+
+msgid "Scroll unit left"
+msgstr "編集単位1で左へスクロール"
+
+msgid "Scroll unit right"
+msgstr "編集単位1で右へスクロール"
+
+msgid "Check lower layers"
+msgstr "下絵を確認"
+
+msgid "Rotate image right"
+msgstr "画像を右に90°回転"
+
+msgid "Rotate image left"
+msgstr "画像を左に90°回転"
+
+msgid "Double image size"
+msgstr "画像を2倍に拡大"
+
+msgid "Halve image size"
+msgstr "画像を1/2に縮小"
+
+msgid "Flip image horizontally"
+msgstr "画像を左右反転"
+
+msgid "Flip image vertically"
+msgstr "画像を上下反転"
+
+msgid "Shift image up"
+msgstr "画像を上へシフト"
+
+msgid "Shift image down"
+msgstr "画像を下へシフト"
+
+msgid "Shift image left"
+msgstr "画像を左へシフト"
+
+msgid "Shift image right"
+msgstr "画像を右へシフト"
+
+msgid "Cyclic shift image up"
+msgstr "画像を上へシフト(循環)"
+
+msgid "Cyclic shift image down"
+msgstr "画像を下へシフト(循環)"
+
+msgid "Cyclic shift image left"
+msgstr "画像を左へシフト(循環)"
+
+msgid "Cyclic shift image right"
+msgstr "画像を右へシフト(循環)"
+
+msgid "Move image up"
+msgstr "画像を1ドット上へ移動"
+
+msgid "Move image down"
+msgstr "画像を1ドット下へ移動"
+
+msgid "Move image left"
+msgstr "画像を1ドット左へ移動"
+
+msgid "Move image right"
+msgstr "画像を1ドット右へ移動"
+
+msgid "Swap red blue"
+msgstr "赤-青 成分交換"
+
+msgid "Swap red green"
+msgstr "赤-緑 成分交換"
+
+msgid "Swap green blue"
+msgstr "青-緑 成分交換"
+
+msgid "Replace colors"
+msgstr "複数の色を置き換える"
+
+msgid "Rotate canvas right"
+msgstr "キャンバスを右に90°回転"
+
+msgid "Rotate canvas left"
+msgstr "キャンバスを左に90°回転"
+
+msgid "Rotate canvas 180"
+msgstr "キャンバスを180°回転"
+
+msgid "Reapply last effect"
+msgstr "最後のエフェクトを再適用"
+
+msgid "Offset image"
+msgstr "画像のオフセット & 拡大縮小"
+
+msgid "Adjust brightness contrast"
+msgstr "明るさ・コントラスト"
+
+msgid "Toggle fullscreen"
+msgstr "フルスクリーンの切り替え"
+
+msgid "Split view right"
+msgstr "右に分割"
+
+msgid "Split view down"
+msgstr "下に分割"
+
+msgid "Open view window"
+msgstr "ビューを新しいウィンドウで開く"
+
+msgid "Open docs"
+msgstr "オンラインマニュアルを開く"
+
+msgid "About pixelorama"
+msgstr "Pixelodgeについて"
+
+msgid "Tool modifiers"
+msgstr "ツールの補助キー"
+
+msgid "Draw tools"
+msgstr "描画ツール"
+
+msgid "Draw create line"
+msgstr "直線を描画"
+
+msgid "Draw snap angle"
+msgstr "角度を固定"
+
+msgid "Draw fill area"
+msgstr "領域を塗りつぶし"
+
+msgid "Shape tools"
+msgstr "図形ツール"
+
+msgid "Shape perfect"
+msgstr "縦横比を固定"
+
+msgid "Shape center"
+msgstr "中心から描画"
+
+msgid "Shape displace"
+msgstr "図形を移動"
+
+msgid "Selection tools"
+msgstr "選択ツール"
+
+msgid "Selection add"
+msgstr "選択に追加"
+
+msgid "Selection subtract"
+msgstr "選択範囲から減算"
+
+msgid "Selection intersect"
+msgstr "選択範囲の交差"
+
+msgid "Transformation tools"
+msgstr "変形ツール"
+
+msgid "Transformation confirm"
+msgstr "変形を確定"
+
+msgid "Transformation cancel"
+msgstr "変形を取り消し"
+
+msgid "Transform snap axis"
+msgstr "移動方向を縦か横に固定"
+
+msgid "Transform snap grid"
+msgstr "グリッドにスナップ"
+
+msgid "Transform move selection only"
+msgstr "選択範囲の枠だけを移動"
+
+msgid "Transform copy selection content"
+msgstr "選択範囲の内容をコピー"
+
+msgid "Swap tools"
+msgstr "左右のツールを入れ替え"
+
+msgid "Change tool mode"
+msgstr "ツールのモードを変更"
+
+msgid "Brush size increment"
+msgstr "ペン幅を増やす"
+
+msgid "Brush size decrement"
+msgstr "ペン幅を減らす"
+
+msgid "Tileset panel"
+msgstr "タイルセットパネル"
+
+msgid "Toggle draw tiles mode"
+msgstr "タイル描画モードの切り替え"
+
+msgid "Tile edit mode manual"
+msgstr "タイル編集モード: マニュアル"
+
+msgid "Tile edit mode auto"
+msgstr "タイル編集モード: オート"
+
+msgid "Tile edit mode stack"
+msgstr "タイル編集モード: スタック"
+
+msgid "Tile rotate left"
+msgstr "タイルを左に回転"
+
+msgid "Tile rotate right"
+msgstr "タイルを右に回転"
+
+msgid "Tile flip horizontal"
+msgstr "タイルを左右反転"
+
+msgid "Tile flip vertical"
+msgstr "タイルを上下反転"
+
+msgid "Mouse drag"
+msgstr "マウスのドラッグ"
+
+msgid "Change brush size"
+msgstr "ペン幅を変更"
+
+msgid "Color change hue"
+msgstr "色相を変更"
+
+msgid "Color change saturation"
+msgstr "彩度を変更"
+
+msgid "Color change value"
+msgstr "明度を変更"
+
+msgid "Color change alpha"
+msgstr "アルファを変更"
+
+msgid "Sensitivity:"
+msgstr "感度:"
+
+msgid "Key"
+msgstr "キー"
+
+msgid "Mouse Button"
+msgstr "マウスボタン"
+
+msgid "Joy Button"
+msgstr "ゲームパッドのボタン"
+
+msgid "Joy Axis"
+msgstr "ゲームパッドの軸"
+
+msgid "Mouse Button Index:"
+msgstr "マウスボタンの番号:"
+
+msgid "Joypad Button Index:"
+msgstr "ゲームパッドのボタンの番号:"
+
+msgid "Joypad Axis Index:"
+msgstr "ゲームパッドの軸の番号:"
+
+msgid "Command / Control (auto)"
+msgstr "Command / Control (自動)"
+
+msgid "Shortcut profile:"
+msgstr "プロファイル:"
+
+msgid "Filter by name"
+msgstr "名前で絞り込み"
+
+msgid "Filter by shortcut"
+msgstr "ショートカットで絞り込み"
+
+msgid "Clear all"
+msgstr "すべて削除"
+
+msgid "EDGE3 (customized)"
+msgstr "EDGE3 (カスタム)"
+
+msgid "New Shortcut Profile"
+msgstr "新しいショートカットプロファイル"
+
+msgid "Rename Shortcut Profile"
+msgstr "ショートカットプロファイル名を変更"
+
+msgid "Already assigned to: %s"
+msgstr "「%s」に割り当て済みです"
+
+msgid "Are you sure you want to delete this shortcut profile?"
+msgstr "このショートカットプロファイルを削除しますか?"
+
+msgid "Are you sure you want to restore all shortcuts to their default settings?"
+msgstr "すべてのショートカットを既定の設定に戻しますか?"
+
+msgid "Tool button size:"
+msgstr "ツールボタンのサイズ:"
+
+msgid "Pixelated"
+msgstr "ドット風"
+
+msgid "Disabled"
+msgstr "無効"
+
+msgid "Y Separated"
+msgstr "Yで分割"
+
+msgid "Layer lock changes undoable"
+msgstr "レイヤーのロックの変更を元に戻す対象に含める"
+
+msgid "Layer visibility changes undoable"
+msgstr "レイヤーの表示の変更を元に戻す対象に含める"
+
+msgid "Visible tools"
+msgstr "表示するツール"
+
+msgid "Reverse tool swap on shortcut release"
+msgstr "キーを離したときにツールの入れ替えを元に戻す"
+
+msgid "Swap colors when swapping tools"
+msgstr "ツールの入れ替え時に色も入れ替え"
+
+msgid "Maximum backed sessions:"
+msgstr "バックアップの最大数:"
+
+msgid "Choose from presets"
+msgstr "プリセットから選択"
+
+msgid "Are you sure you want to reset the selected options? There will be no way to undo this."
+msgstr "選択した項目を初期化しますか? この操作は元に戻せません。"
+
+msgid "Loaded fonts"
+msgstr "読み込んだフォント"
+
+msgid "System fonts"
+msgstr "システムのフォント"
+
+msgid "Guide to making a repository file"
+msgstr "リポジトリファイルの作り方"
+
+msgid "Description: {description}"
+msgstr "説明: {description}"
+
+msgid "Highlights:"
+msgstr "要点:"
+
+msgid "Requires attribution: %s"
+msgstr "作者の表示: %s"
+
+msgid "Commercial use: %s"
+msgstr "商用利用: %s"
+
+msgid "Derivatives: %s"
+msgstr "改変: %s"
+
+msgid "Require adaptations of work to use the same license: %s"
+msgstr "改変したものに同じライセンスを使用: %s"
+
+msgid "Yes"
+msgstr "必要"
+
+msgid "No"
+msgstr "不要"
+
+msgid "Optional"
+msgstr "任意"
+
+msgid "Allowed"
+msgstr "許可"
+
+msgid "Forbidden"
+msgstr "禁止"
+
+msgid "Public domain dedication. No attribution required. Free use for any purpose."
+msgstr "パブリックドメインとして公開。作者の表示は不要。どんな目的でも自由に使用できます。"
+
+msgid "Attribution required. Commercial use allowed. Modifications allowed."
+msgstr "作者の表示が必要。商用利用可。改変可。"
+
+msgid "Attribution required. Commercial use allowed. Derivatives must use same license."
+msgstr "作者の表示が必要。商用利用可。改変したものは同じライセンスで公開。"
+
+msgid "Attribution required. Commercial use allowed. No modifications allowed."
+msgstr "作者の表示が必要。商用利用可。改変不可。"
+
+msgid "Attribution required. Non-commercial use only. Modifications allowed."
+msgstr "作者の表示が必要。非営利のみ。改変可。"
+
+msgid "Attribution required. Non-commercial use only. Derivatives must use same license."
+msgstr "作者の表示が必要。非営利のみ。改変したものは同じライセンスで公開。"
+
+msgid "Attribution required. Non-commercial use only. No modifications allowed."
+msgstr "作者の表示が必要。非営利のみ。改変不可。"
+
+msgid "Public Domain Mark. Work is believed free of copyright restrictions."
+msgstr "パブリックドメインマーク。著作権の制限がないと考えられる作品です。"
+
+msgid "No copyright restrictions. Free for any use."
+msgstr "著作権の制限なし。どんな用途でも自由に使用できます。"
+
+msgid "Explicit waiver of all copyright rights."
+msgstr "すべての著作権を明示的に放棄。"
+
+msgid "Free Art License. Copyleft license requiring derivatives to remain free under same license."
+msgstr "Free Art License。改変したものも同じライセンスで自由に使用できるようにする必要があります(コピーレフト)。"
+
+msgid "Open Font License. Allows modification and embedding of fonts with attribution."
+msgstr "Open Font License。作者を表示すれば、フォントの改変と埋め込みができます。"
+
+msgid "OpenGameArt license requiring attribution for game assets."
+msgstr "ゲーム素材に作者の表示が必要な、OpenGameArtのライセンス。"
+
+msgid "Free image use including commercial use with platform restrictions."
+msgstr "商用を含めて画像を無料で使用できます。サイトごとの制限があります。"
+
+msgid "Free stock media license allowing commercial use."
+msgstr "商用利用できる無料素材のライセンス。"
+
+msgid "All rights reserved. No reuse without explicit permission."
+msgstr "無断使用禁止。使用には明示的な許可が必要です。"
+
+msgid "One-time license fee allows use without recurring royalties."
+msgstr "一度の支払いで、追加の使用料なしに使用できます。"
+
+msgid "Usage restricted by contract terms (time, region, purpose)."
+msgstr "契約の条件(期間、地域、目的)で使用を制限。"
+
+msgid "Only allowed for news/editorial use, not advertising or commercial promotion."
+msgstr "報道や編集の用途のみ。広告や宣伝には使用できません。"
+
+msgid "Allows commercial usage under defined conditions."
+msgstr "決められた条件の範囲で商用利用できます。"
+
+msgid "Only for private non-commercial use."
+msgstr "個人の非営利の用途のみ。"
+
+msgid "Expanded rights beyond standard license terms."
+msgstr "標準のライセンスより広い範囲で使用できます。"
+
+msgid "Scale3X"
+msgstr "Scale3X"
+
+msgid "3D Object Tree"
+msgstr "3Dオブジェクトツリー"
+
+msgid "Insert name"
+msgstr "名前を入力"
+
+msgid "Delete Layout"
+msgstr "レイアウトを削除"
+
+msgid "New layout"
+msgstr "新しいレイアウト"
+
+msgid "Resource Updated"
+msgstr "リソースを更新しました"
+
+msgid "Spritesheet options"
+msgstr "スプライトシートの設定"
+
+msgid "Auto add new colors"
+msgstr "新しい色を自動で追加"
+
+msgid "Palette Sort"
+msgstr "パレットの並べ替え"
+
+msgid "Clean up palette"
+msgstr "パレットの整理"
+
+msgid "Get colors from:"
+msgstr "色の取得元:"
+
+msgid "Failed to save palette. Error code %s (%s)"
+msgstr "パレットを保存できませんでした。エラーコード %s (%s)"
+
+msgid "Corner Pin"
+msgstr "四隅の変形"
+
+msgid "Convolution Matrix"
+msgstr "畳み込み行列"
+
+msgid "Luma"
+msgstr "輝度"
+
+msgid "Index Map"
+msgstr "インデックスマップ"
+
+msgid "Tracker Lines"
+msgstr "追跡線"
+
+msgid "Lines"
+msgstr "線"
+
+msgid "Line"
+msgstr "線"
+
+msgid "Add Line"
+msgstr "線を追加"
+
+msgid "Delete Point"
+msgstr "消失点を削除"
+
+msgid "Point: %s"
+msgstr "消失点: %s"
+
+msgid "Length:"
+msgstr "長さ:"
+
+msgid "Capture .png frames"
+msgstr "PNGの連番画像を記録"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Capture Options"
+msgstr "記録の設定"
+
+msgid "seconds"
+msgstr "秒"
+
+msgid "Seconds"
+msgstr "秒"
+
+msgid "sec"
+msgstr "秒"
+
+msgid "Start after delay:"
+msgstr "開始までの時間:"
+
+msgid "Interval"
+msgstr "間隔"
+
+msgid "Capture Method:"
+msgstr "記録のタイミング:"
+
+msgid "By Actions"
+msgstr "操作ごと"
+
+msgid "By Mouse Motion"
+msgstr "マウスの動きごと"
+
+msgid "By Seconds"
+msgstr "秒ごと"
+
+msgid "Actions"
+msgstr "回の操作"
+
+msgid "Capture frame every:"
+msgstr "記録の間隔:"
+
+msgid "px displacement"
+msgstr "pxの移動"
+
+msgid "Export as gif"
+msgstr "GIFとして書き出し"
+
+msgid "FPS decides duration"
+msgstr "FPSから長さを決定"
+
+msgid "Duration decides fps"
+msgstr "長さからFPSを決定"
+
+msgid "Clip FPS:"
+msgstr "クリップのFPS:"
+
+msgid "Clip Duration:"
+msgstr "クリップの長さ:"
+
+msgid "Start Gif at frame:"
+msgstr "GIFの開始フレーム:"
+
+msgid "End Gif at frame:"
+msgstr "GIFの終了フレーム:"
+
+msgid "Capture Mode"
+msgstr "記録モード"
+
+msgid "Record type: "
+msgstr "記録の範囲: "
+
+msgid "Canvas Only"
+msgstr "キャンバスのみ"
+
+msgid "Custom Area"
+msgstr "範囲を指定"
+
+msgid "Screen %s"
+msgstr "画面 %s"
+
+msgid "Window %s"
+msgstr "ウィンドウ %s"
+
+msgid "Position X:"
+msgstr "位置 X:"
+
+msgid "Position Y:"
+msgstr "位置 Y:"
+
+msgid "Size X:"
+msgstr "サイズ X:"
+
+msgid "Size Y:"
+msgstr "サイズ Y:"
+
+msgid "Follow Mouse"
+msgstr "マウスに追従"
+
+msgid "Scale Output"
+msgstr "出力を拡大・縮小"
+
+msgid "Output Scale:"
+msgstr "出力の倍率:"
+
+msgid "Path"
+msgstr "パス"
+
+msgid "Choose destination"
+msgstr "保存先を選択"
+
+msgid "Choose"
+msgstr "選択"
+
+msgid "Initializing"
+msgstr "準備中"
+
+msgid "Saved: %s"
+msgstr "保存済み: %s"
+
+msgid "Clipboard"
+msgstr "クリップボード"
+
+msgid "JPG Image"
+msgstr "JPG画像"
+
+msgid "EXR Image"
+msgstr "EXR画像"
+
+msgid "GIF Image"
+msgstr "GIF画像"
+
+msgid "APNG Image"
+msgstr "APNG画像"
+
+msgid "MPEG-4 Video"
+msgstr "MPEG-4動画"
+
+msgid "AVI Video"
+msgstr "AVI動画"
+
+msgid "OGV Video"
+msgstr "OGV動画"
+
+msgid "Matroska Video"
+msgstr "Matroska動画"
+
+msgid "WebM Video"
+msgstr "WebM動画"
+
+msgid "Tags as separate files"
+msgstr "タグを別のファイルとして保存"
+
+msgid "Erase area outside selection"
+msgstr "選択範囲の外側を消去"
+
+msgid "Tilemap layer:"
+msgstr "タイルマップレイヤー:"
+
+msgid "DirAccess path and file name are not valid!"
+msgstr "パスとファイル名が有効ではありません。"
+
+msgid "File %s already exists. Overwrite?"
+msgstr "ファイル「%s」は既にあります。上書きしますか?"
+
+msgid "Converting to Aseprite"
+msgstr "Aseprite形式に変換"
+
+msgid "Continue"
+msgstr "続行"
+
+msgid "Please note that this is a best effort conversion\nand may not support all features of Pixelodge."
+msgstr "できるだけ近い形に変換しますが、\nPixelodgeの一部の機能は保存されないことがあります。"
+
+msgid "Export Progress"
+msgstr "エクスポートの進行状況"
+
+msgid "This is an error message!"
+msgstr "エラー"
+
+msgid "File failed to open. Error code %s (%s)"
+msgstr "ファイルを開けませんでした。エラーコード %s (%s)"
+
+msgid "File failed to save. Converting project data to dictionary failed."
+msgstr "ファイルを保存できませんでした。プロジェクトのデータを変換できません。"
+
+msgid "File failed to save. Converting dictionary to JSON failed."
+msgstr "ファイルを保存できませんでした。データをJSONに変換できません。"
+
+msgid "Z-Index:"
+msgstr "重なり順:"
+
+msgid "Transpose:"
+msgstr "縦横を入れ替え:"
+
+msgid "From: "
+msgstr "元のプロジェクト: "
+
+msgid "Create new tags"
+msgstr "新しいタグを作成"
+
+msgid "Available tags:"
+msgstr "使用できるタグ:"
+
+msgid "(Untitled)"
+msgstr "(無題)"
+
+msgid "Import Tag (After Frame %s)"
+msgstr "タグをインポート(フレーム%sの後)"
+
+msgid "Used by: %s"
+msgstr "使用しているレイヤー: %s"
+
+msgid "Enter name... (Default \"untitled\")"
+msgstr "名前を入力...(既定は「無題」)"
+
+msgid "Image Size"
+msgstr "画像サイズ"
+
+msgid "Image Size: 64×64"
+msgstr "画像サイズ: 64×64"
+
+msgid "Frame size: 64×64"
+msgstr "フレームサイズ: 64×64"
+
+msgid "Presets:"
+msgstr "プリセット:"
+
+msgid "Include empty tiles"
+msgstr "空のタイルを含む"
+
+msgid "Brush name:"
+msgstr "ブラシ名:"
+
+msgid "Smart"
+msgstr "スマート"
+
+msgid "Threshold"
+msgstr "しきい値"
+
+msgid "Tile Maps/1:1 Presets"
+msgstr "タイルマップ/1:1のプリセット"
+
+msgid "4:3 Presets"
+msgstr "4:3のプリセット"
+
+msgid "16:9 Presets"
+msgstr "16:9のプリセット"
+
+msgid "A4 Portrait"
+msgstr "A4 縦"
+
+msgid "A5 Portrait"
+msgstr "A5 縦"
+
+msgid "DOS CGA (2-Colour)"
+msgstr "DOS CGA (2色)"
+
+msgid "DOS CGA (4-Colour)"
+msgstr "DOS CGA (4色)"
+
+msgid "DOS CGA (Composite)"
+msgstr "DOS CGA (コンポジット)"
+
+msgid "Center relative to content:"
+msgstr "内容を基準に中央揃え:"
+
+msgid "Transform content"
+msgstr "内容を変形"
+
+msgid "Center Selection"
+msgstr "選択範囲を中央へ"
+
+msgid "Offset X"
+msgstr "オフセット X"
+
+msgid "Offset Y"
+msgstr "オフセット Y"
+
+msgid "Rotxel with Smear"
+msgstr "Rotxel (スミア付き)"
+
+msgid "Nearest neighbour (Shader)"
+msgstr "ニアレストネイバー (シェーダー)"
+
+msgid "Nearest neighbour"
+msgstr "ニアレストネイバー"
+
+msgid "Nearest neighbor"
+msgstr "ニアレストネイバー"
+
+msgid "Upscale, Rotate and Downscale"
+msgstr "拡大、回転、縮小"
+
+msgid "Initial Angle"
+msgstr "初期角度"
+
+msgid "Origin:"
+msgstr "原点:"
+
+msgid "Isometric step:"
+msgstr "アイソメトリックの段差:"
+
+msgid "Iso step:"
+msgstr "アイソメトリックの段差:"
+
+msgid "Deadzone:"
+msgstr "不感帯:"
+
+msgid "Wrap overflowing values"
+msgstr "範囲を超えた値を循環"
+
+msgid "Wrap overflowing:"
+msgstr "範囲を超えた値を循環:"
+
+msgid "Red shift:"
+msgstr "赤のずれ:"
+
+msgid "Green shift:"
+msgstr "緑のずれ:"
+
+msgid "Blue shift:"
+msgstr "青のずれ:"
+
+msgid "Red shift"
+msgstr "赤のずれ"
+
+msgid "Green shift"
+msgstr "緑のずれ"
+
+msgid "Blue shift"
+msgstr "青のずれ"
+
+msgid "Red contribution"
+msgstr "赤の割合"
+
+msgid "Green contribution"
+msgstr "緑の割合"
+
+msgid "Blue contribution"
+msgstr "青の割合"
+
+msgid "Tint effect factor"
+msgstr "色合い係数"
+
+msgid "Sawtooth"
+msgstr "のこぎり波"
+
+msgid "Bounce"
+msgstr "バウンス"
+
+msgid "Bevel"
+msgstr "ベベル"
+
+msgid "Xor's Gaussian Blur"
+msgstr "ガウスぼかし (Xor)"
+
+msgid "Monk's Multi-Pass Gaussian Blur"
+msgstr "ガウスぼかし・複数パス (Monk)"
+
+msgid "NoDev's Single-Pass Gaussian Blur"
+msgstr "ガウスぼかし・1パス (NoDev)"
+
+msgid "NoDev's Multi-Pass Gaussian Blur"
+msgstr "ガウスぼかし・複数パス (NoDev)"
+
+msgid "Center X"
+msgstr "中心 X"
+
+msgid "Center Y"
+msgstr "中心 Y"
+
+msgid "Radius X"
+msgstr "半径 X"
+
+msgid "Radius Y"
+msgstr "半径 Y"
+
+msgid "Select grid boxes"
+msgstr "グリッドのマスを選択"
+
+msgid "Pattern color from:"
+msgstr "パターンの色:"
+
+msgid "From other tool"
+msgstr "反対のツールから"
+
+msgid "Corner: %s px"
+msgstr "角: %s px"
+
+msgid "Height: %s px"
+msgstr "高さ: %s px"
+
+msgid "Tool Name"
+msgstr "ツール名"
+
+msgid "Node"
+msgstr "オブジェクト"
+
+msgid "Scaling: %s"
+msgstr "拡大・縮小: %s"
+
+msgid "Rotating: %s"
+msgstr "回転: %s"
+
+msgid "Moving to: %s"
+msgstr "移動: %s"
+
+msgid "%s Tile: %s"
+msgstr "%s タイル: %s"
+
+msgid "Brush size "
+msgstr "ブラシサイズ "
+
+msgid "%s sec ago"
+msgstr "%s秒前"
+
+msgid "%s min ago"
+msgstr "%s分前"
+
+msgid "%s hr ago"
+msgstr "%s時間前"
+
+msgid "Re-apply: %s"
+msgstr "再適用: %s"
+
+msgid "Change 3D object %s"
+msgstr "3Dオブジェクトの%sを変更"
+
+msgid "Change keyframe %s"
+msgstr "キーフレームの%sを変更"
+
+msgid "Change Layer Onion Skinning Ignore Status"
+msgstr "オニオンスキンへの表示の変更"
+
+msgid "Extension Name..."
+msgstr "拡張機能名..."
+
+msgid "Description"
+msgstr "説明"
+
+msgid "Downloaded successfully"
+msgstr "ダウンロードしました"
+
+msgid "Redownload"
+msgstr "もう一度ダウンロード"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Unable to send request.\nCode: %s (%s)"
+msgstr "要求を送信できませんでした。\nコード: %s (%s)"
+
+msgid "Unable to download extension.\nSHA256 mismatch"
+msgstr "拡張機能をダウンロードできませんでした。\nSHA256が一致しません。"
+
+msgid "Unable to download extension.\nHttp Code: %s"
+msgstr "拡張機能をダウンロードできませんでした。\nHTTPコード: %s"
+
+msgid "Extension failed to install. Error code %s (%s)\nSource:%s"
+msgstr "拡張機能をインストールできませんでした。エラーコード %s (%s)\nファイル: %s"
+
+msgid "Error loading extension config file. Error code %s (%s)\nSource:%s"
+msgstr "拡張機能の設定ファイルを読み込めませんでした。エラーコード %s (%s)\nファイル: %s"
+
+msgid "No JSON data found in the extension.\nSource:%s"
+msgstr "拡張機能にJSONデータがありません。\nファイル: %s"
+
+msgid "A faulty extension was found in the previous session:\n%s\nIt will be moved to:\n%s"
+msgstr "前回の起動で、問題のある拡張機能が見つかりました:\n%s\n次の場所へ移動します:\n%s"
+
+msgid "The previous session crashed. As a precaution, the extensions have been disabled."
+msgstr "前回は正しく終了しませんでした。念のため、拡張機能を無効にしました。"
+
+msgid "The extension %s does not work in this version of Pixelodge."
+msgstr "拡張機能「%s」は、このバージョンのPixelodgeでは動きません。"
+
+msgid "Supported API versions: %s\nAPI version of Pixelodge: %s"
+msgstr "対応するAPIのバージョン: %s\nPixelodgeのAPIのバージョン: %s"
+
+msgid "This resource is intended to have 1 frame only. Extra frames will be ignored."
+msgstr "このリソースで使用できるフレームは1つだけです。2つ目からのフレームは無視されます。"
+
+msgid "This resource is intended to have 1 layer only. Layers will be blended."
+msgstr "このリソースで使用できるレイヤーは1つだけです。レイヤーは合成されます。"
+
+msgid "Load texture"
+msgstr "テクスチャを読み込む"
+
+msgid "Description:\n%s"
+msgstr "説明:\n%s"
+
+msgid "Scale amount:"
+msgstr "拡大率:"
+
+msgid "Iso step"
+msgstr "アイソメトリックの段差"
+
+msgid "Kernel:"
+msgstr "カーネル:"
+
+msgid "Mirrored"
+msgstr "鏡映"
+
+msgid "Use dithering:"
+msgstr "ディザリングを使用:"
+
+msgid "Dither texture:"
+msgstr "ディザのテクスチャ:"
+
+msgid "Use color masking:"
+msgstr "色のマスクを使用:"
+
+msgid "Color mask:"
+msgstr "色のマスク:"
+
+msgid "Inside:"
+msgstr "内側:"
+
+msgid "Keep border only:"
+msgstr "縁だけを残す:"
+
+msgid "Gradient texture:"
+msgstr "グラデーションのテクスチャ:"
+
+msgid "Rgb"
+msgstr "RGB"
+
+msgid "Sat"
+msgstr "彩度"
+
+msgid "Map texture:"
+msgstr "マップのテクスチャ:"
+
+msgid "Include alpha:"
+msgstr "アルファを含む:"
+
+msgid "Use pixel position by default:"
+msgstr "既定でピクセルの位置を使用:"
+
+msgid "Show intermediate texture:"
+msgstr "途中のテクスチャを表示:"
+
+msgid "Generate noise"
+msgstr "ノイズを生成"
+
+msgid "Normal map:"
+msgstr "法線マップ:"
+
+msgid "Normalize:"
+msgstr "正規化:"
+
+msgid "Color ramp:"
+msgstr "カラーランプ:"
+
+msgid "Noise type:"
+msgstr "ノイズの種類:"
+
+msgid "In 3D space:"
+msgstr "3D空間:"
+
+msgid "Seamless:"
+msgstr "継ぎ目なし:"
+
+msgid "Invert:"
+msgstr "反転:"
+
+msgid "Simplex"
+msgstr "シンプレックス"
+
+msgid "Simplex Smooth"
+msgstr "シンプレックス(滑らか)"
+
+msgid "Simplex Reduced"
+msgstr "シンプレックス(簡易)"
+
+msgid "Cellural"
+msgstr "セルラー"
+
+msgid "Perlin"
+msgstr "パーリン"
+
+msgid "Value Cubic"
+msgstr "バリュー(キュービック)"
+
+msgid "Basic Grid"
+msgstr "基本グリッド"
+
+msgid "Seed:"
+msgstr "シード:"
+
+msgid "Frequency:"
+msgstr "周波数:"
+
+msgid "Fractal"
+msgstr "フラクタル"
+
+msgid "Ridged"
+msgstr "リッジ"
+
+msgid "Octaves:"
+msgstr "オクターブ:"
+
+msgid "Lacunarity:"
+msgstr "ラクナリティ:"
+
+msgid "Gain:"
+msgstr "ゲイン:"
+
+msgid "Weighted Strength:"
+msgstr "重み付けの強さ:"
+
+msgid "Domain Warp"
+msgstr "ドメインワープ"
+
+msgid "Enabled:"
+msgstr "有効:"
+
+msgid "Amplitude:"
+msgstr "振幅:"
+
+msgid "Fractal type:"
+msgstr "フラクタルの種類:"
+
+msgid "Progressive"
+msgstr "漸進"
+
+msgid "Independent"
+msgstr "独立"
+
+msgid "Fractal octaves:"
+msgstr "フラクタルのオクターブ:"
+
+msgid "Fractal lacunarity:"
+msgstr "フラクタルのラクナリティ:"
+
+msgid "Fractal gain:"
+msgstr "フラクタルのゲイン:"
+
+msgid "Idle"
+msgstr "待機"
+
+msgid "New Tileset"
+msgstr "新しいタイルセット"
+
+msgid "Pixelodge icon pack"
+msgstr "Pixelodge アイコンパック"
+
+msgid "Pixelodge layout"
+msgstr "Pixelodge レイアウト"
+
+msgid "Image Files"
+msgstr "画像ファイル"
+
+msgid "Layer %s"
+msgstr "レイヤー %s"
+
+msgid "Rotation order"
+msgstr "回転の順序"
+
+msgid "Visible"
+msgstr "可視"
+
+msgid "Keep aspect"
+msgstr "比率の維持"
+
+msgid "Keep Height"
+msgstr "高さを維持"
+
+msgid "Keep Width"
+msgstr "幅を維持"
+
+msgid "H offset"
+msgstr "水平オフセット"
+
+msgid "V offset"
+msgstr "垂直オフセット"
+
+msgid "Doppler tracking"
+msgstr "ドップラー追跡"
+
+msgid "Physics"
+msgstr "物理"
+
+msgid "Projection"
+msgstr "投影"
+
+msgid "Fov"
+msgstr "視野角"
+
+msgid "Frustum offset"
+msgstr "視錐台のオフセット"
+
+msgid "Near"
+msgstr "近い側の描画距離"
+
+msgid "Far"
+msgstr "遠い側の描画距離"
+
+msgid "Ambient light source"
+msgstr "環境光の光源"
+
+msgid "Sky"
+msgstr "空"
+
+msgid "Ambient light color"
+msgstr "環境光の色"
+
+msgid "Ambient light sky contribution"
+msgstr "環境光への空の割合"
+
+msgid "Ambient light energy"
+msgstr "環境光のエネルギー"
+
+msgid "Reflected light source"
+msgstr "反射光の光源"
+
+msgid "Tonemap mode"
+msgstr "トーンマップのモード"
+
+msgid "Reinhard"
+msgstr "Reinhard"
+
+msgid "Filmic"
+msgstr "フィルミック"
+
+msgid "Tonemap exposure"
+msgstr "トーンマップの露出"
+
+msgid "Tonemap white"
+msgstr "トーンマップの白"
+
+msgid "Tonemap agx white"
+msgstr "トーンマップの白 (AgX)"
+
+msgid "Tonemap agx contrast"
+msgstr "トーンマップのコントラスト (AgX)"
+
+msgid "Glow enabled"
+msgstr "グローを使用"
+
+msgid "Glow levels/1"
+msgstr "グローのレベル 1"
+
+msgid "Glow levels/2"
+msgstr "グローのレベル 2"
+
+msgid "Glow levels/3"
+msgstr "グローのレベル 3"
+
+msgid "Glow levels/4"
+msgstr "グローのレベル 4"
+
+msgid "Glow levels/5"
+msgstr "グローのレベル 5"
+
+msgid "Glow levels/6"
+msgstr "グローのレベル 6"
+
+msgid "Glow levels/7"
+msgstr "グローのレベル 7"
+
+msgid "Glow normalized"
+msgstr "グローの正規化"
+
+msgid "Glow intensity"
+msgstr "グローの明るさ"
+
+msgid "Glow strength"
+msgstr "グローの強さ"
+
+msgid "Glow mix"
+msgstr "グローの混合率"
+
+msgid "Glow bloom"
+msgstr "グローのブルーム"
+
+msgid "Glow blend mode"
+msgstr "グローの描画モード"
+
+msgid "Additive"
+msgstr "加算"
+
+msgid "Replace"
+msgstr "置換"
+
+msgid "Mix"
+msgstr "混合"
+
+msgid "Glow hdr threshold"
+msgstr "グローのHDRしきい値"
+
+msgid "Glow hdr scale"
+msgstr "グローのHDR倍率"
+
+msgid "Glow hdr luminance cap"
+msgstr "グローのHDR輝度の上限"
+
+msgid "Glow map strength"
+msgstr "グローのマップの強さ"
+
+msgid "Glow map"
+msgstr "グローのマップ"
+
+msgid "Adjustment enabled"
+msgstr "色調補正を使用"
+
+msgid "Adjustment brightness"
+msgstr "補正する明るさ"
+
+msgid "Adjustment contrast"
+msgstr "補正するコントラスト"
+
+msgid "Adjustment saturation"
+msgstr "補正する彩度"
+
+msgid "Adjustment color correction"
+msgstr "色補正テクスチャ"
+
+msgid "Cast shadow"
+msgstr "影を落とす"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "Double-Sided"
+msgstr "両面"
+
+msgid "Shadows Only"
+msgstr "影のみ"
+
+msgid "Flip faces"
+msgstr "面を反転"
+
+msgid "Material"
+msgstr "マテリアル"
+
+msgid "Alpha Scissor"
+msgstr "アルファシザー"
+
+msgid "Alpha Hash"
+msgstr "アルファハッシュ"
+
+msgid "Depth Pre-Pass"
+msgstr "深度プリパス"
+
+msgid "Premultiplied Alpha"
+msgstr "乗算済みアルファ"
+
+msgid "Cull mode"
+msgstr "カリングモード"
+
+msgid "Back"
+msgstr "裏面"
+
+msgid "Front"
+msgstr "表面"
+
+msgid "Depth draw mode"
+msgstr "深度の描画モード"
+
+msgid "Opaque Only"
+msgstr "不透明のみ"
+
+msgid "Always"
+msgstr "常に"
+
+msgid "Never"
+msgstr "なし"
+
+msgid "No depth test"
+msgstr "深度テストなし"
+
+msgid "Depth test"
+msgstr "深度テスト"
+
+msgid "Inverted"
+msgstr "反転"
+
+msgid "Shading mode"
+msgstr "シェーディングモード"
+
+msgid "Per-Pixel"
+msgstr "ピクセルごと"
+
+msgid "Unshaded"
+msgstr "陰影なし"
+
+msgid "Per-Vertex"
+msgstr "頂点ごと"
+
+msgid "Diffuse mode"
+msgstr "拡散モード"
+
+msgid "Toon"
+msgstr "トゥーン"
+
+msgid "Specular mode"
+msgstr "鏡面反射モード"
+
+msgid "Disable ambient light"
+msgstr "環境光を無効化"
+
+msgid "Disable specular occlusion"
+msgstr "鏡面反射の遮蔽を無効化"
+
+msgid "Vertex color use as albedo"
+msgstr "頂点カラーをアルベドに使用"
+
+msgid "Vertex color is srgb"
+msgstr "頂点カラーはsRGB"
+
+msgid "Albedo color"
+msgstr "アルベドの色"
+
+msgid "Albedo texture"
+msgstr "アルベドのテクスチャ"
+
+msgid "Albedo texture force srgb"
+msgstr "アルベドのテクスチャをsRGBに固定"
+
+msgid "Albedo texture msdf"
+msgstr "アルベドのテクスチャをMSDFとして使用"
+
+msgid "Orm texture"
+msgstr "ORMテクスチャ"
+
+msgid "Metallic"
+msgstr "金属度"
+
+msgid "Metallic specular"
+msgstr "金属の鏡面反射"
+
+msgid "Metallic texture"
+msgstr "金属度のテクスチャ"
+
+msgid "Metallic texture channel"
+msgstr "金属度のテクスチャのチャンネル"
+
+msgid "Roughness"
+msgstr "粗さ"
+
+msgid "Roughness texture"
+msgstr "粗さのテクスチャ"
+
+msgid "Roughness texture channel"
+msgstr "粗さのテクスチャのチャンネル"
+
+msgid "Emission enabled"
+msgstr "発光を使用"
+
+msgid "Emission"
+msgstr "発光"
+
+msgid "Emission energy multiplier"
+msgstr "発光のエネルギーの倍率"
+
+msgid "Emission texture"
+msgstr "発光のテクスチャ"
+
+msgid "Normal enabled"
+msgstr "法線マップを使用"
+
+msgid "Normal scale"
+msgstr "法線の強さ"
+
+msgid "Normal texture"
+msgstr "法線のテクスチャ"
+
+msgid "Rim enabled"
+msgstr "リムを使用"
+
+msgid "Rim"
+msgstr "リム"
+
+msgid "Rim tint"
+msgstr "リムの色合い"
+
+msgid "Rim texture"
+msgstr "リムのテクスチャ"
+
+msgid "Clearcoat enabled"
+msgstr "クリアコートを使用"
+
+msgid "Clearcoat"
+msgstr "クリアコート"
+
+msgid "Clearcoat roughness"
+msgstr "クリアコートの粗さ"
+
+msgid "Clearcoat texture"
+msgstr "クリアコートのテクスチャ"
+
+msgid "Anisotropy enabled"
+msgstr "異方性を使用"
+
+msgid "Anisotropy"
+msgstr "異方性"
+
+msgid "Anisotropy flowmap"
+msgstr "異方性のフローマップ"
+
+msgid "Heightmap enabled"
+msgstr "ハイトマップを使用"
+
+msgid "Heightmap scale"
+msgstr "ハイトマップの強さ"
+
+msgid "Heightmap deep parallax"
+msgstr "ハイトマップの深い視差"
+
+msgid "Heightmap flip tangent"
+msgstr "ハイトマップの接線を反転"
+
+msgid "Heightmap flip binormal"
+msgstr "ハイトマップの従法線を反転"
+
+msgid "Heightmap texture"
+msgstr "ハイトマップのテクスチャ"
+
+msgid "Heightmap flip texture"
+msgstr "ハイトマップのテクスチャを反転"
+
+msgid "Subsurf scatter enabled"
+msgstr "表面下散乱を使用"
+
+msgid "Subsurf scatter strength"
+msgstr "表面下散乱の強さ"
+
+msgid "Subsurf scatter skin mode"
+msgstr "表面下散乱の肌モード"
+
+msgid "Subsurf scatter texture"
+msgstr "表面下散乱のテクスチャ"
+
+msgid "Subsurf scatter transmittance enabled"
+msgstr "表面下散乱の透過を使用"
+
+msgid "Subsurf scatter transmittance color"
+msgstr "表面下散乱の透過の色"
+
+msgid "Subsurf scatter transmittance texture"
+msgstr "表面下散乱の透過のテクスチャ"
+
+msgid "Subsurf scatter transmittance depth"
+msgstr "表面下散乱の透過の深さ"
+
+msgid "Subsurf scatter transmittance boost"
+msgstr "表面下散乱の透過の増幅"
+
+msgid "Backlight enabled"
+msgstr "逆光を使用"
+
+msgid "Backlight"
+msgstr "逆光"
+
+msgid "Backlight texture"
+msgstr "逆光のテクスチャ"
+
+msgid "Refraction enabled"
+msgstr "屈折を使用"
+
+msgid "Refraction scale"
+msgstr "屈折の強さ"
+
+msgid "Refraction texture"
+msgstr "屈折のテクスチャ"
+
+msgid "Refraction texture channel"
+msgstr "屈折のテクスチャのチャンネル"
+
+msgid "Uv1 scale"
+msgstr "UV1のスケール"
+
+msgid "Uv1 offset"
+msgstr "UV1のオフセット"
+
+msgid "Uv1 triplanar"
+msgstr "UV1のトライプラナー"
+
+msgid "Uv1 triplanar sharpness"
+msgstr "UV1のトライプラナーの鋭さ"
+
+msgid "Uv1 world triplanar"
+msgstr "UV1のワールドトライプラナー"
+
+msgid "Texture filter"
+msgstr "テクスチャのフィルター"
+
+msgid "Nearest Mipmap"
+msgstr "ニアレスト(ミップマップ)"
+
+msgid "Linear Mipmap"
+msgstr "線形(ミップマップ)"
+
+msgid "Nearest Mipmap Anisotropic"
+msgstr "ニアレスト(ミップマップ・異方性)"
+
+msgid "Linear Mipmap Anisotropic"
+msgstr "線形(ミップマップ・異方性)"
+
+msgid "Texture repeat"
+msgstr "テクスチャのリピート"
+
+msgid "Disable receive shadows"
+msgstr "影を受けない"
+
+msgid "Shadow to opacity"
+msgstr "影を不透明度に変換"
+
+msgid "Billboard mode"
+msgstr "ビルボードモード"
+
+msgid "Y-Billboard"
+msgstr "Y軸ビルボード"
+
+msgid "Particle Billboard"
+msgstr "パーティクルビルボード"
+
+msgid "Billboard keep scale"
+msgstr "ビルボードのスケールを維持"
+
+msgid "Grow"
+msgstr "膨張"
+
+msgid "Grow amount"
+msgstr "膨張の量"
+
+msgid "Fixed size"
+msgstr "固定サイズ"
+
+msgid "Use point size"
+msgstr "点のサイズを使用"
+
+msgid "Point size"
+msgstr "点のサイズ"
+
+msgid "Use z clip scale"
+msgstr "Zクリップのスケールを使用"
+
+msgid "Z clip scale"
+msgstr "Zクリップのスケール"
+
+msgid "Use fov override"
+msgstr "視野角の上書きを使用"
+
+msgid "Fov override"
+msgstr "視野角の上書き"
+
+msgid "Proximity fade enabled"
+msgstr "近接フェードを使用"
+
+msgid "Proximity fade distance"
+msgstr "近接フェードの距離"
+
+msgid "Distance fade mode"
+msgstr "距離フェードのモード"
+
+msgid "PixelAlpha"
+msgstr "ピクセルアルファ"
+
+msgid "PixelDither"
+msgstr "ピクセルディザ"
+
+msgid "ObjectDither"
+msgstr "オブジェクトディザ"
+
+msgid "Distance fade min distance"
+msgstr "距離フェードの最短距離"
+
+msgid "Distance fade max distance"
+msgstr "距離フェードの最長距離"
+
+msgid "Cap top"
+msgstr "上のふた"
+
+msgid "Cap bottom"
+msgstr "下のふた"
+
+msgid "Inner radius"
+msgstr "内側の半径"
+
+msgid "Outer radius"
+msgstr "外側の半径"
+
+msgid "Ring segments"
+msgstr "リングの分割数"
+
+msgid "Center offset"
+msgstr "中心のオフセット"
+
+msgid "Orientation"
+msgstr "向き"
+
+msgid "Face X"
+msgstr "X面"
+
+msgid "Face Y"
+msgstr "Y面"
+
+msgid "Face Z"
+msgstr "Z面"
+
+msgid "Uppercase"
+msgstr "大文字にする"
+
+msgid "Autowrap mode"
+msgstr "自動改行のモード"
+
+msgid "Arbitrary"
+msgstr "任意の位置"
+
+msgid "Word"
+msgstr "単語"
+
+msgid "Word (Smart)"
+msgstr "単語(スマート)"
+
+msgid "Justification flags"
+msgstr "両端揃えの設定"
+
+msgid "Text direction"
+msgstr "文字の方向"
+
+msgid "Left-to-Right"
+msgstr "左から右"
+
+msgid "Right-to-Left"
+msgstr "右から左"
+
+msgid "Light color"
+msgstr "ライトの色"
+
+msgid "Light energy"
+msgstr "ライトのエネルギー"
+
+msgid "Light projector"
+msgstr "ライトのプロジェクター"
+
+msgid "Light negative"
+msgstr "ネガティブライト"
+
+msgid "Light specular"
+msgstr "ライトの鏡面反射"
+
+msgid "Light size"
+msgstr "ライトのサイズ"
+
+msgid "Shadow enabled"
+msgstr "影を使用"
+
+msgid "Shadow reverse cull face"
+msgstr "影のカリング面を反転"
+
+msgid "Shadow opacity"
+msgstr "影の不透明度"
+
+msgid "Shadow contact shadows allow"
+msgstr "接触影を使用"
+
+msgid "Shadow contact shadows blur"
+msgstr "接触影のぼかし"
+
+msgid "Spot range"
+msgstr "スポットライトの範囲"
+
+msgid "Spot attenuation"
+msgstr "スポットライトの減衰"
+
+msgid "Spot angle"
+msgstr "スポットライトの角度"
+
+msgid "Spot angle attenuation"
+msgstr "スポットライトの角度の減衰"
+
+msgid "Omni range"
+msgstr "ポイントライトの範囲"
+
+msgid "Omni attenuation"
+msgstr "ポイントライトの減衰"
+
+msgid "Omni shadow mode"
+msgstr "ポイントライトの影のモード"
+
+msgid "Cube"
+msgstr "立方体"
+
+msgid "Dual Paraboloid"
+msgstr "二重放物面"
+
+msgid "Font"
+msgstr "フォント"
+
+msgid "Trans"
+msgstr "変化の種類"
+
+msgid "Ease"
+msgstr "イースタイプ"
+
+msgid "BoxMesh"
+msgstr "四角形"
+
+msgid "SphereMesh"
+msgstr "球体"
+
+msgid "CapsuleMesh"
+msgstr "カプセル"
+
+msgid "CylinderMesh"
+msgstr "円柱"
+
+msgid "PrismMesh"
+msgstr "多角柱"
+
+msgid "TorusMesh"
+msgstr "円環"
+
+msgid "PlaneMesh"
+msgstr "面"
+
+msgid "TextMesh"
+msgstr "テキスト"
+
+msgid "CustomMesh"
+msgstr "カスタムモデル"
+
+msgid "DirectionalLight"
+msgstr "方向ライト"
+
+msgid "OmniLight"
+msgstr "ポイントライト"
+
+msgid "Layer 0"
+msgstr "レイヤー 0"
+
+msgid "Tilemap 1"
+msgstr "タイルマップ 1"
+
+msgid "Angle"
+msgstr "角度"
+
+msgid "Thickness"
+msgstr "厚さ"
+
+msgid "Brightness"
+msgstr "明るさ"
+
+msgid "Kernel normalization:"
+msgstr "カーネルの正規化:"
+
+msgid "Root"
+msgstr "ルート"
+
+msgid "Left pencil tool"
+msgstr "左ツール: ペン"
+
+msgid "Right pencil tool"
+msgstr "右ツール: ペン"
+
+msgid "Quick pencil tool"
+msgstr "クイックツール: ペン"
+
+msgid "Left eraser tool"
+msgstr "左ツール: 消しゴム"
+
+msgid "Right eraser tool"
+msgstr "右ツール: 消しゴム"
+
+msgid "Quick eraser tool"
+msgstr "クイックツール: 消しゴム"
+
+msgid "Left fill tool"
+msgstr "左ツール: バケツ"
+
+msgid "Right fill tool"
+msgstr "右ツール: バケツ"
+
+msgid "Quick fill tool"
+msgstr "クイックツール: バケツ"
+
+msgid "Left rectangle select tool"
+msgstr "左ツール: 矩形選択"
+
+msgid "Right rectangle select tool"
+msgstr "右ツール: 矩形選択"
+
+msgid "Quick rectangle select tool"
+msgstr "クイックツール: 矩形選択"
+
+msgid "Left shading tool"
+msgstr "左ツール: シェーディング"
+
+msgid "Right shading tool"
+msgstr "右ツール: シェーディング"
+
+msgid "Quick shading tool"
+msgstr "クイックツール: シェーディング"
+
+msgid "Left colorpicker tool"
+msgstr "左ツール: カラーピッカー"
+
+msgid "Right colorpicker tool"
+msgstr "右ツール: カラーピッカー"
+
+msgid "Quick colorpicker tool"
+msgstr "クイックツール: カラーピッカー"
+
+msgid "Left zoom tool"
+msgstr "左ツール: ズーム"
+
+msgid "Right zoom tool"
+msgstr "右ツール: ズーム"
+
+msgid "Quick zoom tool"
+msgstr "クイックツール: ズーム"
+
+msgid "Left pan tool"
+msgstr "左ツール: ハンド"
+
+msgid "Right pan tool"
+msgstr "右ツール: ハンド"
+
+msgid "Quick pan tool"
+msgstr "クイックツール: ハンド"
+
+msgid "Left rectangle tool"
+msgstr "左ツール: 矩形"
+
+msgid "Right rectangle tool"
+msgstr "右ツール: 矩形"
+
+msgid "Quick rectangle tool"
+msgstr "クイックツール: 矩形"
+
+msgid "Left ellipse tool"
+msgstr "左ツール: 楕円形"
+
+msgid "Right ellipse tool"
+msgstr "右ツール: 楕円形"
+
+msgid "Quick ellipse tool"
+msgstr "クイックツール: 楕円形"
+
+msgid "Left move tool"
+msgstr "左ツール: 移動"
+
+msgid "Right move tool"
+msgstr "右ツール: 移動"
+
+msgid "Quick move tool"
+msgstr "クイックツール: 移動"
+
+msgid "Left color select tool"
+msgstr "左ツール: 色選択"
+
+msgid "Right color select tool"
+msgstr "右ツール: 色選択"
+
+msgid "Quick color select tool"
+msgstr "クイックツール: 色選択"
+
+msgid "Left magic wand tool"
+msgstr "左ツール: 自動選択"
+
+msgid "Right magic wand tool"
+msgstr "右ツール: 自動選択"
+
+msgid "Quick magic wand tool"
+msgstr "クイックツール: 自動選択"
+
+msgid "Left line tool"
+msgstr "左ツール: 直線"
+
+msgid "Right line tool"
+msgstr "右ツール: 直線"
+
+msgid "Quick line tool"
+msgstr "クイックツール: 直線"
+
+msgid "Left ellipse select tool"
+msgstr "左ツール: 楕円選択"
+
+msgid "Right ellipse select tool"
+msgstr "右ツール: 楕円選択"
+
+msgid "Quick ellipse select tool"
+msgstr "クイックツール: 楕円選択"
+
+msgid "Left lasso tool"
+msgstr "左ツール: 投げ縄選択"
+
+msgid "Right lasso tool"
+msgstr "右ツール: 投げ縄選択"
+
+msgid "Quick lasso tool"
+msgstr "クイックツール: 投げ縄選択"
+
+msgid "Left polygon select tool"
+msgstr "左ツール: 多角形選択"
+
+msgid "Right polygon select tool"
+msgstr "右ツール: 多角形選択"
+
+msgid "Quick polygon select tool"
+msgstr "クイックツール: 多角形選択"
+
+msgid "Left paint selection tool"
+msgstr "左ツール: 図形描画で選択"
+
+msgid "Right paint selection tool"
+msgstr "右ツール: 図形描画で選択"
+
+msgid "Quick paint selection tool"
+msgstr "クイックツール: 図形描画で選択"
+
+msgid "Left spray tool"
+msgstr "左ツール: スプレー"
+
+msgid "Right spray tool"
+msgstr "右ツール: スプレー"
+
+msgid "Quick spray tool"
+msgstr "クイックツール: スプレー"
+
+msgid "Left spline tool"
+msgstr "左ツール: スプライン曲線"
+
+msgid "Right spline tool"
+msgstr "右ツール: スプライン曲線"
+
+msgid "Quick spline tool"
+msgstr "クイックツール: スプライン曲線"
+
+msgid "Left blur tool"
+msgstr "左ツール: ぼかし"
+
+msgid "Right blur tool"
+msgstr "右ツール: ぼかし"
+
+msgid "Quick blur tool"
+msgstr "クイックツール: ぼかし"
+
+msgid "Left curve tool"
+msgstr "左ツール: カーブ"
+
+msgid "Right curve tool"
+msgstr "右ツール: カーブ"
+
+msgid "Quick curve tool"
+msgstr "クイックツール: カーブ"
+
+msgid "Left text tool"
+msgstr "左ツール: テキスト"
+
+msgid "Right text tool"
+msgstr "右ツール: テキスト"
+
+msgid "Quick text tool"
+msgstr "クイックツール: テキスト"
+
+msgid "Left crop tool"
+msgstr "左ツール: 切り取り"
+
+msgid "Right crop tool"
+msgstr "右ツール: 切り取り"
+
+msgid "Quick crop tool"
+msgstr "クイックツール: 切り取り"
+
+msgid "Left isometric box tool"
+msgstr "左ツール: アイソメトリックボックス"
+
+msgid "Right isometric box tool"
+msgstr "右ツール: アイソメトリックボックス"
+
+msgid "Quick isometric box tool"
+msgstr "クイックツール: アイソメトリックボックス"
+
+msgid "Left gradient tool"
+msgstr "左ツール: グラデーション"
+
+msgid "Right gradient tool"
+msgstr "右ツール: グラデーション"
+
+msgid "Quick gradient tool"
+msgstr "クイックツール: グラデーション"
+
+msgid "Left filled rectangle tool"
+msgstr "左ツール: 塗りつぶし矩形"
+
+msgid "Right filled rectangle tool"
+msgstr "右ツール: 塗りつぶし矩形"
+
+msgid "Quick filled rectangle tool"
+msgstr "クイックツール: 塗りつぶし矩形"
+
+msgid "Left filled ellipse tool"
+msgstr "左ツール: 塗りつぶし楕円形"
+
+msgid "Right filled ellipse tool"
+msgstr "右ツール: 塗りつぶし楕円形"
+
+msgid "Quick filled ellipse tool"
+msgstr "クイックツール: 塗りつぶし楕円形"
+
+msgid "Left polygon tool"
+msgstr "左ツール: 多角形"
+
+msgid "Right polygon tool"
+msgstr "右ツール: 多角形"
+
+msgid "Quick polygon tool"
+msgstr "クイックツール: 多角形"
+
+msgid "Left filled polygon tool"
+msgstr "左ツール: 塗りつぶし多角形"
+
+msgid "Right filled polygon tool"
+msgstr "右ツール: 塗りつぶし多角形"
+
+msgid "Quick filled polygon tool"
+msgstr "クイックツール: 塗りつぶし多角形"
+
+msgid "The Red and Green values (0-255) of your tool's color will be treated as coordinates X and Y\ninstead of as regular R and G color components.\nWhen you draw, the X and Y components are looked up in the \"Map Texture\", and color at that\nposition in the Map Texture is displayed\n\nIf \"Use pixel position by default\" is enabled, then for transparent colors,\ntheir \"Canvas position\" will be looked up in the \"Map Texture\" instead of the color.\n\nOptionally you can also set some offset to the returned color i-e (X, Y) + Offset\n\nIf \"Include alpha\" is enabled, the alpha from the \"Map Texture's\" color is used as well.\n\n\"Show intermediate texture\" returns the image with R and G components equal to the X and Y\ncoordinates of the color to be used for lookup (After applying all the offset/wrap/zoom\ncalculations). Note that This can currently only show X and Y coordinates that are less than 255."
+msgstr "ツールの色の赤と緑の値(0〜255)を、色ではなくXとYの座標として扱います。\n描画すると、そのXとYの位置にある「マップのテクスチャ」の色が表示されます。\n\n「既定でピクセルの位置を使用」が有効なとき、透明な部分は、色の代わりに\nキャンバス上の位置で「マップのテクスチャ」を調べます。\n\nオフセットを設定すると、調べる位置が(X, Y) + オフセットになります。\n\n「アルファを含む」が有効なとき、「マップのテクスチャ」のアルファも使用します。\n\n「途中のテクスチャを表示」は、調べるXとYの座標を、赤と緑の値にした画像を表示します\n(オフセット、循環、拡大率を計算した後の値)。表示できる座標は255までです。"
+
+msgid "Remove frame"
+msgstr "フレームを削除"
+
+msgid "Clone frame"
+msgstr "フレームを複製"
+
+msgid "Go to next motion"
+msgstr "次のモーションへ"
+
+msgid "Go to previous motion"
+msgstr "前のモーションへ"
+
+msgid "Add empty frame"
+msgstr "空のフレームを追加"
+
+msgid "Play once"
+msgstr "先頭から一回再生"
+
+msgid "Select above no loop"
+msgstr "上のレイヤーを選択(ループなし)"
+
+msgid "Select below no loop"
+msgstr "下のレイヤーを選択(ループなし)"
+
+msgid "Select above hidden"
+msgstr "上のレイヤーを選択(非表示を含む・ループなし)"
+
+msgid "Select below hidden"
+msgstr "下のレイヤーを選択(非表示を含む・ループなし)"
+
+msgid "Select layer from cursor"
+msgstr "カーソル位置のレイヤーを選択"
+
+msgid "Toggle auto select layer"
+msgstr "レイヤーの自動選択(移動ツール)"
+
+msgid "Include frame in animation"
+msgstr "フレームをアニメーションに含める"
+
+msgid "Drag duplicate"
+msgstr "ドラッグで複製"
+
+msgid "Drag duplicate linked"
+msgstr "ドラッグで複製(セルを共有)"
+
+msgid "Drag swap"
+msgstr "ドラッグで入れ替え"
+
+msgid "Global tool options"
+msgstr "グローバルツールオプション"
+
+msgid "Switch colors"
+msgstr "色の切り替え"
+
+msgid "Pixel perfect"
+msgstr "ピクセルパーフェクト"
+
+msgid "Edit palette"
+msgstr "パレットを編集"
+
+msgid "Open last project"
+msgstr "最後のプロジェクトを開く"
+
+msgid "Paste in place"
+msgstr "現在の場所に貼り付け"
+
+msgid "Paste from clipboard"
+msgstr "クリップボードから貼り付け"
+
+msgid "Undo history"
+msgstr "元に戻すの履歴"
+
+msgid "Show grid"
+msgstr "グリッドを表示"
+
+msgid "Show rulers"
+msgstr "ルーラーを表示"
+
+msgid "Show guides"
+msgstr "ガイドを表示"
+
+msgid "Mirror view"
+msgstr "左右反転表示"
+
+msgid "Flip view vertically"
+msgstr "上下反転表示"
+
+msgid "Rotate view clockwise"
+msgstr "ビューを右に90度回転"
+
+msgid "Rotate view counterclockwise"
+msgstr "ビューを左に90度回転"
+
+msgid "Show pixel grid"
+msgstr "ピクセルグリッドを表示"
+
+msgid "Display layer effects"
+msgstr "レイヤーエフェクトを表示"
+
+msgid "Center canvas"
+msgstr "キャンバスを中央へ"
+
+msgid "Show pixel indices"
+msgstr "色番号を表示"
+
+msgid "Show reference images"
+msgstr "参照画像を表示"
+
+msgid "Lock guides"
+msgstr "ガイドをロック"
+
+msgid "Show layer directly"
+msgstr "アクティブレイヤーを直接表示"
+
+msgid "Clear selection"
+msgstr "選択を解除"
+
+msgid "Resize canvas"
+msgstr "キャンバスサイズ"
+
+msgid "Scale image"
+msgstr "画像サイズ"
+
+msgid "Crop to selection"
+msgstr "切り抜き"
+
+msgid "Crop to content"
+msgstr "トリミング"
+
+msgid "Project properties"
+msgstr "プロジェクト設定"
+
+msgid "Adjust rgb"
+msgstr "RGB調整"
+
+msgid "Scale selection"
+msgstr "拡大・縮小"
+
+msgid "Mirror image"
+msgstr "ミラー画像"
+
+msgid "Rotate image"
+msgstr "画像を回転"
+
+msgid "Invert colors"
+msgstr "色の反転"
+
+msgid "Drop shadow"
+msgstr "影を加える"
+
+msgid "Adjust hsv"
+msgstr "HSVを調整"
+
+msgid "Color curves"
+msgstr "色曲線"
+
+msgid "Gradient map"
+msgstr "グラデーションマップ"
+
+msgid "Shift color indices"
+msgstr "色番号をずらす"
+
+msgid "Gaussian blur"
+msgstr "ぼかし"
+
+msgid "Flat to isometric"
+msgstr "フラットからアイソメトリックへ"
+
+msgid "Zen mode"
+msgstr "Zenモード"
+
+msgid "Moveable panels"
+msgstr "可動パネル"
+
+msgid "View splash screen"
+msgstr "スプラッシュ スクリーンを表示"
+
+msgid "Issue tracker"
+msgstr "課題管理"
+
+msgid "Open editor data folder"
+msgstr "エディターのデータフォルダを開く"
+
+msgid "Shape edit unit 1"
+msgstr "図形: 編集単位1を切り替え"
+
+msgid "Shape edit unit 2"
+msgstr "図形: 編集単位2を切り替え"
+
+msgid "Move edit unit 1"
+msgstr "移動: 編集単位1を切り替え"
+
+msgid "Move edit unit 2"
+msgstr "移動: 編集単位2を切り替え"
+
+msgid "Rotation snap 90"
+msgstr "回転を90度単位にする"
+
+msgid "Rotation snap 22"
+msgstr "回転を22.5度単位にする"
+
+msgid "Rotation snap 1"
+msgstr "回転を1度単位にする"
+
+msgid "Expand selection"
+msgstr "選択範囲を拡張"
+
+msgid "Top left:"
+msgstr "左上:"
+
+msgid "Top right:"
+msgstr "右上:"
+
+msgid "Bottom left:"
+msgstr "左下:"
+
+msgid "Bottom right:"
+msgstr "右下:"
+
+msgid "Red:"
+msgstr "赤:"
+
+msgid "Green:"
+msgstr "緑:"
+
+msgid "Blue:"
+msgstr "青:"
+
+msgid "Alpha:"
+msgstr "アルファ:"
+
+msgid "Gradient map:"
+msgstr "グラデーションマップ:"
+
+msgid "Soft Light"
+msgstr "ソフトライト"
+
+msgid "Radius"
+msgstr "半径"
+
+msgid "Height"
+msgstr "高さ"
+
+msgid "Radial segments"
+msgstr "ラジアルセグメント"
+
+msgid "Rings"
+msgstr "リング"
+
+msgid "Is hemisphere"
+msgstr "半球"
+
+msgid "Top radius"
+msgstr "上部半径"
+
+msgid "Bottom radius"
+msgstr "下部半径"
+
+msgid "Left to right"
+msgstr "左から右"
+
+msgid "Font size"
+msgstr "フォントサイズ"
+
+msgid "Horizontal alignment"
+msgstr "水平方向"
+
+msgid "Vertical alignment"
+msgstr "垂直揃え"
+
+msgid "Top"
+msgstr "上"
+
+msgid "Bottom"
+msgstr "下"
+
+msgid "Line spacing"
+msgstr "行間隔"
+
+msgid "Pixel size"
+msgstr "ピクセルサイズ"
+
+msgid "Curve step"
+msgstr "カーブステップ"
+
+msgid "Depth"
+msgstr "深さ"
+
+msgid "Width"
+msgstr "幅"
+
+msgid "SpotLight"
+msgstr "スポットライト"

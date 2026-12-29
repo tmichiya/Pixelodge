@@ -78,14 +78,16 @@ func undo() -> void:
 	undo_redo.undo()
 	was_edited_last = true
 	_file.mark_as_changed()
-	Global.notification_label("Undo: %s" % action_name)
+	Global.notification_label(MenuBuilder.get_undo_text("Undo", action_name))
 
 
 func redo() -> void:
 	undo_redo.redo()
 	was_edited_last = true
 	_file.mark_as_changed()
-	Global.notification_label("Redo: %s" % undo_redo.get_current_action_name())
+	Global.notification_label(
+		MenuBuilder.get_undo_text("Redo", undo_redo.get_current_action_name())
+	)
 
 
 func select_clip(index: int) -> void:

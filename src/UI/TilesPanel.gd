@@ -162,7 +162,9 @@ static func _modify_texture_resource(
 ) -> void:
 	var tile := tileset.tiles[tile_idx]
 	if tile.image:
-		var v_proj_name := str(tileset.name, " Tile: ", tile_idx)
+		var v_proj_name: String = (
+			TranslationServer.translate("%s Tile: %s") % [tileset.name, tile_idx]
+		)
 		ResourceProject.instantiate(
 			v_proj_name, _update_tile.bind(project, tileset, tile_idx), tile.image
 		)
@@ -173,9 +175,16 @@ static func _update_tile(
 ) -> void:
 	var warnings := ""
 	if resource_proj.frames.size() > 1:
-		warnings += "This resource is intended to have 1 frame only. Extra frames will be ignored."
+		warnings += TranslationServer.translate(
+			"This resource is intended to have 1 frame only. Extra frames will be ignored."
+		)
 	if resource_proj.layers.size() > 1:
-		warnings += "\nThis resource is intended to have 1 layer only. layers will be blended."
+		warnings += (
+			"\n"
+			+ TranslationServer.translate(
+				"This resource is intended to have 1 layer only. Layers will be blended."
+			)
+		)
 
 	var updated_image := resource_proj.get_frame_image(0)
 	if is_instance_valid(target_project) and is_instance_valid(tileset):

@@ -29,7 +29,7 @@ func refresh_list() -> void:
 		var tex := ImageTexture.create_from_image(img)
 		var tag_title := tag.name
 		if tag_title == "":
-			tag_title = "(Untitled)"
+			tag_title = tr("(Untitled)")
 		var idx = animation_tags_list.add_item(tag_title, tex)
 		animation_tags_list.set_item_custom_fg_color(idx, tag.color)
 
@@ -50,7 +50,7 @@ func prepare_and_show(frame_no: int) -> void:
 	from_project_list.select(Global.projects.find(from_project))
 	# Populate tag list
 	refresh_list()
-	title = str("Import Tag (After Frame ", frame + 1, ")")
+	title = tr("Import Tag (After Frame %s)") % (frame + 1)
 	popup_centered_clamped()
 
 

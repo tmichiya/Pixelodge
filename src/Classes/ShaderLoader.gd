@@ -57,8 +57,9 @@ static func create_ui_for_shader_uniforms(
 	var uniforms := shader_metadata.uniforms
 	var description := shader_metadata.description
 	if not description.is_empty():
-		parent_node.tooltip_text = str(
-			"Description:\n", description.replace("//", "").strip_edges()
+		parent_node.tooltip_text = (
+			TranslationServer.translate("Description:\n%s")
+			% TranslationServer.translate(description)
 		)
 
 	# A Dictionary used to group together nodes
@@ -392,11 +393,12 @@ static func get_shader_metadata(shader_code: PackedStringArray) -> ShaderMetadat
 		if line.begins_with("// (end DESCRIPTION)"):
 			description_began = false
 		if description_began:
-			shader_metadata.description += "\n" + line.strip_edges()
+			shader_metadata.description += line.trim_prefix("//").strip_edges() + "\n"
 		if line.begins_with("uniform") or line.begins_with("group_uniforms"):
 			shader_metadata.uniforms.append(line)
 		elif line.begins_with("// (begin DESCRIPTION)"):
 			description_began = true
+	shader_metadata.description = shader_metadata.description.strip_edges()
 
 	# Validation of begin/end tags
 	if description_began == true:  # Description started but never ended. treat it as an error
@@ -721,9 +723,16 @@ static func _shader_update_texture(
 ) -> void:
 	var warnings := ""
 	if resource_proj.frames.size() > 1:
-		warnings += "This resource is intended to have 1 frame only. Extra frames will be ignored."
+		warnings += TranslationServer.translate(
+			"This resource is intended to have 1 frame only. Extra frames will be ignored."
+		)
 	if resource_proj.layers.size() > 1:
-		warnings += "\nThis resource is intended to have 1 layer only. layers will be blended."
+		warnings += (
+			"\n"
+			+ TranslationServer.translate(
+				"This resource is intended to have 1 layer only. Layers will be blended."
+			)
+		)
 
 	var updated_image := resource_proj.get_frame_image(0)
 	value_changed.call(ImageTexture.create_from_image(updated_image), parameter_name)

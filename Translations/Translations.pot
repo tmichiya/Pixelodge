@@ -7464,3 +7464,2691 @@ msgstr ""
 
 msgid "The visible layers have %s colors. Similar colors can be merged into 256 colors."
 msgstr ""
+
+msgid "Cursor movement"
+msgstr ""
+
+msgid "Move mouse left"
+msgstr ""
+
+msgid "Move mouse right"
+msgstr ""
+
+msgid "Move mouse up"
+msgstr ""
+
+msgid "Move mouse down"
+msgstr ""
+
+msgid "Reference rotate"
+msgstr ""
+
+msgid "Reference scale"
+msgstr ""
+
+msgid "Reference quick menu"
+msgstr ""
+
+msgid "Cancel reference transform"
+msgstr ""
+
+msgid "Rotate left"
+msgstr ""
+
+msgid "Rotate right"
+msgstr ""
+
+msgid "Close project"
+msgstr ""
+
+msgid "Camera left"
+msgstr ""
+
+msgid "Camera right"
+msgstr ""
+
+msgid "Camera up"
+msgstr ""
+
+msgid "Camera down"
+msgstr ""
+
+msgid "Activate left tool"
+msgstr ""
+
+msgid "Activate right tool"
+msgstr ""
+
+msgid "Next project"
+msgstr ""
+
+msgid "Previous project"
+msgstr ""
+
+msgid "Go to first frame"
+msgstr ""
+
+msgid "Go to last frame"
+msgstr ""
+
+msgid "Go to previous frame"
+msgstr ""
+
+msgid "Go to next frame"
+msgstr ""
+
+msgid "Play forward"
+msgstr ""
+
+msgid "Rename layer"
+msgstr ""
+
+msgid "Remove layer"
+msgstr ""
+
+msgid "Clone layer"
+msgstr ""
+
+msgid "Merge down layer"
+msgstr ""
+
+msgid "Clone cel"
+msgstr ""
+
+msgid "Clone Cel"
+msgstr ""
+
+msgid "Onion skinning toggle"
+msgstr ""
+
+msgid "Loop toggle"
+msgstr ""
+
+msgid "Onion skinning settings"
+msgstr ""
+
+msgid "Go to previous frame with same tag"
+msgstr ""
+
+msgid "Go to next frame with same tag"
+msgstr ""
+
+msgid "Go to previous layer"
+msgstr ""
+
+msgid "Go to next layer"
+msgstr ""
+
+msgid "Go to next asset"
+msgstr ""
+
+msgid "Go to previous asset"
+msgstr ""
+
+msgid "Layer visibility"
+msgstr ""
+
+msgid "Layer lock"
+msgstr ""
+
+msgid "New group layer"
+msgstr ""
+
+msgid "Reset colors default"
+msgstr ""
+
+msgid "Horizontal mirror"
+msgstr ""
+
+msgid "Vertical mirror"
+msgstr ""
+
+msgid "Alpha lock"
+msgstr ""
+
+msgid "Diagonal xy mirror"
+msgstr ""
+
+msgid "Diagonal x minus y mirror"
+msgstr ""
+
+msgid "Quick tools"
+msgstr ""
+
+msgid "Change layer automatically"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "File menu"
+msgstr ""
+
+msgid "Edit menu"
+msgstr ""
+
+msgid "Image menu"
+msgstr ""
+
+msgid "Effects menu"
+msgstr ""
+
+msgid "View menu"
+msgstr ""
+
+msgid "Window menu"
+msgstr ""
+
+msgid "Select menu"
+msgstr ""
+
+msgid "Help menu"
+msgstr ""
+
+msgid "New file"
+msgstr ""
+
+msgid "Open file"
+msgstr ""
+
+msgid "Save file"
+msgstr ""
+
+msgid "Save file as"
+msgstr ""
+
+msgid "Export file"
+msgstr ""
+
+msgid "Export file as"
+msgstr ""
+
+msgid "Save file copy"
+msgstr ""
+
+msgid "Save all files"
+msgstr ""
+
+msgid "Close all projects"
+msgstr ""
+
+msgid "Show in file manager"
+msgstr ""
+
+msgid "Copy file path"
+msgstr ""
+
+msgid "Duplicate file"
+msgstr ""
+
+msgid "Export assets"
+msgstr ""
+
+msgid "Copy merged"
+msgstr ""
+
+msgid "Paste in new layer"
+msgstr ""
+
+msgid "Paste in new window"
+msgstr ""
+
+msgid "Paste in new asset"
+msgstr ""
+
+msgid "Fill with color"
+msgstr ""
+
+msgid "Dithering increment"
+msgstr ""
+
+msgid "Dithering decrement"
+msgstr ""
+
+msgid "Dithering mix colors"
+msgstr ""
+
+msgid "Cycle tools 1"
+msgstr ""
+
+msgid "Cycle tools 2"
+msgstr ""
+
+msgid "Cycle tools 3"
+msgstr ""
+
+msgid "Cycle tools 4"
+msgstr ""
+
+msgid "Reset view transform"
+msgstr ""
+
+msgid "Zoom 100"
+msgstr ""
+
+msgid "Zoom fit to frame"
+msgstr ""
+
+msgid "Toggle animation preview panel"
+msgstr ""
+
+msgid "Scroll unit up"
+msgstr ""
+
+msgid "Scroll unit down"
+msgstr ""
+
+msgid "Scroll unit left"
+msgstr ""
+
+msgid "Scroll unit right"
+msgstr ""
+
+msgid "Check lower layers"
+msgstr ""
+
+msgid "Rotate image right"
+msgstr ""
+
+msgid "Rotate image left"
+msgstr ""
+
+msgid "Double image size"
+msgstr ""
+
+msgid "Halve image size"
+msgstr ""
+
+msgid "Flip image horizontally"
+msgstr ""
+
+msgid "Flip image vertically"
+msgstr ""
+
+msgid "Shift image up"
+msgstr ""
+
+msgid "Shift image down"
+msgstr ""
+
+msgid "Shift image left"
+msgstr ""
+
+msgid "Shift image right"
+msgstr ""
+
+msgid "Cyclic shift image up"
+msgstr ""
+
+msgid "Cyclic shift image down"
+msgstr ""
+
+msgid "Cyclic shift image left"
+msgstr ""
+
+msgid "Cyclic shift image right"
+msgstr ""
+
+msgid "Move image up"
+msgstr ""
+
+msgid "Move image down"
+msgstr ""
+
+msgid "Move image left"
+msgstr ""
+
+msgid "Move image right"
+msgstr ""
+
+msgid "Swap red blue"
+msgstr ""
+
+msgid "Swap red green"
+msgstr ""
+
+msgid "Swap green blue"
+msgstr ""
+
+msgid "Replace colors"
+msgstr ""
+
+msgid "Rotate canvas right"
+msgstr ""
+
+msgid "Rotate canvas left"
+msgstr ""
+
+msgid "Rotate canvas 180"
+msgstr ""
+
+msgid "Reapply last effect"
+msgstr ""
+
+msgid "Offset image"
+msgstr ""
+
+msgid "Adjust brightness contrast"
+msgstr ""
+
+msgid "Toggle fullscreen"
+msgstr ""
+
+msgid "Split view right"
+msgstr ""
+
+msgid "Split view down"
+msgstr ""
+
+msgid "Open view window"
+msgstr ""
+
+msgid "Open docs"
+msgstr ""
+
+msgid "About pixelorama"
+msgstr ""
+
+msgid "Tool modifiers"
+msgstr ""
+
+msgid "Draw tools"
+msgstr ""
+
+msgid "Draw create line"
+msgstr ""
+
+msgid "Draw snap angle"
+msgstr ""
+
+msgid "Draw fill area"
+msgstr ""
+
+msgid "Shape tools"
+msgstr ""
+
+msgid "Shape perfect"
+msgstr ""
+
+msgid "Shape center"
+msgstr ""
+
+msgid "Shape displace"
+msgstr ""
+
+msgid "Selection tools"
+msgstr ""
+
+msgid "Selection add"
+msgstr ""
+
+msgid "Selection subtract"
+msgstr ""
+
+msgid "Selection intersect"
+msgstr ""
+
+msgid "Transformation tools"
+msgstr ""
+
+msgid "Transformation confirm"
+msgstr ""
+
+msgid "Transformation cancel"
+msgstr ""
+
+msgid "Transform snap axis"
+msgstr ""
+
+msgid "Transform snap grid"
+msgstr ""
+
+msgid "Transform move selection only"
+msgstr ""
+
+msgid "Transform copy selection content"
+msgstr ""
+
+msgid "Swap tools"
+msgstr ""
+
+msgid "Change tool mode"
+msgstr ""
+
+msgid "Brush size increment"
+msgstr ""
+
+msgid "Brush size decrement"
+msgstr ""
+
+msgid "Tileset panel"
+msgstr ""
+
+msgid "Toggle draw tiles mode"
+msgstr ""
+
+msgid "Tile edit mode manual"
+msgstr ""
+
+msgid "Tile edit mode auto"
+msgstr ""
+
+msgid "Tile edit mode stack"
+msgstr ""
+
+msgid "Tile rotate left"
+msgstr ""
+
+msgid "Tile rotate right"
+msgstr ""
+
+msgid "Tile flip horizontal"
+msgstr ""
+
+msgid "Tile flip vertical"
+msgstr ""
+
+msgid "Mouse drag"
+msgstr ""
+
+msgid "Change brush size"
+msgstr ""
+
+msgid "Color change hue"
+msgstr ""
+
+msgid "Color change saturation"
+msgstr ""
+
+msgid "Color change value"
+msgstr ""
+
+msgid "Color change alpha"
+msgstr ""
+
+msgid "Sensitivity:"
+msgstr ""
+
+msgid "Key"
+msgstr ""
+
+msgid "Mouse Button"
+msgstr ""
+
+msgid "Joy Button"
+msgstr ""
+
+msgid "Joy Axis"
+msgstr ""
+
+msgid "Mouse Button Index:"
+msgstr ""
+
+msgid "Joypad Button Index:"
+msgstr ""
+
+msgid "Joypad Axis Index:"
+msgstr ""
+
+msgid "Command / Control (auto)"
+msgstr ""
+
+msgid "Shortcut profile:"
+msgstr ""
+
+msgid "Filter by name"
+msgstr ""
+
+msgid "Filter by shortcut"
+msgstr ""
+
+msgid "Clear all"
+msgstr ""
+
+msgid "EDGE3 (customized)"
+msgstr ""
+
+msgid "New Shortcut Profile"
+msgstr ""
+
+msgid "Rename Shortcut Profile"
+msgstr ""
+
+msgid "Already assigned to: %s"
+msgstr ""
+
+msgid "Are you sure you want to delete this shortcut profile?"
+msgstr ""
+
+msgid "Are you sure you want to restore all shortcuts to their default settings?"
+msgstr ""
+
+msgid "Tool button size:"
+msgstr ""
+
+msgid "Pixelated"
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Y Separated"
+msgstr ""
+
+msgid "Layer lock changes undoable"
+msgstr ""
+
+msgid "Layer visibility changes undoable"
+msgstr ""
+
+msgid "Visible tools"
+msgstr ""
+
+msgid "Reverse tool swap on shortcut release"
+msgstr ""
+
+msgid "Swap colors when swapping tools"
+msgstr ""
+
+msgid "Maximum backed sessions:"
+msgstr ""
+
+msgid "Choose from presets"
+msgstr ""
+
+msgid "Are you sure you want to reset the selected options? There will be no way to undo this."
+msgstr ""
+
+msgid "Loaded fonts"
+msgstr ""
+
+msgid "System fonts"
+msgstr ""
+
+msgid "Guide to making a repository file"
+msgstr ""
+
+msgid "Description: {description}"
+msgstr ""
+
+msgid "Highlights:"
+msgstr ""
+
+msgid "Requires attribution: %s"
+msgstr ""
+
+msgid "Commercial use: %s"
+msgstr ""
+
+msgid "Derivatives: %s"
+msgstr ""
+
+msgid "Require adaptations of work to use the same license: %s"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Allowed"
+msgstr ""
+
+msgid "Forbidden"
+msgstr ""
+
+msgid "Public domain dedication. No attribution required. Free use for any purpose."
+msgstr ""
+
+msgid "Attribution required. Commercial use allowed. Modifications allowed."
+msgstr ""
+
+msgid "Attribution required. Commercial use allowed. Derivatives must use same license."
+msgstr ""
+
+msgid "Attribution required. Commercial use allowed. No modifications allowed."
+msgstr ""
+
+msgid "Attribution required. Non-commercial use only. Modifications allowed."
+msgstr ""
+
+msgid "Attribution required. Non-commercial use only. Derivatives must use same license."
+msgstr ""
+
+msgid "Attribution required. Non-commercial use only. No modifications allowed."
+msgstr ""
+
+msgid "Public Domain Mark. Work is believed free of copyright restrictions."
+msgstr ""
+
+msgid "No copyright restrictions. Free for any use."
+msgstr ""
+
+msgid "Explicit waiver of all copyright rights."
+msgstr ""
+
+msgid "Free Art License. Copyleft license requiring derivatives to remain free under same license."
+msgstr ""
+
+msgid "Open Font License. Allows modification and embedding of fonts with attribution."
+msgstr ""
+
+msgid "OpenGameArt license requiring attribution for game assets."
+msgstr ""
+
+msgid "Free image use including commercial use with platform restrictions."
+msgstr ""
+
+msgid "Free stock media license allowing commercial use."
+msgstr ""
+
+msgid "All rights reserved. No reuse without explicit permission."
+msgstr ""
+
+msgid "One-time license fee allows use without recurring royalties."
+msgstr ""
+
+msgid "Usage restricted by contract terms (time, region, purpose)."
+msgstr ""
+
+msgid "Only allowed for news/editorial use, not advertising or commercial promotion."
+msgstr ""
+
+msgid "Allows commercial usage under defined conditions."
+msgstr ""
+
+msgid "Only for private non-commercial use."
+msgstr ""
+
+msgid "Expanded rights beyond standard license terms."
+msgstr ""
+
+msgid "Scale3X"
+msgstr ""
+
+msgid "3D Object Tree"
+msgstr ""
+
+msgid "Insert name"
+msgstr ""
+
+msgid "Delete Layout"
+msgstr ""
+
+msgid "New layout"
+msgstr ""
+
+msgid "Resource Updated"
+msgstr ""
+
+msgid "Spritesheet options"
+msgstr ""
+
+msgid "Auto add new colors"
+msgstr ""
+
+msgid "Palette Sort"
+msgstr ""
+
+msgid "Clean up palette"
+msgstr ""
+
+msgid "Get colors from:"
+msgstr ""
+
+msgid "Failed to save palette. Error code %s (%s)"
+msgstr ""
+
+msgid "Corner Pin"
+msgstr ""
+
+msgid "Convolution Matrix"
+msgstr ""
+
+msgid "Luma"
+msgstr ""
+
+msgid "Index Map"
+msgstr ""
+
+msgid "Tracker Lines"
+msgstr ""
+
+msgid "Lines"
+msgstr ""
+
+msgid "Line"
+msgstr ""
+
+msgid "Add Line"
+msgstr ""
+
+msgid "Delete Point"
+msgstr ""
+
+msgid "Point: %s"
+msgstr ""
+
+msgid "Length:"
+msgstr ""
+
+msgid "Capture .png frames"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Capture Options"
+msgstr ""
+
+msgid "seconds"
+msgstr ""
+
+msgid "Seconds"
+msgstr ""
+
+msgid "sec"
+msgstr ""
+
+msgid "Start after delay:"
+msgstr ""
+
+msgid "Interval"
+msgstr ""
+
+msgid "Capture Method:"
+msgstr ""
+
+msgid "By Actions"
+msgstr ""
+
+msgid "By Mouse Motion"
+msgstr ""
+
+msgid "By Seconds"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Capture frame every:"
+msgstr ""
+
+msgid "px displacement"
+msgstr ""
+
+msgid "Export as gif"
+msgstr ""
+
+msgid "FPS decides duration"
+msgstr ""
+
+msgid "Duration decides fps"
+msgstr ""
+
+msgid "Clip FPS:"
+msgstr ""
+
+msgid "Clip Duration:"
+msgstr ""
+
+msgid "Start Gif at frame:"
+msgstr ""
+
+msgid "End Gif at frame:"
+msgstr ""
+
+msgid "Capture Mode"
+msgstr ""
+
+msgid "Record type: "
+msgstr ""
+
+msgid "Canvas Only"
+msgstr ""
+
+msgid "Custom Area"
+msgstr ""
+
+msgid "Screen %s"
+msgstr ""
+
+msgid "Window %s"
+msgstr ""
+
+msgid "Position X:"
+msgstr ""
+
+msgid "Position Y:"
+msgstr ""
+
+msgid "Size X:"
+msgstr ""
+
+msgid "Size Y:"
+msgstr ""
+
+msgid "Follow Mouse"
+msgstr ""
+
+msgid "Scale Output"
+msgstr ""
+
+msgid "Output Scale:"
+msgstr ""
+
+msgid "Path"
+msgstr ""
+
+msgid "Choose destination"
+msgstr ""
+
+msgid "Choose"
+msgstr ""
+
+msgid "Initializing"
+msgstr ""
+
+msgid "Saved: %s"
+msgstr ""
+
+msgid "Clipboard"
+msgstr ""
+
+msgid "JPG Image"
+msgstr ""
+
+msgid "EXR Image"
+msgstr ""
+
+msgid "GIF Image"
+msgstr ""
+
+msgid "APNG Image"
+msgstr ""
+
+msgid "MPEG-4 Video"
+msgstr ""
+
+msgid "AVI Video"
+msgstr ""
+
+msgid "OGV Video"
+msgstr ""
+
+msgid "Matroska Video"
+msgstr ""
+
+msgid "WebM Video"
+msgstr ""
+
+msgid "Erase area outside selection"
+msgstr ""
+
+msgid "Tilemap layer:"
+msgstr ""
+
+msgid "DirAccess path and file name are not valid!"
+msgstr ""
+
+msgid "File %s already exists. Overwrite?"
+msgstr ""
+
+msgid "Converting to Aseprite"
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "Please note that this is a best effort conversion\nand may not support all features of Pixelodge."
+msgstr ""
+
+msgid "Export Progress"
+msgstr ""
+
+msgid "This is an error message!"
+msgstr ""
+
+msgid "File failed to open. Error code %s (%s)"
+msgstr ""
+
+msgid "File failed to save. Converting project data to dictionary failed."
+msgstr ""
+
+msgid "File failed to save. Converting dictionary to JSON failed."
+msgstr ""
+
+msgid "Z-Index:"
+msgstr ""
+
+msgid "Transpose:"
+msgstr ""
+
+msgid "From: "
+msgstr ""
+
+msgid "Create new tags"
+msgstr ""
+
+msgid "Available tags:"
+msgstr ""
+
+msgid "(Untitled)"
+msgstr ""
+
+msgid "Import Tag (After Frame %s)"
+msgstr ""
+
+msgid "Used by: %s"
+msgstr ""
+
+msgid "Enter name... (Default \"untitled\")"
+msgstr ""
+
+msgid "Image Size"
+msgstr ""
+
+msgid "Image Size: 64×64"
+msgstr ""
+
+msgid "Frame size: 64×64"
+msgstr ""
+
+msgid "Presets:"
+msgstr ""
+
+msgid "Include empty tiles"
+msgstr ""
+
+msgid "Brush name:"
+msgstr ""
+
+msgid "Smart"
+msgstr ""
+
+msgid "Threshold"
+msgstr ""
+
+msgid "Tile Maps/1:1 Presets"
+msgstr ""
+
+msgid "4:3 Presets"
+msgstr ""
+
+msgid "16:9 Presets"
+msgstr ""
+
+msgid "A4 Portrait"
+msgstr ""
+
+msgid "A5 Portrait"
+msgstr ""
+
+msgid "DOS CGA (2-Colour)"
+msgstr ""
+
+msgid "DOS CGA (4-Colour)"
+msgstr ""
+
+msgid "DOS CGA (Composite)"
+msgstr ""
+
+msgid "Center relative to content:"
+msgstr ""
+
+msgid "Transform content"
+msgstr ""
+
+msgid "Center Selection"
+msgstr ""
+
+msgid "Offset X"
+msgstr ""
+
+msgid "Offset Y"
+msgstr ""
+
+msgid "Rotxel with Smear"
+msgstr ""
+
+msgid "Nearest neighbour (Shader)"
+msgstr ""
+
+msgid "Nearest neighbour"
+msgstr ""
+
+msgid "Nearest neighbor"
+msgstr ""
+
+msgid "Upscale, Rotate and Downscale"
+msgstr ""
+
+msgid "Initial Angle"
+msgstr ""
+
+msgid "Origin:"
+msgstr ""
+
+msgid "Isometric step:"
+msgstr ""
+
+msgid "Iso step:"
+msgstr ""
+
+msgid "Deadzone:"
+msgstr ""
+
+msgid "Wrap overflowing values"
+msgstr ""
+
+msgid "Wrap overflowing:"
+msgstr ""
+
+msgid "Red shift:"
+msgstr ""
+
+msgid "Green shift:"
+msgstr ""
+
+msgid "Blue shift:"
+msgstr ""
+
+msgid "Red shift"
+msgstr ""
+
+msgid "Green shift"
+msgstr ""
+
+msgid "Blue shift"
+msgstr ""
+
+msgid "Red contribution"
+msgstr ""
+
+msgid "Green contribution"
+msgstr ""
+
+msgid "Blue contribution"
+msgstr ""
+
+msgid "Tint effect factor"
+msgstr ""
+
+msgid "Sawtooth"
+msgstr ""
+
+msgid "Bounce"
+msgstr ""
+
+msgid "Bevel"
+msgstr ""
+
+msgid "Xor's Gaussian Blur"
+msgstr ""
+
+msgid "Monk's Multi-Pass Gaussian Blur"
+msgstr ""
+
+msgid "NoDev's Single-Pass Gaussian Blur"
+msgstr ""
+
+msgid "NoDev's Multi-Pass Gaussian Blur"
+msgstr ""
+
+msgid "Center X"
+msgstr ""
+
+msgid "Center Y"
+msgstr ""
+
+msgid "Radius X"
+msgstr ""
+
+msgid "Radius Y"
+msgstr ""
+
+msgid "Select grid boxes"
+msgstr ""
+
+msgid "Pattern color from:"
+msgstr ""
+
+msgid "From other tool"
+msgstr ""
+
+msgid "Corner: %s px"
+msgstr ""
+
+msgid "Height: %s px"
+msgstr ""
+
+msgid "Tool Name"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Scaling: %s"
+msgstr ""
+
+msgid "Rotating: %s"
+msgstr ""
+
+msgid "Moving to: %s"
+msgstr ""
+
+msgid "%s Tile: %s"
+msgstr ""
+
+msgid "Brush size "
+msgstr ""
+
+msgid "%s sec ago"
+msgstr ""
+
+msgid "%s min ago"
+msgstr ""
+
+msgid "%s hr ago"
+msgstr ""
+
+msgid "Re-apply: %s"
+msgstr ""
+
+msgid "Change 3D object %s"
+msgstr ""
+
+msgid "Change keyframe %s"
+msgstr ""
+
+msgid "Change Layer Onion Skinning Ignore Status"
+msgstr ""
+
+msgid "Extension Name..."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Downloaded successfully"
+msgstr ""
+
+msgid "Redownload"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Unable to send request.\nCode: %s (%s)"
+msgstr ""
+
+msgid "Unable to download extension.\nSHA256 mismatch"
+msgstr ""
+
+msgid "Unable to download extension.\nHttp Code: %s"
+msgstr ""
+
+msgid "Extension failed to install. Error code %s (%s)\nSource:%s"
+msgstr ""
+
+msgid "Error loading extension config file. Error code %s (%s)\nSource:%s"
+msgstr ""
+
+msgid "No JSON data found in the extension.\nSource:%s"
+msgstr ""
+
+msgid "A faulty extension was found in the previous session:\n%s\nIt will be moved to:\n%s"
+msgstr ""
+
+msgid "The previous session crashed. As a precaution, the extensions have been disabled."
+msgstr ""
+
+msgid "The extension %s does not work in this version of Pixelodge."
+msgstr ""
+
+msgid "Supported API versions: %s\nAPI version of Pixelodge: %s"
+msgstr ""
+
+msgid "This resource is intended to have 1 frame only. Extra frames will be ignored."
+msgstr ""
+
+msgid "This resource is intended to have 1 layer only. Layers will be blended."
+msgstr ""
+
+msgid "Load texture"
+msgstr ""
+
+msgid "Description:\n%s"
+msgstr ""
+
+msgid "Scale amount:"
+msgstr ""
+
+msgid "Iso step"
+msgstr ""
+
+msgid "Kernel:"
+msgstr ""
+
+msgid "Mirrored"
+msgstr ""
+
+msgid "Use dithering:"
+msgstr ""
+
+msgid "Dither texture:"
+msgstr ""
+
+msgid "Use color masking:"
+msgstr ""
+
+msgid "Color mask:"
+msgstr ""
+
+msgid "Inside:"
+msgstr ""
+
+msgid "Keep border only:"
+msgstr ""
+
+msgid "Gradient texture:"
+msgstr ""
+
+msgid "Rgb"
+msgstr ""
+
+msgid "Sat"
+msgstr ""
+
+msgid "Map texture:"
+msgstr ""
+
+msgid "Include alpha:"
+msgstr ""
+
+msgid "Use pixel position by default:"
+msgstr ""
+
+msgid "Show intermediate texture:"
+msgstr ""
+
+msgid "Generate noise"
+msgstr ""
+
+msgid "Normal map:"
+msgstr ""
+
+msgid "Normalize:"
+msgstr ""
+
+msgid "Color ramp:"
+msgstr ""
+
+msgid "Noise type:"
+msgstr ""
+
+msgid "In 3D space:"
+msgstr ""
+
+msgid "Seamless:"
+msgstr ""
+
+msgid "Invert:"
+msgstr ""
+
+msgid "Simplex"
+msgstr ""
+
+msgid "Simplex Smooth"
+msgstr ""
+
+msgid "Simplex Reduced"
+msgstr ""
+
+msgid "Cellural"
+msgstr ""
+
+msgid "Perlin"
+msgstr ""
+
+msgid "Value Cubic"
+msgstr ""
+
+msgid "Basic Grid"
+msgstr ""
+
+msgid "Seed:"
+msgstr ""
+
+msgid "Frequency:"
+msgstr ""
+
+msgid "Fractal"
+msgstr ""
+
+msgid "Ridged"
+msgstr ""
+
+msgid "Octaves:"
+msgstr ""
+
+msgid "Lacunarity:"
+msgstr ""
+
+msgid "Gain:"
+msgstr ""
+
+msgid "Weighted Strength:"
+msgstr ""
+
+msgid "Domain Warp"
+msgstr ""
+
+msgid "Enabled:"
+msgstr ""
+
+msgid "Amplitude:"
+msgstr ""
+
+msgid "Fractal type:"
+msgstr ""
+
+msgid "Progressive"
+msgstr ""
+
+msgid "Independent"
+msgstr ""
+
+msgid "Fractal octaves:"
+msgstr ""
+
+msgid "Fractal lacunarity:"
+msgstr ""
+
+msgid "Fractal gain:"
+msgstr ""
+
+msgid "Idle"
+msgstr ""
+
+msgid "New Tileset"
+msgstr ""
+
+msgid "Pixelodge icon pack"
+msgstr ""
+
+msgid "Pixelodge layout"
+msgstr ""
+
+msgid "Image Files"
+msgstr ""
+
+msgid "Layer %s"
+msgstr ""
+
+msgid "Rotation order"
+msgstr ""
+
+msgid "Visible"
+msgstr ""
+
+msgid "Keep aspect"
+msgstr ""
+
+msgid "Keep Height"
+msgstr ""
+
+msgid "Keep Width"
+msgstr ""
+
+msgid "H offset"
+msgstr ""
+
+msgid "V offset"
+msgstr ""
+
+msgid "Doppler tracking"
+msgstr ""
+
+msgid "Physics"
+msgstr ""
+
+msgid "Projection"
+msgstr ""
+
+msgid "Fov"
+msgstr ""
+
+msgid "Frustum offset"
+msgstr ""
+
+msgid "Near"
+msgstr ""
+
+msgid "Far"
+msgstr ""
+
+msgid "Ambient light source"
+msgstr ""
+
+msgid "Sky"
+msgstr ""
+
+msgid "Ambient light color"
+msgstr ""
+
+msgid "Ambient light sky contribution"
+msgstr ""
+
+msgid "Ambient light energy"
+msgstr ""
+
+msgid "Reflected light source"
+msgstr ""
+
+msgid "Tonemap mode"
+msgstr ""
+
+msgid "Reinhard"
+msgstr ""
+
+msgid "Filmic"
+msgstr ""
+
+msgid "Tonemap exposure"
+msgstr ""
+
+msgid "Tonemap white"
+msgstr ""
+
+msgid "Tonemap agx white"
+msgstr ""
+
+msgid "Tonemap agx contrast"
+msgstr ""
+
+msgid "Glow enabled"
+msgstr ""
+
+msgid "Glow levels/1"
+msgstr ""
+
+msgid "Glow levels/2"
+msgstr ""
+
+msgid "Glow levels/3"
+msgstr ""
+
+msgid "Glow levels/4"
+msgstr ""
+
+msgid "Glow levels/5"
+msgstr ""
+
+msgid "Glow levels/6"
+msgstr ""
+
+msgid "Glow levels/7"
+msgstr ""
+
+msgid "Glow normalized"
+msgstr ""
+
+msgid "Glow intensity"
+msgstr ""
+
+msgid "Glow strength"
+msgstr ""
+
+msgid "Glow mix"
+msgstr ""
+
+msgid "Glow bloom"
+msgstr ""
+
+msgid "Glow blend mode"
+msgstr ""
+
+msgid "Additive"
+msgstr ""
+
+msgid "Replace"
+msgstr ""
+
+msgid "Mix"
+msgstr ""
+
+msgid "Glow hdr threshold"
+msgstr ""
+
+msgid "Glow hdr scale"
+msgstr ""
+
+msgid "Glow hdr luminance cap"
+msgstr ""
+
+msgid "Glow map strength"
+msgstr ""
+
+msgid "Glow map"
+msgstr ""
+
+msgid "Adjustment enabled"
+msgstr ""
+
+msgid "Adjustment brightness"
+msgstr ""
+
+msgid "Adjustment contrast"
+msgstr ""
+
+msgid "Adjustment saturation"
+msgstr ""
+
+msgid "Adjustment color correction"
+msgstr ""
+
+msgid "Cast shadow"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Double-Sided"
+msgstr ""
+
+msgid "Shadows Only"
+msgstr ""
+
+msgid "Flip faces"
+msgstr ""
+
+msgid "Material"
+msgstr ""
+
+msgid "Alpha Scissor"
+msgstr ""
+
+msgid "Alpha Hash"
+msgstr ""
+
+msgid "Depth Pre-Pass"
+msgstr ""
+
+msgid "Premultiplied Alpha"
+msgstr ""
+
+msgid "Cull mode"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Front"
+msgstr ""
+
+msgid "Depth draw mode"
+msgstr ""
+
+msgid "Opaque Only"
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "Never"
+msgstr ""
+
+msgid "No depth test"
+msgstr ""
+
+msgid "Depth test"
+msgstr ""
+
+msgid "Inverted"
+msgstr ""
+
+msgid "Shading mode"
+msgstr ""
+
+msgid "Per-Pixel"
+msgstr ""
+
+msgid "Unshaded"
+msgstr ""
+
+msgid "Per-Vertex"
+msgstr ""
+
+msgid "Diffuse mode"
+msgstr ""
+
+msgid "Toon"
+msgstr ""
+
+msgid "Specular mode"
+msgstr ""
+
+msgid "Disable ambient light"
+msgstr ""
+
+msgid "Disable specular occlusion"
+msgstr ""
+
+msgid "Vertex color use as albedo"
+msgstr ""
+
+msgid "Vertex color is srgb"
+msgstr ""
+
+msgid "Albedo color"
+msgstr ""
+
+msgid "Albedo texture"
+msgstr ""
+
+msgid "Albedo texture force srgb"
+msgstr ""
+
+msgid "Albedo texture msdf"
+msgstr ""
+
+msgid "Orm texture"
+msgstr ""
+
+msgid "Metallic"
+msgstr ""
+
+msgid "Metallic specular"
+msgstr ""
+
+msgid "Metallic texture"
+msgstr ""
+
+msgid "Metallic texture channel"
+msgstr ""
+
+msgid "Roughness"
+msgstr ""
+
+msgid "Roughness texture"
+msgstr ""
+
+msgid "Roughness texture channel"
+msgstr ""
+
+msgid "Emission enabled"
+msgstr ""
+
+msgid "Emission"
+msgstr ""
+
+msgid "Emission energy multiplier"
+msgstr ""
+
+msgid "Emission texture"
+msgstr ""
+
+msgid "Normal enabled"
+msgstr ""
+
+msgid "Normal scale"
+msgstr ""
+
+msgid "Normal texture"
+msgstr ""
+
+msgid "Rim enabled"
+msgstr ""
+
+msgid "Rim"
+msgstr ""
+
+msgid "Rim tint"
+msgstr ""
+
+msgid "Rim texture"
+msgstr ""
+
+msgid "Clearcoat enabled"
+msgstr ""
+
+msgid "Clearcoat"
+msgstr ""
+
+msgid "Clearcoat roughness"
+msgstr ""
+
+msgid "Clearcoat texture"
+msgstr ""
+
+msgid "Anisotropy enabled"
+msgstr ""
+
+msgid "Anisotropy"
+msgstr ""
+
+msgid "Anisotropy flowmap"
+msgstr ""
+
+msgid "Heightmap enabled"
+msgstr ""
+
+msgid "Heightmap scale"
+msgstr ""
+
+msgid "Heightmap deep parallax"
+msgstr ""
+
+msgid "Heightmap flip tangent"
+msgstr ""
+
+msgid "Heightmap flip binormal"
+msgstr ""
+
+msgid "Heightmap texture"
+msgstr ""
+
+msgid "Heightmap flip texture"
+msgstr ""
+
+msgid "Subsurf scatter enabled"
+msgstr ""
+
+msgid "Subsurf scatter strength"
+msgstr ""
+
+msgid "Subsurf scatter skin mode"
+msgstr ""
+
+msgid "Subsurf scatter texture"
+msgstr ""
+
+msgid "Subsurf scatter transmittance enabled"
+msgstr ""
+
+msgid "Subsurf scatter transmittance color"
+msgstr ""
+
+msgid "Subsurf scatter transmittance texture"
+msgstr ""
+
+msgid "Subsurf scatter transmittance depth"
+msgstr ""
+
+msgid "Subsurf scatter transmittance boost"
+msgstr ""
+
+msgid "Backlight enabled"
+msgstr ""
+
+msgid "Backlight"
+msgstr ""
+
+msgid "Backlight texture"
+msgstr ""
+
+msgid "Refraction enabled"
+msgstr ""
+
+msgid "Refraction scale"
+msgstr ""
+
+msgid "Refraction texture"
+msgstr ""
+
+msgid "Refraction texture channel"
+msgstr ""
+
+msgid "Uv1 scale"
+msgstr ""
+
+msgid "Uv1 offset"
+msgstr ""
+
+msgid "Uv1 triplanar"
+msgstr ""
+
+msgid "Uv1 triplanar sharpness"
+msgstr ""
+
+msgid "Uv1 world triplanar"
+msgstr ""
+
+msgid "Texture filter"
+msgstr ""
+
+msgid "Nearest Mipmap"
+msgstr ""
+
+msgid "Linear Mipmap"
+msgstr ""
+
+msgid "Nearest Mipmap Anisotropic"
+msgstr ""
+
+msgid "Linear Mipmap Anisotropic"
+msgstr ""
+
+msgid "Texture repeat"
+msgstr ""
+
+msgid "Disable receive shadows"
+msgstr ""
+
+msgid "Shadow to opacity"
+msgstr ""
+
+msgid "Billboard mode"
+msgstr ""
+
+msgid "Y-Billboard"
+msgstr ""
+
+msgid "Particle Billboard"
+msgstr ""
+
+msgid "Billboard keep scale"
+msgstr ""
+
+msgid "Grow"
+msgstr ""
+
+msgid "Grow amount"
+msgstr ""
+
+msgid "Fixed size"
+msgstr ""
+
+msgid "Use point size"
+msgstr ""
+
+msgid "Point size"
+msgstr ""
+
+msgid "Use z clip scale"
+msgstr ""
+
+msgid "Z clip scale"
+msgstr ""
+
+msgid "Use fov override"
+msgstr ""
+
+msgid "Fov override"
+msgstr ""
+
+msgid "Proximity fade enabled"
+msgstr ""
+
+msgid "Proximity fade distance"
+msgstr ""
+
+msgid "Distance fade mode"
+msgstr ""
+
+msgid "PixelAlpha"
+msgstr ""
+
+msgid "PixelDither"
+msgstr ""
+
+msgid "ObjectDither"
+msgstr ""
+
+msgid "Distance fade min distance"
+msgstr ""
+
+msgid "Distance fade max distance"
+msgstr ""
+
+msgid "Cap top"
+msgstr ""
+
+msgid "Cap bottom"
+msgstr ""
+
+msgid "Inner radius"
+msgstr ""
+
+msgid "Outer radius"
+msgstr ""
+
+msgid "Ring segments"
+msgstr ""
+
+msgid "Center offset"
+msgstr ""
+
+msgid "Orientation"
+msgstr ""
+
+msgid "Face X"
+msgstr ""
+
+msgid "Face Y"
+msgstr ""
+
+msgid "Face Z"
+msgstr ""
+
+msgid "Uppercase"
+msgstr ""
+
+msgid "Autowrap mode"
+msgstr ""
+
+msgid "Arbitrary"
+msgstr ""
+
+msgid "Word"
+msgstr ""
+
+msgid "Word (Smart)"
+msgstr ""
+
+msgid "Justification flags"
+msgstr ""
+
+msgid "Text direction"
+msgstr ""
+
+msgid "Left-to-Right"
+msgstr ""
+
+msgid "Right-to-Left"
+msgstr ""
+
+msgid "Light color"
+msgstr ""
+
+msgid "Light energy"
+msgstr ""
+
+msgid "Light projector"
+msgstr ""
+
+msgid "Light negative"
+msgstr ""
+
+msgid "Light specular"
+msgstr ""
+
+msgid "Light size"
+msgstr ""
+
+msgid "Shadow enabled"
+msgstr ""
+
+msgid "Shadow reverse cull face"
+msgstr ""
+
+msgid "Shadow opacity"
+msgstr ""
+
+msgid "Shadow contact shadows allow"
+msgstr ""
+
+msgid "Shadow contact shadows blur"
+msgstr ""
+
+msgid "Spot range"
+msgstr ""
+
+msgid "Spot attenuation"
+msgstr ""
+
+msgid "Spot angle"
+msgstr ""
+
+msgid "Spot angle attenuation"
+msgstr ""
+
+msgid "Omni range"
+msgstr ""
+
+msgid "Omni attenuation"
+msgstr ""
+
+msgid "Omni shadow mode"
+msgstr ""
+
+msgid "Cube"
+msgstr ""
+
+msgid "Dual Paraboloid"
+msgstr ""
+
+msgid "Font"
+msgstr ""
+
+msgid "Trans"
+msgstr ""
+
+msgid "Ease"
+msgstr ""
+
+msgid "BoxMesh"
+msgstr ""
+
+msgid "SphereMesh"
+msgstr ""
+
+msgid "CapsuleMesh"
+msgstr ""
+
+msgid "CylinderMesh"
+msgstr ""
+
+msgid "PrismMesh"
+msgstr ""
+
+msgid "TorusMesh"
+msgstr ""
+
+msgid "PlaneMesh"
+msgstr ""
+
+msgid "TextMesh"
+msgstr ""
+
+msgid "CustomMesh"
+msgstr ""
+
+msgid "DirectionalLight"
+msgstr ""
+
+msgid "OmniLight"
+msgstr ""
+
+msgid "Layer 0"
+msgstr ""
+
+msgid "Tilemap 1"
+msgstr ""
+
+msgid "Angle"
+msgstr ""
+
+msgid "Thickness"
+msgstr ""
+
+msgid "Brightness"
+msgstr ""
+
+msgid "Kernel normalization:"
+msgstr ""
+
+msgid "Root"
+msgstr ""
+
+msgid "Left pencil tool"
+msgstr ""
+
+msgid "Right pencil tool"
+msgstr ""
+
+msgid "Quick pencil tool"
+msgstr ""
+
+msgid "Left eraser tool"
+msgstr ""
+
+msgid "Right eraser tool"
+msgstr ""
+
+msgid "Quick eraser tool"
+msgstr ""
+
+msgid "Left fill tool"
+msgstr ""
+
+msgid "Right fill tool"
+msgstr ""
+
+msgid "Quick fill tool"
+msgstr ""
+
+msgid "Left rectangle select tool"
+msgstr ""
+
+msgid "Right rectangle select tool"
+msgstr ""
+
+msgid "Quick rectangle select tool"
+msgstr ""
+
+msgid "Left shading tool"
+msgstr ""
+
+msgid "Right shading tool"
+msgstr ""
+
+msgid "Quick shading tool"
+msgstr ""
+
+msgid "Left colorpicker tool"
+msgstr ""
+
+msgid "Right colorpicker tool"
+msgstr ""
+
+msgid "Quick colorpicker tool"
+msgstr ""
+
+msgid "Left zoom tool"
+msgstr ""
+
+msgid "Right zoom tool"
+msgstr ""
+
+msgid "Quick zoom tool"
+msgstr ""
+
+msgid "Left pan tool"
+msgstr ""
+
+msgid "Right pan tool"
+msgstr ""
+
+msgid "Quick pan tool"
+msgstr ""
+
+msgid "Left rectangle tool"
+msgstr ""
+
+msgid "Right rectangle tool"
+msgstr ""
+
+msgid "Quick rectangle tool"
+msgstr ""
+
+msgid "Left ellipse tool"
+msgstr ""
+
+msgid "Right ellipse tool"
+msgstr ""
+
+msgid "Quick ellipse tool"
+msgstr ""
+
+msgid "Left move tool"
+msgstr ""
+
+msgid "Right move tool"
+msgstr ""
+
+msgid "Quick move tool"
+msgstr ""
+
+msgid "Left color select tool"
+msgstr ""
+
+msgid "Right color select tool"
+msgstr ""
+
+msgid "Quick color select tool"
+msgstr ""
+
+msgid "Left magic wand tool"
+msgstr ""
+
+msgid "Right magic wand tool"
+msgstr ""
+
+msgid "Quick magic wand tool"
+msgstr ""
+
+msgid "Left line tool"
+msgstr ""
+
+msgid "Right line tool"
+msgstr ""
+
+msgid "Quick line tool"
+msgstr ""
+
+msgid "Left ellipse select tool"
+msgstr ""
+
+msgid "Right ellipse select tool"
+msgstr ""
+
+msgid "Quick ellipse select tool"
+msgstr ""
+
+msgid "Left lasso tool"
+msgstr ""
+
+msgid "Right lasso tool"
+msgstr ""
+
+msgid "Quick lasso tool"
+msgstr ""
+
+msgid "Left polygon select tool"
+msgstr ""
+
+msgid "Right polygon select tool"
+msgstr ""
+
+msgid "Quick polygon select tool"
+msgstr ""
+
+msgid "Left paint selection tool"
+msgstr ""
+
+msgid "Right paint selection tool"
+msgstr ""
+
+msgid "Quick paint selection tool"
+msgstr ""
+
+msgid "Left spray tool"
+msgstr ""
+
+msgid "Right spray tool"
+msgstr ""
+
+msgid "Quick spray tool"
+msgstr ""
+
+msgid "Left spline tool"
+msgstr ""
+
+msgid "Right spline tool"
+msgstr ""
+
+msgid "Quick spline tool"
+msgstr ""
+
+msgid "Left blur tool"
+msgstr ""
+
+msgid "Right blur tool"
+msgstr ""
+
+msgid "Quick blur tool"
+msgstr ""
+
+msgid "Left curve tool"
+msgstr ""
+
+msgid "Right curve tool"
+msgstr ""
+
+msgid "Quick curve tool"
+msgstr ""
+
+msgid "Left text tool"
+msgstr ""
+
+msgid "Right text tool"
+msgstr ""
+
+msgid "Quick text tool"
+msgstr ""
+
+msgid "Left crop tool"
+msgstr ""
+
+msgid "Right crop tool"
+msgstr ""
+
+msgid "Quick crop tool"
+msgstr ""
+
+msgid "Left isometric box tool"
+msgstr ""
+
+msgid "Right isometric box tool"
+msgstr ""
+
+msgid "Quick isometric box tool"
+msgstr ""
+
+msgid "Left gradient tool"
+msgstr ""
+
+msgid "Right gradient tool"
+msgstr ""
+
+msgid "Quick gradient tool"
+msgstr ""
+
+msgid "Left filled rectangle tool"
+msgstr ""
+
+msgid "Right filled rectangle tool"
+msgstr ""
+
+msgid "Quick filled rectangle tool"
+msgstr ""
+
+msgid "Left filled ellipse tool"
+msgstr ""
+
+msgid "Right filled ellipse tool"
+msgstr ""
+
+msgid "Quick filled ellipse tool"
+msgstr ""
+
+msgid "Left polygon tool"
+msgstr ""
+
+msgid "Right polygon tool"
+msgstr ""
+
+msgid "Quick polygon tool"
+msgstr ""
+
+msgid "Left filled polygon tool"
+msgstr ""
+
+msgid "Right filled polygon tool"
+msgstr ""
+
+msgid "Quick filled polygon tool"
+msgstr ""
+
+msgid "The Red and Green values (0-255) of your tool's color will be treated as coordinates X and Y\ninstead of as regular R and G color components.\nWhen you draw, the X and Y components are looked up in the \"Map Texture\", and color at that\nposition in the Map Texture is displayed\n\nIf \"Use pixel position by default\" is enabled, then for transparent colors,\ntheir \"Canvas position\" will be looked up in the \"Map Texture\" instead of the color.\n\nOptionally you can also set some offset to the returned color i-e (X, Y) + Offset\n\nIf \"Include alpha\" is enabled, the alpha from the \"Map Texture's\" color is used as well.\n\n\"Show intermediate texture\" returns the image with R and G components equal to the X and Y\ncoordinates of the color to be used for lookup (After applying all the offset/wrap/zoom\ncalculations). Note that This can currently only show X and Y coordinates that are less than 255."
+msgstr ""
+
+msgid "Remove frame"
+msgstr ""
+
+msgid "Clone frame"
+msgstr ""
+
+msgid "Go to next motion"
+msgstr ""
+
+msgid "Go to previous motion"
+msgstr ""
+
+msgid "Add empty frame"
+msgstr ""
+
+msgid "Play once"
+msgstr ""
+
+msgid "Select above no loop"
+msgstr ""
+
+msgid "Select below no loop"
+msgstr ""
+
+msgid "Select above hidden"
+msgstr ""
+
+msgid "Select below hidden"
+msgstr ""
+
+msgid "Select layer from cursor"
+msgstr ""
+
+msgid "Toggle auto select layer"
+msgstr ""
+
+msgid "Include frame in animation"
+msgstr ""
+
+msgid "Drag duplicate"
+msgstr ""
+
+msgid "Drag duplicate linked"
+msgstr ""
+
+msgid "Drag swap"
+msgstr ""
+
+msgid "Global tool options"
+msgstr ""
+
+msgid "Switch colors"
+msgstr ""
+
+msgid "Pixel perfect"
+msgstr ""
+
+msgid "Edit palette"
+msgstr ""
+
+msgid "Open last project"
+msgstr ""
+
+msgid "Paste in place"
+msgstr ""
+
+msgid "Paste from clipboard"
+msgstr ""
+
+msgid "Undo history"
+msgstr ""
+
+msgid "Show grid"
+msgstr ""
+
+msgid "Show rulers"
+msgstr ""
+
+msgid "Show guides"
+msgstr ""
+
+msgid "Mirror view"
+msgstr ""
+
+msgid "Flip view vertically"
+msgstr ""
+
+msgid "Rotate view clockwise"
+msgstr ""
+
+msgid "Rotate view counterclockwise"
+msgstr ""
+
+msgid "Show pixel grid"
+msgstr ""
+
+msgid "Display layer effects"
+msgstr ""
+
+msgid "Center canvas"
+msgstr ""
+
+msgid "Show pixel indices"
+msgstr ""
+
+msgid "Show reference images"
+msgstr ""
+
+msgid "Lock guides"
+msgstr ""
+
+msgid "Show layer directly"
+msgstr ""
+
+msgid "Clear selection"
+msgstr ""
+
+msgid "Resize canvas"
+msgstr ""
+
+msgid "Scale image"
+msgstr ""
+
+msgid "Crop to selection"
+msgstr ""
+
+msgid "Crop to content"
+msgstr ""
+
+msgid "Project properties"
+msgstr ""
+
+msgid "Adjust rgb"
+msgstr ""
+
+msgid "Scale selection"
+msgstr ""
+
+msgid "Mirror image"
+msgstr ""
+
+msgid "Rotate image"
+msgstr ""
+
+msgid "Invert colors"
+msgstr ""
+
+msgid "Drop shadow"
+msgstr ""
+
+msgid "Adjust hsv"
+msgstr ""
+
+msgid "Color curves"
+msgstr ""
+
+msgid "Gradient map"
+msgstr ""
+
+msgid "Shift color indices"
+msgstr ""
+
+msgid "Gaussian blur"
+msgstr ""
+
+msgid "Flat to isometric"
+msgstr ""
+
+msgid "Zen mode"
+msgstr ""
+
+msgid "Moveable panels"
+msgstr ""
+
+msgid "View splash screen"
+msgstr ""
+
+msgid "Issue tracker"
+msgstr ""
+
+msgid "Open editor data folder"
+msgstr ""
+
+msgid "Shape edit unit 1"
+msgstr ""
+
+msgid "Shape edit unit 2"
+msgstr ""
+
+msgid "Move edit unit 1"
+msgstr ""
+
+msgid "Move edit unit 2"
+msgstr ""
+
+msgid "Rotation snap 90"
+msgstr ""
+
+msgid "Rotation snap 22"
+msgstr ""
+
+msgid "Rotation snap 1"
+msgstr ""
+
+msgid "Expand selection"
+msgstr ""
+
+msgid "Top left:"
+msgstr ""
+
+msgid "Top right:"
+msgstr ""
+
+msgid "Bottom left:"
+msgstr ""
+
+msgid "Bottom right:"
+msgstr ""
+
+msgid "Red:"
+msgstr ""
+
+msgid "Green:"
+msgstr ""
+
+msgid "Blue:"
+msgstr ""
+
+msgid "Alpha:"
+msgstr ""
+
+msgid "Gradient map:"
+msgstr ""
+
+msgid "Soft Light"
+msgstr ""
+
+msgid "Radius"
+msgstr ""
+
+msgid "Height"
+msgstr ""
+
+msgid "Radial segments"
+msgstr ""
+
+msgid "Rings"
+msgstr ""
+
+msgid "Is hemisphere"
+msgstr ""
+
+msgid "Top radius"
+msgstr ""
+
+msgid "Bottom radius"
+msgstr ""
+
+msgid "Left to right"
+msgstr ""
+
+msgid "Font size"
+msgstr ""
+
+msgid "Horizontal alignment"
+msgstr ""
+
+msgid "Vertical alignment"
+msgstr ""
+
+msgid "Top"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Line spacing"
+msgstr ""
+
+msgid "Pixel size"
+msgstr ""
+
+msgid "Curve step"
+msgstr ""
+
+msgid "Depth"
+msgstr ""
+
+msgid "Width"
+msgstr ""
+
+msgid "SpotLight"
+msgstr ""

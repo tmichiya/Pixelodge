@@ -327,7 +327,10 @@ func on_keyframe_property_changed(new_value, property_name: String, keyframe_id 
 	if keyframe_buttons.is_empty():
 		return
 	var undo_redo := Global.current_project.undo_redo
-	undo_redo.create_action("Change keyframe %s" % property_name, UndoRedo.MERGE_ENDS)
+	undo_redo.create_action(
+		tr("Change keyframe %s") % tr(Keychain.humanize_snake_case(property_name)),
+		UndoRedo.MERGE_ENDS
+	)
 	for key_button in keyframe_buttons:
 		var dict := key_button.dict
 		var param_name := key_button.param_name

@@ -134,41 +134,41 @@ func _input(event: InputEvent) -> void:
 				# Scale
 				if Input.is_action_pressed("reference_scale"):
 					scale_reference_image(local_mouse_pos, ri)
-					text = str(
-						"Moving: ", (og_scale * 100).floor(), " -> ", (ri.scale * 100).floor()
+					text = _get_change_text(
+						"Scaling: %s", (og_scale * 100).floor(), (ri.scale * 100).floor()
 					)
 				# Rotate
 				elif Input.is_action_pressed("reference_rotate"):
 					rotate_reference_image(local_mouse_pos, ri)
-					text = str(
-						"Rotating: ",
-						snappedf(rad_to_deg(og_rotation), ROTATION_SNAP),
-						"° -> ",
-						snappedf(rad_to_deg(ri.rotation), ROTATION_SNAP),
-						"°"
-					)
+					text = _get_rotation_text(ri)
 				else:
 					move_reference_image(local_mouse_pos, ri)
-					text = str("Moving to: ", og_pos.floor(), " -> ", ri.position.floor())
+					text = _get_change_text("Moving to: %s", og_pos.floor(), ri.position.floor())
 			elif mode == Mode.MOVE:
 				move_reference_image(local_mouse_pos, ri)
-				text = str("Moving to: ", og_pos.floor(), " -> ", ri.position.floor())
+				text = _get_change_text("Moving to: %s", og_pos.floor(), ri.position.floor())
 			elif mode == Mode.ROTATE:
 				rotate_reference_image(local_mouse_pos, ri)
-				text = str(
-					"Rotating: ",
-					snappedf(rad_to_deg(og_rotation), ROTATION_SNAP),
-					"° -> ",
-					snappedf(rad_to_deg(ri.rotation), ROTATION_SNAP),
-					"°"
-				)
+				text = _get_rotation_text(ri)
 			elif mode == Mode.SCALE:
 				scale_reference_image(local_mouse_pos, ri)
-				text = str("Moving: ", (og_scale * 100).floor(), " -> ", (ri.scale * 100).floor())
+				text = _get_change_text(
+					"Scaling: %s", (og_scale * 100).floor(), (ri.scale * 100).floor()
+				)
 
 			Global.on_cursor_position_text_changed.emit(text)
 
 		queue_redraw()
+
+
+func _get_change_text(text: String, from: Variant, to: Variant) -> String:
+	return tr(text) % ("%s -> %s" % [from, to])
+
+
+func _get_rotation_text(image: ReferenceImage) -> String:
+	var from := snappedf(rad_to_deg(og_rotation), ROTATION_SNAP)
+	var to := snappedf(rad_to_deg(image.rotation), ROTATION_SNAP)
+	return _get_change_text("Rotating: %s", "%s°" % from, "%s°" % to)
 
 
 ## Uniformly scales the [ReferenceImage] using this nodes "local_mouse_position".

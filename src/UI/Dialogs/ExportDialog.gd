@@ -258,7 +258,7 @@ func _set_file_format_selector_suitable_file_formats(formats: Array[Export.FileF
 		if not ffmpeg_installed:
 			if i in Export.ffmpeg_formats:
 				continue
-		var label := Export.file_format_string(i) + "; " + Export.file_format_description(i)
+		var label := Export.file_format_string(i) + "; " + tr(Export.file_format_description(i))
 		file_format_options.add_item(label, i)
 		if OS.get_name() != "Android":
 			path_dialog_popup.add_filter(

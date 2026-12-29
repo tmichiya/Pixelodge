@@ -194,33 +194,35 @@ func _ready() -> void:
 	var popup: PopupMenu = preset_options.get_popup()
 	for license in LICENSES:
 		popup.add_item(license)
-		var prperties := (
-			"""
-Description: {description}\n
-HIGHLIGHTS:
-=> Requires attribution: {attribution_required}
-=> Commercial use: {commercial_use_allowed}
-=> Derivatives: {derivatives_allowed}
-=> Require adaptions of work to use the same license?: {share_alike_required}
-"""
-			. format(
-				{
-					"description": LICENSES[license]["description"],
-					"attribution_required":
-					"Yes" if LICENSES[license]["attribution_required"] else "Optional",
-					"commercial_use_allowed":
-					"Allowed" if LICENSES[license]["commercial_use_allowed"] else "Forbidden",
-					"derivatives_allowed":
-					"Allowed" if LICENSES[license]["derivatives_allowed"] else "Forbidden",
-					"share_alike_required":
-					"Yes" if LICENSES[license]["share_alike_required"] else "No"
-				}
-			)
+		var info: Dictionary = LICENSES[license]
+		var lines := PackedStringArray(
+			[
+				tr(info["description"]),
+				"",
+				_get_line(
+					"Requires attribution: %s",
+					"Yes" if info["attribution_required"] else "Optional"
+				),
+				_get_line(
+					"Commercial use: %s",
+					"Allowed" if info["commercial_use_allowed"] else "Forbidden"
+				),
+				_get_line(
+					"Derivatives: %s", "Allowed" if info["derivatives_allowed"] else "Forbidden"
+				),
+				_get_line(
+					"Require adaptations of work to use the same license: %s",
+					"Yes" if info["share_alike_required"] else "No"
+				),
+			]
 		)
-
-		popup.set_item_tooltip(popup.item_count - 1, prperties)
+		popup.set_item_tooltip(popup.item_count - 1, "\n".join(lines))
 	popup.index_pressed.connect(
 		func(index):
 			licence_name.text = popup.get_item_text(index)
 			licence_name.text_changed.emit(licence_name.text)
 	)
+
+
+func _get_line(text: String, value: String) -> String:
+	return tr(text) % tr(value)

@@ -486,6 +486,17 @@ func node_change_scale(node: Node3D, diff: Vector3, axis: Vector3, dir: Vector3)
 	)
 
 
+## Returns the translated name of the action that changes [param property_path].
+static func _get_action_name(property_path: String) -> String:
+	var property_name := Keychain.humanize_snake_case(
+		property_path.get_slice(":", property_path.get_slice_count(":") - 1)
+	)
+	return (
+		TranslationServer.translate("Change 3D object %s")
+		% TranslationServer.translate(property_name)
+	)
+
+
 func update_animation_track(object: Node, properties: Array[Property], frame_index: int) -> void:
 	if properties.is_empty():
 		return
@@ -495,7 +506,7 @@ func update_animation_track(object: Node, properties: Array[Property], frame_ind
 	var merge_mode := UndoRedo.MERGE_ENDS
 	if first_property.new_value is Texture2D:
 		merge_mode = UndoRedo.MERGE_DISABLE
-	undo_redo.create_action("Change 3D object %s" % first_property.property_path, merge_mode)
+	undo_redo.create_action(_get_action_name(first_property.property_path), merge_mode)
 	for property in properties:
 		var current_value = property.new_value
 		var prev_value = property.old_value

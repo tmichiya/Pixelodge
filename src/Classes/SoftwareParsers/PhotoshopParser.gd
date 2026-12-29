@@ -180,7 +180,7 @@ static func open_photoshop_file(path: String) -> void:
 		layer.right = get_signed_32(psd_file)
 		layer.width = layer.right - layer.left
 		layer.height = layer.bottom - layer.top
-		layer.name = "Layer %s" % i
+		layer.name = TranslationServer.translate("Layer %s") % i
 		layer.group_type = "layer"
 
 		var num_channels := psd_file.get_16()
