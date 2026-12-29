@@ -5,18 +5,29 @@ class_name TabTitles
 ## transparent, and drawn again by this class.
 
 const LINE_WIDTH := 1.5
+const HIDDEN_COLORS: Array[StringName] = [&"font_selected_color", &"font_hovered_selected_color"]
 
 
 static func attach(tab_bar: TabBar) -> void:
 	if tab_bar.draw.is_connected(_draw_selected_tab.bind(tab_bar)):
 		return
 	tab_bar.draw.connect(_draw_selected_tab.bind(tab_bar))
-	for item: StringName in [&"font_selected_color", &"font_hovered_selected_color"]:
-		tab_bar.add_theme_color_override(item, Color.TRANSPARENT)
+	_hide_title(tab_bar)
 	tab_bar.queue_redraw()
 
 
+static func _hide_title(tab_bar: TabBar) -> void:
+	for item in HIDDEN_COLORS:
+		tab_bar.add_theme_color_override(item, Color.TRANSPARENT)
+
+
 static func _draw_selected_tab(tab_bar: TabBar) -> void:
+	# A [TabContainer] sets the colors of its tabs again when the theme changes. Without this,
+	# the normal title would be visible below the bold one.
+	for item in HIDDEN_COLORS:
+		if tab_bar.get_theme_color(item).a > 0.0:
+			_hide_title.call_deferred(tab_bar)
+			break
 	var tab := tab_bar.current_tab
 	if tab < 0 or tab >= tab_bar.tab_count or tab_bar.is_tab_hidden(tab):
 		return

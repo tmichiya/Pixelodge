@@ -215,8 +215,7 @@ func apply_theme(base_theme_var: ThemeVariation) -> void:
 
 ## Numbers use the font of the interface too, but all of their digits have the same width.
 func apply_fonts(theme: Theme) -> void:
-	if theme.default_font != Global.theme_font:
-		theme.default_font = Global.theme_font
+	theme.default_font = InterfaceFont.get_text_font()
 	theme.set_font(&"font", &"ValueSlider", InterfaceFont.get_number_font())
 	theme.set_font(&"font", &"BoldLabel", InterfaceFont.get_bold_font())
 	theme.set_font(&"font", &"HeaderSmall", InterfaceFont.get_bold_font())
