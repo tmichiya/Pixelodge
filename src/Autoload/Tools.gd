@@ -330,7 +330,8 @@ class Tool:
 		name_line.append_array(ToolHints.get_shortcuts(self))
 		var hint := "  ".join(name_line)
 		for line in ToolHints.get_lines(self):
-			hint += "\n" + (line.text if line.input.is_empty() else line.input + "  " + line.text)
+			var input := line.input if line.keys.is_empty() else " / ".join(line.keys)
+			hint += "\n" + (line.text if input.is_empty() else input + "  " + line.text)
 		return hint
 
 	func set_hidden_status(new_status: bool) -> void:

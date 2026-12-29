@@ -47,6 +47,7 @@ func _init() -> void:
 	title_button.gui_input.connect(_on_title_gui_input)
 	close_button.text = "×"
 	close_button.tooltip_text = "Close view"
+	KeyBadge.set_action(close_button, &"close_view")
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.pressed.connect(func(): close_requested.emit())
 	title_bar.add_child(title_button)
