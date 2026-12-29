@@ -5,13 +5,13 @@ const CODE_TEXT := "(?:\\btr|\\.translate|popup_error|notification_label)\\(\\s*
 const ALLOWED := [
 	"^(px|OK|EDGE3|RGBA?8?|HSV|HSL|OKHSL|JSON|FPS|FFmpeg|README|FBM|sRGB|Oklab|Rotxel|cleanEdge|OmniScale|Scale3X|Lanczos|Bayer \\d+x\\d+|MSDF|ACES|AgX|Reinhard|Burley|Lambert( Wrap)?|SchlickGGX|[XYZ]{2,3}:?|EDGE3 Classic)$",
 	"^(auto|winink|wintab|dummy)$",
-	"^Pixelodge( UI JP)?$", "v?\\d+\\.\\d+\\.\\d+", "://|^/|^[A-Z]:/|flatpak override", "^\\d+x\\d+ - ", "^\\d+px X \\d+px$", "^\\.\\w+; ",
+	"^Pixelodge( UI JP)?$", "v?\\d+\\.\\d+\\.\\d+", "://|^/|^[A-Z]:/|flatpak override", "^\\d+ FPS$", "^\\d+x\\d+ - ", "^\\d+px X \\d+px$", "^\\.\\w+; ",
 	"^((Ctrl|Alt|Shift|Meta|Command|Control)(\\+| / |$))+", "^(Kp \\w+|Escape|Enter|Space|Equal|Minus|Tab|Home|End|Delete|Insert|QuoteLeft|Comma|Period|Backspace|Left|Right|Up|Down|Page ?Up|Page ?Down|F\\d+)$", " - Physical$",
 	"^((Left|Middle|Right) Mouse Button|Mouse (Wheel|Thumb) .*|(Left|Right|Middle) Button|Wheel \\w+ Button|Button( \\d+.*)?|Axis( \\d+.*)?)$",
 	"MIT License", "^©", "\\[[a-z]{2}_[A-Z]{2}\\]$", "\\.pxo$", "^(CC0?|PDM|OFL|FAL|OGA)-|^(Public-Domain|Unlicense|ARR|Royalty-Free|Rights-Managed|\\w+-License|\\w+-Use-Only)$",
 ]
-# these show the names of files, brushes and palettes
-const NAMES := ["/FileBrushContainer/", "/PatternContainer/", "/Palettes/PaletteVBoxContainer/@TabBar"]
+# these show the names of files, brushes, palettes, people and licenses
+const NAMES := ["/AboutDialog/", "/FileBrushContainer/", "/PatternContainer/", "/Palettes/PaletteVBoxContainer/@TabBar"]
 var japanese := RegEx.create_from_string("[\\x{3040}-\\x{30ff}\\x{4e00}-\\x{9fff}]")
 var english := RegEx.create_from_string("[A-Za-z]{2}")
 var allowed: Array = ALLOWED.map(func(x): return RegEx.create_from_string(x))

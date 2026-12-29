@@ -53,6 +53,12 @@ static func show_undo_names(menu: PopupMenu, undo_id: int, redo_id: int) -> void
 			menu.set_item_text(menu.get_item_index(undo_id), get_undo_text("Undo", names[0]))
 			menu.set_item_text(menu.get_item_index(redo_id), get_undo_text("Redo", names[1]))
 	)
+	# Other controls, such as the toolbar, take the names of their commands from the menu.
+	menu.popup_hide.connect(
+		func():
+			menu.set_item_text(menu.get_item_index(undo_id), "Undo")
+			menu.set_item_text(menu.get_item_index(redo_id), "Redo")
+	)
 
 
 ## Returns the translated text of [param command], which is "Undo" or "Redo", with the name of its
