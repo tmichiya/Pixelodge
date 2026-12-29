@@ -6,7 +6,7 @@ enum ColorModes { RGBA, INDEXED }
 enum Bars { MAIN = 200, BRUSH_SIZE, WINDOW, STATUS, DITHERING }
 
 const DOCS_URL := "https://www.pixelorama.org/Introduction/"
-const ISSUES_URL := "https://github.com/Orama-Interactive/Pixelorama/issues"
+const ISSUES_URL := "https://github.com/tmichiya/Pixelodge/issues"
 const SUPPORT_URL := "https://www.patreon.com/OramaInteractive"
 # gdlint: ignore=max-line-length
 const CHANGELOG_URL := "https://github.com/Orama-Interactive/Pixelorama/blob/master/CHANGELOG.md#v125---2026-12-22"
