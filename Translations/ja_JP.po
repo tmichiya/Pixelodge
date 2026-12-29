@@ -7461,3 +7461,18 @@ msgstr "px/秒"
 #. Found in the menu of a tile.
 msgid "Edit tile"
 msgstr "タイルを編集"
+
+msgid "Add canvas colors"
+msgstr "キャンバスの色を追加"
+
+msgid "Replace with canvas colors"
+msgstr "キャンバスの色で置き換え"
+
+msgid "Reduce to 256 colors"
+msgstr "256色にまとめる"
+
+msgid "There are no colors in the visible layers of this frame."
+msgstr "このフレームで見えているレイヤーに、色がありません。"
+
+msgid "The visible layers have %s colors. Similar colors can be merged into 256 colors."
+msgstr "見えているレイヤーに%s色あります。近い色をまとめて256色にしますか?"

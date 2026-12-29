@@ -243,6 +243,21 @@ func replace_colors(new_palette: Palette) -> void:
 	apply("Replace palette colors", result)
 
 
+## Replaces all colors with [param colors]. In indexed mode, the images keep looking the same,
+## and the other colors that they use are kept after the new ones.
+func replace_with_canvas_colors(colors: PackedColorArray) -> void:
+	finish_editing()
+	var project := Global.current_project
+	var palette := Palettes.current_palette
+	var used_indices := PackedInt32Array()
+	if project.is_indexed():
+		used_indices = PaletteColorTools.find_used_indices(project, palette)
+	apply(
+		"Replace palette colors",
+		PaletteColorTools.create_from_colors(colors, palette, used_indices)
+	)
+
+
 ## Returns the unchanged contents of [param palette], to be modified and used in [method apply].
 static func create_result(palette: Palette) -> PaletteColorTools.Result:
 	var result := PaletteColorTools.Result.new()
