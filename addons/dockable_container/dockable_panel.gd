@@ -57,6 +57,21 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and is_instance_valid(title):
 		title.queue_free()
+	elif what == NOTIFICATION_TRANSLATION_CHANGED or what == NOTIFICATION_LAYOUT_DIRECTION_CHANGED:
+		_order_header.call_deferred()
+
+
+## The [TabContainer] moves its menu button when the language changes, as if there were no grip.
+func _order_header() -> void:
+	var tab_bar := get_tab_bar()
+	var header := tab_bar.get_parent()
+	if not is_instance_valid(tabs_grip) or tabs_grip.get_parent() != header:
+		return
+	if tabs_grip.get_index() != 0:
+		header.move_child(tabs_grip, 0)
+	var bar_index := header.get_child_count() - 1 if is_layout_rtl() else 1
+	if tab_bar.get_index() != bar_index:
+		header.move_child(tab_bar, bar_index)
 
 
 func track_nodes(nodes: Array[Control], new_leaf: DockableLayoutPanel) -> void:
