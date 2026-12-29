@@ -8015,7 +8015,7 @@ msgid "Filter by shortcut"
 msgstr "ショートカットで絞り込み"
 
 msgid "Clear all"
-msgstr "すべて削除"
+msgstr "絞り込みを解除"
 
 msgid "EDGE3 (customized)"
 msgstr "EDGE3 (カスタム)"
