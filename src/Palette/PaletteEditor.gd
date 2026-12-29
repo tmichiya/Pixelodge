@@ -112,15 +112,17 @@ func finish_editing() -> void:
 	apply("Change swatch color", result, {}, old_color)
 
 
-## Adds [param color] to the swatch at [param index], or if it is -1, to the first empty one after
-## the last selected swatch. The palette grows if it is full. Returns the index of the color.
+## Adds [param color] to the swatch at [param index], even if the palette already has that color.
+## If the index is -1, a color that already exists gets selected, and a new one is added to the
+## first empty swatch after the last selected one. The palette grows if it is full.
+## Returns the index of the color.
 func add_color(color: Color, button: int, index := -1) -> int:
 	finish_editing()
 	var palette := Palettes.current_palette
 	if not is_instance_valid(palette):
 		return -1
 	var same_index := palette.find_color(color)
-	if same_index != -1:
+	if index < 0 and same_index != -1:
 		_select({button: same_index})
 		color_found.emit(same_index)
 		return same_index

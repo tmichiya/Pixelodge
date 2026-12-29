@@ -73,6 +73,7 @@ var _mm_change_hue := Keychain.actions[&"mm_color_change_hue"] as Keychain.Mouse
 func _ready() -> void:
 	Tools.options_reset.connect(reset_options)
 	Tools.color_changed.connect(update_color)
+	Tools.picking_color_for_changed.connect(_on_picking_color_for_changed)
 	_color_usage_menu.id_pressed.connect(_color_usage_dialog.open)
 	add_child(_color_usage_menu)
 	add_child(_color_usage_dialog)
@@ -245,6 +246,12 @@ func _on_left_color_button_toggled(toggled_on: bool) -> void:
 	_channels.set_color(color_picker.color)
 	_update_sliders()
 	_average(left_color_rect.color, right_color_rect.color)
+
+
+func _on_picking_color_for_changed() -> void:
+	var is_left := Tools.picking_color_for == MOUSE_BUTTON_LEFT
+	var color_rect := left_color_rect if is_left else right_color_rect
+	(color_rect.get_parent() as Button).button_pressed = true
 
 
 func reset_options() -> void:
