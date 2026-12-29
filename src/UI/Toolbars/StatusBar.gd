@@ -1,6 +1,9 @@
 class_name StatusBar
-extends PanelContainer
+extends MarginContainer
 ## Shows the name of the last action on the left, and information about the project on the right.
+## There is the same space above it as between two panels, which is gone while it is hidden.
+
+const SplitHandle := preload("res://addons/dockable_container/split_handle.gd")
 
 var action_label := Label.new()
 var cursor_label := Label.new()
@@ -11,9 +14,14 @@ var color_mode_label := Label.new()
 
 func _ready() -> void:
 	name = "StatusBar"
+	for side in ["left", "right", "bottom"]:
+		add_theme_constant_override("margin_" + side, 0)
+	add_theme_constant_override(&"margin_top", SplitHandle.SEPARATION)
+	var panel := PanelContainer.new()
+	add_child(panel)
 	var container := HBoxContainer.new()
 	container.add_theme_constant_override("separation", 16)
-	add_child(container)
+	panel.add_child(container)
 	action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	for label: Label in [action_label, cursor_label, zoom_label, size_label, color_mode_label]:

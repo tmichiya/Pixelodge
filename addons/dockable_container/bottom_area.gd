@@ -1,5 +1,8 @@
 extends RefCounted
 ## A control below a column of panels, which is as wide as the column.
+## There is the same space between them as between two panels.
+
+const SplitHandle := preload("split_handle.gd")
 
 var control: Control
 ## The part of the layout that is above the control.
@@ -34,20 +37,27 @@ func update_column(root: DockableLayoutNode, has_visible_panels: Callable) -> vo
 
 
 func get_layout_minimum_size() -> Vector2:
-	var minimum_size := _get_control_minimum_size()
+	if not control.visible:
+		return content_minimum_size
+	var minimum_size := control.get_combined_minimum_size()
 	return Vector2(
-		maxf(content_minimum_size.x, minimum_size.x), content_minimum_size.y + minimum_size.y
+		maxf(content_minimum_size.x, minimum_size.x),
+		content_minimum_size.y + SplitHandle.SEPARATION + minimum_size.y
 	)
 
 
 ## Returns the part of the [param rect] of the column that the control needs.
 func get_control_rect(rect: Rect2) -> Rect2:
-	var height := minf(_get_control_minimum_size().y, rect.size.y)
+	var height := minf(control.get_combined_minimum_size().y, rect.size.y)
 	return Rect2(rect.position.x, rect.end.y - height, rect.size.x, height)
 
 
-func _get_control_minimum_size() -> Vector2:
-	return control.get_combined_minimum_size() if control.visible else Vector2.ZERO
+## Returns the part of the [param rect] of the column that is left for the panels.
+func get_content_rect(rect: Rect2) -> Rect2:
+	if control.visible:
+		var height := control.get_combined_minimum_size().y + SplitHandle.SEPARATION
+		rect.size.y = maxf(rect.size.y - height, 0.0)
+	return rect
 
 
 func _find_leaf(node: DockableLayoutNode) -> DockableLayoutNode:
