@@ -856,14 +856,19 @@ func is_size_locked(content: Control) -> bool:
 
 
 ## All tabs of a panel are locked together, because they have the same size.
+## Panels that are already locked keep their size, even if they fill more space at the moment.
 func set_size_locked(contents: Array, is_locked: bool) -> void:
 	var sizes := {}
 	for content: Control in contents:
 		if not can_lock_size(content):
 			continue
 		var panel := _get_panel_of(content)
-		for sibling in get_siblings(content):
-			sizes[String(sibling.name)] = panel.get_full_rect().size if panel else Vector2.ZERO
+		var siblings := get_siblings(content)
+		var new_size := _get_locked_size(siblings)
+		if new_size == Vector2.ZERO and panel:
+			new_size = panel.get_full_rect().size
+		for sibling in siblings:
+			sizes[String(sibling.name)] = new_size
 	if not is_locked:
 		for split: SplitHandle in _split_container.get_children():
 			if split.is_locked():
@@ -893,6 +898,14 @@ func _get_panel_of(content: Control) -> DockablePanel:
 	return null
 
 
+## Returns the size that the tabs of a panel keep, or zero if there is none yet.
+func _get_locked_size(contents: Array[Control]) -> Vector2:
+	var locked_size := Vector2.ZERO
+	for content in contents:
+		locked_size = locked_size.max(_layout.size_locks.get(String(content.name), Vector2.ZERO))
+	return locked_size
+
+
 ## Returns the part of the size of a panel that is locked.
 func _create_size_lock(panel: DockablePanel, nodes: Array[Control], is_row: bool) -> SizeLock:
 	var lock := SizeLock.new()
@@ -900,10 +913,9 @@ func _create_size_lock(panel: DockablePanel, nodes: Array[Control], is_row: bool
 	lock.minimum_size = panel.get_layout_minimum_size()
 	if lock.has_main_panel:
 		return lock
-	var locked_size := Vector2.ZERO
-	for node in nodes:
-		locked_size = locked_size.max(_layout.size_locks.get(String(node.name), Vector2.ZERO))
+	var locked_size := _get_locked_size(nodes)
 	var is_toolbar := _are_toolbars(nodes)
+	lock.is_toolbar[Vector2.AXIS_Y if is_row else Vector2.AXIS_X] = is_toolbar
 	if locked_size == Vector2.ZERO:
 		if is_toolbar:
 			lock.set_bar(Vector2.AXIS_Y if is_row else Vector2.AXIS_X)
@@ -1159,7 +1171,6 @@ func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2)
 	var control = panel_and_split_list.pop_back()
 	if control is DockablePanel:
 		var title: PanelTitle = control.title
-		rect = control.size_lock.fit(rect)
 		var is_compact := not title.has_space_for_text(rect.size.x)
 		if title.is_compact != is_compact:
 			title.is_compact = is_compact
