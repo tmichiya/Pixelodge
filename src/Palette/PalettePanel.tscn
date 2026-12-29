@@ -62,6 +62,7 @@ custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 tooltip_text = "Remove the selected colors"
 mouse_default_cursor_shape = 2
+metadata/key_action = &"delete"
 
 [node name="TextureRect" type="TextureRect" parent="PaletteVBoxContainer/PaletteButtons/DeleteColor" unique_id=1443491847]
 layout_mode = 1

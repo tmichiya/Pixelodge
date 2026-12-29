@@ -32,6 +32,7 @@ custom_minimum_size = Vector2(28, 22)
 layout_mode = 2
 tooltip_text = "Toggle layer's visibility"
 mouse_default_cursor_shape = 2
+metadata/key_action = &"layer_visibility"
 
 [node name="TextureRect" type="TextureRect" parent="HBoxContainer/VisibilityButton" unique_id=2003797487]
 layout_mode = 0
@@ -53,6 +54,7 @@ custom_minimum_size = Vector2(28, 22)
 layout_mode = 2
 tooltip_text = "Lock/unlock layer"
 mouse_default_cursor_shape = 2
+metadata/key_action = &"layer_lock"
 
 [node name="TextureRect" type="TextureRect" parent="HBoxContainer/LockButton" unique_id=1504547710]
 layout_mode = 0

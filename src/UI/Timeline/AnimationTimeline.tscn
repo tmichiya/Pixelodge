@@ -304,6 +304,7 @@ tooltip_text = "Create a new group
 Drop layers here to group them"
 mouse_default_cursor_shape = 2
 script = ExtResource("28_grpbt")
+metadata/key_action = &"new_group_layer"
 
 [node name="TextureRect" type="TextureRect" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/NewGroup" unique_id=904417283]
 layout_mode = 1

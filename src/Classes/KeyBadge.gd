@@ -9,6 +9,9 @@ const MARGIN := Vector2i(6, 0)
 const FONT_SIZE_DIFFERENCE := 2
 const MIN_FONT_SIZE := 10
 const NAME_SEPARATION := 8
+const KEY_SEPARATION := 4
+## See [method set_action].
+const ACTION_META := &"key_action"
 ## How bright the background can be, compared to the strip of [ToolTooltip].
 const MAX_BRIGHTNESS := 0.75
 const MIN_CONTRAST := 4.5
@@ -44,25 +47,46 @@ static func add_to(theme: Theme) -> void:
 	theme.set_color(&"font_color", TYPE, text_color)
 
 
-## Returns the text of the first key of [param shortcut], or an empty text if there is none.
-static func get_shortcut_key(shortcut: Shortcut) -> String:
+## Returns the texts of the keys of [param shortcut], see [method ToolHints.get_keys].
+static func get_shortcut_keys(shortcut: Shortcut) -> PackedStringArray:
+	var keys := PackedStringArray()
 	for event in shortcut.events:
-		var key := ""
+		var event_keys := PackedStringArray()
 		if event is InputEventAction:
-			key = ToolHints.get_key(event.action)
+			event_keys = ToolHints.get_keys(event.action)
 		elif event is InputEvent:
-			key = ToolHints.get_event_text(event)
-		if not key.is_empty():
-			return key
-	return ""
+			event_keys.append(ToolHints.get_event_text(event))
+		for key in event_keys:
+			if not key.is_empty() and not key in keys:
+				keys.append(key)
+	return keys.slice(0, ToolHints.MAX_KEYS)
+
+
+## Returns a row with a badge for every one of [param keys].
+static func create_row(keys: PackedStringArray) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", KEY_SEPARATION)
+	for key in keys:
+		row.add_child(KeyBadge.new(key))
+	return row
+
+
+## Shows the keys of [param action] in the tooltip of [param button], which does the same.
+## Unlike with [member BaseButton.shortcut], the keys do not press the button.
+## Scenes can set the metadata [constant ACTION_META] instead.
+static func set_action(button: BaseButton, action: StringName) -> void:
+	button.set_meta(ACTION_META, action)
 
 
 ## Buttons with a shortcut have a tooltip of the engine, with the key as a text in brackets.
-## Shows the name and the key next to each other instead, and further lines below.
+## Shows the name and the keys next to each other instead, and further lines below.
 ## Has to be called before [param panel] is ready, because its size is determined after that.
 static func replace_tooltip(panel: PopupPanel) -> void:
 	var button := panel.get_parent() as BaseButton
-	if not button or not button.shortcut or not button.shortcut_in_tooltip:
+	if not button:
+		return
+	var has_shortcut := button.shortcut and button.shortcut_in_tooltip
+	if not has_shortcut and not button.has_meta(ACTION_META):
 		return
 	var label := panel.get_child(0) as Label if panel.get_child_count() > 0 else null
 	if not label:  # The button has its own tooltip.
@@ -70,10 +94,14 @@ static func replace_tooltip(panel: PopupPanel) -> void:
 	var tooltip := button.atr(button.tooltip_text)
 	if tooltip.is_empty() and button is Button:
 		tooltip = button.atr(button.text)
-	var key := get_shortcut_key(button.shortcut)
+	var keys := PackedStringArray()
+	if has_shortcut:
+		keys = get_shortcut_keys(button.shortcut)
+	else:
+		keys = ToolHints.get_keys(button.get_meta(ACTION_META))
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = tooltip
-	if key.is_empty():
+	if keys.is_empty():
 		return
 	var lines := tooltip.split("\n", true, 1)
 	label.text = lines[0]
@@ -87,7 +115,7 @@ static func replace_tooltip(panel: PopupPanel) -> void:
 		row.add_child(label)
 	else:
 		label.queue_free()
-	row.add_child(KeyBadge.new(key))
+	row.add_child(create_row(keys))
 	if lines.size() > 1:
 		var details := Label.new()
 		details.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

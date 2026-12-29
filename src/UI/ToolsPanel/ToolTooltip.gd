@@ -87,8 +87,7 @@ func _add_header(tool: Tools.Tool, icon: Texture2D, is_alone: bool) -> void:
 		var space := Control.new()
 		space.custom_minimum_size.x = 8
 		row.add_child(space)
-		for shortcut in shortcuts:
-			row.add_child(KeyBadge.new(shortcut))
+		row.add_child(KeyBadge.create_row(shortcuts))
 
 
 func _add_body(lines: Array[ToolHints.Line]) -> void:
@@ -107,16 +106,16 @@ func _add_body(lines: Array[ToolHints.Line]) -> void:
 	grid.add_theme_constant_override(&"h_separation", 10)
 	grid.add_theme_constant_override(&"v_separation", 3)
 	for line in lines:
-		if line.input.is_empty():
+		if line.input.is_empty() and line.keys.is_empty():
 			rows.add_child(_create_label(line.text, _text_color))
 			continue
-		var input_label: Label
-		if line.is_key:
-			input_label = KeyBadge.new(line.input)
+		var input_control: Control
+		if line.keys.is_empty():
+			input_control = _create_label(line.input, Color(_text_color, 0.7))
 		else:
-			input_label = _create_label(line.input, Color(_text_color, 0.7))
-		input_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		grid.add_child(input_label)
+			input_control = KeyBadge.create_row(line.keys)
+		input_control.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		grid.add_child(input_control)
 		grid.add_child(_create_label(line.text, _text_color))
 	if grid.get_child_count() > 0:
 		rows.add_child(grid)

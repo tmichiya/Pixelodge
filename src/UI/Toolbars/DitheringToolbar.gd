@@ -45,6 +45,7 @@ func _ready() -> void:
 		_offset_sliders.append(slider)
 	_mix_button.text = "Mix colors"
 	_mix_button.tooltip_text = "Draws the other pixels with the color of the other mouse button"
+	KeyBadge.set_action(_mix_button, &"dithering_mix_colors")
 	_mix_button.focus_mode = Control.FOCUS_NONE
 	_mix_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_mix_button.toggled.connect(

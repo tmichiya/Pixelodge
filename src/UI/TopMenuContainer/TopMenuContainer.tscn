@@ -84,6 +84,7 @@ size_flags_vertical = 4
 tooltip_text = "Undo"
 focus_mode = 0
 mouse_default_cursor_shape = 2
+metadata/key_action = &"undo"
 
 [node name="TextureRect" type="TextureRect" parent="MarginContainer/HBoxContainer/QuickAccessButtons/Undo" unique_id=931602762]
 layout_mode = 1
@@ -104,6 +105,7 @@ size_flags_vertical = 4
 tooltip_text = "Redo"
 focus_mode = 0
 mouse_default_cursor_shape = 2
+metadata/key_action = &"redo"
 
 [node name="TextureRect" type="TextureRect" parent="MarginContainer/HBoxContainer/QuickAccessButtons/Redo" unique_id=1983536949]
 layout_mode = 1
@@ -124,6 +126,7 @@ size_flags_vertical = 4
 tooltip_text = "Save"
 focus_mode = 0
 mouse_default_cursor_shape = 2
+metadata/key_action = &"save_file"
 
 [node name="TextureRect" type="TextureRect" parent="MarginContainer/HBoxContainer/QuickAccessButtons/Save" unique_id=2058503723]
 layout_mode = 1
@@ -144,6 +147,7 @@ size_flags_vertical = 4
 tooltip_text = "Copy"
 focus_mode = 0
 mouse_default_cursor_shape = 2
+metadata/key_action = &"copy"
 
 [node name="TextureRect" type="TextureRect" parent="MarginContainer/HBoxContainer/QuickAccessButtons/Copy" unique_id=726001689]
 layout_mode = 1
@@ -164,6 +168,7 @@ size_flags_vertical = 4
 tooltip_text = "Cut"
 focus_mode = 0
 mouse_default_cursor_shape = 2
+metadata/key_action = &"cut"
 
 [node name="TextureRect" type="TextureRect" parent="MarginContainer/HBoxContainer/QuickAccessButtons/Cut" unique_id=1387879997]
 layout_mode = 1
@@ -184,6 +189,7 @@ size_flags_vertical = 4
 tooltip_text = "Paste"
 focus_mode = 0
 mouse_default_cursor_shape = 2
+metadata/key_action = &"paste"
 
 [node name="TextureRect" type="TextureRect" parent="MarginContainer/HBoxContainer/QuickAccessButtons/Paste" unique_id=712914534]
 layout_mode = 1
@@ -204,6 +210,7 @@ size_flags_vertical = 4
 tooltip_text = "Delete"
 focus_mode = 0
 mouse_default_cursor_shape = 2
+metadata/key_action = &"delete"
 
 [node name="TextureRect" type="TextureRect" parent="MarginContainer/HBoxContainer/QuickAccessButtons/Delete" unique_id=250624969]
 layout_mode = 1

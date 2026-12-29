@@ -297,7 +297,7 @@ func _add_button(command: Command) -> void:
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.toggle_mode = command.is_checkable()
 	button.tooltip_text = command.get_text()
-	button.shortcut_in_tooltip = false
+	KeyBadge.set_action(button, command.action)
 	var icon := command.get_icon()
 	if is_instance_valid(icon):
 		var texture_rect := TextureRect.new()
