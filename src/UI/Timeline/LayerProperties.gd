@@ -6,7 +6,8 @@ var layer_indices: PackedInt32Array
 
 @onready var grid_container: GridContainer = $GridContainer
 @onready var name_line_edit: LineEdit = $GridContainer/NameLineEdit
-@onready var opacity_slider: ValueSlider = $GridContainer/OpacitySlider
+@onready var opacity_slider: ValueSlider = $GridContainer/OpacityContainer/OpacitySlider
+@onready var opacity_keyframe_button: TextureButton = %OpacityKeyframeButton
 @onready var blend_modes_button: OptionButton = $GridContainer/BlendModeOptionButton
 @onready var layer_mask_button: OptionButton = $GridContainer/LayerMaskOptionButton
 @onready var ignore_onion_check_button: CheckButton = $GridContainer/OnionIgnoreButton
@@ -27,6 +28,7 @@ var export_tileset_confirmation_dialog: ConfirmationDialog = $ExportTilesetConfi
 
 
 func _ready() -> void:
+	layer_property_changed.connect(_update_opacity)
 	audio_file_dialog.use_native_dialog = Global.use_native_file_dialogs
 	for dialog_child in audio_file_dialog.find_children("", "Window", true, false):
 		if dialog_child is Window:
@@ -45,7 +47,10 @@ func _on_visibility_changed() -> void:
 	if visible:
 		_fill_blend_modes_option_button()
 		name_line_edit.text = first_layer.name
-		opacity_slider.value = first_layer.opacity * 100.0
+		for layer_index in layer_indices:
+			var layer := project.layers[layer_index]
+			layer.opacity = layer.get_opacity(project.current_frame)
+		_update_opacity()
 		var blend_mode_index := blend_modes_button.get_item_index(first_layer.blend_mode)
 		blend_modes_button.selected = blend_mode_index
 		layer_mask_button.select(
@@ -164,6 +169,27 @@ func _on_opacity_slider_value_changed(value: float) -> void:
 			Global.canvas.update_all_layers = true
 			Global.canvas.queue_redraw()
 			_emit_layer_property_signal()
+
+
+## Adds a keyframe with the opacity at the current frame.
+func _on_opacity_keyframe_button_pressed() -> void:
+	var project := Global.current_project
+	for layer_index in layer_indices:
+		var layer := project.layers[layer_index]
+		layer.add_keyframe_undo_redo("opacity", project.current_frame, project, layer.opacity)
+	_update_opacity()
+
+
+## The keyframe button has a dot if the opacity is different from the one of the current frame.
+func _update_opacity() -> void:
+	if layer_indices.is_empty():
+		return
+	var project := Global.current_project
+	var layer := project.layers[layer_indices[0]]
+	opacity_slider.set_value_no_signal_update_display(layer.opacity * 100.0)
+	ShaderLoader.get_proper_keyframe_texture(opacity_keyframe_button, layer, "opacity")
+	var is_changed := not is_equal_approx(layer.opacity, layer.get_opacity(project.current_frame))
+	KeyframeMark.set_changed(opacity_keyframe_button, is_changed)
 
 
 func _on_blend_mode_option_button_item_selected(index: BaseLayer.BlendModes) -> void:

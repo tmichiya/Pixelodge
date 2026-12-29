@@ -7,6 +7,7 @@ class_name ThemeShapes
 const CONTROL_RADIUS := 2
 ## The outline of selected buttons, and the background of the control below the mouse.
 const BUTTON_RADIUS := 4
+const DIGIT_OFFSET := 2
 ## The cels of the timeline
 const CELL_RADIUS := 1
 const CHECK_BOX_SIZE := 18
@@ -328,6 +329,12 @@ static func _set_timeline(theme: Theme) -> void:
 				&"FrameNumberButton",
 				SharpFrame.new(selected, BUTTON_RADIUS, Vector2i(4, 0), color)
 			)
+	# Digits are below the center of their line, since they have nothing under the baseline.
+	for item: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		if not theme.has_stylebox(item, &"FrameNumberButton"):
+			var stylebox := theme.get_stylebox(item, &"LayerFrameButton").duplicate() as StyleBox
+			theme.set_stylebox(item, &"FrameNumberButton", stylebox)
+		theme.get_stylebox(item, &"FrameNumberButton").content_margin_bottom = DIGIT_OFFSET
 
 
 ## Only vertical ones, since the color picker of the engine uses horizontal ones for its colors.
