@@ -49,14 +49,7 @@ class Result:
 static func find_used_indices(project: Project, palette: Palette) -> PackedInt32Array:
 	var used: Dictionary[int, bool] = {}
 	if project.is_indexed():
-		var stored_indices := PackedByteArray()
-		stored_indices.resize(256)
-		for image in _get_images_of_file(project, palette):
-			for stored_index in image.indices_image.get_data():
-				stored_indices[stored_index] = 1
-		for i in palette.colors:
-			if i < 255 and stored_indices[i + 1] == 1:
-				used[i] = true
+		return find_stored_indices(_get_images_of_file(project, palette), palette)
 	else:
 		var used_colors: Dictionary[int, bool] = {}
 		for image in _get_images_of_file(project, palette):
@@ -77,6 +70,56 @@ static func find_used_indices(project: Project, palette: Palette) -> PackedInt32
 	var indices := PackedInt32Array(used.keys())
 	indices.sort()
 	return indices
+
+
+## Returns the indices of [param palette] that [param images] use in indexed mode.
+static func find_stored_indices(images: Array[ImageExtended], palette: Palette) -> PackedInt32Array:
+	var stored_indices := PackedByteArray()
+	stored_indices.resize(256)
+	for image in images:
+		for stored_index in image.indices_image.get_data():
+			stored_indices[stored_index] = 1
+	var indices := PackedInt32Array()
+	for i in palette.colors:
+		if i < 255 and stored_indices[i + 1] == 1:
+			indices.append(i)
+	indices.sort()
+	return indices
+
+
+## Calculates the contents of a palette with [param colors] and as many columns as
+## [param palette]. The colors of [param used_indices] and the transparent one are kept after them,
+## so that images in indexed mode keep looking the same.
+static func create_from_colors(
+	colors: PackedColorArray, palette: Palette, used_indices := PackedInt32Array()
+) -> Result:
+	var result := Result.new()
+	result.width = palette.width
+	result.height = 1
+	result.index_map.resize(256)
+	result.index_map.fill(-1)
+	var index_of_color: Dictionary[int, int] = {}
+	for i in colors.size():
+		index_of_color[colors[i].to_rgba32()] = i
+		result.colors[i] = Palette.PaletteColor.new(colors[i], i)
+	var indices := palette.colors.keys()
+	indices.sort()
+	for i: int in indices:
+		var color := palette.colors[i].color
+		var is_transparent := i == palette.transparent_index and not used_indices.is_empty()
+		var key := color.to_rgba32()
+		if is_transparent or (i in used_indices and not index_of_color.has(key)):
+			var new_index := result.colors.size()
+			result.colors[new_index] = Palette.PaletteColor.new(color, new_index)
+			if is_transparent:
+				result.transparent_index = new_index
+				result.index_map[i] = new_index if i < 256 else -1
+				continue
+			index_of_color[key] = new_index
+		if i < 256:
+			result.index_map[i] = index_of_color.get(key, -1)
+	result.fit_height()
+	return result
 
 
 static func find_unused_indices(project: Project, palette: Palette) -> PackedInt32Array:

@@ -214,6 +214,48 @@ func add_palettes(new_palettes: Array[Palette], action_name: String) -> void:
 	undo_redo.commit_action()
 
 
+## Adds a palette with [param colors], which is named after the file. In indexed mode,
+## the images use it from then on, and keep looking the same.
+func add_canvas_palette(colors: PackedColorArray) -> void:
+	editor.finish_editing()
+	var project := Global.current_project
+	var images: Array[ImageExtended] = []
+	# If the frames have their own palettes, they keep them.
+	if project.is_indexed() and not project.uses_frame_palettes():
+		images = PaletteColorTools.get_images(project)
+	var contents := PaletteColorTools.create_from_colors(
+		colors, current_palette, PaletteColorTools.find_stored_indices(images, current_palette)
+	)
+	var palette := Palette.new(_get_numbered_name(project.name), contents.width, contents.height)
+	palette.replace_contents(
+		contents.colors, contents.width, contents.height, contents.transparent_index
+	)
+	var undo_redo := project.undo_redo
+	undo_redo.create_action("Create new palette")
+	undo_redo_add_palette(palette)
+	if not images.is_empty():
+		undo_redo.add_do_method(
+			PaletteColorTools.remap_images.bind(project, palette, contents.index_map)
+		)
+		undo_redo.add_undo_method(
+			PaletteColorTools.restore_image_indices.bind(
+				project, PaletteColorTools.save_image_indices(project, current_palette)
+			)
+		)
+	undo_redo.add_do_method(Global.undo_or_redo.bind(false))
+	undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
+	undo_redo.commit_action()
+
+
+func _get_numbered_name(palette_name: String) -> String:
+	var result := palette_name
+	var number := 2
+	while does_palette_exist(result):
+		result = "%s %s" % [palette_name, number]
+		number += 1
+	return result
+
+
 ## Adds the given palette to the current file, after the current palette, and selects it.
 ## An undo action must be created before calling this.
 func undo_redo_add_palette(new_palette: Palette) -> void:

@@ -20,6 +20,7 @@ var gradient_menu := PaletteGradientMenu.new()
 var palette_tabs := PaletteTabs.new()
 var registered_palettes_button := RegisteredPalettesButton.new()
 var file_commands := PaletteFileCommands.new()
+var canvas_commands := PaletteCanvasCommands.new()
 
 var create_palette_dialog: ConfirmationDialog:
 	get:
@@ -103,6 +104,7 @@ func _ready() -> void:
 	)
 
 	add_child(file_commands)
+	add_child(canvas_commands)
 	add_child(context_menu)
 	context_menu.delete_requested.connect(remove_colors)
 	context_menu.edit_requested.connect(

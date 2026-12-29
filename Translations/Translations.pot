@@ -7449,3 +7449,18 @@ msgstr ""
 #. Found in the menu of a tile.
 msgid "Edit tile"
 msgstr ""
+
+msgid "Add canvas colors"
+msgstr ""
+
+msgid "Replace with canvas colors"
+msgstr ""
+
+msgid "Reduce to 256 colors"
+msgstr ""
+
+msgid "There are no colors in the visible layers of this frame."
+msgstr ""
+
+msgid "The visible layers have %s colors. Similar colors can be merged into 256 colors."
+msgstr ""

@@ -932,6 +932,7 @@ func _on_panel_menu_opening(menu: PopupMenu, contents: Array[Control]) -> void:
 		menu.add_separator()
 		menu.add_item("Load and add", Global.WindowMenu.ADD_PALETTE_FILE)
 		menu.add_item("Load and replace", Global.WindowMenu.REPLACE_WITH_PALETTE_FILE)
+		palette_panel.canvas_commands.fill_menu(menu)
 		menu.add_item("Export to file", Global.WindowMenu.EXPORT_PALETTE)
 
 
@@ -1578,6 +1579,8 @@ func window_menu_id_pressed(id: int) -> void:
 			palette_panel.file_commands.open_import_dialog(true)
 		Global.WindowMenu.EXPORT_PALETTE:
 			palette_panel.file_commands.open_export_dialog()
+		_ when id in PaletteCanvasCommands.MenuId.values():
+			palette_panel.canvas_commands.press_menu_item(id)
 		_ when id >= ColorPickerPanel.FIRST_MODEL_ID and id < ColorPickerPanel.LAST_MENU_ID:
 			color_picker_panel.press_menu_item(id)
 		_ when id >= FIRST_WINDOW_ID and id < MenuBuilder.FIRST_SUBMENU_ID:
