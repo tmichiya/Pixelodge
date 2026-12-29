@@ -63,8 +63,6 @@ var _playback_clock := PlaybackClock.new()
 @onready var merge_down_layer: Button = %MergeDownLayer
 @onready var keyframe_timeline_button: Button = %KeyframeTimelineButton
 @onready var blend_modes_button: OptionButton = %BlendModes
-@onready var opacity_slider: ValueSlider = %OpacitySlider
-@onready var opacity_keyframe_button: TextureButton = %OpacityKeyframeButton
 @onready var frame_scroll_container: Control = %FrameScrollContainer
 @onready var timeline_scroll: ScrollContainer = %TimelineScroll
 @onready var frame_scroll_bar: HScrollBar = %FrameScrollBar
@@ -86,6 +84,7 @@ var _playback_clock := PlaybackClock.new()
 @onready var timeline_settings: Popup = $TimelineSettings
 @onready var new_tile_map_layer_dialog: ConfirmationDialog = $NewTileMapLayerDialog
 @onready var drag_highlight: ColorRect = $DragHighlight
+@onready var _header := TimelineHeader.new(self)
 
 
 func _ready() -> void:
@@ -99,6 +98,7 @@ func _ready() -> void:
 	var timeline_container := $TimelineContainer
 	timeline_container.add_child(motion_bar)
 	timeline_container.move_child(motion_bar, 0)
+	add_child(_header)
 	add_child(
 		CurrentFrameLine.new(
 			frame_hbox, cel_vbox, $TimelineContainer/MainBodyPanel/MainBodyVBoxContainer as Control
@@ -1375,47 +1375,6 @@ func update_layer_expanded_status() -> void:
 		cel_vbox.get_child(layer_button.get_index()).visible = expanded
 
 
-func _on_opacity_slider_value_changed(value: float) -> void:
-	var new_opacity := value / 100.0
-	var project := Global.current_project
-	if Global.layer_opacity_undoable:
-		project.undo_redo.create_action("Change Layer Opacity", UndoRedo.MergeMode.MERGE_ENDS)
-		for idx_pair in Global.current_project.selected_cels:
-			var layer := Global.current_project.layers[idx_pair[1]]
-
-			project.undo_redo.add_do_property(layer, "opacity", new_opacity)
-			project.undo_redo.add_undo_property(layer, "opacity", layer.opacity)
-			if layer.is_part_of_mask():
-				project.undo_redo.add_do_property(Global.canvas, "update_all_layers", true)
-				project.undo_redo.add_undo_property(Global.canvas, "update_all_layers", true)
-			project.undo_redo.add_do_method(Global.canvas.queue_redraw)
-			project.undo_redo.add_undo_method(Global.canvas.queue_redraw)
-			project.undo_redo.add_do_method(_update_layer_settings_ui)
-			project.undo_redo.add_undo_method(_update_layer_settings_ui)
-			project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
-			project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
-
-		project.undo_redo.commit_action()
-	else:
-		for idx_pair in project.selected_cels:
-			var layer := project.layers[idx_pair[1]]
-			layer.opacity = new_opacity
-			if layer.is_part_of_mask():
-				Global.canvas.update_all_layers = true
-			Global.canvas.queue_redraw()
-			_update_layer_settings_ui()
-
-
-func _on_opacity_keyframe_button_pressed() -> void:
-	var project := Global.current_project
-	for idx_pair in project.selected_cels:
-		var frame_idx: int = idx_pair[0]
-		var layer := project.layers[idx_pair[1]]
-		layer.add_keyframe_undo_redo("opacity", frame_idx, project, layer.opacity)
-	opacity_keyframe_button.texture_normal = KeyframeButton.KEYFRAME_ICON
-	KeyframeMark.set_changed(opacity_keyframe_button, false)
-
-
 func _on_timeline_settings_close_requested() -> void:
 	timeline_settings.hide()
 
@@ -1499,26 +1458,12 @@ func _cel_switched() -> void:
 	layer.keyframe_unset.connect(_on_layer_keyframe_changed)
 
 
+## If [param animate_opacity] is [code]true[/code], the layer gets its opacity of the current frame.
 func _update_layer_settings_ui(animate_opacity := false) -> void:
 	var project := Global.current_project
 	var layer := project.layers[project.current_layer]
-	# Temporarily disconnect it in order to prevent layer opacity changing
-	# on different layers, or while undoing.
-	opacity_slider.value_changed.disconnect(_on_opacity_slider_value_changed)
-	var opacity := layer.opacity
-	var animated_opacity := layer.get_opacity(project.current_frame)
 	if animate_opacity:
-		opacity = animated_opacity
-		layer.opacity = opacity
-		ShaderLoader.get_proper_keyframe_texture(opacity_keyframe_button, layer, "opacity")
-		KeyframeMark.set_changed(opacity_keyframe_button, false)
-	else:
-		if is_equal_approx(opacity, animated_opacity):
-			KeyframeMark.set_changed(opacity_keyframe_button, false)
-		else:
-			KeyframeMark.set_changed(opacity_keyframe_button, true)
-	opacity_slider.value = opacity * 100
-	opacity_slider.value_changed.connect(_on_opacity_slider_value_changed)
+		layer.opacity = layer.get_opacity(project.current_frame)
 	var blend_mode_index := blend_modes_button.get_item_index(layer.blend_mode)
 	blend_modes_button.selected = blend_mode_index
 
@@ -1941,6 +1886,7 @@ func _on_keyframe_timeline_button_pressed() -> void:
 	var keyframe_timeline_enabled := not keyframe_timeline.visible
 	keyframe_timeline.visible = keyframe_timeline_enabled
 	tag_scroll_container.visible = not keyframe_timeline_enabled
+	_header.move_frame_buttons(not keyframe_timeline_enabled)
 	layer_frame_header_h_split.get_parent().visible = not keyframe_timeline_enabled
 	frame_scroll_container.get_parent().visible = not keyframe_timeline_enabled
 	var texture_button: TextureRect = keyframe_timeline_button.get_child(0)

@@ -8,6 +8,8 @@ const PAN_MULTIPLIER := 5
 
 @export var keyframe_timeline: KeyframeTimeline
 @export var h_scroll_bar: HScrollBar
+## If it is not negative, the content is in the vertical center, with at least this space around it.
+@export var vertical_margin := -1
 
 var drag_speed := 0.0
 var drag_accum := 0.0
@@ -100,6 +102,13 @@ func _notification(what: int) -> void:
 					var diff := drag_accum - last_drag_accum
 					last_drag_accum = drag_accum
 					drag_speed = diff / get_process_delta_time()
+
+
+func _get_minimum_size() -> Vector2:
+	if vertical_margin < 0 or get_child_count() == 0:
+		return Vector2.ZERO
+	var content := get_child(0) as Control
+	return Vector2(0, content.get_combined_minimum_size().y + 2 * vertical_margin)
 
 
 ## The right button does nothing here, see [DockableContainer].
@@ -246,7 +255,10 @@ func ensure_control_visible(control: Control) -> void:
 
 func _on_sort_children() -> void:
 	if get_child_count():
-		get_child(0).size = get_child(0).get_combined_minimum_size()
+		var content := get_child(0) as Control
+		content.size = content.get_combined_minimum_size()
+		if vertical_margin >= 0:
+			content.position.y = floorf((size.y - content.size.y) / 2)
 		_update_scroll()
 
 

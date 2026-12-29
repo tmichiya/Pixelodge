@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://tfdhqto6j5j0" path="res://src/UI/Nodes/Sliders/ValueSlider.gd" id="2_bwpwc"]
 [ext_resource type="PackedScene" uid="uid://bbnqcxa20a5a5" path="res://src/UI/Nodes/Sliders/ValueSliderV2.tscn" id="3_dij20"]
 [ext_resource type="PackedScene" uid="uid://dgfrs1y8sqfwu" path="res://src/UI/Dialogs/export_tileset_confirmation_dialog.tscn" id="4_v64gv"]
+[ext_resource type="Texture2D" uid="uid://vnvueq4spwm1" path="res://assets/graphics/timeline/keyframe_small.svg" id="5_keyfr"]
 
 [node name="LayerProperties" type="AcceptDialog" unique_id=1588068417]
 oversampling_override = 1.0
@@ -33,7 +34,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Opacity:"
 
-[node name="OpacitySlider" type="TextureProgressBar" parent="GridContainer" unique_id=1204267921 groups=["VisualLayers"]]
+[node name="OpacityContainer" type="HBoxContainer" parent="GridContainer" unique_id=1503377204 groups=["VisualLayers"]]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="OpacitySlider" type="TextureProgressBar" parent="GridContainer/OpacityContainer" unique_id=1204267921]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -44,6 +49,16 @@ stretch_margin_top = 3
 stretch_margin_right = 3
 stretch_margin_bottom = 3
 script = ExtResource("2_bwpwc")
+
+[node name="OpacityKeyframeButton" type="TextureButton" parent="GridContainer/OpacityContainer" unique_id=1503377205]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+tooltip_text = "Add keyframe."
+texture_normal = ExtResource("5_keyfr")
+stretch_mode = 5
 
 [node name="BlendModeLabel" type="Label" parent="GridContainer" unique_id=387783455 groups=["VisualLayers"]]
 layout_mode = 2
@@ -257,7 +272,8 @@ dialog_autowrap = true
 
 [connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
 [connection signal="text_changed" from="GridContainer/NameLineEdit" to="." method="_on_name_line_edit_text_changed"]
-[connection signal="value_changed" from="GridContainer/OpacitySlider" to="." method="_on_opacity_slider_value_changed"]
+[connection signal="value_changed" from="GridContainer/OpacityContainer/OpacitySlider" to="." method="_on_opacity_slider_value_changed"]
+[connection signal="pressed" from="GridContainer/OpacityContainer/OpacityKeyframeButton" to="." method="_on_opacity_keyframe_button_pressed"]
 [connection signal="item_selected" from="GridContainer/BlendModeOptionButton" to="." method="_on_blend_mode_option_button_item_selected"]
 [connection signal="item_selected" from="GridContainer/LayerMaskOptionButton" to="." method="_on_layer_mask_option_button_item_selected"]
 [connection signal="toggled" from="GridContainer/OnionIgnoreButton" to="." method="_on_onion_ignore_button_toggled"]
