@@ -67,7 +67,7 @@ func _ready():
 	var ui = Global.top_menu_container.main_ui; await separate(ui, Global.animation_timeline, "timeline")
 	var f = await separate(ui, Global.control.find_child("Main Canvas", true, false), "canvas"); Global.transparent_checker.update_transparency(1.0); await w(3); var im = await image(f); ok("still round after the opacity was set", im and holes(im, R)[0] > 40)
 	Global.shrink = 1.5; Global.control.set_display_scale(); await w(8); im = await image(f); var a = holes(im, R * 3 / 2) if im else [-1, -1]; ok("150%%: %s" % [a], a[0] > 100 and a[1] == 0); Global.shrink = 1.0; Global.control.set_display_scale(); await w(8)
-	var root = get_tree().root; var embedded = root.gui_embed_subwindows; root.gui_embed_subwindows = false
+	# not by a change of the main window, because its controls do not notice the mouse of the tests anymore after that
 	for n in ["Dialogs/SplashDialog", "Dialogs/ImageEffects/InvertColorsDialog"]:
-		var d = load("res://src/UI/%s.tscn" % n).instantiate(); Global.control.add_child(d); await w(4); await dialog(d, n); d.queue_free(); await w(2)
-	root.gui_embed_subwindows = embedded; done()
+		var d = load("res://src/UI/%s.tscn" % n).instantiate(); d.force_native = true; Global.control.add_child(d); await w(4); await dialog(d, n); d.queue_free(); await w(2)
+	done()
