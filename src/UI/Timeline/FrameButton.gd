@@ -52,7 +52,7 @@ func _update_tooltip() -> void:
 	var duration_str := str(duration_sec)
 	if "." in duration_str:  # If its a decimal value
 		duration_str = "%.2f" % duration_sec  # Up to 2 decimal places
-	tooltip_text = "%s: %sx (%s sec)" % [tr("Duration"), str(duration), duration_str]
+	tooltip_text = "%s: %sx (%s %s)" % [tr("Duration"), duration, duration_str, tr("sec")]
 	if not frame_class.is_included:
 		tooltip_text += "\n%s" % tr("Not included in the animation")
 	if Global.current_project.uses_frame_palettes():

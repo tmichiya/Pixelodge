@@ -1,20 +1,5 @@
 extends Window
 
-const MONTHS := [
-	"JANUARY",
-	"FEBRUARY",
-	"MARCH",
-	"APRIL",
-	"MAY",
-	"JUNE",
-	"JULY",
-	"AUGUST",
-	"SEPTEMBER",
-	"OCTOBER",
-	"NOVEMBER",
-	"DECEMBER"
-]
-
 var selected_session: String
 var session_directories: Array
 var session_project_files: Array
@@ -50,31 +35,24 @@ func populate_info():
 func humanize_session_name(session_name: StringName) -> StringName:
 	var info_array = session_name.split("_", false)
 	var year := int(info_array[0])
-	# using clamp here just to make sure this doesn't cause any problems
-	var month_name: String = MONTHS[clamp(int(info_array[1]) - 1, 0, 11)]
+	var month := int(info_array[1])
 	var day := int(info_array[2])
 	var hour := int(info_array[3])
 	var minute := int(info_array[4])
 	var second := int(info_array[5])
 
-	var prefix = ""
-	var current_datetime := Time.get_datetime_dict_from_system()
-	if (
-		year == current_datetime.year
-		and int(info_array[1]) == current_datetime.month
-		and day == current_datetime.day
-	):
-		var lapse_prefix = " hr ago"
-		var diff = current_datetime.hour - hour
-		if diff == 0:
-			lapse_prefix = " min ago"
-			diff = current_datetime.minute - minute
-			if diff == 0:
-				lapse_prefix = " sec ago"
-				diff = current_datetime.second - second
-		prefix = str("(", diff, lapse_prefix, ")")
-
-	return str(day, " ", month_name.capitalize(), " ", year, "    ", prefix)
+	var date := tr("{year}-{month}-{day}").format({"year": year, "month": month, "day": day})
+	var now := Time.get_datetime_dict_from_system()
+	if year != now.year or month != now.month or day != now.day:
+		return date
+	var elapsed: String
+	if now.hour != hour:
+		elapsed = tr("%s hr ago") % (now.hour - hour)
+	elif now.minute != minute:
+		elapsed = tr("%s min ago") % (now.minute - minute)
+	else:
+		elapsed = tr("%s sec ago") % (now.second - second)
+	return "%s    (%s)" % [date, elapsed]
 
 
 func load_session(index: int) -> void:

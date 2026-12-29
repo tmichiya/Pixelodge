@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://tfdhqto6j5j0" path="res://src/UI/Nodes/Sliders/ValueSlider.gd" id="3_xnhln"]
 
 [node name="FlatToIsometric" unique_id=829570751 instance=ExtResource("1_hcjfg")]
+title = "Flat to Isometric"
 size = Vector2i(578, 257)
 script = ExtResource("2_w8h5d")
 

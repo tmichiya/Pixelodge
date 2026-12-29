@@ -95,6 +95,7 @@ class Template:
 
 
 func _ready() -> void:
+	name_input.text = tr("untitled")
 	width_value.value = Global.default_width
 	height_value.value = Global.default_height
 	aspect_ratio = width_value.value / height_value.value
@@ -111,7 +112,11 @@ func _on_about_to_popup() -> void:
 	for i in range(1, 3):
 		var template := templates[i - 1]
 		var item_name := "{width}x{height} - {name}".format(
-			{"width": template.resolution.x, "height": template.resolution.y, "name": template.name}
+			{
+				"width": template.resolution.x,
+				"height": template.resolution.y,
+				"name": tr(template.name)
+			}
 		)
 		templates_options.set_item_text(i, item_name)
 	content_options.set_item_disabled(1, not SelectionNode.has_app_clipboard())

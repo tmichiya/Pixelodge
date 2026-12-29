@@ -789,8 +789,7 @@ func export_video(export_paths: PackedStringArray, project: Project) -> bool:
 	]
 	var success := OS.execute(Global.ffmpeg_path, ffmpeg_execute, [], true)
 	if success < 0 or success > 1:
-		var fail_text := """Video failed to export. Make sure you have FFMPEG installed
-			and have set the correct path in the preferences."""
+		var fail_text := "Video failed to export. Ensure that FFMPEG is installed correctly."
 		Global.popup_error(tr(fail_text))
 		_clear_temp_folder()
 		return false

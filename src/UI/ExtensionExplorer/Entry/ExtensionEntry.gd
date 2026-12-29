@@ -93,7 +93,7 @@ func _on_Download_pressed() -> void:
 	else:
 		printerr(str("Unable to send request, Code: ", error, " (", error_string(error), ")"))
 		_show_error_message(
-			str("Unable to send request,\nCode: ", error, " (", error_string(error), ")")
+			tr("Unable to send request.\nCode: %s (%s)") % [error, error_string(error)]
 		)
 
 
@@ -109,9 +109,9 @@ func _on_DownloadRequest_request_completed(
 				is_update = false
 			announce_done(true)
 		else:
-			_show_error_message("Unable to download extension.\nSHA256 mismatch")
+			_show_error_message(tr("Unable to download extension.\nSHA256 mismatch"))
 	else:
-		_show_error_message(str("Unable to download extension.\nHttp Code: ", result))
+		_show_error_message(tr("Unable to download extension.\nHttp Code: %s") % result)
 	DirAccess.remove_absolute(download_path)
 
 

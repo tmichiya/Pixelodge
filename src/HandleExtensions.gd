@@ -55,15 +55,21 @@ func _ready() -> void:
 	prev_damaged_extensions = get_crashed_session_extensions()
 	if !prev_damaged_extensions.is_empty():
 		if prev_damaged_extensions.size() == 1:
-			# gdlint: ignore=max-line-length
-			var error_text = "A Faulty extension was found in previous session:\n%s\nIt will be moved to:\n%s"
+			var error_text := tr(
+				"A faulty extension was found in the previous session:\n%s\nIt will be moved to:\n%s"
+			)
 			var extension_name = prev_damaged_extensions[0]
 			Global.popup_error(
 				error_text % [extension_name, ProjectSettings.globalize_path(BUG_EXTENSIONS_PATH)]
 			)
 		else:
-			Global.popup_error(
-				"Previous session crashed, extensions are automatically disabled as a precausion"
+			(
+				Global
+				. popup_error(
+					tr(
+						"The previous session crashed. As a precaution, the extensions have been disabled."
+					)
+				)
 			)
 
 	var file_names: PackedStringArray = []
@@ -150,7 +156,7 @@ func _load_extension(extension_file_or_folder_name: StringName, internal := fals
 
 	if not extension_json:
 		Global.popup_error(
-			tr("No JSON data found in the extension.\nSource:%s" % extension_file_or_folder_name)
+			tr("No JSON data found in the extension.\nSource:%s") % extension_file_or_folder_name
 		)
 		return
 
@@ -169,15 +175,14 @@ func _load_extension(extension_file_or_folder_name: StringName, internal := fals
 						supported_api_versions.append(current_api_version)
 			if not ExtensionsApi.get_api_version() in supported_api_versions:
 				var err_text := (
-					"The extension %s will not work on this version of Pixelodge \n"
+					tr("The extension %s does not work in this version of Pixelodge.")
 					% file_name_no_ext
 				)
-				var required_text := str(
-					"Extension works on API versions: %s" % str(supported_api_versions),
-					"\n",
-					"But Pixelodge's API version is: %s" % current_api_version
+				var required_text := (
+					tr("Supported API versions: %s\nAPI version of Pixelodge: %s")
+					% [supported_api_versions, current_api_version]
 				)
-				Global.popup_error(str(err_text, required_text))
+				Global.popup_error(err_text + "\n" + required_text)
 				print("Incompatible API")
 				if !internal:  # The file isn't created for internal extensions, no need for removal
 					# Don't put it in faulty, it's merely incompatible

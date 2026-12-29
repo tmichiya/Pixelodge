@@ -245,9 +245,10 @@ func draw_preview() -> void:
 		var current_pixel := Global.canvas.current_pixel.floor()
 		current_pixel = box_constraint(_last_pixel, current_pixel, _current_state)
 		var length := int(current_pixel.distance_to(box_points[-1]))
-		var prefix := "Corner" if box_points.size() == 2 else "Height"
-		var str_val := str(
-			prefix, ": ", length + 1 if box_points.size() == 2 else length, " ", "px"
+		var str_val := (
+			tr("Corner: %s px") % (length + 1)
+			if box_points.size() == 2
+			else tr("Height: %s px") % length
 		)
 		str_val = text_server.format_number(str_val)
 		# We are using the measurementsnode for measurement based previews.
