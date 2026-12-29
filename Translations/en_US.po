@@ -344,7 +344,7 @@ msgstr ""
 msgid "Changelog"
 msgstr ""
 
-msgid "About Pixelorama"
+msgid "About Pixelodge"
 msgstr ""
 
 msgid "Developed by Orama Interactive"
@@ -431,7 +431,7 @@ msgstr ""
 msgid "copy"
 msgstr ""
 
-msgid "Are you sure you want to exit Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
 msgstr ""
 
 msgid "Unsaved Image"
@@ -1029,7 +1029,7 @@ msgstr ""
 msgid "Cannot find last project file."
 msgstr ""
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
 msgstr ""
 
 msgid "Open last project..."
@@ -1165,7 +1165,7 @@ msgstr "Off: only over the original image"
 msgid "If enabled, the application window can become transparent. This affects performance, so keep it off if you don't need it."
 msgstr "Transparent window (affects performance)"
 
-msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\nThis makes the pxo file larger and is useful for importing by third-party software\nor CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\nThis makes the pxo file larger and is useful for importing by third-party software\nor CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "Also store the blended images in the pxo\nFor other software, makes the file larger"
 
 msgid "If this is enabled, global palettes will be readonly and changes to them will be applied on a project wide copy instead."
@@ -1324,10 +1324,10 @@ msgstr "Right button with this pen effect\n(Edge3-style mouse operations only)"
 msgid "When the pencil is the left tool, right click picks the left color, right double-click picks the right color, right drag captures a stamp and Ctrl + left click fills an area. If this is disabled, the right mouse button uses the right tool."
 msgstr "Right click: pick the left color, right double-click: pick the right color\nRight drag: capture a stamp, Ctrl+left click: fill\nOff: the right button uses the right tool (only with the pencil on the left)"
 
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
 msgstr "Show dialogs inside the main window"
 
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
 msgstr "Use the file dialogs of the system"
 
 msgid "The image always changes together with the palette in indexed mode."

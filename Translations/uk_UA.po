@@ -104,10 +104,10 @@ msgstr "Включати змішані зображення"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "Якщо увімкнуто, остаточні змішані зображення також зберігатиметься в pxo, для кожного кадру.\n"
 "Це збільшує файл pxo, але корисно для імпорту стороннім програмним забезпеченням\n"
-"або експорту через CLI. Завантаження файлів pxo в Pixelorama не потребує цієї опції бути увімкненим."
+"або експорту через CLI. Завантаження файлів pxo в Pixelodge не потребує цієї опції бути увімкненим."
 
 msgid "Import"
 msgstr "Імпортувати"
@@ -930,8 +930,8 @@ msgid "Indicators"
 msgstr "Індикатори"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "Треба перезапустити Pixeloram’у, щоб зміни набули чинності."
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "Треба перезапустити Pixelodge, щоб зміни набули чинності."
 
 msgid "On"
 msgstr "Вкл"
@@ -1000,7 +1000,7 @@ msgid "Use native file dialogs"
 msgstr "Використовувати нативні діалогові вікна"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
 msgstr ""
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
@@ -1012,7 +1012,7 @@ msgid "Collapse main menu"
 msgstr ""
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
 msgstr ""
 
 msgid "Dark"
@@ -1440,8 +1440,8 @@ msgstr "Відкрити теку з даними редактора"
 msgid "Changelog"
 msgstr "Список змін"
 
-msgid "About Pixelorama"
-msgstr "Про Pixelorama"
+msgid "About Pixelodge"
+msgstr "Про Pixelodge"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1614,8 +1614,8 @@ msgstr "імпортовано"
 msgid "copy"
 msgstr "копіювати"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "Ви дійсно бажаєте вийти з Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "Ви дійсно бажаєте вийти з Pixelodge?"
 
 msgid "Unsaved Image"
 msgstr "Незбережене зображення"
@@ -3403,8 +3403,8 @@ msgstr "Неможливо знайти останній файл проєкту
 msgid "Cannot find project file."
 msgstr "Неможливо знайти файл проєкту."
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "Ви ще не зберегли та не відкрили в Pixelorama жодного проєкту!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "Ви ще не зберегли та не відкрили в Pixelodge жодного проєкту!"
 
 msgid "Open Last Project"
 msgstr "Відкрити останній проєкт"
@@ -3484,7 +3484,7 @@ msgstr "Закрити"
 msgid "Discard All"
 msgstr "Відкинути все"
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
 msgstr ""
 
 msgid "Backup reloaded"

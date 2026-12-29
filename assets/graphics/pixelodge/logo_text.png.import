@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://du0tqirgve32c"
-path="res://.godot/imported/discord.png-73d97a9585e0efb593d5a88792440de4.ctex"
+uid="uid://dckpdpnh2p2px"
+path="res://.godot/imported/logo_text.png-8c0120b8a11727345d9705b560548810.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/graphics/splash_screen/discord.png"
-dest_files=["res://.godot/imported/discord.png-73d97a9585e0efb593d5a88792440de4.ctex"]
+source_file="res://assets/graphics/pixelodge/logo_text.png"
+dest_files=["res://.godot/imported/logo_text.png-8c0120b8a11727345d9705b560548810.ctex"]
 
 [params]
 

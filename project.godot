@@ -10,10 +10,10 @@ config_version=5
 
 [application]
 
-config/name="Pixelorama"
-config/description="Unleash your creativity with Pixelorama, a powerful and accessible open-source pixel art multitool. Whether you want to create sprites, tiles, animations, or just express yourself in the language of pixel art, this software will realize your pixel-perfect dreams with a vast toolbox of features."
+config/name="Pixelodge"
+config/description="Unleash your creativity with Pixelodge, an open-source pixel art multitool that is a modified version of Pixelorama. Whether you want to create sprites, tiles, animations, or just express yourself in the language of pixel art, this software will realize your pixel-perfect dreams with a vast toolbox of features."
 config/version="v1.2.6-dev"
-config/tags=PackedStringArray("pixelorama")
+config/tags=PackedStringArray("pixelodge")
 run/main_scene="res://src/Main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="pixelorama"
@@ -21,7 +21,7 @@ config/project_settings_override="user://override.cfg"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.8")
 run/low_processor_mode=true
-boot_splash/bg_color=Color(0.145098, 0.145098, 0.164706, 1)
+boot_splash/bg_color=Color(0.047059, 0.047059, 0.05098, 1)
 boot_splash/use_filter=false
 boot_splash/image="res://assets/graphics/splash.png"
 config/icon="res://assets/graphics/icons/icon.png"

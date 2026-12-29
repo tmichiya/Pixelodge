@@ -104,7 +104,7 @@ msgstr ""
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr ""
 
 msgid "Import"
@@ -925,7 +925,7 @@ msgid "Indicators"
 msgstr "指標"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
+msgid "Pixelodge must be restarted for changes to take effect."
 msgstr ""
 
 msgid "On"
@@ -995,7 +995,7 @@ msgid "Use native file dialogs"
 msgstr ""
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
 msgstr ""
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
@@ -1007,7 +1007,7 @@ msgid "Collapse main menu"
 msgstr ""
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
 msgstr ""
 
 msgid "Dark"
@@ -1434,8 +1434,8 @@ msgstr ""
 msgid "Changelog"
 msgstr "更新紀錄"
 
-msgid "About Pixelorama"
-msgstr "關於 Pixelorama"
+msgid "About Pixelodge"
+msgstr "關於 Pixelodge"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1608,8 +1608,8 @@ msgstr "檔案已輸出"
 msgid "copy"
 msgstr "複製"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "確定要離開Pixelorama嗎?"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "確定要離開Pixelodge嗎?"
 
 msgid "Unsaved Image"
 msgstr "圖片還沒儲存"
@@ -3357,8 +3357,8 @@ msgstr "找不到上一次編輯的檔案"
 msgid "Cannot find project file."
 msgstr ""
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "你尚未打開或儲存Pixelorama檔案!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "你尚未打開或儲存Pixelodge檔案!"
 
 msgid "Open Last Project"
 msgstr "開啟最近的檔案"
@@ -3438,7 +3438,7 @@ msgstr "關閉"
 msgid "Discard All"
 msgstr ""
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
 msgstr ""
 
 msgid "Backup reloaded"

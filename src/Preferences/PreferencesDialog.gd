@@ -746,6 +746,7 @@ func _on_reset_options_confirmation_confirmed() -> void:
 	if %ClearRecentFiles.button_pressed:
 		Global.config_cache.erase_section_key("data", "last_project_path")
 		Global.config_cache.erase_section_key("data", "recent_projects")
+		Global.top_menu_container.recent_projects = []
 		Global.top_menu_container.recent_projects_submenu.clear()
 
 	Global.config_cache.save(Global.CONFIG_PATH)

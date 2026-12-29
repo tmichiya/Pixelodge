@@ -25,7 +25,7 @@ const REMOVE_ICON := preload("uid://b0wuerwimmxav")
 const PROPERTIES_ICON := preload("uid://bl3s3ekgrlyi0")
 const PROJECT_SETTINGS_ICON := preload("uid://c7giae1xrn4wa")
 const EXTERNAL_LINK_ICON := preload("res://assets/graphics/misc/external_link.svg")
-const PIXELORAMA_ICON := preload("res://assets/graphics/icons/icon_16x16.png")
+const APP_ICON := preload("res://assets/graphics/pixelodge/logo_icon.png")
 const HEART_ICON := preload("res://assets/graphics/menus/heart.svg")
 const FLIP_HORIZONTAL_ICON := preload("res://assets/graphics/toolbar/flip_horizontal.svg")
 const FLIP_VERTICAL_ICON := preload("res://assets/graphics/toolbar/flip_vertical.svg")
@@ -1281,9 +1281,9 @@ func _setup_help_menu() -> void:
 	MenuBuilder.add_item(
 		help_menu,
 		Global.HelpMenu.ABOUT_PIXELORAMA,
-		"About Pixelorama",
+		"About Pixelodge",
 		&"about_pixelorama",
-		PIXELORAMA_ICON
+		APP_ICON
 	)
 	MenuBuilder.add_item(
 		help_menu, Global.HelpMenu.VIEW_SPLASH_SCREEN, "View Splash Screen", &"view_splash_screen"
@@ -1402,7 +1402,7 @@ func _on_open_last_project_file_menu_option_pressed() -> void:
 	if Global.config_cache.has_section_key("data", "last_project_path"):
 		main.load_last_project()
 	else:
-		Global.popup_error("You haven't saved or opened any project in Pixelorama yet!")
+		Global.popup_error("You haven't saved or opened any project in Pixelodge yet!")
 
 
 func _save_project_file() -> void:

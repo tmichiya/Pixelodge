@@ -104,10 +104,10 @@ msgstr "รวมรูปภาพที่ผสมแล้ว"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "หากเปิดใช้งาน รูปภาพสุดท้ายที่ผ่านการผสมเลเยอร์แล้วจะถูกบันทึกลงในไฟล์ pxo สำหรับแต่ละเฟรมด้วย\n"
 "ซึ่งจะทำให้ไฟล์ pxo มีขนาดใหญ่ขึ้น แต่จะมีประโยชน์สำหรับการนำไปใช้กับซอฟต์แวร์อื่น\n"
-"หรือการส่งออกผ่าน CLI ทั้งนี้การโหลดไฟล์ pxo ใน Pixelorama ไม่จำเป็นต้องเปิดตัวเลือกนี้"
+"หรือการส่งออกผ่าน CLI ทั้งนี้การโหลดไฟล์ pxo ใน Pixelodge ไม่จำเป็นต้องเปิดตัวเลือกนี้"
 
 msgid "Import"
 msgstr "นำเข้า"
@@ -930,8 +930,8 @@ msgid "Indicators"
 msgstr "ตัวบ่งชี้"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "ต้องรีสตาร์ท Pixelorama เพื่อให้การเปลี่ยนแปลงมีผล"
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "ต้องรีสตาร์ท Pixelodge เพื่อให้การเปลี่ยนแปลงมีผล"
 
 msgid "On"
 msgstr "เปิด"
@@ -1000,8 +1000,8 @@ msgid "Use native file dialogs"
 msgstr "ใช้หน้าต่างไฟล์ของระบบ"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
-msgstr "เมื่อเปิดการตั้งค่านี้ จะใช้หน้าต่างเปิด/บันทึกไฟล์ของระบบปฏิบัติการแทนของ Pixelorama"
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
+msgstr "เมื่อเปิดการตั้งค่านี้ จะใช้หน้าต่างเปิด/บันทึกไฟล์ของระบบปฏิบัติการแทนของ Pixelodge"
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
 msgid "Single window mode"
@@ -1012,8 +1012,8 @@ msgid "Collapse main menu"
 msgstr ""
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
-msgstr "เมื่อเปิดการตั้งค่านี้ หน้าต่างย่อยของ Pixelorama จะถูกฝังในหน้าต่างหลัก มิฉะนั้นแต่ละไดอะล็อกจะเป็นหน้าต่างแยกต่างหาก"
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "เมื่อเปิดการตั้งค่านี้ หน้าต่างย่อยของ Pixelodge จะถูกฝังในหน้าต่างหลัก มิฉะนั้นแต่ละไดอะล็อกจะเป็นหน้าต่างแยกต่างหาก"
 
 msgid "Dark"
 msgstr "มืด"
@@ -1441,8 +1441,8 @@ msgstr "เปิดโฟลเดอร์ข้อมูลตัวแก้
 msgid "Changelog"
 msgstr "บันทึกการเปลี่ยนแปลง"
 
-msgid "About Pixelorama"
-msgstr "เกี่ยวกับ Pixelorama"
+msgid "About Pixelodge"
+msgstr "เกี่ยวกับ Pixelodge"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1615,8 +1615,8 @@ msgstr "นำเข้าแล้ว"
 msgid "copy"
 msgstr "สำเนา"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "คุณแน่ใจหรือไม่ว่าต้องการออกจาก Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการออกจาก Pixelodge?"
 
 msgid "Unsaved Image"
 msgstr "รูปภาพที่ยังไม่ได้บันทึก"
@@ -3429,8 +3429,8 @@ msgstr "ไม่พบไฟล์โปรเจกต์ล่าสุด"
 msgid "Cannot find project file."
 msgstr "ไม่พบไฟล์โปรเจกต์"
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "คุณยังไม่ได้บันทึกหรือเปิดโปรเจกต์ใดๆ ใน Pixelorama!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "คุณยังไม่ได้บันทึกหรือเปิดโปรเจกต์ใดๆ ใน Pixelodge!"
 
 msgid "Open Last Project"
 msgstr "เปิดโปรเจกต์ล่าสุด"
@@ -3510,8 +3510,8 @@ msgstr "ปิด"
 msgid "Discard All"
 msgstr "ทิ้งทั้งหมด"
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
-msgstr "Pixelorama ปิดตัวไม่ถูกต้องในครั้งล่าสุด คุณต้องการกู้คืนเซสชันก่อนหน้าหรือไม่?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
+msgstr "Pixelodge ปิดตัวไม่ถูกต้องในครั้งล่าสุด คุณต้องการกู้คืนเซสชันก่อนหน้าหรือไม่?"
 
 msgid "Backup reloaded"
 msgstr "โหลดข้อมูลสำรองแล้ว"

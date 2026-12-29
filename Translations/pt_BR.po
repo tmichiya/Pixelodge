@@ -104,10 +104,10 @@ msgstr "Incluir imagens combinadas"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "Se ativado, as imagens finais combinadas também serão armazenadas no .pxo, para cada quadro.\n"
 "Isto aumenta o arquivo .pxo e é útil para importação por software de terceiros\n"
-"ou pela exportação CLI. Para carregar arquivos .pxo no Pixelorama, essa opção não é necessária."
+"ou pela exportação CLI. Para carregar arquivos .pxo no Pixelodge, essa opção não é necessária."
 
 msgid "Import"
 msgstr "Importar"
@@ -930,8 +930,8 @@ msgid "Indicators"
 msgstr "Indicadores"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "Pixelorama deve ser reiniciado para que as mudanças entrem em vigor."
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "Pixelodge deve ser reiniciado para que as mudanças entrem em vigor."
 
 msgid "On"
 msgstr "Ligado"
@@ -1000,8 +1000,8 @@ msgid "Use native file dialogs"
 msgstr "Usar janela de seleção de arquivos nativa"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
-msgstr "Quando essa configuração está ativada, a janela de seleção de arquivos própria do sistema operacional é utilizada ao invés da do Pixelorama."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
+msgstr "Quando essa configuração está ativada, a janela de seleção de arquivos própria do sistema operacional é utilizada ao invés da do Pixelodge."
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
 msgid "Single window mode"
@@ -1012,8 +1012,8 @@ msgid "Collapse main menu"
 msgstr "Recolher \"menu\" principal"
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
-msgstr "Quando essa configuração está ativada, as subjanelas do Pixelorama ficam embutidas na janela principal, caso contrário cada caixa de diálogo fica em sua própria janela separada."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "Quando essa configuração está ativada, as subjanelas do Pixelodge ficam embutidas na janela principal, caso contrário cada caixa de diálogo fica em sua própria janela separada."
 
 msgid "Dark"
 msgstr "Escuro"
@@ -1441,8 +1441,8 @@ msgstr "Abrir pasta de dados do editor"
 msgid "Changelog"
 msgstr "Mudanças"
 
-msgid "About Pixelorama"
-msgstr "Sobre Pixelorama"
+msgid "About Pixelodge"
+msgstr "Sobre Pixelodge"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1615,8 +1615,8 @@ msgstr "importado"
 msgid "copy"
 msgstr "cópia"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "Tem certeza de que quer sair do Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "Tem certeza de que quer sair do Pixelodge?"
 
 msgid "Unsaved Image"
 msgstr "Imagem não salva"
@@ -3429,8 +3429,8 @@ msgstr "Não foi possível localizar arquivo do último projeto."
 msgid "Cannot find project file."
 msgstr "Não foi possível localizar arquivo do último projeto."
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "Você ainda não salvou nem abriu nenhum projeto no Pixelorama!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "Você ainda não salvou nem abriu nenhum projeto no Pixelodge!"
 
 msgid "Open Last Project"
 msgstr "Abrir último projeto"
@@ -3510,8 +3510,8 @@ msgstr "Fechar"
 msgid "Discard All"
 msgstr "Descartar Todos"
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
-msgstr "Pixelorama não foi encerrado corretamente da última vez. Você gostaria de restaurar a sessão anterior?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
+msgstr "Pixelodge não foi encerrado corretamente da última vez. Você gostaria de restaurar a sessão anterior?"
 
 msgid "Backup reloaded"
 msgstr "Backup recarregado"

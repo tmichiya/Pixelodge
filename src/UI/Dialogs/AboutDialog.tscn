@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://w1v6plnv6ppt"]
 
 [ext_resource type="Script" uid="uid://c7kfwvlkbvt2k" path="res://src/UI/Dialogs/AboutDialog.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://b47r0c6auaqk6" path="res://assets/graphics/icons/icon.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/graphics/pixelodge/logo_icon.png" id="2"]
 [ext_resource type="FontFile" uid="uid://cvc4lelf6hl7x" path="res://assets/fonts/Roboto-Regular.ttf" id="3_fj1id"]
 [ext_resource type="Texture2D" uid="uid://s25pa611bpvj" path="res://assets/graphics/splash_screen/orama_64x64.png" id="4"]
 
@@ -179,10 +179,12 @@ alignment = 1
 layout_mode = 2
 
 [node name="PixeloramaLogo" type="TextureRect" parent="AboutUI/IconsButtons" unique_id=1419515276]
+texture_filter = 1
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 texture = ExtResource("2")
 expand_mode = 1
+stretch_mode = 5
 
 [node name="SloganAndLinks" type="CenterContainer" parent="AboutUI/IconsButtons" unique_id=1652993537]
 layout_mode = 2
@@ -193,8 +195,15 @@ layout_mode = 2
 
 [node name="PixeloramaSlogan" type="Label" parent="AboutUI/IconsButtons/SloganAndLinks/VBoxContainer" unique_id=1005985297]
 layout_mode = 2
-text = "Pixelorama - Pixelate your dreams!"
+text = "Pixelodge"
 label_settings = SubResource("LabelSettings_bkh2e")
+horizontal_alignment = 1
+
+[node name="ForkLabel" type="Label" parent="AboutUI/IconsButtons/SloganAndLinks/VBoxContainer"]
+layout_mode = 2
+text = "Pixelodge is a fork of Pixelorama, which is published as open source.
+We would like to thank everyone who has been involved in Pixelorama and its development."
+horizontal_alignment = 1
 
 [node name="LinkButtons" type="HBoxContainer" parent="AboutUI/IconsButtons/SloganAndLinks/VBoxContainer" unique_id=1020709967]
 layout_mode = 2
@@ -214,6 +223,7 @@ text = "Source Code"
 [node name="OramaLogo" type="TextureRect" parent="AboutUI/IconsButtons" unique_id=676029382]
 layout_mode = 2
 texture = ExtResource("4")
+stretch_mode = 5
 
 [node name="HSeparator" type="HSeparator" parent="AboutUI" unique_id=1658093981]
 layout_mode = 2

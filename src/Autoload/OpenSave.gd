@@ -7,6 +7,7 @@ signal shader_copied(file_path: String)
 
 const BACKUPS_DIRECTORY := "user://backups"
 const SHADERS_DIRECTORY := "user://shaders"
+const MAX_RECENT_PROJECTS := 10
 const FONT_FILE_EXTENSIONS: PackedStringArray = [
 	"ttf", "otf", "woff", "woff2", "pfb", "pfm", "fnt", "font"
 ]
@@ -357,7 +358,7 @@ func open_pxo_file(
 	else:
 		# Loading a backup should not change window title and save path
 		new_project.save_path = path
-		get_window().title = new_project.name + " - Pixelorama " + Global.current_version
+		get_window().title = new_project.name + " - Pixelodge " + Global.current_version
 		# Set last opened project path and save
 		Global.config_cache.set_value("data", "current_dir", path.get_base_dir())
 		Global.config_cache.set_value("data", "last_project_path", path)
@@ -698,7 +699,7 @@ func _on_project_saved(path: String, project: Project) -> void:
 		if asset.has_changed:
 			asset.has_changed = false
 	Global.notification_label("File saved")
-	get_window().title = project.name + " - Pixelorama " + Global.current_version
+	get_window().title = project.name + " - Pixelodge " + Global.current_version
 
 	# Set last opened project path and save
 	Global.config_cache.set_value("data", "current_dir", path.get_base_dir())
@@ -1235,7 +1236,7 @@ func set_new_imported_tab(project: Project, path: String) -> void:
 
 	var file_name := path.uri_decode().get_file()
 	get_window().title = (
-		file_name + " (" + tr("imported") + ") - Pixelorama " + Global.current_version
+		file_name + " (" + tr("imported") + ") - Pixelodge " + Global.current_version
 	)
 	if project.has_changed:
 		get_window().title = get_window().title + "(*)"
@@ -1257,7 +1258,7 @@ func set_new_project_tab(project: Project, path: String) -> void:
 	project.save_path = path
 	project.was_exported = false
 	project.has_changed = false
-	get_window().title = project.name + " - Pixelorama " + Global.current_version
+	get_window().title = project.name + " - Pixelodge " + Global.current_version
 	Global.config_cache.set_value("data", "current_dir", path.get_base_dir())
 	Global.config_cache.set_value("data", "last_project_path", path)
 	Global.config_cache.save(Global.CONFIG_PATH)
@@ -1545,7 +1546,7 @@ func save_project_to_recent_list(path: String) -> void:
 	if top_menu_container.recent_projects.has(path):
 		top_menu_container.recent_projects.erase(path)
 
-	if top_menu_container.recent_projects.size() >= 5:
+	while top_menu_container.recent_projects.size() >= MAX_RECENT_PROJECTS:
 		top_menu_container.recent_projects.pop_front()
 	top_menu_container.recent_projects.push_back(path)
 
