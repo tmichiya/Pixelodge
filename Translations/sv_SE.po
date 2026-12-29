@@ -104,7 +104,7 @@ msgstr ""
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr ""
 
 msgid "Import"
@@ -928,8 +928,8 @@ msgid "Indicators"
 msgstr "Indikatorer"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "Pixelorama måste startas om för att ändringarna ska träda i kraft."
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "Pixelodge måste startas om för att ändringarna ska träda i kraft."
 
 msgid "On"
 msgstr "På"
@@ -998,7 +998,7 @@ msgid "Use native file dialogs"
 msgstr ""
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
 msgstr ""
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
@@ -1010,7 +1010,7 @@ msgid "Collapse main menu"
 msgstr ""
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
 msgstr ""
 
 msgid "Dark"
@@ -1437,8 +1437,8 @@ msgstr ""
 msgid "Changelog"
 msgstr "Ändringslogg"
 
-msgid "About Pixelorama"
-msgstr "Om Pixelorama"
+msgid "About Pixelodge"
+msgstr "Om Pixelodge"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1611,8 +1611,8 @@ msgstr "importerad"
 msgid "copy"
 msgstr "kopiera"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "Är du säker på att du vill avsluta Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "Är du säker på att du vill avsluta Pixelodge?"
 
 msgid "Unsaved Image"
 msgstr "Osparad bild"
@@ -3349,8 +3349,8 @@ msgstr "Kan inte hitta senaste projektfil."
 msgid "Cannot find project file."
 msgstr "Kan inte hitta projektfil."
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "Du har inte sparat eller öppnat något projekt i Pixelorama ännu!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "Du har inte sparat eller öppnat något projekt i Pixelodge ännu!"
 
 msgid "Open Last Project"
 msgstr "Öppna senaste projekt"
@@ -3430,7 +3430,7 @@ msgstr "Stäng"
 msgid "Discard All"
 msgstr ""
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
 msgstr ""
 
 msgid "Backup reloaded"

@@ -93,7 +93,7 @@ msgstr ""
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr ""
 
 msgid "Import"
@@ -930,7 +930,7 @@ msgid "Indicators"
 msgstr ""
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
+msgid "Pixelodge must be restarted for changes to take effect."
 msgstr ""
 
 msgid "On"
@@ -1008,7 +1008,7 @@ msgid "Use native file dialogs"
 msgstr ""
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
 msgstr ""
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
@@ -1020,7 +1020,7 @@ msgid "Collapse main menu"
 msgstr ""
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
 msgstr ""
 
 msgid "Dark"
@@ -1491,7 +1491,7 @@ msgstr ""
 msgid "Changelog"
 msgstr ""
 
-msgid "About Pixelorama"
+msgid "About Pixelodge"
 msgstr ""
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
@@ -1665,7 +1665,7 @@ msgstr ""
 msgid "copy"
 msgstr ""
 
-msgid "Are you sure you want to exit Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
 msgstr ""
 
 msgid "Unsaved Image"
@@ -3448,7 +3448,7 @@ msgstr ""
 msgid "Cannot find project file."
 msgstr ""
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
 msgstr ""
 
 msgid "Open Last Project"
@@ -3533,7 +3533,7 @@ msgstr ""
 msgid "Discard All"
 msgstr ""
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
 msgstr ""
 
 msgid "Backup reloaded"
@@ -7288,4 +7288,44 @@ msgstr ""
 
 #. The tooltip of a button at the top of a window.
 msgid "Maximize"
+msgstr ""
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Recent files"
+msgstr ""
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Files that you open or save will appear here"
+msgstr ""
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "View Pixelorama"
+msgstr ""
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Support Pixelorama"
+msgstr ""
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Not found"
+msgstr ""
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Today"
+msgstr ""
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Yesterday"
+msgstr ""
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "{month}-{day}"
+msgstr ""
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "{year}-{month}-{day}"
+msgstr ""
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Pixelodge is a fork of Pixelorama, which is published as open source.\nWe would like to thank everyone who has been involved in Pixelorama and its development."
 msgstr ""

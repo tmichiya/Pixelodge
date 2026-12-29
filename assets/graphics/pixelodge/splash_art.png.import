@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6r8meyyt60h6"
-path="res://.godot/imported/momo.png-4ace51179326689cf337e852b3894a6c.ctex"
+uid="uid://bj4w1khnv2c18"
+path="res://.godot/imported/splash_art.png-3d7a020bbbab6620bb235ffcf9d3310a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/graphics/splash_screen/artworks/momo.png"
-dest_files=["res://.godot/imported/momo.png-4ace51179326689cf337e852b3894a6c.ctex"]
+source_file="res://assets/graphics/pixelodge/splash_art.png"
+dest_files=["res://.godot/imported/splash_art.png-3d7a020bbbab6620bb235ffcf9d3310a.ctex"]
 
 [params]
 

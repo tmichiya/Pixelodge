@@ -104,10 +104,10 @@ msgstr "Harmanlanmış görüntüleri dahil et"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "Etkinleştirilirse, son harmanlanmış görüntüler de her kare için pxo'da saklanır. Bu, pxo dosyasını \n"
 "daha büyük hale getirir ve üçüncü taraf yazılımlar tarafından içe ya da CLI dışa aktarma için kullanışlıdır. \n"
-"Pixelorama'da pxo dosyalarını yüklemek için bu seçeneğin etkinleştirilmesine gerek yoktur."
+"Pixelodge'da pxo dosyalarını yüklemek için bu seçeneğin etkinleştirilmesine gerek yoktur."
 
 msgid "Import"
 msgstr "İçe Aktar"
@@ -930,8 +930,8 @@ msgid "Indicators"
 msgstr "Göstergeler"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "Değişikliklerin etkili olabilmesi için Pixeloroma yeniden başlatılmalıdır."
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "Değişikliklerin etkili olabilmesi için Pixelodge yeniden başlatılmalıdır."
 
 msgid "On"
 msgstr "Açık"
@@ -1000,8 +1000,8 @@ msgid "Use native file dialogs"
 msgstr "Yerel dosya iletişim kutularını kullan"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
-msgstr "Etkinleştirildiğinde, Pixelorama özel iletişim kutuları yerine işletim sisteminin yerel dosya iletişim kutuları kullanılır."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
+msgstr "Etkinleştirildiğinde, Pixelodge özel iletişim kutuları yerine işletim sisteminin yerel dosya iletişim kutuları kullanılır."
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
 msgid "Single window mode"
@@ -1012,8 +1012,8 @@ msgid "Collapse main menu"
 msgstr "Ana menüyü daralt"
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
-msgstr "Etkinleştirildiğinde, Pixelorama alt pencereleri ana pencereye gömülür, aksi takdirde her iletişim kutusu kendi penceresini kullanır."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "Etkinleştirildiğinde, Pixelodge alt pencereleri ana pencereye gömülür, aksi takdirde her iletişim kutusu kendi penceresini kullanır."
 
 msgid "Dark"
 msgstr "Koyu"
@@ -1441,8 +1441,8 @@ msgstr "Düzenleyici Veri Klasörünü Aç"
 msgid "Changelog"
 msgstr "Değişiklikler"
 
-msgid "About Pixelorama"
-msgstr "Pixelorama Hakkında"
+msgid "About Pixelodge"
+msgstr "Pixelodge Hakkında"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1615,8 +1615,8 @@ msgstr "içe aktarılan"
 msgid "copy"
 msgstr "kopya"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "Pixelorama'dan çıkmak istediğine emin misin?"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "Pixelodge'dan çıkmak istediğine emin misin?"
 
 msgid "Unsaved Image"
 msgstr "Kaydedilmemiş Resim"
@@ -3429,8 +3429,8 @@ msgstr "Son proje dosyası bulunamadı."
 msgid "Cannot find project file."
 msgstr "Proje dosyası bulunamadı."
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "Pixelorama'da henüz bir proje açmadın ya da kaydetmedin!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "Pixelodge'da henüz bir proje açmadın ya da kaydetmedin!"
 
 msgid "Open Last Project"
 msgstr "Son Projeyi Aç"
@@ -3510,8 +3510,8 @@ msgstr "Kapat"
 msgid "Discard All"
 msgstr "Hepsinden Vazgeç"
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
-msgstr "Pixelorama son sefer düzgün kapanmadı. Önceki bir oturumu geri yüklemek ister misiniz?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
+msgstr "Pixelodge son sefer düzgün kapanmadı. Önceki bir oturumu geri yüklemek ister misiniz?"
 
 msgid "Backup reloaded"
 msgstr "Yedek yeniden yüklendi"

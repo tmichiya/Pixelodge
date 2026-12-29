@@ -610,8 +610,8 @@ msgstr "Problemsporer"
 msgid "Changelog"
 msgstr "Endringslogg"
 
-msgid "About Pixelorama"
-msgstr "Om Pixelorama"
+msgid "About Pixelodge"
+msgstr "Om Pixelodge"
 
 msgid "Pixelorama - Pixelate your dreams!"
 msgstr "Pixelorama - Pikselér drømmene dine!"
@@ -736,8 +736,8 @@ msgstr "importert"
 msgid "copy"
 msgstr "kopier"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "Er du sikker på at du vil avslutte Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "Er du sikker på at du vil avslutte Pixelodge?"
 
 msgid "Unsaved Image"
 msgstr "Ulagret Bilde"
@@ -1618,8 +1618,8 @@ msgstr "Finner ikke siste prosjektfil."
 msgid "Cannot find project file."
 msgstr ""
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "Du har ikke lagret eller åpnet et prosjekt i Pixelorama enda!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "Du har ikke lagret eller åpnet et prosjekt i Pixelodge enda!"
 
 msgid "Open Last Project"
 msgstr "Åpne Siste Prosjekt"

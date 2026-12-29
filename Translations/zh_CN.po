@@ -104,10 +104,10 @@ msgstr "包含混合图像"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "如果启用，最终的混合图像也会针对每帧存储在 pxo 中。\n"
 "这会使 pxo 文件更大，并且对于通过第三方软件导入\n"
-"或 CLI 导出非常有用。在 Pixelorama 中加载 pxo 文件不需要启用此选项。"
+"或 CLI 导出非常有用。在 Pixelodge 中加载 pxo 文件不需要启用此选项。"
 
 msgid "Import"
 msgstr "导入"
@@ -930,8 +930,8 @@ msgid "Indicators"
 msgstr "指示"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "必须重启Pixelorama才能使更改生效。"
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "必须重启Pixelodge才能使更改生效。"
 
 msgid "On"
 msgstr "开启"
@@ -1000,8 +1000,8 @@ msgid "Use native file dialogs"
 msgstr "使用本机文件对话框"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
-msgstr "启用此设置后，将使用操作系统的本机文件对话框，而不是 Pixelorama 的自定义对话框。"
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
+msgstr "启用此设置后，将使用操作系统的本机文件对话框，而不是 Pixelodge 的自定义对话框。"
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
 msgid "Single window mode"
@@ -1012,8 +1012,8 @@ msgid "Collapse main menu"
 msgstr "收起主菜单"
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
-msgstr "启用此设置后，Pixelorama 的子窗口将嵌入主窗口中，否则每个对话框将是其自己的单独窗口。"
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "启用此设置后，Pixelodge 的子窗口将嵌入主窗口中，否则每个对话框将是其自己的单独窗口。"
 
 msgid "Dark"
 msgstr "深色"
@@ -1441,8 +1441,8 @@ msgstr "打开编辑器数据文件夹"
 msgid "Changelog"
 msgstr "更新日志"
 
-msgid "About Pixelorama"
-msgstr "关于 Pixelorama"
+msgid "About Pixelodge"
+msgstr "关于 Pixelodge"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1615,8 +1615,8 @@ msgstr "已导入"
 msgid "copy"
 msgstr "复制"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "您确定要退出 Pixelorama 吗?"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "您确定要退出 Pixelodge 吗?"
 
 msgid "Unsaved Image"
 msgstr "未保存的图像"
@@ -3429,8 +3429,8 @@ msgstr "无法找到最后一个项目文件。"
 msgid "Cannot find project file."
 msgstr "无法找到项目文件。"
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "您尚未在 Pixelorama 中保存或打开任何项目！"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "您尚未在 Pixelodge 中保存或打开任何项目！"
 
 msgid "Open Last Project"
 msgstr "打开最后项目"
@@ -3510,8 +3510,8 @@ msgstr "关闭"
 msgid "Discard All"
 msgstr "放弃全部"
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
-msgstr "上次 Pixelorama 没有正常关闭。您想恢复之前的会话吗？"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
+msgstr "上次 Pixelodge 没有正常关闭。您想恢复之前的会话吗？"
 
 msgid "Backup reloaded"
 msgstr "重新加载备份"

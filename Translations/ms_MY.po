@@ -104,10 +104,10 @@ msgstr "Sertakan imej campuran"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "Jika didayakan, bentuk akhir imej campuran disimpan sebagai pxo, pada setiap bingkai.\n"
 "Fail pxo akan membesar dan berguna untuk diimport dengan perisian pihak ketiga\n"
-"atau dieksport CLI. Membuka pxo pada Pixelorama tidak perlu pilihan ini didayakan."
+"atau dieksport CLI. Membuka pxo pada Pixelodge tidak perlu pilihan ini didayakan."
 
 msgid "Import"
 msgstr "Import"
@@ -929,7 +929,7 @@ msgid "Indicators"
 msgstr "Penunjuk"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
+msgid "Pixelodge must be restarted for changes to take effect."
 msgstr ""
 
 msgid "On"
@@ -999,7 +999,7 @@ msgid "Use native file dialogs"
 msgstr "Gunakan dialog fail biasa"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
 msgstr ""
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
@@ -1011,8 +1011,8 @@ msgid "Collapse main menu"
 msgstr ""
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
-msgstr "Semasa ini didayakan, subtetingkap Pixelorama akan dibenamkan ke tetingkap utama, jika tidak, setiap dialog akan pisah tersendiri."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "Semasa ini didayakan, subtetingkap Pixelodge akan dibenamkan ke tetingkap utama, jika tidak, setiap dialog akan pisah tersendiri."
 
 msgid "Dark"
 msgstr "Gelap"
@@ -1438,7 +1438,7 @@ msgstr ""
 msgid "Changelog"
 msgstr ""
 
-msgid "About Pixelorama"
+msgid "About Pixelodge"
 msgstr ""
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
@@ -1612,7 +1612,7 @@ msgstr ""
 msgid "copy"
 msgstr ""
 
-msgid "Are you sure you want to exit Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
 msgstr ""
 
 msgid "Unsaved Image"
@@ -3375,7 +3375,7 @@ msgstr ""
 msgid "Cannot find project file."
 msgstr ""
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
 msgstr ""
 
 msgid "Open Last Project"
@@ -3456,7 +3456,7 @@ msgstr ""
 msgid "Discard All"
 msgstr ""
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
 msgstr ""
 
 msgid "Backup reloaded"

@@ -104,8 +104,8 @@ msgstr "Include imaginile amestecate"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
-msgstr "Dacă opțiunea este activată, imaginile amestecate finale sunt, de asemenea, stocate în pxo pentru fiecare cadru. Acest lucru face fișierul pxo mai mare și este util pentru importul de programe informatice terțe sau exportul în CLI. Nu este obligatorie ca această opțiune să fie activată pentru încărcarea fișierelor pxo în Pixelorama."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
+msgstr "Dacă opțiunea este activată, imaginile amestecate finale sunt, de asemenea, stocate în pxo pentru fiecare cadru. Acest lucru face fișierul pxo mai mare și este util pentru importul de programe informatice terțe sau exportul în CLI. Nu este obligatorie ca această opțiune să fie activată pentru încărcarea fișierelor pxo în Pixelodge."
 
 msgid "Import"
 msgstr "Importare"
@@ -928,8 +928,8 @@ msgid "Indicators"
 msgstr "Indicatori"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "Pixelorama trebuie repornit pentru ca setările să aibă efect."
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "Pixelodge trebuie repornit pentru ca setările să aibă efect."
 
 msgid "On"
 msgstr "Pornit"
@@ -998,8 +998,8 @@ msgid "Use native file dialogs"
 msgstr "Folosește dialoguri native de fișiere"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
-msgstr "Când această setare este activată, sunt folosite dialogurile native de fişiere ale sistemului de operare, în loc de cele personalizate ale Pixelorama."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
+msgstr "Când această setare este activată, sunt folosite dialogurile native de fişiere ale sistemului de operare, în loc de cele personalizate ale Pixelodge."
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
 msgid "Single window mode"
@@ -1010,8 +1010,8 @@ msgid "Collapse main menu"
 msgstr "Restrângere meniu principal"
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
-msgstr "Când această setare este activată, subferestrele aplicației Pixelorama vor fi încorporate în fereastra principală, în caz contrar fiecare dialog va fi în propria fereastră separată."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "Când această setare este activată, subferestrele aplicației Pixelodge vor fi încorporate în fereastra principală, în caz contrar fiecare dialog va fi în propria fereastră separată."
 
 msgid "Dark"
 msgstr "Întunecat"
@@ -1439,8 +1439,8 @@ msgstr "Deschide dosarul cu datele editorului"
 msgid "Changelog"
 msgstr "Jurnal de modificări"
 
-msgid "About Pixelorama"
-msgstr "Despre Pixelorama"
+msgid "About Pixelodge"
+msgstr "Despre Pixelodge"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1613,8 +1613,8 @@ msgstr "importat"
 msgid "copy"
 msgstr "copie"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "Sigur dorești să ieși din Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "Sigur dorești să ieși din Pixelodge?"
 
 msgid "Unsaved Image"
 msgstr "Imagine nesalvată"
@@ -3426,8 +3426,8 @@ msgstr "Ultimul fișier de proiect nu poate fi găsit."
 msgid "Cannot find project file."
 msgstr "Fișierul de proiect nu poate fi găsit."
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "Încă nu ai salvat sau deschis niciun proiect în Pixelorama!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "Încă nu ai salvat sau deschis niciun proiect în Pixelodge!"
 
 msgid "Open Last Project"
 msgstr "Deschide ultimul proiect"
@@ -3507,8 +3507,8 @@ msgstr "Închide"
 msgid "Discard All"
 msgstr "Renunțare la toate"
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
-msgstr "Pixelorama nu s-a închis corespunzător ultima dată. Dorești să restabilești o sesiune anterioară?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
+msgstr "Pixelodge nu s-a închis corespunzător ultima dată. Dorești să restabilești o sesiune anterioară?"
 
 msgid "Backup reloaded"
 msgstr "Copie de rezervă reîncărcată"

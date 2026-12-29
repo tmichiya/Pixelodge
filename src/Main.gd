@@ -17,7 +17,7 @@ var is_writing_text := false
 var changed_projects_on_quit: Array[Project]
 ## Used to download an image when dragged and dropped directly from a browser into Pixelorama
 var url_to_download := ""
-var splash_dialog: AcceptDialog:
+var splash_dialog: Window:
 	get:
 		if not is_instance_valid(splash_dialog):
 			splash_dialog = load(SPLASH_DIALOG_SCENE_PATH).instantiate()
@@ -49,7 +49,7 @@ class CLI:
 		["rel-dir="]:
 		[dummy, "(Default='PWD') The directory using which relative paths are resolved."],
 		["--version", "--pixelorama-version"]:
-		[CLI.print_version, "Prints current Pixelorama version"],
+		[CLI.print_version, "Prints current Pixelodge version"],
 		["--size"]: [CLI.print_project_size, "Prints size of the given project"],
 		["--framecount"]: [CLI.print_frame_count, "Prints total frames in the current project"],
 		["--export", "-e"]: [CLI.enable_export, "Indicates given project should be exported"],
@@ -87,7 +87,7 @@ class CLI:
 			(
 				"""
  =========================================================================\n
-Help for Pixelorama's CLI.
+Help for Pixelodge's CLI.
 
 Usage:
 \t[b]%s[/b] [color=orange][SYSTEM OPTIONS][/color] -- [color=green][USER OPTIONS][/color] [FILES]...
@@ -254,7 +254,7 @@ func _init() -> void:
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
 
-	get_window().title = tr("untitled") + " - Pixelorama " + Global.current_version
+	get_window().title = tr("untitled") + " - Pixelodge " + Global.current_version
 
 	Global.current_project.layers.append(PixelLayer.new(Global.current_project))
 	Global.current_project.frames.append(Global.current_project.new_empty_frame())
@@ -283,7 +283,7 @@ func _ready() -> void:
 	_show_splash_screen()
 	Global.pixelorama_has_loaded = true
 	Global.pixelorama_opened.emit()
-	print("Time Pixelorama took to open: %sms" % Time.get_ticks_msec())
+	print("Time Pixelodge took to open: %sms" % Time.get_ticks_msec())
 
 
 func _input(event: InputEvent) -> void:

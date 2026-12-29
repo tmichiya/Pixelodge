@@ -1009,7 +1009,7 @@ func is_ctrl_or_cmd_pressed() -> bool:
 ## Print this when Pixelorama launches so it can be stored in the log files.
 ## This info may help us better debug issues certain users may have.
 func get_system_info() -> String:
-	var pixelorama_ver := "Pixelorama " + current_version
+	var app_version := "Pixelodge " + current_version
 	var distribution_name := OS.get_distribution_name()
 	if distribution_name.is_empty():
 		distribution_name = OS.get_name()
@@ -1052,7 +1052,7 @@ func get_system_info() -> String:
 
 	var audio_driver_name := AudioServer.get_driver_name()
 	var info := PackedStringArray()
-	info.push_back(pixelorama_ver)
+	info.push_back(app_version)
 	info.push_back(distribution_display_session_type)
 	info.push_back(display_driver_window_mode)
 	info.push_back(is_sandboxed)

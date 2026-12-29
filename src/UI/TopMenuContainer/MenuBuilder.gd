@@ -8,6 +8,7 @@ class_name MenuBuilder
 const FIRST_SUBMENU_ID := 1000
 ## The first id of the items that are added by extensions.
 const FIRST_EXTENSION_ID := 2000
+const MAX_ICON_WIDTH := 16
 
 
 ## Adds an item that also runs when the shortcut of [param action] is pressed.
@@ -74,6 +75,8 @@ static func _finish_item(menu: PopupMenu, text: String, icon: Texture2D = null) 
 	menu.set_item_text(index, text)
 	if is_instance_valid(icon):
 		menu.set_item_icon(index, icon)
+		if icon.get_width() > MAX_ICON_WIDTH:
+			menu.set_item_icon_max_width(index, MAX_ICON_WIDTH)
 
 
 static func _create_shortcut(action: StringName) -> Shortcut:

@@ -104,7 +104,7 @@ msgstr "ブレンドした画像を含む"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "合成済み画像も.pxoに保存\n他のソフトでの読み込み用（ファイルサイズ増加）"
 
 msgid "Import"
@@ -518,7 +518,7 @@ msgid "Apply to all"
 msgstr "すべてに適用"
 
 msgid "Recent projects"
-msgstr "最近使ったファイル"
+msgstr "最近のファイル"
 
 msgid "New project"
 msgstr "新規プロジェクト"
@@ -944,8 +944,8 @@ msgid "Indicators"
 msgstr "インジケーター"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "変更を有効にするには、Pixeloramaを再起動する必要があります。"
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "変更を有効にするには、Pixelodgeを再起動する必要があります。"
 
 msgid "On"
 msgstr "オン"
@@ -1022,7 +1022,7 @@ msgid "Use native file dialogs"
 msgstr "ネイティブのファイルダイアログを使用"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
 msgstr "OS標準のファイル選択画面を使用"
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
@@ -1034,7 +1034,7 @@ msgid "Collapse main menu"
 msgstr "メインメニューを折りたたむ"
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
 msgstr "ダイアログをメインウィンドウ内に表示"
 
 msgid "Dark"
@@ -1505,8 +1505,8 @@ msgstr "エディターのデータフォルダを開く"
 msgid "Changelog"
 msgstr "更新履歴"
 
-msgid "About Pixelorama"
-msgstr "Pixelorama について"
+msgid "About Pixelodge"
+msgstr "Pixelodgeについて"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1679,8 +1679,8 @@ msgstr "インポート済み"
 msgid "copy"
 msgstr "コピー"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "Pixeloramaを終了してもよろしいですか？"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "Pixelodgeを終了してもよろしいですか？"
 
 msgid "Unsaved Image"
 msgstr "保存されていない画像"
@@ -3462,8 +3462,8 @@ msgstr "最後のプロジェクトファイルが見つかりません。"
 msgid "Cannot find project file."
 msgstr "プロジェクトファイルが見つかりません。"
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "Pixeloramaでプロジェクトを保存または開いていません！"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "Pixelodgeでプロジェクトを保存または開いていません！"
 
 msgid "Open Last Project"
 msgstr "最後のプロジェクトを開く"
@@ -3543,8 +3543,8 @@ msgstr "閉じる"
 msgid "Discard All"
 msgstr "すべて破棄"
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
-msgstr "Pixelorama が前回正しく終了しませんでした。以前のセッションを復元しますか？"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
+msgstr "Pixelodgeが前回正しく終了しませんでした。以前のセッションを復元しますか？"
 
 msgid "Backup reloaded"
 msgstr "バックアップを再読み込みしました"
@@ -7301,3 +7301,43 @@ msgstr "最小化"
 #. The tooltip of a button at the top of a window.
 msgid "Maximize"
 msgstr "最大化"
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Recent files"
+msgstr "最近のファイル"
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Files that you open or save will appear here"
+msgstr "開いたり保存したりしたファイルがここに並ぶ"
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "View Pixelorama"
+msgstr "Pixeloramaを見る"
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Support Pixelorama"
+msgstr "Pixeloramaを支援する"
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Not found"
+msgstr "見つからない"
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Today"
+msgstr "今日"
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Yesterday"
+msgstr "昨日"
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "{month}-{day}"
+msgstr "{month}月{day}日"
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "{year}-{month}-{day}"
+msgstr "{year}年{month}月{day}日"
+
+#. Found in the splash screen, which opens when the app starts.
+msgid "Pixelodge is a fork of Pixelorama, which is published as open source.\nWe would like to thank everyone who has been involved in Pixelorama and its development."
+msgstr "Pixelodgeは、オープンソースで公開されている\nPixeloramaのForkソフトです。\nここに、PixeloramaおよびPixeloramaの開発にかかわった\nすべての方々に、感謝申し上げます。"

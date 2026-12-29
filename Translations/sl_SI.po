@@ -104,9 +104,9 @@ msgstr "Vključi zmešane slike"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "Če je omogočeno, se končne zmešane slike za vsak okvir shranijo tudi v datoteko pxo.\n"
-"Zaradi tega je datoteka pxo večja in je uporabna za uvoz s programsko opremo drugih proizvajalcev ali izvoz prek CLI. Za nalaganje datotek pxo v Pixelorami ta možnost ni potrebna."
+"Zaradi tega je datoteka pxo večja in je uporabna za uvoz s programsko opremo drugih proizvajalcev ali izvoz prek CLI. Za nalaganje datotek pxo v Pixelodge ta možnost ni potrebna."
 
 msgid "Import"
 msgstr "Uvozi"
@@ -926,7 +926,7 @@ msgid "Indicators"
 msgstr ""
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
+msgid "Pixelodge must be restarted for changes to take effect."
 msgstr ""
 
 msgid "On"
@@ -996,8 +996,8 @@ msgid "Use native file dialogs"
 msgstr "Uporabi izvorna pogovorna okna datotek"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
-msgstr "Ko je ta nastavitev omogočena, se namesto prilagojenih pogovornih oken Pixelorame uporabljajo izvorna pogovorna okna datotek operacijskega sistema."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
+msgstr "Ko je ta nastavitev omogočena, se namesto prilagojenih pogovornih oken Pixelodge uporabljajo izvorna pogovorna okna datotek operacijskega sistema."
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
 msgid "Single window mode"
@@ -1008,8 +1008,8 @@ msgid "Collapse main menu"
 msgstr "Strni glavni meni"
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
-msgstr "Ko je ta nastavitev omogočena, bodo podokna Pixelorame vdelana v glavno okno, sicer bo vsako pogovorno okno svoje ločeno okno."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "Ko je ta nastavitev omogočena, bodo podokna Pixelodge vdelana v glavno okno, sicer bo vsako pogovorno okno svoje ločeno okno."
 
 msgid "Dark"
 msgstr "Temna"
@@ -1437,8 +1437,8 @@ msgstr "Odpri mapo s podatki urejevalnika"
 msgid "Changelog"
 msgstr "Dnevnik sprememb"
 
-msgid "About Pixelorama"
-msgstr "O Pixelorami"
+msgid "About Pixelodge"
+msgstr "O Pixelodge"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1611,7 +1611,7 @@ msgstr ""
 msgid "copy"
 msgstr ""
 
-msgid "Are you sure you want to exit Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
 msgstr ""
 
 msgid "Unsaved Image"
@@ -3399,7 +3399,7 @@ msgstr ""
 msgid "Cannot find project file."
 msgstr ""
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
 msgstr ""
 
 msgid "Open Last Project"
@@ -3480,8 +3480,8 @@ msgstr ""
 msgid "Discard All"
 msgstr ""
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
-msgstr "Pixelorama se zadnjič ni pravilno zaprla. Ali želite obnoviti prejšnjo sejo?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
+msgstr "Pixelodge se zadnjič ni pravilno zaprla. Ali želite obnoviti prejšnjo sejo?"
 
 msgid "Backup reloaded"
 msgstr ""

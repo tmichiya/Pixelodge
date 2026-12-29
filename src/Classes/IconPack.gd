@@ -124,7 +124,7 @@ static func get_icon_paths(folder := "") -> PackedStringArray:
 	var paths := PackedStringArray()
 	for file in ResourceLoader.list_directory(ICONS_DIRECTORY + folder):
 		if file.ends_with("/"):
-			if file != "splash_screen/":
+			if file not in ["pixelodge/", "splash_screen/"]:
 				paths.append_array(get_icon_paths(folder + file))
 		elif file.get_extension() in ["png", "svg"] and file != "splash.png":
 			paths.append((folder + file).get_basename() + ".png")

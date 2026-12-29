@@ -337,7 +337,7 @@ text = "Use native file dialogs"
 custom_maximum_size = Vector2(300, -1)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
+tooltip_text = "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
 mouse_default_cursor_shape = 2
 button_pressed = true
 text = "On"
@@ -352,7 +352,7 @@ text = "Single window mode"
 custom_maximum_size = Vector2(300, -1)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+tooltip_text = "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
 mouse_default_cursor_shape = 2
 button_pressed = true
 text = "On"
@@ -2155,7 +2155,7 @@ layout_mode = 2
 
 [node name="Label" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/MustRestart" unique_id=677769665]
 layout_mode = 2
-text = "Pixelorama must be restarted for changes to take effect."
+text = "Pixelodge must be restarted for changes to take effect."
 
 [node name="AddExtensionFileDialog" type="FileDialog" parent="." unique_id=504575157 groups=["FileDialogs"]]
 mode = 1

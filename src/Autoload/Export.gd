@@ -913,7 +913,7 @@ func image_to_svg(source_image: Image) -> String:
 	var xmlns := "http://www.w3.org/2000/svg"
 
 	var xml := (
-		"""<!--Exported from Pixelorama, developed by Orama Interactive.-->
+		"""<!--Exported from Pixelodge, a modified version of Pixelorama by Orama Interactive.-->
 <svg version= '%s'
 	width='%s' height='%s'
 	xmlns='%s'>

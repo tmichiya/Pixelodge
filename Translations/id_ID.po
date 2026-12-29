@@ -104,10 +104,10 @@ msgstr "Sertakan gambar tercampur"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "Jika diaktifkan, bentuk akhir gambar tercampur disimpan menjadi pxo, pada tiap bingkai.\n"
 "Berkas pxo akan lebih besar dan mampu diimpor dengan peranti lunak pihak ketiga\n"
-"atau diekspor CLI. Membuka pxo di Pixelorama tidak perlu mengaktifkan opsi ini."
+"atau diekspor CLI. Membuka pxo di Pixelodge tidak perlu mengaktifkan opsi ini."
 
 msgid "Import"
 msgstr "Impor"
@@ -930,8 +930,8 @@ msgid "Indicators"
 msgstr "Indikator"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "Pixelorama harus dibuka ulang agar pengaturan ini berjalan."
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "Pixelodge harus dibuka ulang agar pengaturan ini berjalan."
 
 msgid "On"
 msgstr "Nyala"
@@ -1000,8 +1000,8 @@ msgid "Use native file dialogs"
 msgstr "Gunakan dialog berkas biasa"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
-msgstr "Saat ini dinyalakan, sistem operasi akan menggunakan dialog berkas biasa, dan bukan yang kustom Pixelorama."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
+msgstr "Saat ini dinyalakan, sistem operasi akan menggunakan dialog berkas biasa, dan bukan yang kustom Pixelodge."
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
 msgid "Single window mode"
@@ -1012,8 +1012,8 @@ msgid "Collapse main menu"
 msgstr ""
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
-msgstr "Saat ini dinyalakan, subjendela Pixelorama akan disematkan ke jendela utama, jika tidak maka dialog akan pisah sendiri-sendiri."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "Saat ini dinyalakan, subjendela Pixelodge akan disematkan ke jendela utama, jika tidak maka dialog akan pisah sendiri-sendiri."
 
 msgid "Dark"
 msgstr "Gelap"
@@ -1441,8 +1441,8 @@ msgstr "Buka Folder Data Penyunting"
 msgid "Changelog"
 msgstr "Log Perubahan"
 
-msgid "About Pixelorama"
-msgstr "Tentang Pixelorama"
+msgid "About Pixelodge"
+msgstr "Tentang Pixelodge"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1615,8 +1615,8 @@ msgstr "diimpor"
 msgid "copy"
 msgstr "salinan"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "Apakah yakin ingin keluar Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "Apakah yakin ingin keluar Pixelodge?"
 
 msgid "Unsaved Image"
 msgstr "Gambar belum disimpan"
@@ -3429,8 +3429,8 @@ msgstr "Tidak bisa menemukan proyek terakhir."
 msgid "Cannot find project file."
 msgstr "Berkas proyek tidak ditemukan."
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "Belum ada proyek yang disimpan atau dibuka di Pixelorama!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "Belum ada proyek yang disimpan atau dibuka di Pixelodge!"
 
 msgid "Open Last Project"
 msgstr "Buka Proyek Terakhir"
@@ -3510,8 +3510,8 @@ msgstr "Tutup"
 msgid "Discard All"
 msgstr "Buang Semua"
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
-msgstr "Pixelorama tadi ditutup tidak benar. Apakah ingin memulihkan sesi sebelumnya?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
+msgstr "Pixelodge tadi ditutup tidak benar. Apakah ingin memulihkan sesi sebelumnya?"
 
 msgid "Backup reloaded"
 msgstr "Cadangan dimuat ulang"

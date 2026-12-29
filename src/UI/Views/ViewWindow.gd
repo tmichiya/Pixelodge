@@ -2,7 +2,7 @@ class_name ViewWindow
 extends Window
 ## A window outside of the main one, that shows views of the open projects.
 
-const TITLE := "Pixelorama"
+const TITLE := "Pixelodge"
 const PanelTitle := preload("res://addons/dockable_container/panel_title.gd")
 
 var host := ViewHost.new()

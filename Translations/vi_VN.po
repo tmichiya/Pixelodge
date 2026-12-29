@@ -104,8 +104,8 @@ msgstr "Bao gồm hình ảnh hòa trộn"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
-msgstr "Nếu bật, các hình ảnh hòa trộn cuối cùng cũng sẽ được lưu vào tệp tin pxo cho mỗi khung hình.Điều này làm tệp tin pxo nặng hơn nhưng sẽ hữu ích khi nhập vào phần mềm bên thứ ba hoặc xuất tệp tin bằng dòng lệnh CLI.Việc mở tệp tin pxo trong Pixelorama không cần thiết phải bật tùy chọn này."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
+msgstr "Nếu bật, các hình ảnh hòa trộn cuối cùng cũng sẽ được lưu vào tệp tin pxo cho mỗi khung hình.Điều này làm tệp tin pxo nặng hơn nhưng sẽ hữu ích khi nhập vào phần mềm bên thứ ba hoặc xuất tệp tin bằng dòng lệnh CLI.Việc mở tệp tin pxo trong Pixelodge không cần thiết phải bật tùy chọn này."
 
 msgid "Import"
 msgstr "Nhập"
@@ -927,8 +927,8 @@ msgid "Indicators"
 msgstr "Chỉ số"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "Bạn cần khởi động lại Pixelorama để các thay đổi có hiệu lực."
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "Bạn cần khởi động lại Pixelodge để các thay đổi có hiệu lực."
 
 msgid "On"
 msgstr "Trên"
@@ -997,8 +997,8 @@ msgid "Use native file dialogs"
 msgstr "Sử dụng hộp thoại tệp gốc"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
-msgstr "Khi tùy chọn này được bật, các hộp thoại quản lý tập tin mặc định của hệ điều hành sẽ được sử dụng, thay vì các hộp thoại tùy chỉnh của Pixelorama."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
+msgstr "Khi tùy chọn này được bật, các hộp thoại quản lý tập tin mặc định của hệ điều hành sẽ được sử dụng, thay vì các hộp thoại tùy chỉnh của Pixelodge."
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
 msgid "Single window mode"
@@ -1009,8 +1009,8 @@ msgid "Collapse main menu"
 msgstr "Thu gọn menu chính"
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
-msgstr "Khi tùy chọn này được bật, các cửa sổ phụ của Pixelorama sẽ được nhúng vào cửa sổ chính, ngược lại, mỗi hộp thoại sẽ là một cửa sổ riêng biệt."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "Khi tùy chọn này được bật, các cửa sổ phụ của Pixelodge sẽ được nhúng vào cửa sổ chính, ngược lại, mỗi hộp thoại sẽ là một cửa sổ riêng biệt."
 
 msgid "Dark"
 msgstr "Tối"
@@ -1437,7 +1437,7 @@ msgstr ""
 msgid "Changelog"
 msgstr ""
 
-msgid "About Pixelorama"
+msgid "About Pixelodge"
 msgstr ""
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
@@ -1611,7 +1611,7 @@ msgstr ""
 msgid "copy"
 msgstr ""
 
-msgid "Are you sure you want to exit Pixelorama?"
+msgid "Are you sure you want to exit Pixelodge?"
 msgstr ""
 
 msgid "Unsaved Image"
@@ -3349,7 +3349,7 @@ msgstr ""
 msgid "Cannot find project file."
 msgstr ""
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
 msgstr ""
 
 msgid "Open Last Project"
@@ -3430,7 +3430,7 @@ msgstr ""
 msgid "Discard All"
 msgstr ""
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
 msgstr ""
 
 msgid "Backup reloaded"

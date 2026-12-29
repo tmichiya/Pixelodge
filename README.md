@@ -1,3 +1,15 @@
+# Pixelodge
+
+Pixelodgeは、オープンソースで公開されている[Pixelorama](https://github.com/Orama-Interactive/Pixelorama)を改造したForkソフトです。Orama Interactiveが作り、配布しているものではありません。
+ここに、PixeloramaおよびPixeloramaの開発にかかわったすべての方々に、感謝申し上げます。
+
+Pixelodge is a modified version (fork) of [Pixelorama](https://github.com/Orama-Interactive/Pixelorama), which is published as open source. It is not made or distributed by Orama Interactive.
+We would like to thank everyone who has been involved in Pixelorama and its development.
+
+Both are available under the [MIT License](LICENSE). The rest of this page is the README of Pixelorama, and its links lead to the original project.
+
+---
+
 <p align="center">
     <h1 align = "center">Pixelorama - pixelate your dreams!</h1>
 </p>

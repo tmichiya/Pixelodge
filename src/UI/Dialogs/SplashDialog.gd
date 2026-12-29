@@ -1,173 +1,178 @@
-extends AcceptDialog
+extends Window
+## The window that opens when the app starts, with the files that have been used last.
+## The pictures are in assets/graphics/pixelodge, and can have any size.
 
-const ROROTO_BREAKFAST := preload("uid://di1mne21susb2")
-const ROROTO_EVENING := preload("uid://coiphd8y07hid")
-const ROROTO_LUNCH := preload("uid://bt4gfcc0mycdl")
+const SOURCE_URL := "https://github.com/Orama-Interactive/Pixelorama"
+const PREFERRED_SIZE := Vector2i(744, 720)
+const MIN_SIZE := Vector2i(300, 180)
+const ART_HEIGHT := 303.0
+## If there is less space for the art, the content below it can be scrolled.
+const MIN_ART_HEIGHT := 72.0
+const LEFT_COLUMN_WIDTH := 310.0
+const WINDOW_MARGIN := 16
 
-var artworks: Array[Artwork] = [
-	Artwork.new(
-		ROROTO_BREAKFAST,
-		"Roroto Sic",
-		"https://linktr.ee/Roroto_Sic",
-		Color.WHITE,
-		"Licensed under CC-BY-NC-ND, https://creativecommons.org/licenses/by-nc-nd/4.0/"
-	),
-	Artwork.new(
-		preload("res://assets/graphics/splash_screen/artworks/bearsaidno.png"),
-		"BearSaidNo",
-		"https://bearsaidno.neocities.org/",
-		Color.WHITE,
-		"Licensed under MIT"
-	),
-	Artwork.new(
-		preload("res://assets/graphics/splash_screen/artworks/kellay.png"),
-		"Kellay",
-		"https://bsky.app/profile/awfukellay.bsky.social",
-		Color.WHITE,
-		""
-	),
-	Artwork.new(
-		preload("res://assets/graphics/splash_screen/artworks/momo.png"),
-		"Momo",
-		"https://linktr.ee/mypeachtea",
-		Color.WHITE,
-		""
-	),
-]
+var _is_fitting := false
 
-var chosen_artwork: int
-@onready var open_last_btn: Button = %OpenLastBtn
-@onready var art_by_label: Button = %ArtistName
-@onready var splash_art_texturerect: TextureRect = %SplashArt
-@onready var version_text: TextureRect = %VersionText
+@onready var background: Panel = $Background
+@onready var splash_art: TextureRect = %SplashArt
+@onready var version_label: Label = %VersionLabel
+@onready var lower_part: Control = %LowerPart
+@onready var scroll_container: ScrollContainer = %ScrollContainer
+@onready var columns: Control = %Columns
+@onready var left_column: Control = %LeftColumn
+@onready var open_last_button: Button = %OpenLastButton
+@onready var recent_files: VBoxContainer = %RecentFiles
 @onready var show_on_startup: CheckBox = %ShowOnStartup
 
 
-class Artwork:
-	var artwork: Texture2D
-	var artist_name := ""
-	var artist_link := ""
-	var text_modulation: Color
-	var license_information := ""
-
-	func _init(
-		_artwork: Texture2D,
-		_artist_name := "",
-		_artist_link := "",
-		_text_modulation := Color.WHITE,
-		_license_information := ""
-	) -> void:
-		artwork = _artwork
-		artist_name = _artist_name
-		artist_link = _artist_link
-		text_modulation = _text_modulation
-		license_information = _license_information
-
-
 func _ready() -> void:
-	set_process(false)
-	get_ok_button().visible = false
-	if OS.get_name() == "Web":
-		open_last_btn.visible = false
+	window_input.connect(_on_window_input)
+	size_changed.connect(_update_layout)
+	splash_art.resized.connect(_update_art_filter)
+	columns.minimum_size_changed.connect(_update_layout)
+	open_last_button.visible = OS.get_name() != "Web"
+	_update_theme()
 
 
-## Only gets called if there are animated artworks.
-func _process(_delta: float) -> void:
-	splash_art_texturerect.queue_redraw()
+func _notification(what: int) -> void:
+	if not is_node_ready():
+		return
+	if what == NOTIFICATION_THEME_CHANGED:
+		_update_theme()
+	elif what == NOTIFICATION_TRANSLATION_CHANGED and visible:
+		_update_recent_files()
+
+
+func _update_theme() -> void:
+	background.add_theme_stylebox_override(&"panel", get_theme_stylebox(&"panel", &"AcceptDialog"))
+	var copyright_size := maxi(Themes.get_font_size() - 2, 10)
+	%CopyrightLabel.add_theme_font_size_override(&"font_size", copyright_size)
+	if visible:
+		_update_recent_files()
+
+
+func _update_recent_files() -> void:
+	for child in recent_files.get_children():
+		recent_files.remove_child(child)
+		child.queue_free()
+	var paths: Array = Global.top_menu_container.recent_projects.duplicate()
+	paths.reverse()
+	for path: String in paths:
+		var row := RecentFileButton.new(path)
+		row.pressed.connect(_on_recent_file_pressed.bind(path))
+		recent_files.add_child(row)
+	%NoRecentFiles.visible = paths.is_empty()
+
+
+func _update_layout() -> void:
+	if _is_fitting or not visible:
+		return
+	_is_fitting = true
+	var content_size := get_visible_rect().size
+	var scroll_height := scroll_container.get_combined_minimum_size().y
+	var lower_height := (
+		lower_part.get_combined_minimum_size().y
+		- scroll_height
+		+ columns.get_combined_minimum_size().y
+	)
+	var art_height := content_size.y - _get_top() - lower_height
+	splash_art.custom_minimum_size.y = roundf(clampf(art_height, MIN_ART_HEIGHT, ART_HEIGHT))
+	# The title of the window has the version too.
+	version_label.visible = splash_art.custom_minimum_size.y > version_label.position.y + 24
+	left_column.custom_minimum_size.x = minf(LEFT_COLUMN_WIDTH, roundf(content_size.x * 0.42))
+	_is_fitting = false
+
+
+## The height of the title bar, if it is inside of the window.
+func _get_top() -> float:
+	return ($Contents as Control).offset_top
+
+
+## Pixel art keeps its sharp edges, and pictures that are larger than the window become smooth.
+func _update_art_filter() -> void:
+	var texture_size := splash_art.texture.get_size()
+	var scale := maxf(splash_art.size.x / texture_size.x, splash_art.size.y / texture_size.y)
+	var is_enlarged := scale * content_scale_factor >= 1.0
+	splash_art.texture_filter = (
+		CanvasItem.TEXTURE_FILTER_NEAREST if is_enlarged else CanvasItem.TEXTURE_FILTER_LINEAR
+	)
+
+
+## Uses as much of the screen as it needs, and stays inside of it.
+func _fit_into_screen() -> void:
+	var area := Rect2i(Vector2i.ZERO, get_tree().root.get_visible_rect().size)
+	var title_height := get_theme_constant(&"title_height") if is_embedded() else 0
+	if not is_embedded():
+		area = DisplayServer.screen_get_usable_rect(current_screen)
+	area = area.grow(-WINDOW_MARGIN)
+	area.position.y += title_height
+	area.size.y -= title_height
+	min_size = MIN_SIZE.min(area.size)
+	size = Vector2i(PREFERRED_SIZE * content_scale_factor).min(area.size)
+	_update_layout()
+	# Without this, there would be an empty space below the content if there are only a few files.
+	var needed := ceili(
+		(
+			_get_top()
+			+ splash_art.custom_minimum_size.y
+			+ lower_part.get_combined_minimum_size().y
+			- scroll_container.get_combined_minimum_size().y
+			+ columns.get_combined_minimum_size().y
+		)
+	)
+	size.y = clampi(ceili(needed * content_scale_factor), min_size.y, area.size.y)
+	position = area.position + (area.size - size) / 2
 
 
 func _on_about_to_popup() -> void:
-	if Global.config_cache.has_section_key("preferences", "startup"):
-		show_on_startup.button_pressed = not Global.config_cache.get_value("preferences", "startup")
-	title = "Pixelorama" + " " + Global.current_version
-	if artworks.is_empty():
-		$Contents/SplashArt/ChangeArtBtnLeft.visible = false
-		$Contents/SplashArt/ChangeArtBtnRight.visible = false
-		return
-
-	chosen_artwork = randi() % artworks.size()
-	change_artwork(0)
+	show_on_startup.set_pressed_no_signal(
+		not Global.config_cache.get_value("preferences", "startup", true)
+	)
+	title = "Pixelodge " + Global.current_version
+	version_label.text = Global.current_version
+	_update_recent_files()
 
 
-func change_artwork(direction: int) -> void:
-	chosen_artwork = wrapi(chosen_artwork + direction, 0, artworks.size())
-
-	# Roroto v1.2 specific code, used to determine which artwork to show
-	# depending on the current time of day.
-	if chosen_artwork == 0:
-		var roroto_time := Time.get_time_dict_from_system()
-		if roroto_time.hour >= 4 and roroto_time.hour < 12:
-			artworks[chosen_artwork].artwork = ROROTO_BREAKFAST
-		if roroto_time.hour >= 12 and roroto_time.hour < 19:
-			artworks[chosen_artwork].artwork = ROROTO_LUNCH
-		if roroto_time.hour < 4 or roroto_time.hour >= 19:
-			artworks[chosen_artwork].artwork = ROROTO_EVENING
-
-	splash_art_texturerect.texture = artworks[chosen_artwork].artwork
-	set_process(artworks[chosen_artwork].artwork is AnimatedTexture)
-	art_by_label.text = tr("Art by: %s") % artworks[chosen_artwork].artist_name
-	art_by_label.tooltip_text = artworks[chosen_artwork].artist_link
-	version_text.modulate = artworks[chosen_artwork].text_modulation
-	# Set an ambient
-	var ambient := GradientTexture2D.new()
-	ambient.gradient = Gradient.new()
-	ambient.width = 100
-	ambient.height = 100
-	var col_a := splash_art_texturerect.texture.get_image().get_pixel(0, 0)
-	var col_b := Color(col_a.r, col_a.g, col_a.b, 0.5)
-	ambient.gradient.set_color(0, col_a)
-	ambient.gradient.set_color(1, col_b)
-	ambient.fill_from = Vector2(0.5, 0.5)
-	ambient.fill = GradientTexture2D.FILL_RADIAL
-	%Ambient.texture = ambient
+func _on_visibility_changed() -> void:
+	if visible:
+		_fit_into_screen()
+	else:
+		Global.dialog_open(false)
 
 
-func _on_ArtCredits_pressed() -> void:
-	if not artworks[chosen_artwork].artist_link.is_empty():
-		OS.shell_open(artworks[chosen_artwork].artist_link)
+func _on_window_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		hide()
 
 
-func _on_ShowOnStartup_toggled(pressed: bool) -> void:
+func _on_show_on_startup_toggled(pressed: bool) -> void:
 	Global.config_cache.set_value("preferences", "startup", not pressed)
 	Global.config_cache.save(Global.CONFIG_PATH)
 
 
-func _on_PatreonButton_pressed() -> void:
-	OS.shell_open("https://www.patreon.com/OramaInteractive")
+func _on_recent_file_pressed(path: String) -> void:
+	hide()
+	get_tree().current_scene.load_recent_project_file(path)
 
 
-func _on_GithubButton_pressed() -> void:
-	OS.shell_open("https://github.com/Orama-Interactive/Pixelorama")
+func _on_new_button_pressed() -> void:
+	hide()
+	Global.top_menu_container.file_menu_id_pressed(Global.FileMenu.NEW)
 
 
-func _on_DiscordButton_pressed() -> void:
-	OS.shell_open("https://discord.gg/GTMtr8s")
+func _on_open_button_pressed() -> void:
+	hide()
+	Global.top_menu_container.file_menu_id_pressed(Global.FileMenu.OPEN)
 
 
-func _on_NewBtn_pressed() -> void:
-	visible = false
-	Global.top_menu_container.file_menu_id_pressed(0)
+func _on_open_last_button_pressed() -> void:
+	hide()
+	Global.top_menu_container.file_menu_id_pressed(Global.FileMenu.OPEN_LAST_PROJECT)
 
 
-func _on_OpenBtn_pressed() -> void:
-	visible = false
-	Global.top_menu_container.file_menu_id_pressed(1)
+func _on_view_pixelorama_pressed() -> void:
+	OS.shell_open(SOURCE_URL)
 
 
-func _on_OpenLastBtn_pressed() -> void:
-	visible = false
-	Global.top_menu_container.file_menu_id_pressed(2)
-
-
-func _on_ChangeArtBtnLeft_pressed() -> void:
-	change_artwork(-1)
-
-
-func _on_ChangeArtBtnRight_pressed() -> void:
-	change_artwork(1)
-
-
-func _on_visibility_changed() -> void:
-	if not visible:
-		Global.dialog_open(false)
-		set_process(false)
+func _on_support_pixelorama_pressed() -> void:
+	OS.shell_open(Global.top_menu_container.SUPPORT_URL)

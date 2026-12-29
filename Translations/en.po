@@ -251,8 +251,8 @@ msgstr "Issue Tracker"
 msgid "Changelog"
 msgstr "Changelog"
 
-msgid "About Pixelorama"
-msgstr "About Pixelorama"
+msgid "About Pixelodge"
+msgstr "About Pixelodge"
 
 msgid "MADEBY_LABEL"
 msgstr "Developed by Orama Interactive"

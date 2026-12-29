@@ -104,10 +104,10 @@ msgstr "Συμπερίληψη αναμεμειγμένων εικόνων"
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
 "This makes the pxo file larger and is useful for importing by third-party software\n"
-"or CLI exporting. Loading pxo files in Pixelorama does not need this option to be enabled."
+"or CLI exporting. Loading pxo files in Pixelodge does not need this option to be enabled."
 msgstr "Αν είναι ενεργοποιημένο, οι τελικές αναμεμειγμένες εικόνες αποθηκεύονται επίσης στο pxo, για κάθε καρέ.\n"
 "Αυτό κάνει το αρχείο pxo μεγαλύτερο και είναι χρήσιμο για την εισαγωγή από λογισμικό τρίτων\n"
-"ή για την εξαγωγή μέσω CLI. Η φόρτωση αρχείων pxo στο Pixelorama δεν χρειάζεται αυτή την επιλογή να είναι ενεργοποιημένη."
+"ή για την εξαγωγή μέσω CLI. Η φόρτωση αρχείων pxo στο Pixelodge δεν χρειάζεται αυτή την επιλογή να είναι ενεργοποιημένη."
 
 msgid "Import"
 msgstr "Εισαγωγή"
@@ -930,8 +930,8 @@ msgid "Indicators"
 msgstr "Δείκτες"
 
 #. Found in the preferences. Used for options that require restart when they are changed.
-msgid "Pixelorama must be restarted for changes to take effect."
-msgstr "Το Pixelorama πρέπει να επανεκκινηθεί για να τεθούν σε ισχύ οι αλλαγές."
+msgid "Pixelodge must be restarted for changes to take effect."
+msgstr "Το Pixelodge πρέπει να επανεκκινηθεί για να τεθούν σε ισχύ οι αλλαγές."
 
 msgid "On"
 msgstr "Ενεργό"
@@ -1000,8 +1000,8 @@ msgid "Use native file dialogs"
 msgstr "Χρήση εγγενών παραθύρων αρχείων"
 
 #. Found in the preferences, tooltip of the "Use native file dialogs" option.
-msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones."
-msgstr "Όταν αυτή η ρύθμιση είναι ενεργοποιημένη, χρησιμοποιούνται τα εγγενή παράθυρα αρχείων του λειτουργικού συστήματος, αντί των παραθύρων του Pixelorama."
+msgid "When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelodge's custom ones."
+msgstr "Όταν αυτή η ρύθμιση είναι ενεργοποιημένη, χρησιμοποιούνται τα εγγενή παράθυρα αρχείων του λειτουργικού συστήματος, αντί των παραθύρων του Pixelodge."
 
 #. Found in the preferences, under the interface section. When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window.
 msgid "Single window mode"
@@ -1012,8 +1012,8 @@ msgid "Collapse main menu"
 msgstr "Σύμπτυξη του κύριου μενού"
 
 #. Found in the preferences, tooltip of the "Single window mode" option.
-msgid "When this setting is enabled, Pixelorama's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
-msgstr "Όταν αυτή η ρύθμιση είναι ενεργοποιημένη, τα υποπαράθυρα του Pixelorama θα ενσωματωθούν στο κύριο παράθυρο, αλλιώς κάθε παράθυρο θα είναι ξεχωριστό."
+msgid "When this setting is enabled, Pixelodge's subwindows will be embedded in the main window, otherwise each dialog will be its own separate window."
+msgstr "Όταν αυτή η ρύθμιση είναι ενεργοποιημένη, τα υποπαράθυρα του Pixelodge θα ενσωματωθούν στο κύριο παράθυρο, αλλιώς κάθε παράθυρο θα είναι ξεχωριστό."
 
 msgid "Dark"
 msgstr "Σκούρο"
@@ -1441,8 +1441,8 @@ msgstr "Άνοιγμα φακέλου δεδομένων προγράμματο�
 msgid "Changelog"
 msgstr "Καταγραφές αλλαγών"
 
-msgid "About Pixelorama"
-msgstr "Σχετικά με το Pixelorama"
+msgid "About Pixelodge"
+msgstr "Σχετικά με το Pixelodge"
 
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
@@ -1615,8 +1615,8 @@ msgstr "εισαγόμενο"
 msgid "copy"
 msgstr "αντίγραφο"
 
-msgid "Are you sure you want to exit Pixelorama?"
-msgstr "Σίγουρα θέλετε να βγείτε από το Pixelorama;"
+msgid "Are you sure you want to exit Pixelodge?"
+msgstr "Σίγουρα θέλετε να βγείτε από το Pixelodge;"
 
 msgid "Unsaved Image"
 msgstr "Μη αποθηκευμένη εικόνα"
@@ -3428,8 +3428,8 @@ msgstr "Δεν είναι δυνατή η εύρεση του τελευταίο
 msgid "Cannot find project file."
 msgstr "Δεν είναι δυνατή η εύρεση του αρχείου έργου."
 
-msgid "You haven't saved or opened any project in Pixelorama yet!"
-msgstr "Δεν έχετε αποθηκεύσει ούτε ανοίξει κανένα έργο στο Pixelorama ακόμη!"
+msgid "You haven't saved or opened any project in Pixelodge yet!"
+msgstr "Δεν έχετε αποθηκεύσει ούτε ανοίξει κανένα έργο στο Pixelodge ακόμη!"
 
 msgid "Open Last Project"
 msgstr "Άνοιγμα τελευταίου έργου"
@@ -3509,8 +3509,8 @@ msgstr "Κλείσιμο"
 msgid "Discard All"
 msgstr "Απόρριψη όλων"
 
-msgid "Pixelorama did not close properly last time. Would you like to restore a previous session?"
-msgstr "Το Pixelorama δεν έκλεισε σωστά την προηγούμενη φορά. Θα θέλατε να επαναφέρετε μια προηγούμενη συνεδρία;"
+msgid "Pixelodge did not close properly last time. Would you like to restore a previous session?"
+msgstr "Το Pixelodge δεν έκλεισε σωστά την προηγούμενη φορά. Θα θέλατε να επαναφέρετε μια προηγούμενη συνεδρία;"
 
 msgid "Backup reloaded"
 msgstr "Το αντίγραφο ασφαλείας επαναφορτώθηκε"
