@@ -21,6 +21,11 @@ func _ready():
 	fill("Color Picker"); ok("items", range(5).map(func(i): return menu.get_item_text(i)) == ["Hide", "Make Floating", "", "Window lock", "Size lock"]); ok("off at first", not menu.is_item_checked(3) and not menu.is_item_checked(4) and ui.layout.window_locks.is_empty() and ui.layout.size_locks.is_empty())
 	ok("japanese", tr("Window lock") == "ウィンドウ固定" and tr("Size lock") == "サイズ固定" and tr("The window is locked, so it cannot be moved.") == "ウィンドウ固定が有効のため動かせません。" and tr("Window locks") == "ウィンドウの固定設定")
 	fill("Main Canvas"); ok("canvas has no size lock", off(menu, "Size lock") and not off(menu, "Window lock"))
+	b = ui._get_panel_of(n("Tools")).title._menu_button
+	for right in [true, false]:
+		var from = get_window().get_final_transform() * b.get_global_rect().get_center()
+		for down in [true, false]: var e = InputEventMouseButton.new(); e.button_index = 2 if right else 1; e.pressed = down; e.position = from; e.global_position = from; Input.parse_input_event(e); await w(3)
+		ok("small gear, right button %s" % right, ui._menu.visible and ui._menu_contents == arr([n("Tools")])); ui._menu.hide(); await w(3)
 	# window lock
 	var t = ui._get_panel_of(n("Color Picker")).title; ok("can be dragged", not t.is_locked)
 	fill("Color Picker"); ui._on_menu_id_pressed(ui.MenuId.WINDOW_LOCK); await w(3); t = ui._get_panel_of(n("Color Picker")).title

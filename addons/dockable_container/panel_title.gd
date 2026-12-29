@@ -66,6 +66,9 @@ func _init(new_panel: TabContainer, new_is_beside_tabs := false) -> void:
 		_menu_button.pressed.connect(
 			func(): menu_button_pressed.emit(get_menu_position(_menu_button))
 		)
+		# The title of a narrow panel would be too small for the mouse without the button.
+		_menu_button.set_drag_forwarding(_get_drag_data, Callable(), Callable())
+		_menu_button.gui_input.connect(_on_menu_button_gui_input)
 		add_child(_menu_button)
 		resized.connect(update_menu_button)
 	mouse_default_cursor_shape = CURSOR_MOVE
@@ -110,6 +113,13 @@ func _gui_input(event: InputEvent) -> void:
 		if event.pressed:
 			menu_requested.emit(get_global_transform_with_canvas() * event.position)
 		accept_event()
+
+
+func _on_menu_button_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.pressed:
+			menu_requested.emit(_menu_button.get_global_transform_with_canvas() * event.position)
+		_menu_button.accept_event()
 
 
 func _get_drag_data(_position: Vector2) -> Variant:
@@ -176,6 +186,7 @@ static func create_menu_button() -> Button:
 				icon_name = &"small_" + icon_name
 			var icon := button.get_theme_icon(icon_name, &"TabContainer")
 			var icon_position := ((button.size - icon.get_size()) / 2).ceil()
+			icon_position.y = maxf(icon_position.y, PanelOutline.DISTANCE + 1)
 			button.draw_texture(icon, icon_position, Color(1, 1, 1, 1.0 if is_hovered else 0.6))
 	)
 	return button
