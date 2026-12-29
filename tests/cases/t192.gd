@@ -22,7 +22,6 @@ func boxes():
 func lines(n):
 	await snap(); var c = DesignColors.get_color(&"line"); var b = boxes(); var bad = []
 	for k in b: if share(b[k], 1, c) < 1: bad.append("%s %.3f" % [k, share(b[k], 1, c)])
-	if bad: im.save_png("user://t192_failed.png"); print("DBG ", b)
 	ok("%s: %s lines, incomplete: %s" % [n, b.size(), bad], b.size() >= 9 and bad.is_empty())
 	bad = []
 	for q in ui._panel_container.get_children():

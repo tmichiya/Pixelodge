@@ -206,7 +206,8 @@ static func create_menu_button() -> Button:
 				icon_name = &"small_" + icon_name
 			var icon := button.get_theme_icon(icon_name, &"TabContainer")
 			var icon_position := ((button.size - icon.get_size()) / 2).ceil()
-			icon_position.y = maxf(icon_position.y, PanelOutline.DISTANCE + 1)
+			# The tip of the icon is blurred at scales such as 150%, so it needs one more pixel.
+			icon_position.y = maxf(icon_position.y, PanelOutline.DISTANCE + SharpFrame.WIDTH + 1)
 			button.draw_texture(icon, icon_position, Color(1, 1, 1, 1.0 if is_hovered else 0.6))
 	)
 	return button
