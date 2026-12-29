@@ -12,7 +12,7 @@ func closed():
 	var r = not ui._menu.visible
 	for x in get_tree().root.find_children("*", "PopupMenu", true, false): x.hide()
 	return r
-func beside(k): var p = pan(k); var b = gear(k).get_global_rect(); var f = p.get_full_rect(); return gear(k).visible and b.size.x >= 24 and absf(b.end.x - f.end.x) < 1.1 and absf(b.size.y - f.size.y) < 1.1 and not n(k).get_global_rect().grow(-.5).intersects(b) and n(k).find_children("*", "BaseButton", true, false).all(func(x): return not x.is_visible_in_tree() or not x.get_global_rect().grow(-.5).intersects(b))
+func beside(k): var p = pan(k); var b = gear(k).get_global_rect(); var f = p.get_full_rect(); return gear(k).visible and b.size.x >= 24 and absf(b.end.x - f.end.x) < 1.1 and absf(b.size.y - f.size.y) < 1.1 and not n(k).get_global_rect().grow(-.5).intersects(b) and n(k).find_children("*", "BaseButton", true, false).all(func(x): return not x.is_visible_in_tree() or not x.get_global_rect().has_area() or not x.get_global_rect().intersects(b.grow(-.5)))
 func _ready():
 	await start(); top = Global.top_menu_container; ui = top.main_ui; await fresh(); get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1600, 1000); await w(12)
 	var bars = ["Main toolbar", "Brush size", "Dithering"]
