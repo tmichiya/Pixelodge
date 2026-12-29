@@ -39,3 +39,53 @@ jobs:
           name: ${{env.EXPORT_NAME}}-Web
           path: ./build/web/
           retention-days: 14
+
+  # The pages can only be published after they have been turned on in the settings of the repository:
+  # Settings > Pages > Build and deployment > Source > GitHub Actions
+  check-pages:
+    name: Check GitHub Pages 🔎
+    runs-on: ubuntu-latest
+    permissions:
+      pages: read
+    outputs:
+      is_enabled: ${{ steps.check.outputs.is_enabled }}
+    steps:
+      - name: Check the settings 🔎
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type 2>/dev/null) || type=none
+          if [ "$type" = workflow ]; then
+            echo "is_enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::GitHub Pages is not turned on with the source GitHub Actions, so the web version is not published."
+          fi
+
+  deploy-pages:
+    name: Publish on GitHub Pages 🚀
+    needs: [ export-web, check-pages ]
+    if: needs.check-pages.outputs.is_enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Download the web build 📥
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{env.EXPORT_NAME}}-Web
+          path: build/web
+      - name: Prepare the pages 📦
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+      - name: Publish 🚀
+        id: deployment
+        uses: actions/deploy-pages@v5
