@@ -99,6 +99,8 @@ func remove_selected() -> void:
 	var items := _get_items()
 	var selected := current_list.get_selected_items()
 	for i in range(selected.size() - 1, -1, -1):
+		if _get_toolbar() == Toolbar.TOOLS and items.size() == 1:
+			break  # At least one tool has to be shown.
 		items.remove_at(selected[i])
 	_set_items(items)
 

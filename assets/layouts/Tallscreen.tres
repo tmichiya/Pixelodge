@@ -133,6 +133,8 @@ script = ExtResource("3_v86xb")
 root = SubResource("Resource_6dytr")
 hidden_tabs = {
 "3D Object Tree": true,
+"Layer FX": true,
+"Reference Images": true,
 "Assets": true,
 "Sprite Clips": true,
 "Sprite Frame": true,

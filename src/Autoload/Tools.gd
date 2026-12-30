@@ -284,6 +284,8 @@ var _right_tools_per_layer_type := {
 	Global.LayerTypes.THREE_D: "Pan",
 }
 var _tool_buttons: Node
+## The names of all tools. The hidden ones keep their place, in case that they are shown again.
+var _tool_order: PackedStringArray = []
 var _last_position := Vector2i(Vector2.INF)
 
 
@@ -381,7 +383,7 @@ func _ready() -> void:
 			Keychain.actions[quick_tool_shortcut] = Keychain.InputAction.new("", "Quick tools")
 	for action: StringName in _tool_buttons.FILLED_SHAPE_TOOLS:
 		Keychain.actions[action] = Keychain.InputAction.new("", "Left")
-	_sort_tool_buttons(Global.config_cache.get_value("toolbars", "tools", get_default_tool_order()))
+	_sort_tools(Global.config_cache.get_value("toolbars", "tools", get_default_tool_order()))
 
 	_slots[MOUSE_BUTTON_LEFT] = Slot.new("Left tool")
 	_slots[MOUSE_BUTTON_RIGHT] = Slot.new("Right tool")
@@ -490,12 +492,14 @@ func add_tool_button(t: Tool, insert_pos := -1) -> void:
 	t.button_node = tool_button
 	_tool_buttons.add_child(tool_button)
 	if insert_pos > -1:
-		insert_pos = mini(insert_pos, _tool_buttons.get_child_count() - 1)
-		_tool_buttons.move_child(tool_button, insert_pos)
+		_tool_order.insert(mini(insert_pos, _tool_order.size()), t.name)
+	else:
+		_tool_order.append(t.name)
+	_arrange_tool_buttons()
 	tool_button.pressed.connect(_tool_buttons._on_tool_pressed.bind(tool_button))
 
 
-## Returns the names of all tools in the order in which their buttons are shown.
+## Returns the names of all tools in the order that they have if it has not been customized.
 func get_default_tool_order() -> PackedStringArray:
 	var order := PackedStringArray()
 	for tool_name in TopMenuContainer.TOOLS:
@@ -507,38 +511,70 @@ func get_default_tool_order() -> PackedStringArray:
 	return order
 
 
+## Returns the names of all tools, including the hidden ones, in the order that the user has chosen.
 func get_tool_order() -> PackedStringArray:
-	var order := PackedStringArray()
-	for button in _tool_buttons.get_children():
-		if button.name in tools:
-			order.append(button.name)
-	return order
+	return _tool_order.duplicate()
 
 
-## Only shows the tools in [param shown_tools], in this order.
+## Only shows the tools in [param shown_tools], in this order. The others can still be used,
+## see [HiddenToolsButton].
 func customize_tools(shown_tools: PackedStringArray) -> void:
+	if shown_tools.is_empty():
+		return
 	for tool_name in tools:
 		if tools[tool_name].is_hidden == (tool_name in shown_tools):
 			tools[tool_name].set_hidden_status(not tools[tool_name].is_hidden)
-	_sort_tool_buttons(shown_tools)
+	_sort_tools(shown_tools)
 	Global.config_cache.set_value("toolbars", "tools", get_tool_order())
 	Global.config_cache.save(Global.CONFIG_PATH)
-	var project := Global.current_project
-	show_relevant_tools(project.layers[project.current_layer].get_layer_type())
+	update_tool_buttons()
 
 
-## Moves the buttons of the tools in [param order] to the start. Other tools come after them.
-func _sort_tool_buttons(order: PackedStringArray) -> void:
+## Shows or hides the button of a tool. The last one that is shown cannot be hidden.
+func set_tool_shown(tool_name: String, is_shown: bool) -> void:
+	var t := tools[tool_name]
+	if t.is_hidden != is_shown or is_last_shown_tool(tool_name):
+		return
+	t.set_hidden_status(not is_shown)
+	_arrange_tool_buttons()
+	update_tool_buttons()
+
+
+func is_last_shown_tool(tool_name: String) -> bool:
+	return not tools.values().any(func(t: Tool): return not t.is_hidden and t.name != tool_name)
+
+
+func has_hidden_tools() -> bool:
+	return tools.values().any(func(t: Tool): return t.is_hidden)
+
+
+## Moves the tools in [param order] to the start. Other tools come after them.
+func _sort_tools(order: PackedStringArray) -> void:
+	var new_order := PackedStringArray()
+	for tool_name in order + _tool_order:
+		if tool_name in tools and not tool_name in new_order:
+			new_order.append(tool_name)
+	_tool_order = new_order
+	_arrange_tool_buttons()
+
+
+## The hidden tools come last, because their buttons are visible while they are in use.
+func _arrange_tool_buttons() -> void:
 	var index := 0
-	for tool_name in order:
-		if tool_name in tools:
-			_tool_buttons.move_child(tools[tool_name].button_node, index)
-			index += 1
+	for is_hidden: bool in [false, true]:
+		for tool_name in _tool_order:
+			if tools[tool_name].is_hidden == is_hidden:
+				_tool_buttons.move_child(tools[tool_name].button_node, index)
+				index += 1
+	if _tool_buttons.is_node_ready():
+		_tool_buttons.update_button_size()
 
 
 func remove_tool(t: Tool) -> void:
 	t.button_node.queue_free()
 	tools.erase(t.name)
+	_tool_order.erase(t.name)
+	_arrange_tool_buttons()
 
 
 func set_tool(tool_name: String, button: int) -> void:
@@ -847,7 +883,9 @@ func set_button_size(_button_size: int) -> void:
 
 
 func update_tool_buttons() -> void:
-	for child in _tool_buttons.get_children():
+	for tool_name in tools:
+		var t := tools[tool_name]
+		var child := t.button_node
 		var left_background: NinePatchRect = child.get_node("BackgroundLeft")
 		var right_background: NinePatchRect = child.get_node("BackgroundRight")
 		var is_left_tool := _slots[MOUSE_BUTTON_LEFT].tool_node.name == child.name
@@ -859,6 +897,7 @@ func update_tool_buttons() -> void:
 		else:
 			right_background.visible = is_right_tool
 			left_background.anchor_right = 0.5
+		child.visible = can_use_tool(t) and (not t.is_hidden or is_left_tool or is_right_tool)
 		child.queue_redraw()
 
 
@@ -1082,15 +1121,13 @@ func _cel_switched() -> void:
 
 
 func show_relevant_tools(layer_type: Global.LayerTypes) -> void:
-	# Hide tools that are not available in the current layer type
-	var fallback_available_tool: StringName
-	for button in _tool_buttons.get_children():
-		var tool_name: String = button.name
-		var t: Tool = tools[tool_name]
-		var can_show_tool := is_tool_available(layer_type, t)
-		if can_show_tool:
+	var fallback_available_tool := ""
+	for tool_name in _tool_order:
+		var t := tools[tool_name]
+		if not is_tool_available(layer_type, t):
+			continue
+		if not t.is_hidden or fallback_available_tool.is_empty():
 			fallback_available_tool = tool_name
-		button.visible = can_show_tool
 
 	# Assign new tools if the layer type has changed
 	_curr_layer_type = layer_type
@@ -1099,13 +1136,21 @@ func show_relevant_tools(layer_type: Global.LayerTypes) -> void:
 
 	new_tool_name = _right_tools_per_layer_type.get(layer_type, fallback_available_tool)
 	assign_tool(new_tool_name, MOUSE_BUTTON_RIGHT)
+	update_tool_buttons()
 
 
+## Returns [code]true[/code] if the tool can be used on layers of this type, even if it is hidden.
 func is_tool_available(layer_type: int, t: Tool) -> bool:
-	return (t.layer_types.is_empty() or layer_type in t.layer_types) and not t.is_hidden
+	return t.layer_types.is_empty() or layer_type in t.layer_types
+
+
+## Returns [code]true[/code] if the tool can be used on the current layer, even if it is hidden.
+func can_use_tool(t: Tool) -> bool:
+	return is_tool_available(_curr_layer_type, t)
 
 
 func _on_single_tool_mode_changed(mode: bool) -> void:
+	_tool_buttons.update_button_size()
 	if mode:
 		assign_tool(get_tool(MOUSE_BUTTON_LEFT).tool_node.name, MOUSE_BUTTON_RIGHT, true)
 	else:

@@ -662,7 +662,7 @@ func _update_tools_submenu() -> void:
 		if tools_submenu.is_item_separator(i):
 			continue
 		var tool: Tools.Tool = Tools.tools[TOOLS[tools_submenu.get_item_id(i)]]
-		tools_submenu.set_item_disabled(i, not tool.button_node.visible)
+		tools_submenu.set_item_disabled(i, not Tools.can_use_tool(tool))
 
 
 func _setup_view_menu() -> void:
@@ -929,6 +929,9 @@ func _on_panel_menu_opening(menu: PopupMenu, contents: Array[Control]) -> void:
 	if main_toolbar in contents:
 		menu.add_separator()
 		menu.add_item("Customize toolbars", Global.WindowMenu.TOOLBARS)
+	if main_ui.get_node("Tools") in contents:
+		menu.add_separator()
+		VisibleToolsMenu.add_to(menu)
 	if color_picker_panel in contents:
 		color_picker_panel.fill_menu(menu)
 	if palette_panel in contents:

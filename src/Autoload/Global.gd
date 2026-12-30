@@ -467,8 +467,8 @@ var left_tool_color := DesignColors.PIXELODGE["left_tool"]:
 		left_tool_color = value
 		if not is_instance_valid(Tools._tool_buttons):
 			await get_tree().process_frame
-		for child in Tools._tool_buttons.get_children():
-			var background: NinePatchRect = child.get_node("BackgroundLeft")
+		for tool: Tools.Tool in Tools.tools.values():
+			var background: NinePatchRect = tool.button_node.get_node("BackgroundLeft")
 			background.modulate = value
 		Tools._slots[MOUSE_BUTTON_LEFT].tool_node.color_rect.color = value
 ## Found in Preferences. The right tool color.
@@ -479,8 +479,8 @@ var right_tool_color := DesignColors.PIXELODGE["right_tool"]:
 		right_tool_color = value
 		if not is_instance_valid(Tools._tool_buttons):
 			await get_tree().process_frame
-		for child in Tools._tool_buttons.get_children():
-			var background: NinePatchRect = child.get_node("BackgroundRight")
+		for tool: Tools.Tool in Tools.tools.values():
+			var background: NinePatchRect = tool.button_node.get_node("BackgroundRight")
 			background.modulate = value
 		Tools._slots[MOUSE_BUTTON_RIGHT].tool_node.color_rect.color = value
 

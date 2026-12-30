@@ -10238,3 +10238,7 @@ msgstr ""
 
 msgid "Restore the defaults"
 msgstr ""
+
+#. The tooltip of the last button of the tools panel, which opens a list of the tools that have no button.
+msgid "Hidden tools"
+msgstr ""
