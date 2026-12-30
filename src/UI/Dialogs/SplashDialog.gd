@@ -136,6 +136,11 @@ func _on_about_to_popup() -> void:
 func _on_visibility_changed() -> void:
 	if visible:
 		_fit_into_screen()
+		# The height of the text is only known after it has got its width.
+		for i in 2:
+			await get_tree().process_frame
+		if visible:
+			_fit_into_screen()
 	else:
 		Global.dialog_open(false)
 
