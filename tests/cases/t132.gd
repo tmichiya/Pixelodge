@@ -23,7 +23,7 @@ func check(n):
 			var tb = p.get_tab_bar(); var b = tb.get_parent().get_child(-1, true); ok("%s gear beside tabs %s" % [n, b.size], b.get_global_rect().position.x >= tb.get_global_rect().end.x - 1 and b.size.x >= 16 and b.get_global_rect().end.x <= h.end.x + 1)
 func find(n): return Global.control.find_children(n, "Control", true, false).filter(func(x): return not x is DockableReferenceControl)[0]
 func _ready():
-	await start(); await w(10); ui = Global.top_menu_container.main_ui; get_window().position = Vector2i(5000, 100); get_window().size = Vector2i(1400, 1000); await w(10)
+	await start(); await full_layouts(); await w(10); ui = Global.top_menu_container.main_ui; get_window().position = Vector2i(5000, 100); get_window().size = Vector2i(1400, 1000); await w(10)
 	for q in ["Palettes", "Layer FX"]: ui.make_docked(find(q)); await w(6)
 	for i in 3: Global.top_menu_container.set_layout(i); await w(12); await check("layout %d" % i)
 	Global.top_menu_container.set_layout(0); await w(12)

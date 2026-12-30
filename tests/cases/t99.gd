@@ -6,7 +6,7 @@ func mouse(p, pressed = null):
 	if pressed != null: set_meta("down", pressed)
 	get_viewport().push_input(e, true); await w(2)
 func _ready():
-	await start(); get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1500, 950); await w(8); await fresh(Vector2i(32, 32)); var ui = Global.control.main_ui; var n = 0; Global.layouts[Global.top_menu_container.selected_layout].reset(); await w(8)
+	await start(); await full_layouts(); get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1500, 950); await w(8); await fresh(Vector2i(32, 32)); var ui = Global.control.main_ui; var n = 0; Global.layouts[Global.top_menu_container.selected_layout].reset(); await w(8)
 	for h in ui._split_container.get_children():
 		var hz = h.layout_split.is_horizontal(); ok("grab size", is_equal_approx(h.size.x if hz else h.size.y, 8))
 		for side in [-3, 3]:

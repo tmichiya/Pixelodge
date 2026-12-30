@@ -8,7 +8,7 @@ func info(n):
 		print("DBG %s %s [%s] w %.0f value %.0f name %.0f/%.0f%s" % [n, s.get_path().get_concatenated_names().right(45), nm, s.size.x, v, nw, a.size.x - v - 8, " CUT" if nw > 0 and a.size.x - v - 8 < nw else ""])
 func arrows(s): return [s._value_up_button.get_global_rect(), s._value_down_button.get_global_rect()]
 func _ready():
-	await start(); await w(10); await fresh(Vector2i(48, 32)); await w(5); var top = Global.top_menu_container; var ui = top.main_ui; get_window().position = Vector2i(5000, 100); get_window().size = Vector2i(1400, 1000); top.set_layout(0); await w(15)
+	await start(); await full_layouts(); await w(10); await fresh(Vector2i(48, 32)); await w(5); var top = Global.top_menu_container; var ui = top.main_ui; get_window().position = Vector2i(5000, 100); get_window().size = Vector2i(1400, 1000); top.set_layout(0); await w(15)
 	Global.shrink = 1.0; Global.control.set_display_scale(); await w(5)
 	await info("100"); await grab("n100")
 	if not "_needed_minimum_width" in vis()[0]: done(); return

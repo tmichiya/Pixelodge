@@ -7,7 +7,7 @@ func right_px(im, r, col):
 	return -1
 func grab(n): await get_tree().create_timer(.3).timeout; get_window().get_texture().get_image().save_png("user://d_%s.png" % n)
 func _ready():
-	await start(); await w(10); var G = Global; var F = InterfaceFont; var th = G.control.theme
+	await start(); await full_layouts(); await w(10); var G = Global; var F = InterfaceFont; var th = G.control.theme
 	ok("yu gothic", G.theme_font is SystemFont and G.theme_font.get_font_name() == "Yu Gothic UI"); print("DBG ", G.theme_font.get_font_name(), " ", G.theme_font.get_font_style_name())
 	var b = F.get_bold_font(); print("DBG bold ", b.get_font_name(), " ", b.get_font_style_name(), " ", b.get_font_weight()); ok("bold", b.get_font_name() == "Yu Gothic UI" and "Bold" in b.get_font_style_name())
 	ok("bold in theme", "Bold" in th.get_font("font", "BoldLabel").get_font_style_name() and "Bold" in th.get_font("font", "HeaderSmall").get_font_style_name())

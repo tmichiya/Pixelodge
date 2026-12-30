@@ -33,7 +33,7 @@ func dock():
 	for x in t.ui_elements: ui.make_docked(x)
 	await w(10)
 func _ready():
-	await start(); t = Global.top_menu_container; ui = t.main_ui; native = FloatingWindow.can_be_native()
+	await start(); await full_layouts(); t = Global.top_menu_container; ui = t.main_ui; native = FloatingWindow.can_be_native()
 	if native: get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1600, 1000); get_window().position = Vector2i(6000, 100)
 	await w(20); await demo(); var ids = {}; for i in Global.layouts.size(): ids[Global.layouts[i].resource_path.get_file().get_basename()] = i
 	t.set_layout(ids["EDGE3"]); ui.hide_single_tab = true; await w(12); await dock()

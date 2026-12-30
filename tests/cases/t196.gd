@@ -14,7 +14,7 @@ func filled(text):
 	var c = holes(); ok("%s: no holes %s" % [text, c], c == 0)
 	ok("%s: whole positions" % text, ui._get_panels().all(func(p): return p.get_full_rect().position == p.get_full_rect().position.round()))
 func _ready():
-	await start(); top = Global.top_menu_container; ui = top.main_ui; await fresh(); get_window().mode = Window.MODE_WINDOWED; await size(1600, 1000); await filled("at first")
+	await start(); await full_layouts(); top = Global.top_menu_container; ui = top.main_ui; await fresh(); get_window().mode = Window.MODE_WINDOWED; await size(1600, 1000); await filled("at first")
 	var all = ui._get_panels().map(func(p): return String(p.get_contents()[0].name)).filter(func(k): return k != "Main Canvas"); var right = ["Palettes", "Color Picker", "Left Tool Options", "Right Tool Options"]
 	await lock(all); await filled("locked"); var saved = locks(); var before = {}; for k in all: before[k] = r(k)
 	# the space at the bottom goes to the last panels

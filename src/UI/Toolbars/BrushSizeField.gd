@@ -4,13 +4,15 @@ extends ValueSlider
 ## the slider in the options of the tool, which can be hidden.
 
 const INCREMENT_ACTION := "brush_size_increment"
+const WIDTH := 88
+const NARROW_WIDTH := 64
 
 var _source: ValueSlider
 
 
 func _init() -> void:
 	super()
-	custom_minimum_size = Vector2(88, 24)
+	custom_minimum_size = Vector2(WIDTH, 24)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	show_progress = false
@@ -46,6 +48,14 @@ static func find_source(button: MouseButton) -> ValueSlider:
 		if slider.is_shown_in_tool():
 			return slider
 	return null
+
+
+## A vertical toolbar only has space for the number.
+func set_narrow(is_narrow: bool) -> void:
+	var new_prefix := "" if is_narrow else "Size:"
+	if prefix != new_prefix:
+		custom_minimum_size.x = NARROW_WIDTH if is_narrow else WIDTH
+		prefix = new_prefix
 
 
 func _update() -> void:

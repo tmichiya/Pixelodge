@@ -41,7 +41,7 @@ func _ready():
 	var f = ui.get_parent().get_node("ActivePanelFrame"); var r = boxes()["Animation Timeline"]; f._set_panel_at(r.position + Vector2(300, 60)); await snap()
 	ok("bright frame of the active panel", share(r, 0, DesignColors.get_color(&"selected")) == 1); ok("and its line", share(r, 1, DesignColors.get_color(&"line")) == 1)
 	# the timeline does not show the color behind the panels
-	var m = tl.motion_bar.get_global_rect(); ok("band", same(Vector2i(m.get_center()), DesignColors.get_color(&"band")) and same(Vector2i(m.end) - Vector2i(3, 3), Color("262628")))
+	tl.motion_bar.add_motion(Global.current_project.get_motions()[-1]); await w(6); await snap(); var m = tl.motion_bar.get_global_rect(); ok("band", same(Vector2i(m.get_center()), DesignColors.get_color(&"band")) and same(Vector2i(m.end) - Vector2i(3, 3), Color("262628")))
 	var dark = 0; var g = Rect2i(tl.get_global_rect())
 	for y in range(g.position.y, g.end.y): for x in [g.position.x + 1, g.end.x - 30]: dark += int(same(Vector2i(x, y), DesignColors.get_color(&"background")))
 	ok("no gaps in the timeline %s" % dark, dark == 0)
