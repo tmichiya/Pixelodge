@@ -103,7 +103,7 @@ func _button_pressed() -> void:
 		var palette_item := popup_menu.get_item_index(FRAME_PALETTE)
 		popup_menu.set_item_checked(palette_item, Global.current_project.per_frame_palette)
 		popup_menu.set_item_disabled(palette_item, not Global.current_project.is_indexed())
-		popup_menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
+		PopupPlace.open_at_mouse(popup_menu, self)
 		button_pressed = !button_pressed
 	elif Input.is_action_just_released("middle_mouse"):
 		button_pressed = !button_pressed

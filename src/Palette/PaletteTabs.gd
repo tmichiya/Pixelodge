@@ -60,7 +60,7 @@ func _on_tab_rmb_clicked(tab: int) -> void:
 	current_tab = tab
 	_menu.set_item_disabled(_menu.get_item_index(DELETE), tab_count <= 1)
 	_menu.reset_size()
-	_menu.popup_on_parent(Rect2i(get_global_mouse_position(), Vector2i.ONE))
+	PopupPlace.open_at_mouse(_menu, self)
 
 
 func _on_menu_id_pressed(id: int) -> void:

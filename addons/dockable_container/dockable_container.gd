@@ -523,7 +523,7 @@ func _add_menus(panel: DockablePanel) -> void:
 			func(at_position: Vector2): open_menu(panel.get_contents(), at_position)
 		)
 	panel.title.menu_button_pressed.connect(
-		func(at_position: Vector2): open_menu(panel.get_contents(), at_position, null, true)
+		func(button: Control): open_menu_beside(panel.get_contents(), button)
 	)
 	panel.get_tab_bar().tab_rmb_clicked.connect(
 		func(tab: int):
@@ -555,24 +555,15 @@ func _get_current_content(panel: DockablePanel) -> Array[Control]:
 
 
 ## Shows the options of [param contents] at a position of the viewport of [param from_window].
-## The position is the right side of the menu if [param is_right_aligned] is [code]true[/code].
-func open_menu(
-	contents: Array[Control],
-	at_position: Vector2,
-	from_window: Window = null,
-	is_right_aligned := false
-) -> void:
+func open_menu(contents: Array[Control], at_position: Vector2, from_window: Window = null) -> void:
 	_fill_menu(_menu, contents)
-	if not from_window:
-		from_window = get_window()
-	var menu_position := Vector2i(from_window.get_final_transform() * at_position)
-	if not _menu.is_embedded():
-		menu_position += from_window.position
-	elif from_window != get_window():
-		menu_position += from_window.position
-	if is_right_aligned:
-		menu_position.x -= ceili(_menu.get_contents_minimum_size().x * _menu.content_scale_factor)
-	_menu.popup(Rect2i(menu_position, Vector2i.ONE))
+	PopupPlace.open(_menu, from_window if from_window else self, Rect2(at_position, Vector2.ONE))
+
+
+## Shows the options of [param contents] next to [param button].
+func open_menu_beside(contents: Array[Control], button: Control) -> void:
+	_fill_menu(_menu, contents)
+	PopupPlace.open_beside(_menu, button, true)
 
 
 func _fill_menu(menu: PopupMenu, contents: Array[Control]) -> void:
@@ -728,7 +719,7 @@ func _convert_to_window(contents: Array[Control], window_position := Vector2i.MA
 	window.dragged.connect(_on_window_dragged.bind(window))
 	window.dropped.connect(_on_window_dropped.bind(window))
 	window.menu_requested.connect(open_menu.bind(window))
-	window.menu_button_pressed.connect(open_menu.bind(window, true))
+	window.menu_button_pressed.connect(open_menu_beside)
 	window.main_names = main_names
 	_windows_container.add_child(window)
 	for content in contents:

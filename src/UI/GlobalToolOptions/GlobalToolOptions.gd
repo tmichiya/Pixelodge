@@ -226,7 +226,8 @@ func _update_edit_unit() -> void:
 
 func _on_Dynamics_pressed() -> void:
 	var pos := dynamics.global_position + Vector2(0, dynamics.size.y + 4)
-	dynamics_panel.popup_on_parent(Rect2(pos, dynamics_panel.size))
+	var panel_size := dynamics_panel.get_contents_minimum_size()
+	PopupPlace.open(dynamics_panel, dynamics, Rect2(pos, panel_size))
 
 
 func _on_mirror_options_id_pressed(id: int) -> void:

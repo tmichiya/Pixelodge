@@ -125,7 +125,7 @@ func create_popup_menu(pos: Vector2) -> void:
 	var rect := Rect2()
 	rect.position = pos
 	rect.size = Vector2.ZERO
-	popup_menu.popup_on_parent(rect)
+	PopupPlace.open(popup_menu, self, rect)
 	popup_menu.visibility_changed.connect(popup_menu.queue_free)
 
 

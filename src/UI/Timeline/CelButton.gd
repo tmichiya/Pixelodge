@@ -156,7 +156,7 @@ func _on_CelButton_pressed() -> void:
 			release_focus()
 
 	elif Input.is_action_just_released("right_mouse"):
-		popup_menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
+		PopupPlace.open_at_mouse(popup_menu, self)
 		button_pressed = !button_pressed
 	elif Input.is_action_just_released("middle_mouse"):
 		button_pressed = !button_pressed

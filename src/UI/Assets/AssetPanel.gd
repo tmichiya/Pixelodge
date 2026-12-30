@@ -222,7 +222,7 @@ func _on_item_clicked(index: int, _at_position: Vector2, mouse_button: int) -> v
 		}
 		for option: int in options:
 			popup_menu.set_item_disabled(popup_menu.get_item_index(option), options[option])
-		popup_menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
+		PopupPlace.open_at_mouse(popup_menu, self)
 
 
 func _on_popup_menu_id_pressed(id: int) -> void:

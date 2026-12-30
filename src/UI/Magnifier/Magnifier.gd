@@ -66,7 +66,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is not InputEventMouseButton or not event.pressed:
 		return
 	if event.button_index == MOUSE_BUTTON_RIGHT:
-		popup_menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
+		PopupPlace.open_at_mouse(popup_menu, self)
 		accept_event()
 	elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1

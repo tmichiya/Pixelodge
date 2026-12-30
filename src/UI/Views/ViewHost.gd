@@ -34,7 +34,7 @@ func get_root() -> Control:
 
 
 func popup_commands() -> void:
-	popup_menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
+	PopupPlace.open_at_mouse(popup_menu, self)
 
 
 func _resize_root() -> void:

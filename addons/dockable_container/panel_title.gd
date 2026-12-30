@@ -5,8 +5,8 @@ extends Control
 
 ## Emitted when the menu of the panel should be opened, at a position of the viewport.
 signal menu_requested(at_position: Vector2)
-## Emitted when the button at the right side is pressed. The menu ends at the position.
-signal menu_button_pressed(at_position: Vector2)
+## Emitted when the button at the right side is pressed. The menu is next to it.
+signal menu_button_pressed(button: Control)
 
 const DRAG_TYPE := "dockable_panel"
 const LOCKED_TEXT := "The window is locked, so it cannot be moved."
@@ -73,9 +73,7 @@ func _init(new_panel: TabContainer, new_is_beside_tabs := false) -> void:
 		custom_minimum_size.x = DOTS_LENGTH
 	else:
 		_menu_button = create_menu_button()
-		_menu_button.pressed.connect(
-			func(): menu_button_pressed.emit(get_menu_position(_menu_button))
-		)
+		_menu_button.pressed.connect(func(): menu_button_pressed.emit(_menu_button))
 		# The title of a narrow panel would be too small for the mouse without the button.
 		_menu_button.set_drag_forwarding(_get_drag_data, Callable(), Callable())
 		_menu_button.gui_input.connect(_on_menu_button_gui_input)
@@ -212,11 +210,6 @@ static func create_menu_button() -> Button:
 			button.draw_texture(icon, icon_position, Color(1, 1, 1, 1.0 if is_hovered else 0.6))
 	)
 	return button
-
-
-## Returns the lower right corner of [param button] in its viewport.
-static func get_menu_position(button: Button) -> Vector2:
-	return button.get_global_transform_with_canvas() * button.size
 
 
 ## Returns the height of tabs, which titles have too. [param type] is that of the tabs.

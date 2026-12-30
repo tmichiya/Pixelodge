@@ -437,9 +437,7 @@ func _on_color_button_gui_input(event: InputEvent, source: Control) -> void:
 			else:
 				_color_usage_menu.add_item("Show where the right color is used", MOUSE_BUTTON_RIGHT)
 			_color_usage_menu.reset_size()
-			_color_usage_menu.popup_on_parent(
-				Rect2(source.get_global_mouse_position(), Vector2.ONE)
-			)
+			PopupPlace.open_at_mouse(_color_usage_menu, source)
 			return
 	if hide_picker_button.button_pressed:
 		return
@@ -450,7 +448,7 @@ func _on_color_button_gui_input(event: InputEvent, source: Control) -> void:
 		color_picker_popup.picker_shape = color_picker.picker_shape
 		var rect := source.get_global_rect()
 		rect.position.x -= 300
-		color_picker_popup_panel.popup_on_parent(rect)
+		PopupPlace.open(color_picker_popup_panel, source, rect)
 
 
 func _on_color_picker_popup_color_changed(color: Color) -> void:

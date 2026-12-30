@@ -321,7 +321,7 @@ func _on_tab_rmb_clicked(tab: int) -> void:
 	popup_menu.set_item_disabled(
 		popup_menu.get_item_index(MenuOptions.MOVE_RIGHT), tab == _motions.size() - 1
 	)
-	popup_menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
+	PopupPlace.open_at_mouse(popup_menu, self)
 
 
 func _on_active_tab_rearranged(to: int) -> void:
