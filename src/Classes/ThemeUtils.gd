@@ -271,7 +271,7 @@ class ThemeProperty:
 			var stylebox := theme.get_stylebox(name, theme_type)
 			if not is_instance_valid(stylebox):
 				stylebox = StyleBoxFlat.new()
-			if stylebox is StyleBoxFlat:
+			if SharpFrame.has_colors(stylebox):
 				if border:
 					stylebox.border_color = color
 				else:
@@ -285,7 +285,7 @@ class ThemeProperty:
 			return theme.get_color(name, theme_type)
 		elif data_type == Theme.DATA_TYPE_STYLEBOX:
 			var stylebox := theme.get_stylebox(name, theme_type)
-			if stylebox is StyleBoxFlat:
+			if SharpFrame.has_colors(stylebox):
 				if border:
 					return stylebox.border_color
 				return stylebox.bg_color

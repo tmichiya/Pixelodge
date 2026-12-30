@@ -140,14 +140,13 @@ static func apply(theme: Theme, palette: PackedColorArray, frame: Color, pressed
 	_set_radius(theme, &"panel", &"AcceptDialog", PANEL_RADIUS)
 	var popup_color := theme.get_color(&"panel", DesignColors.THEME_TYPE)
 	var tooltip_color := theme.get_color(&"hover", DesignColors.THEME_TYPE)
-	var popup := _create(popup_color, WINDOW_RADIUS, POPUP_MARGIN, 1, outline)
-	_add_shadow(popup)
+	var popup := _create_popup(popup_color, POPUP_MARGIN, outline)
 	theme.set_stylebox(&"panel", &"PopupMenu", popup)
 	theme.set_stylebox(&"panel", &"PopupPanel", popup.duplicate())
 	# Popups that contain several settings, with the same space around them as dialogs.
 	theme.set_type_variation(&"SettingsPopup", &"PopupPanel")
-	var settings_popup := _create(popup_color, WINDOW_RADIUS, SETTINGS_POPUP_MARGIN, 1, outline)
-	theme.set_stylebox(&"panel", &"SettingsPopup", _add_shadow(settings_popup))
+	var settings_popup := _create_popup(popup_color, SETTINGS_POPUP_MARGIN, outline)
+	theme.set_stylebox(&"panel", &"SettingsPopup", settings_popup)
 	theme.set_stylebox(
 		&"panel",
 		&"TooltipPanel",
@@ -454,6 +453,19 @@ static func _add_shadow(stylebox: StyleBoxFlat) -> StyleBoxFlat:
 
 static func _create(
 	color: Color, radius: int, margin: Vector2i, border := 0, border_color := Color.TRANSPARENT
+) -> StyleBox:
+	if border > 0 and border_color.a > 0.0:
+		return SharpFrame.new(border_color, radius, margin, color)
+	return _create_flat(color, radius, margin, border, border_color)
+
+
+## Popups only leave space for the shadow of a [StyleBoxFlat]. See [PopupFrame].
+static func _create_popup(color: Color, margin: Vector2i, border_color: Color) -> StyleBoxFlat:
+	return _add_shadow(_create_flat(color, WINDOW_RADIUS, margin, 1, border_color))
+
+
+static func _create_flat(
+	color: Color, radius: int, margin: Vector2i, border := 0, border_color := Color.TRANSPARENT
 ) -> StyleBoxFlat:
 	var stylebox := StyleBoxFlat.new()
 	stylebox.bg_color = color
@@ -468,10 +480,8 @@ static func _create(
 
 
 ## Only an outline, which is drawn over the control that has the focus.
-static func _create_focus(color: Color, radius := CONTROL_RADIUS) -> StyleBoxFlat:
-	var stylebox := _create(Color.TRANSPARENT, radius, CONTROL_MARGIN, 1, color)
-	stylebox.draw_center = false
-	return stylebox
+static func _create_focus(color: Color, radius := CONTROL_RADIUS) -> SharpFrame:
+	return SharpFrame.new(color, radius, CONTROL_MARGIN)
 
 
 static func _set_radius(theme: Theme, item: StringName, type: StringName, radius: int) -> void:
