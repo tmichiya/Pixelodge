@@ -17,6 +17,8 @@ const ANIMATION_TAG_TSCN := preload("res://src/UI/Timeline/AnimationTagUI.tscn")
 ## Do not let [member min_cel_size] go below 22, as this is the size of the layer icons.
 const CEL_MIN_SIZE_HARD_LIMIT := 22
 const CEL_MIN_SIZE_OFFSET := 15
+const DEFAULT_CEL_SIZE := 32
+const OLD_DEFAULT_CEL_SIZE := 40  ## Older versions saved it even if it was not changed.
 
 var is_animation_running := false
 var animation_loop := LoopType.CYCLE
@@ -105,7 +107,7 @@ func _ready() -> void:
 	)
 	layer_container.custom_minimum_size.x = layer_settings_container.size.x + 12
 	layer_header_container.custom_minimum_size.x = layer_container.custom_minimum_size.x
-	var loaded_cel_size: int = Global.config_cache.get_value("timeline", "cel_size", 40)
+	var loaded_cel_size := _load_cel_size()
 	min_cel_size = get_tree().current_scene.theme.default_font_size + CEL_MIN_SIZE_OFFSET
 	cel_size_slider.max_value = max_cel_size
 	cel_size = loaded_cel_size
@@ -280,7 +282,7 @@ func _input(event: InputEvent) -> void:
 
 
 func reset_settings() -> void:
-	cel_size = 36
+	cel_size = DEFAULT_CEL_SIZE
 	%OnionSkinningOpacity.value = 60.0
 	%PastOnionSkinning.value = 1
 	%FutureOnionSkinning.value = 1
@@ -292,6 +294,15 @@ func reset_settings() -> void:
 	for onion_skinning_node: Node2D in get_tree().get_nodes_in_group("canvas_onion_skinning"):
 		onion_skinning_node.opacity = 0.6
 		onion_skinning_node.queue_redraw()
+
+
+func _load_cel_size() -> int:
+	var config := Global.config_cache
+	var saved_size: int = config.get_value("timeline", "cel_size", DEFAULT_CEL_SIZE)
+	if saved_size == OLD_DEFAULT_CEL_SIZE and not config.has_section_key("timeline", "is_compact"):
+		saved_size = DEFAULT_CEL_SIZE
+	config.set_value("timeline", "is_compact", true)
+	return saved_size
 
 
 func _get_minimum_size() -> Vector2:

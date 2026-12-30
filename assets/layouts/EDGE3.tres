@@ -48,7 +48,7 @@ names = PackedStringArray("Animation Timeline", "Sprite Clips")
 resource_name = "Split"
 script = ExtResource("2_lw52w")
 direction = 1
-percent = 0.68
+percent = 0.66
 first = SubResource("Resource_e06")
 second = SubResource("Resource_e07")
 
@@ -101,17 +101,17 @@ names = PackedStringArray("Color Picker", "Reference Images")
 resource_name = "Split"
 script = ExtResource("2_lw52w")
 direction = 1
-percent = 0.62
+percent = 0.56
 first = SubResource("Resource_e16")
-second = SubResource("Resource_e11")
+second = SubResource("Resource_e15")
 
 [sub_resource type="Resource" id="Resource_e20"]
 resource_name = "Split"
 script = ExtResource("2_lw52w")
 direction = 1
-percent = 0.36
-first = SubResource("Resource_e15")
-second = SubResource("Resource_e19")
+percent = 0.7
+first = SubResource("Resource_e19")
+second = SubResource("Resource_e11")
 
 [sub_resource type="Resource" id="Resource_e21"]
 resource_name = "Split"
@@ -148,7 +148,9 @@ hidden_tabs = {
 "Sprite Frame": true,
 "Magnifier": true,
 "Perspective Editor": true,
+"Left Tool Options": true,
 "Recorder": true,
+"Right Tool Options": true,
 "Second Canvas": true,
 "Tiles": true
 }

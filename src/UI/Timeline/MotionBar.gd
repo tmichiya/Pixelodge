@@ -12,6 +12,7 @@ var name_edit := LineEdit.new()
 var play_order_button := OptionButton.new()
 var duration_slider := ValueSlider.new()
 
+var _palette_button := FramePaletteButton.new()
 var _motions: Array[Motion] = []
 var _menu_motion: Motion
 
@@ -31,7 +32,8 @@ func _ready() -> void:
 	tab_bar.active_tab_rearranged.connect(_on_active_tab_rearranged)
 	tab_bar.gui_input.connect(_on_tab_bar_gui_input)
 	add_child(tab_bar)
-	add_child(FramePaletteButton.new())
+	_palette_button.updated.connect(_update_visibility)
+	add_child(_palette_button)
 
 	popup_menu.add_item("Add a new motion", MenuOptions.ADD)
 	popup_menu.add_item("Duplicate motion", MenuOptions.DUPLICATE)
@@ -98,6 +100,13 @@ func update_tabs() -> void:
 		tab_bar.set_tab_title(i, _motions[i].name)
 	tab_bar.current_tab = current_tab
 	tab_bar.ensure_tab_visible(current_tab)
+	_update_visibility()
+
+
+## The row only takes up space if there is something to choose. The first motion can be added
+## with [FrameMenu].
+func _update_visibility() -> void:
+	visible = _motions.size() > 1 or _palette_button.visible
 
 
 func select_motion(motion: Motion) -> void:

@@ -27,6 +27,7 @@ var _spacing_offset := Vector2i.ZERO  ## The initial error between position and 
 
 
 func _ready() -> void:
+	add_to_group(&"ToolNodes")
 	kname = name.replace(" ", "_").to_lower()
 	if tool_slot.name == "Left tool":
 		color_rect.color = Global.left_tool_color

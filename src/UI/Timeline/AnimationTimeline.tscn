@@ -767,7 +767,7 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
 [node name="MarginContainer" type="MarginContainer" parent="TimelineContainer/MainBodyPanel/MainBodyVBoxContainer" unique_id=444685561]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 28)
 clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -921,7 +921,7 @@ theme_override_constants/margin_bottom = 0
 clip_contents = true
 layout_mode = 2
 script = ExtResource("11")
-vertical_margin = 4
+vertical_margin = 2
 keyframe_timeline = NodePath("../../../../TimelineScroll/MarginContainer/LayerFrameHSplit/KeyframeTimeline")
 h_scroll_bar = NodePath("../../../../FrameScrollBar")
 
@@ -934,7 +934,7 @@ theme_override_constants/margin_bottom = 0
 
 [node name="FrameHBox" type="HBoxContainer" parent="TimelineContainer/MainBodyPanel/MainBodyVBoxContainer/MarginContainer/LayerFrameHeaderHSplit/MarginContainer/FrameScrollHeaderContainer/MarginContainer" unique_id=1824921075]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 theme_override_constants/separation = 0
 

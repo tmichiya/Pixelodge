@@ -3,6 +3,8 @@ extends OptionButton
 ## Chooses the palette of the selected frames, if every frame of the project has its own.
 ## See [member Project.per_frame_palette].
 
+signal updated
+
 var _palettes: Array[Palette] = []
 
 
@@ -37,6 +39,7 @@ func _make_custom_tooltip(for_text: String) -> Object:
 func update() -> void:
 	var project := Global.current_project
 	visible = is_instance_valid(project) and project.uses_frame_palettes()
+	updated.emit()
 	if not visible:
 		return
 	clear()

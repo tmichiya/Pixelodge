@@ -7,6 +7,7 @@ var transparency_material: ShaderMaterial
 
 @onready var dockable_container: DockableContainer = $DockableContainer
 @onready var main_canvas_container := find_child("Main Canvas") as Container
+@onready var left_tool_options: ScrollContainer = $"DockableContainer/Left Tool Options"
 @onready var right_tool_options: ScrollContainer = $"DockableContainer/Right Tool Options"
 @onready var tiles: TileSetPanel = $DockableContainer/Tiles
 @onready var object_tree_3d: PanelContainer = $"DockableContainer/3D Object Tree"
@@ -36,7 +37,9 @@ func _on_cel_switched() -> void:
 
 
 func _on_single_tool_mode_changed(mode: bool) -> void:
-	dockable_container.set_control_hidden(right_tool_options, mode)
+	# Both panels are shown and hidden together.
+	var is_hidden := mode or dockable_container.is_control_hidden(left_tool_options)
+	dockable_container.set_control_hidden(right_tool_options, is_hidden)
 
 
 func _re_configure_shader() -> void:
