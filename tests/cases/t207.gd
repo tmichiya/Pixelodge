@@ -8,7 +8,7 @@ func gaps(im, r: Rect2i, c): # pixels between the color and the frame of a swatc
 	return bad
 func _ready():
 	await start()
-	for v in [["Windows", 1.0, 96, 1080, 1.1], ["Windows", 1.0, 192, 1440, 2.2], ["Windows", 1.0, 96, 2160, 1.65], ["Linux", 1.0, 96, 768, 1.1], ["macOS", 1.0, 96, 1080, 1.1], ["macOS", 2.0, 220, 1600, 2.2], ["Web", 2.0, 192, 1640, 1.4], ["Web", 1.0, 96, 1080, 1.4], ["Web", 1.5, 144, 1440, 1.4], ["Web", 3.0, 288, 1170, 2.1], ["iOS", 2.0, 264, 1640, 1.4], ["iOS", 3.0, 460, 1170, 2.1], ["Android", 1.0, 160, 800, 1.4], ["Android", 2.625, 420, 1080, 1.85], ["Android", 4.0, 640, 1440, 2.8]]:
+	for v in [["Windows", 1.0, 96, 1080, 1.0], ["Windows", 1.0, 192, 1440, 2.0], ["Windows", 1.0, 96, 2160, 1.5], ["Linux", 1.0, 96, 768, 1.0], ["macOS", 1.0, 96, 1080, 1.0], ["macOS", 2.0, 220, 1600, 2.0], ["Web", 2.0, 192, 1640, 1.0], ["Web", 1.0, 96, 1080, 1.0], ["Web", 1.5, 144, 1440, 1.0], ["Web", 3.0, 288, 1170, 1.5], ["iOS", 2.0, 264, 1640, 1.0], ["iOS", 3.0, 460, 1170, 1.5], ["Android", 1.0, 160, 800, 1.0], ["Android", 2.625, 420, 1080, 1.3], ["Android", 4.0, 640, 1440, 2.0]]:
 		var x = DisplayScale.calculate(v[0], v[1], v[2], v[3]); ok("%s %s" % [v, x], is_equal_approx(x, v[4]))
 	ok("own scale is kept %s" % Global.shrink, Global.shrink == 1.0 and is_equal_approx(Global.auto_content_scale_factor, DisplayScale.get_default()))
 	var t = Global.top_menu_container; t.preferences_dialog.popup(); await w(5); var d = t.preferences_dialog.node; var s = d.find_child("ShrinkSlider", true, false); var b = s.get_parent().get_parent().get_children().filter(func(x): return x is RestoreDefaultButton and x.setting_name == "display_scale_percent")[0]
