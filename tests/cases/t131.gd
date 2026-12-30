@@ -1,6 +1,6 @@
 func tips(): return get_tree().root.find_children("*", "PopupPanel", true, false).filter(func(q): return q.theme_type_variation == &"TooltipPanel" and q.visible and not q.is_queued_for_deletion())
 func hover(b): # a tooltip closes when another window takes the focus
-	for i in 3: var q = await hover_once(b); if q: return q
+	for i in 10: var q = await hover_once(b); if q: return q; await get_tree().create_timer(.3).timeout
 func hover_once(b):
 	var v = b.get_viewport(); var pos = b.get_global_transform_with_canvas() * (b.size / 2); var t0 = Time.get_ticks_msec()
 	for q in [Vector2(3, 3), null, pos + Vector2(1, 0), pos]:
