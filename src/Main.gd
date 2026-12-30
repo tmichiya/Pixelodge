@@ -239,8 +239,8 @@ func _init() -> void:
 	Global.project_switched.connect(_project_switched)
 	if not DirAccess.dir_exists_absolute(OpenSave.BACKUPS_DIRECTORY):
 		DirAccess.make_dir_recursive_absolute(OpenSave.BACKUPS_DIRECTORY)
-	Global.shrink = _get_auto_display_scale()
-	Global.auto_content_scale_factor = _get_auto_display_scale()
+	Global.auto_content_scale_factor = DisplayScale.get_default()
+	Global.shrink = Global.auto_content_scale_factor
 	_handle_layout_files()
 	Applinks.data_received.connect(_on_applinks_data_received)
 	# Load dither matrix images.
@@ -312,25 +312,6 @@ func _project_switched() -> void:
 	if Global.current_project.export_profile.directory_path != "":
 		open_sprite_dialog.current_dir = Global.current_project.export_profile.directory_path
 		save_sprite_dialog.current_dir = Global.current_project.export_profile.directory_path
-
-
-# Taken from
-# https://github.com/godotengine/godot/blob/master/editor/settings/editor_settings.cpp#L1801
-func _get_auto_display_scale() -> float:
-	if OS.get_name() == "macOS" or OS.get_name() == "Android":
-		return DisplayServer.screen_get_max_scale()
-
-	var dpi := DisplayServer.screen_get_dpi()
-	var smallest_dimension := mini(
-		DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y
-	)
-	if dpi >= 192 && smallest_dimension >= 1400:
-		return 2.0  # hiDPI display.
-	elif smallest_dimension >= 1700:
-		return 1.5  # Likely a hiDPI display, but we aren't certain due to the returned DPI.
-	# TODO: Return 0.75 if smallest_dimension <= 800, once we make icons looks good
-	# when scaled to non-integer display scale values. Might need SVGs.
-	return 1.0
 
 
 func _handle_layout_files() -> void:
