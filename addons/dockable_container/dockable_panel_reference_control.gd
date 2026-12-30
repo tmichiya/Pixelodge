@@ -7,12 +7,14 @@ extends Container
 
 const PADDED_GROUP := &"PaddedPanels"
 const TOP_MARGIN := 2
+## The metadata of a control with the instance ID of the container that shows it.
+const OWNER_META := &"dockable_reference"
 
 var reference_to: Control:
 	get:
 		return _reference_to
 	set(control):
-		if _reference_to != control:
+		if _reference_to != control or (_reference_to and not _is_owner()):
 			if is_instance_valid(_reference_to):
 				_reference_to.renamed.disconnect(_on_reference_to_renamed)
 				_reference_to.minimum_size_changed.disconnect(update_minimum_size)
@@ -21,6 +23,7 @@ var reference_to: Control:
 			minimum_size_changed.emit()
 			if not is_instance_valid(_reference_to):
 				return
+			_reference_to.set_meta(OWNER_META, get_instance_id())
 			_reference_to.renamed.connect(_on_reference_to_renamed)
 			_reference_to.minimum_size_changed.connect(update_minimum_size)
 			_reference_to.visible = visible
@@ -37,9 +40,16 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and _reference_to:
 		update_minimum_size()
-		_reference_to.visible = visible
-	elif what == NOTIFICATION_TRANSFORM_CHANGED and _reference_to:
+		if _is_owner():
+			_reference_to.visible = visible
+	elif what == NOTIFICATION_TRANSFORM_CHANGED and _reference_to and _is_owner():
 		_reposition_reference()
+
+
+## While the panels are updated, another container can already show the control. This one would
+## show it above the other tabs otherwise.
+func _is_owner() -> bool:
+	return _reference_to.get_meta(OWNER_META, 0) == get_instance_id()
 
 
 func _get_minimum_size() -> Vector2:
