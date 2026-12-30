@@ -103,6 +103,19 @@ func process(src: Color, dst: Color) -> Color:
 	return dst
 
 
+func get_mode(src: Color) -> Mode:
+	if effect != Effect.NONE:
+		return Mode.OTHER
+	if overwrite or src.a * strength == 1.0:
+		return Mode.REPLACE
+	# Images can not store the exact alpha of the color if the strength changes it.
+	return Mode.BLEND if strength == 1.0 and src.a > 0.0 else Mode.OTHER
+
+
+func get_replacement(src: Color) -> Color:
+	return Color(src, src.a * strength)
+
+
 func process_index(image: ImageExtended, position: Vector2i) -> void:
 	changed = true
 	var old_index := -1

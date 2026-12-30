@@ -297,18 +297,20 @@ func get_rounded_rect_points(
 
 		return points
 
-	points = get_rounded_rect_points_filled(pos, size, radius)
 	var inner_size := size - Vector2i.ONE * (thickness * 2)
 	if inner_size.x <= 0 or inner_size.y <= 0:
-		return points
+		return get_rounded_rect_points_filled(pos, size, radius)
 
-	# Remove the inner rectangle to produce a hollow shape.
-	var thickness_vector := pos + Vector2i(thickness, thickness)
-	var inner_radius := maxi(0, radius - thickness)
-	var inner := get_rounded_rect_points_filled(thickness_vector, inner_size, inner_radius)
-	for p in inner:
-		points.erase(p)
-
+	# Leave out the inner rectangle to produce a hollow shape.
+	var inner_rows: Dictionary[int, Rect2i] = {}
+	var inner_pos := pos + Vector2i(thickness, thickness)
+	for row in get_rounded_rect_filling(inner_pos, inner_size, maxi(0, radius - thickness)):
+		for y in range(row.position.y, row.end.y):
+			inner_rows[y] = row
+	for point in get_rounded_rect_points_filled(pos, size, radius):
+		var inner: Rect2i = inner_rows.get(point.y, Rect2i())
+		if not inner.has_area() or point.x < inner.position.x or point.x >= inner.end.x:
+			points.append(point)
 	return points
 
 
@@ -319,7 +321,28 @@ func get_rounded_rect_points_filled(pos: Vector2i, size: Vector2i, radius: int) 
 			for x in range(size.x):
 				points.append(pos + Vector2i(x, y))
 		return points
+	for row in _get_rounded_rect_rows(pos, size, radius):
+		points.append_array(
+			Geometry2D.bresenham_line(Vector2i(row.x, row.z), Vector2i(row.y, row.z))
+		)
+	return points
 
+
+## Returns the same area as [method get_rounded_rect_points_filled], as a list of rectangles.
+func get_rounded_rect_filling(pos: Vector2i, size: Vector2i, radius: int) -> Array[Rect2i]:
+	if radius <= 0:
+		return [Rect2i(pos, size)]
+	var filling: Array[Rect2i] = []
+	for row in _get_rounded_rect_rows(pos, size, radius):
+		# The ends swap their places if the rounded corners are as wide as the rectangle.
+		filling.append(Rect2i(mini(row.x, row.y), row.z, absi(row.y - row.x) + 1, 1))
+	return filling
+
+
+## Returns the first and the last column, and the height, of every row of a filled rectangle
+## with rounded corners.
+func _get_rounded_rect_rows(pos: Vector2i, size: Vector2i, radius: int) -> Array[Vector3i]:
+	var rows: Array[Vector3i] = []
 	@warning_ignore("integer_division")
 	radius = min(radius, size.x / 2, size.y / 2)
 	var radius_squared := radius * radius
@@ -347,9 +370,9 @@ func get_rounded_rect_points_filled(pos: Vector2i, size: Vector2i, radius: int) 
 			start_x = left + radius - dx
 			end_x = right - radius + dx
 
-		points.append_array(Geometry2D.bresenham_line(Vector2i(start_x, y), Vector2i(end_x, y)))
+		rows.append(Vector3i(start_x, end_x, y))
 
-	return points
+	return rows
 
 
 ## Algorithm based on http://members.chello.at/easyfilter/bresenham.html
@@ -419,33 +442,61 @@ func get_ellipse_points(pos: Vector2i, size: Vector2i) -> Array[Vector2i]:
 
 func get_ellipse_points_filled(pos: Vector2i, size: Vector2i, thickness := 1) -> Array[Vector2i]:
 	var offsetted_size := size + Vector2i.ONE * (thickness - 1)
-	var border := get_ellipse_points(pos, offsetted_size)
-	var filling: Array[Vector2i] = []
+	var last := pos + offsetted_size - Vector2i.ONE
+	var points := get_ellipse_points(pos, offsetted_size)
+	var columns := _get_ellipse_columns(offsetted_size)
+	for x in columns.size():
+		for y in range(columns[x].x, columns[x].y):
+			points.append(pos + Vector2i(x, y))
+			points.append(Vector2i(pos.x + x, last.y - y))
+			points.append(Vector2i(last.x - x, pos.y + y))
+			points.append(last - Vector2i(x, y))
+	return points
 
-	for x in range(1, ceili(offsetted_size.x / 2.0)):
-		var fill := false
-		var prev_is_true := false
-		for y in range(0, ceili(offsetted_size.y / 2.0)):
-			var top_l_p := Vector2i(x, y)
-			var bit := border.has(pos + top_l_p)
 
-			if bit and not fill:
-				prev_is_true = true
-				continue
+## Returns the area inside of the outline that is returned by [method get_ellipse_points],
+## as a list of rectangles.
+func get_ellipse_filling(pos: Vector2i, size: Vector2i) -> Array[Rect2i]:
+	var filling: Array[Rect2i] = []
+	var columns := _get_ellipse_columns(size)
+	for x in columns.size():
+		var start := columns[x].x
+		var end := columns[x].y
+		if start >= end:
+			continue
+		for column_x: int in [pos.x + x, pos.x + size.x - x - 1]:
+			if end * 2 >= size.y:  # The halves touch each other.
+				filling.append(Rect2i(column_x, pos.y + start, 1, size.y - 2 * start))
+			else:
+				filling.append(Rect2i(column_x, pos.y + start, 1, end - start))
+				filling.append(Rect2i(column_x, pos.y + size.y - end, 1, end - start))
+	return filling
 
-			if not bit and (fill or prev_is_true):
-				filling.append(pos + top_l_p)
-				filling.append(pos + Vector2i(x, offsetted_size.y - y - 1))
-				filling.append(pos + Vector2i(offsetted_size.x - x - 1, y))
-				filling.append(pos + Vector2i(offsetted_size.x - x - 1, offsetted_size.y - y - 1))
 
-				if prev_is_true:
-					fill = true
-					prev_is_true = false
-			elif bit and fill:
+## Returns the start and the end of the filled area in every column of the top left quarter.
+func _get_ellipse_columns(size: Vector2i) -> Array[Vector2i]:
+	var half_size := Vector2i(ceili(size.x / 2.0), ceili(size.y / 2.0))
+	var outline: Array[PackedInt32Array] = []
+	outline.resize(maxi(half_size.x, 0))
+	for point in get_ellipse_points(Vector2i.ZERO, size):
+		if point.x >= 0 and point.x < half_size.x and point.y >= 0 and point.y < half_size.y:
+			outline[point.x].append(point.y)
+	var columns: Array[Vector2i] = []
+	columns.resize(outline.size())
+	for x in range(1, columns.size()):
+		var column := outline[x]
+		if column.is_empty():
+			continue
+		column.sort()
+		var start := column[0]
+		var end := half_size.y
+		for y in column:
+			if y > start:
+				end = y
 				break
-
-	return border + filling
+			start = y + 1
+		columns[x] = Vector2i(start, end)
+	return columns
 
 
 func scale_3x(sprite: Image, tol := 0.196078) -> Image:

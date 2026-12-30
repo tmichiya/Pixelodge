@@ -96,7 +96,7 @@ func _reset_tool() -> void:
 	_start = Vector2.ZERO
 	_dest = Vector2.ZERO
 	_drawing = false
-	Global.canvas.previews_sprite.texture = null
+	_clear_preview()
 	_displace_origin = false
 	cursor_text = ""
 
@@ -104,30 +104,18 @@ func _reset_tool() -> void:
 func draw_preview() -> void:
 	if not _drawing:
 		return
-	var canvas := Global.canvas.previews_sprite
-	var points := Geometry2D.bresenham_line(_start, _dest)
-	var final_points := get_coords_to_draw(points, false)
-	var image := Image.create(
-		Global.current_project.size.x, Global.current_project.size.y, false, Image.FORMAT_LA8
-	)
-	for point in final_points:
-		if Rect2i(Vector2i.ZERO, image.get_size()).has_point(point):
-			image.set_pixelv(point, Color.WHITE)
-	# Handle mirroring
-	for point in mirror_array(final_points):
-		if Rect2i(Vector2i.ZERO, image.get_size()).has_point(point):
-			image.set_pixelv(point, Color.WHITE)
-	var texture := ImageTexture.create_from_image(image)
-	canvas.texture = texture
+	if _is_preview_outdated([_start, _dest]):
+		var points := Geometry2D.bresenham_line(_start, _dest)
+		_show_preview(_painter.create_shape_mask(points, [], _get_preview_area()))
 
 
 func _draw_shape() -> void:
 	var points := Geometry2D.bresenham_line(_start, _dest)
 	prepare_undo()
 	_prepare_tool()
-	var final_points := get_coords_to_draw(points)
-	for point in final_points:
-		_set_pixel(point)
+	if not _painter.draw_points(points):
+		for point in get_coords_to_draw(points):
+			_set_pixel(point)
 
 	commit_undo("Draw Shape")
 

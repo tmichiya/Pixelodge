@@ -57,6 +57,18 @@ func _get_shape_points(_pos: Vector2i, _size: Vector2i) -> Array[Vector2i]:
 	return []
 
 
+## Returns the area inside of the outline that is returned by [method _get_shape_points],
+## as a list of rectangles. They may also include the outline.
+func _get_shape_filling(_pos: Vector2i, _size: Vector2i) -> Array[Rect2i]:
+	return []
+
+
+## Returns [code]true[/code] if every pixel of the filled shape that is next to another pixel
+## outside of it is a part of [method _get_shape_points].
+func _has_closed_outline() -> bool:
+	return true
+
+
 func _get_shape_points_filled(_pos: Vector2i, _size: Vector2i) -> Array[Vector2i]:
 	return []
 
@@ -116,7 +128,7 @@ func _reset_tool() -> void:
 	_start = Vector2i.ZERO
 	_dest = Vector2i.ZERO
 	_drawing = false
-	Global.canvas.previews_sprite.texture = null
+	_clear_preview()
 	_displace_origin = false
 	cursor_text = ""
 
@@ -124,36 +136,30 @@ func _reset_tool() -> void:
 func draw_preview() -> void:
 	if not _drawing:
 		return
-	var canvas := Global.canvas.previews_sprite
 	var rect := _get_result_rect(_start, _dest)
-	var points := _get_points(Vector2i.ZERO, rect.size)
-	var final_points := get_coords_to_draw(points, false)
-
-	var image := Image.create(
-		Global.current_project.size.x, Global.current_project.size.y, false, Image.FORMAT_LA8
-	)
-	for i in final_points.size():
-		final_points[i] += Vector2(rect.position)
-		if Rect2i(Vector2i.ZERO, image.get_size()).has_point(final_points[i]):
-			image.set_pixelv(final_points[i], Color.WHITE)
-	# Handle mirroring
-	for point in mirror_array(final_points):
-		if Rect2i(Vector2i.ZERO, image.get_size()).has_point(point):
-			image.set_pixelv(point, Color.WHITE)
-	var texture := ImageTexture.create_from_image(image)
-	canvas.texture = texture
+	if _is_preview_outdated([rect, get_config()]):
+		_show_preview(_get_shape_mask(rect, _get_preview_area()))
 
 
 func _draw_shape(origin: Vector2i, dest: Vector2i) -> void:
 	var rect := _get_result_rect(origin, dest)
-	var points := _get_points(rect.position, rect.size)
 	prepare_undo()
 	_prepare_tool()
-	var final_points := get_coords_to_draw(points)
-	for point in final_points:
-		_set_pixel(point)
-
+	if _painter.can_draw_mask():
+		_painter.draw_mask(_get_shape_mask(rect, _painter.get_drawable_area()))
+	else:
+		for point in get_coords_to_draw(_get_points(rect.position, rect.size)):
+			_set_pixel(point)
 	commit_undo("Draw Shape")
+
+
+## Returns the pixels of the shape that are inside of [param area].
+func _get_shape_mask(rect: Rect2i, area: Rect2i) -> DrawMask:
+	var filling: Array[Rect2i] = []
+	if _fill_inside:
+		filling = _get_shape_filling(rect.position, rect.size)
+	var outline := _get_shape_points(rect.position, rect.size)
+	return _painter.create_shape_mask(outline, filling, area, _has_closed_outline())
 
 
 ## Given an origin point and destination point, returns a rect representing

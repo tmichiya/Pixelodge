@@ -138,9 +138,9 @@ func update_config() -> void:
 	%RightShadeSlider.value = _right_shade_value
 
 
-## This tool has no brush, so just return the indicator as it is.
-func _create_brush_indicator() -> BitMap:
-	return _indicator
+## This tool has no brush, so just keep the indicator as it is.
+func _update_brush_indicator() -> void:
+	pass
 
 
 func _input(event: InputEvent) -> void:

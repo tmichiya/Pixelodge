@@ -111,17 +111,11 @@ func handle_opposite_click() -> bool:
 func draw_preview() -> void:
 	if not _drawing:
 		return
-	var image_size := Global.current_project.size
-	var image_rect := Rect2i(Vector2i.ZERO, image_size)
-	var image := Image.create(image_size.x, image_size.y, false, Image.FORMAT_LA8)
 	var points := _points.duplicate()
 	points.append(_dest)
-	var coords := get_coords_to_draw(_get_outline(points, false), false)
-	coords.append_array(mirror_array(coords))
-	for coord in coords:
-		if image_rect.has_point(coord):
-			image.set_pixelv(coord, Color.WHITE)
-	Global.canvas.previews_sprite.texture = ImageTexture.create_from_image(image)
+	if _is_preview_outdated([points]):
+		var outline := _get_outline(points, false)
+		_show_preview(_painter.create_shape_mask(outline, [], _get_preview_area()))
 
 
 ## Returns where a click at [param pos] adds a point.
@@ -139,13 +133,19 @@ func _get_next_point(pos: Vector2i) -> Vector2i:
 func _finish() -> void:
 	var points := _points.duplicate()
 	_reset_tool()
-	var pixels := _get_outline(points, _close_shape or _fill_inside)
+	var outline := _get_outline(points, _close_shape or _fill_inside)
+	var filling: Array[Rect2i] = []
 	if _fill_inside:
-		pixels = _get_filled(points, pixels)
+		filling = _get_filling(points)
 	prepare_undo()
 	_prepare_tool()
-	for coord in get_coords_to_draw(pixels):
-		_set_pixel(coord)
+	if _painter.can_draw_mask():
+		_painter.draw_mask(
+			_painter.create_shape_mask(outline, filling, _painter.get_drawable_area())
+		)
+	else:
+		for coord in get_coords_to_draw(_get_filled(outline, filling)):
+			_set_pixel(coord)
 	commit_undo("Draw Shape")
 
 
@@ -170,12 +170,21 @@ func _get_outline(points: Array[Vector2i], is_closed: bool) -> Array[Vector2i]:
 	return pixels.keys()
 
 
-## Returns the [param outline] together with the pixels that are inside of it.
-## The areas that the lines enclose an even number of times stay empty.
-func _get_filled(points: Array[Vector2i], outline: Array[Vector2i]) -> Array[Vector2i]:
+## Returns the [param outline] together with all of the pixels of [param filling].
+func _get_filled(outline: Array[Vector2i], filling: Array[Rect2i]) -> Array[Vector2i]:
 	var pixels: Dictionary[Vector2i, bool] = {}
 	for pixel in outline:
 		pixels[pixel] = true
+	for area in filling:
+		for x in range(area.position.x, area.end.x):
+			pixels[Vector2i(x, area.position.y)] = true
+	return pixels.keys()
+
+
+## Returns the area between the lines, as rectangles with a height of one pixel.
+## The areas that the lines enclose an even number of times stay empty.
+func _get_filling(points: Array[Vector2i]) -> Array[Rect2i]:
+	var filling: Array[Rect2i] = []
 	var top := points[0].y
 	var bottom := points[0].y
 	for point in points:
@@ -190,9 +199,11 @@ func _get_filled(points: Array[Vector2i], outline: Array[Vector2i]) -> Array[Vec
 				crossings.append(a.x + float(y - a.y) * (b.x - a.x) / (b.y - a.y))
 		crossings.sort()
 		for i in range(0, crossings.size() - 1, 2):
-			for x in range(ceili(crossings[i]), floori(crossings[i + 1]) + 1):
-				pixels[Vector2i(x, y)] = true
-	return pixels.keys()
+			var start := ceili(crossings[i])
+			var end := floori(crossings[i + 1]) + 1
+			if end > start:
+				filling.append(Rect2i(start, y, end - start, 1))
+	return filling
 
 
 func _exit_tree() -> void:

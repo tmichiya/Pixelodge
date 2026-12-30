@@ -3,6 +3,14 @@ extends "res://src/Tools/BaseShapeDrawer.gd"
 var _radius := 0
 
 
+func _get_shape_filling(pos: Vector2i, shape_size: Vector2i) -> Array[Rect2i]:
+	return DrawingAlgos.get_rounded_rect_filling(pos, shape_size, _radius)
+
+
+func _has_closed_outline() -> bool:
+	return _radius <= 0
+
+
 func _get_shape_points_filled(pos: Vector2i, shape_size: Vector2i) -> Array[Vector2i]:
 	return DrawingAlgos.get_rounded_rect_points_filled(pos, shape_size, _radius)
 

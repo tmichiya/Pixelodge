@@ -30,12 +30,17 @@ var _line_end := Vector2i.ZERO
 var _indicator := BitMap.new()
 var _polylines := []
 var _line_polylines := []
+## The last indicator that has been created for a brush without an image, with its polylines and
+## the type and the size of the brush.
+var _cached_indicator := []
+var _painter := BrushPainter.new(self)
+var _preview_key := []  ## Everything that the current preview depends on.
+var _preview_texture := ImageTexture.new()
 
 # Memorize some stuff when doing brush strokes
 var _stroke_project: Project
 var _stroke_images: Dictionary[Image, Variant]
 var _is_mask_size_zero := true
-var _circle_tool_shortcut: Array[Vector2i]
 var _mm_action: Keychain.MouseMovementInputAction
 var _is_using_mm_action := false
 
@@ -247,9 +252,7 @@ func update_brush() -> void:
 				_brush_texture = ImageTexture.create_from_image(_brush_image)
 				update_mirror_brush()
 				_stroke_dimensions = _brush_image.get_size()
-	_circle_tool_shortcut = []
-	_indicator = _create_brush_indicator()
-	_polylines = _create_polylines(_indicator)
+	_update_brush_indicator()
 	$Brush/Type/Texture.texture = _brush_texture
 	$DensityValueSlider.visible = _brush.type not in IMAGE_BRUSHES
 	$ColorInterpolation.visible = _brush.type in IMAGE_BRUSHES
@@ -288,16 +291,15 @@ func update_brush_image_flip_and_rotate() -> void:
 
 
 func update_mask(can_skip := true) -> void:
+	_painter.reset_stroke()
 	if can_skip and Tools.dynamics_alpha == Tools.Dynamics.NONE:
 		if _mask:
 			_mask = PackedFloat32Array()
 		return
 	_is_mask_size_zero = false
-	# Faster than zeroing PackedFloat32Array directly.
-	# See: https://github.com/Orama-Interactive/Pixelorama/pull/439
-	var nulled_array := []
-	nulled_array.resize(Global.current_project.size.x * Global.current_project.size.y)
-	_mask = PackedFloat32Array(nulled_array)
+	_mask = PackedFloat32Array()
+	_mask.resize(Global.current_project.size.x * Global.current_project.size.y)
+	_mask.fill(0.0)
 
 
 func update_line_polylines(start: Vector2i, end: Vector2i) -> void:
@@ -389,9 +391,9 @@ func draw_tool(pos: Vector2i) -> void:
 	if project.has_selection:
 		project.selection_map.lock_selection_rect(project, true)
 	_prepare_tool()
-	var coords_to_draw := _draw_tool(pos)
-	for coord in coords_to_draw:
-		_set_pixel_no_cache(coord)
+	if not _painter.draw_points([pos]):
+		for coord in _draw_tool(pos):
+			_set_pixel_no_cache(coord)
 	if project.has_selection:
 		project.selection_map.lock_selection_rect(project, false)
 
@@ -420,7 +422,6 @@ func _reset_stroke() -> void:
 	_stroke_images = {}
 	drawing_on_3d_node = null
 	materials_3d = {}
-	_circle_tool_shortcut = []
 	_brush_size_dynamics = _brush_size
 	match _brush.type:
 		Brushes.FILE, Brushes.RANDOM_FILE, Brushes.CUSTOM:
@@ -429,8 +430,7 @@ func _reset_stroke() -> void:
 			_brush_texture = ImageTexture.create_from_image(_brush_image)
 			update_mirror_brush()
 			_stroke_dimensions = _brush_image.get_size()
-	_indicator = _create_brush_indicator()
-	_polylines = _create_polylines(_indicator)
+	_update_brush_indicator()
 
 
 func draw_tile(pos: Vector2i) -> void:
@@ -465,8 +465,7 @@ func _prepare_tool() -> void:
 		_brush_size_dynamics = roundi(lerpf(_brush_size, max_increment, Tools.mouse_velocity))
 	_drawer.pixel_perfect = Tools.pixel_perfect if _brush_size == 1 else false
 	_drawer.color_op.strength = strength
-	_indicator = _create_brush_indicator()
-	_polylines = _create_polylines(_indicator)
+	_update_brush_indicator()
 	# Memorize current project
 	_stroke_project = Global.current_project
 	# Memorize the frame/layer we are drawing on rather than fetching it on every pixel
@@ -493,10 +492,8 @@ func _draw_tool(pos: Vector2, draw_brush := true) -> PackedVector2Array:
 	match _brush.type:
 		Brushes.PIXEL:
 			return _compute_draw_tool_pixel(pos)
-		Brushes.CIRCLE:
-			return _compute_draw_tool_circle(pos, false)
-		Brushes.FILLED_CIRCLE:
-			return _compute_draw_tool_circle(pos, true)
+		Brushes.CIRCLE, Brushes.FILLED_CIRCLE:
+			return _compute_draw_tool_circle(pos)
 		_:
 			if draw_brush:
 				draw_tool_brush(pos)
@@ -520,9 +517,9 @@ func draw_fill_gap(start: Vector2i, end: Vector2i) -> void:
 			if draw_pos == Vector2.INF:
 				return
 			pixel_coords[i] = Vector2i(draw_pos)
-	var coords_to_draw := get_coords_to_draw(pixel_coords)
-	for c in coords_to_draw:
-		_set_pixel_no_cache(c)
+	if not _painter.draw_points(pixel_coords):
+		for coord in get_coords_to_draw(pixel_coords):
+			_set_pixel_no_cache(coord)
 	if project.has_selection:
 		project.selection_map.lock_selection_rect(project, false)
 
@@ -538,6 +535,81 @@ func get_coords_to_draw(points: Array[Vector2i], draw_brush := true) -> PackedVe
 		for coord in _draw_tool(current_pixel_coord, draw_brush):
 			coords_to_draw[coord] = 0
 	return coords_to_draw.keys()
+
+
+## Returns [code]true[/code] if the preview of a shape has to be created again, because something
+## of [param key], the brush, the mirrors or the project is different from the last time.
+func _is_preview_outdated(key: Array) -> bool:
+	var project := Global.current_project
+	key = (
+		key
+		+ [
+			_painter.get_brush(),
+			project,
+			project.size,
+			Tools.horizontal_mirror,
+			Tools.vertical_mirror,
+			project.x_symmetry_point,
+			project.y_symmetry_point,
+		]
+	)
+	if key == _preview_key and Global.canvas.previews_sprite.texture == _preview_texture:
+		return false
+	_preview_key = key
+	return true
+
+
+## Returns the area where pixels are visible in the preview, either directly or in a mirror.
+func _get_preview_area() -> Rect2i:
+	var project := Global.current_project
+	var area := Rect2i(Vector2i.ZERO, project.size)
+	var last := project.size - Vector2i.ONE
+	if Tools.horizontal_mirror:
+		area = area.expand(Tools.calculate_mirror_horizontal(last, project))
+		area = area.expand(
+			Tools.calculate_mirror_horizontal(Vector2i.ZERO, project) + Vector2i.RIGHT
+		)
+	if Tools.vertical_mirror:
+		area = area.expand(Tools.calculate_mirror_vertical(last, project))
+		area = area.expand(Tools.calculate_mirror_vertical(Vector2i.ZERO, project) + Vector2i.DOWN)
+	return area
+
+
+## Shows the outline of [param mask] on the canvas, together with its mirrored copies.
+func _show_preview(mask: DrawMask) -> void:
+	var project := Global.current_project
+	var canvas_rect := Rect2i(Vector2i.ZERO, project.size)
+	var mirror_x := Tools.calculate_mirror_horizontal(Vector2i.ZERO, project)
+	var mirror_y := Tools.calculate_mirror_vertical(Vector2i.ZERO, project)
+	var masks: Array[DrawMask] = [mask]
+	if Tools.horizontal_mirror:
+		masks.append(mask.transformed(mirror_x, Vector2i.LEFT, Vector2i.DOWN))
+	if Tools.vertical_mirror:
+		masks.append(mask.transformed(mirror_y, Vector2i.RIGHT, Vector2i.UP))
+		if Tools.horizontal_mirror:
+			masks.append(mask.transformed(mirror_x + mirror_y, Vector2i.LEFT, Vector2i.UP))
+	var area := Rect2i()
+	for i in masks.size():
+		masks[i] = masks[i].cropped(canvas_rect).shrunk()
+		if masks[i].rect.has_area():
+			area = area.merge(masks[i].rect) if area.has_area() else masks[i].rect
+	var sprite := Global.canvas.previews_sprite
+	if not area.has_area():
+		sprite.texture = null
+		return
+	# The outline is only drawn next to transparent pixels, except for the edges of the canvas.
+	var preview := DrawMask.new(area.grow(1).intersection(canvas_rect))
+	for part in masks:
+		preview.add_mask(part)
+	_preview_texture.set_image(preview.image)
+	sprite.texture = _preview_texture
+	sprite.position = preview.rect.position
+
+
+func _clear_preview() -> void:
+	_preview_key = []
+	Global.canvas.previews_sprite.texture = null
+	Global.canvas.previews_sprite.position = Vector2.ZERO
 
 
 func is_image_brush() -> bool:
@@ -622,17 +694,10 @@ func _compute_draw_tool_pixel(pos: Vector2) -> PackedVector2Array:
 
 
 ## Compute the array of coordinates that should be drawn
-func _compute_draw_tool_circle(pos: Vector2i, fill := false) -> Array[Vector2i]:
-	var brush_size := Vector2i(_brush_size_dynamics, _brush_size_dynamics)
-	var offset_pos := pos - (brush_size / 2)
-	if _circle_tool_shortcut:
-		return _draw_tool_circle_from_map(pos)
-
+func _compute_draw_tool_circle(pos: Vector2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	if fill:
-		result = DrawingAlgos.get_ellipse_points_filled(offset_pos, brush_size)
-	else:
-		result = DrawingAlgos.get_ellipse_points(offset_pos, brush_size)
+	for displacement in _painter.get_brush_points():
+		result.append(pos + displacement)
 	return result
 
 
@@ -648,13 +713,6 @@ func _compute_draw_tool_image(pos: Vector2i, image: Image) -> Array[Vector2i]:
 			if not is_zero_approx(pixel.a):
 				result.append(dst + Vector2i(x, y))
 
-	return result
-
-
-func _draw_tool_circle_from_map(pos: Vector2i) -> Array[Vector2i]:
-	var result: Array[Vector2i] = []
-	for displacement in _circle_tool_shortcut:
-		result.append(pos + displacement)
 	return result
 
 
@@ -930,14 +988,27 @@ func _blend_image(image: Image, color: Color, factor: float) -> Image:
 	return image
 
 
+## Only creates a new indicator if the type or the size of the brush has changed.
+func _update_brush_indicator() -> void:
+	var key := [_brush.type, _brush_size_dynamics]
+	if is_image_brush():
+		_cached_indicator = []
+	elif _cached_indicator and _cached_indicator[2] == key:
+		_indicator = _cached_indicator[0]
+		_polylines = _cached_indicator[1]
+		return
+	_indicator = _create_brush_indicator()
+	_polylines = _create_polylines(_indicator)
+	if not is_image_brush():
+		_cached_indicator = [_indicator, _polylines, key]
+
+
 func _create_brush_indicator() -> BitMap:
 	match _brush.type:
 		Brushes.PIXEL:
 			return _create_pixel_indicator(_brush_size_dynamics)
-		Brushes.CIRCLE:
-			return _create_circle_indicator(_brush_size_dynamics, false)
-		Brushes.FILLED_CIRCLE:
-			return _create_circle_indicator(_brush_size_dynamics, true)
+		Brushes.CIRCLE, Brushes.FILLED_CIRCLE:
+			return _create_circle_indicator(_brush_size_dynamics)
 		_:
 			return _create_image_indicator(_brush_image)
 
@@ -955,32 +1026,15 @@ func _create_pixel_indicator(brush_size: int) -> BitMap:
 	return bitmap
 
 
-func _create_circle_indicator(brush_size: int, fill := false) -> BitMap:
-	if Tools.dynamics_size != Tools.Dynamics.NONE:
-		_circle_tool_shortcut = []
-	var brush_size_v2 := Vector2i(brush_size, brush_size)
-	var diameter_v2 := brush_size_v2 * 2 + Vector2i.ONE
-	var circle_tool_map := _fill_bitmap_with_points(
-		_compute_draw_tool_circle(brush_size_v2, fill), diameter_v2
-	)
-	if _circle_tool_shortcut.is_empty():
-		# Go through that BitMap and build an Array of the "displacement"
-		# from the center of the bits that are true.
-		var diameter := _brush_size_dynamics * 2 + 1
-		for n in range(0, diameter):
-			for m in range(0, diameter):
-				if circle_tool_map.get_bitv(Vector2i(m, n)):
-					_circle_tool_shortcut.append(
-						Vector2i(m - _brush_size_dynamics, n - _brush_size_dynamics)
-					)
-	return circle_tool_map
+func _create_circle_indicator(brush_size: int) -> BitMap:
+	var center := Vector2i(brush_size, brush_size)
+	var mask := DrawMask.new(Rect2i(Vector2i.ZERO, center * 2 + Vector2i.ONE))
+	mask.add_mask(_painter.get_brush(), center)
+	return _create_image_indicator(mask.image)
 
 
 func _create_line_indicator(indicator: BitMap, start: Vector2i, end: Vector2i) -> BitMap:
-	var bitmap := BitMap.new()
-	var brush_size := (end - start).abs() + indicator.get_size()
-	bitmap.create(brush_size)
-
+	var mask := DrawMask.new(Rect2i(Vector2i.ZERO, (end - start).abs() + indicator.get_size()))
 	var offset := indicator.get_size() / 2
 	var diff := end - start
 	start.x = -diff.x if diff.x < 0 else 0
@@ -990,22 +1044,8 @@ func _create_line_indicator(indicator: BitMap, start: Vector2i, end: Vector2i) -
 	start += offset
 	end += offset
 
-	for pixel in Geometry2D.bresenham_line(start, end):
-		_blit_indicator(bitmap, indicator, pixel)
-	return bitmap
-
-
-func _blit_indicator(dst: BitMap, indicator: BitMap, pos: Vector2i) -> void:
-	var rect := Rect2i(Vector2i.ZERO, dst.get_size())
-	var brush_size := indicator.get_size()
-	pos -= brush_size / 2
-	for y in brush_size.y:
-		for x in brush_size.x:
-			var brush_pos := Vector2i(x, y)
-			var bit := indicator.get_bitv(brush_pos)
-			brush_pos += pos
-			if bit and rect.has_point(brush_pos):
-				dst.set_bitv(brush_pos, bit)
+	mask.add_brush(_painter.get_brush(), Geometry2D.bresenham_line(start, end))
+	return _create_image_indicator(mask.image)
 
 
 func _line_angle_constraint(start: Vector2, end: Vector2) -> Dictionary:
