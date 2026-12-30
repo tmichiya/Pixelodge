@@ -44,6 +44,7 @@ func check(what): # the layout has to stay consistent
 		if fw != null and inp != 0: bad.append("floating and docked " + x.name)
 		if fw != null and hid == (x in fw.get_visible_contents()): bad.append("window hidden " + x.name)
 		if fw == null and x.get_parent() != ui: bad.append("parent " + x.name)
+		if fw == null and x.visible and not ps.any(func(q): return q.get_contents()[q.current_tab] == x): bad.append("above other tabs " + x.name)
 	for i in ps.size():
 		var r = ps[i].get_full_rect(); if not area().grow(1).encloses(r) and sum_ok: bad.append("outside %s %s" % [ps[i].get_contents().map(func(x): return x.name), r])
 		for k in i: if ps[k].get_full_rect().grow(-1.5).intersects(r.grow(-1.5)) and sum_ok: bad.append("overlap %s %s" % [ps[i].get_contents().map(func(x): return x.name), ps[k].get_contents().map(func(x): return x.name)])

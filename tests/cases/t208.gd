@@ -42,15 +42,15 @@ func _ready():
 	var on = range(menu.item_count).filter(func(i): return menu.is_item_checked(i)); ok("menu %s %s" % [menu.item_count, on], menu.item_count == 29 and on.size() == 1 and menu.get_item_id(on[0]) == B.OVERLAY)
 	menu.index_pressed.emit(menu.get_item_index(N)); await w(2); ok("menu changes", modes() == [B.ADD, 0, 0, 0, 0]); await undo(); ok("menu undo", modes() == [B.ADD, B.OVERLAY, B.OVERLAY, 0, 0])
 	# the row of the tags
-	var row = tl.tag_scroll_container; var body = tl.timeline_scroll; await w(5); var y0 = body.size.y; ok("no tags, no row", not row.visible); await shot("bl_notags")
+	var row = tl.tag_row; var body = tl.timeline_scroll; await w(5); var y0 = body.size.y; ok("no tags, no row", not row.visible); await shot("bl_notags")
 	for i in 3: tl.add_frame(); await w(2)
 	var tag = AnimationTag.new("run", Color.RED, 2, 3); var a: Array[AnimationTag] = [tag]; pr.animation_tags = a; await w(6)
 	var chip = tl.tag_container.get_child(0); ok("row with tags %s %s" % [y0, body.size.y], row.visible and row.size.y >= 24 and body.size.y < y0 - 20)
-	ok("above its frames %s %s" % [chip.global_position.x, tl.frame_hbox.get_child(1).global_position.x], absf(chip.global_position.x - tl.frame_hbox.get_child(1).global_position.x) <= 3); await shot("bl_tags")
+	ok("above its frames %s %s" % [chip.global_position.x, tl.frame_hbox.get_child(1).global_position.x], absf(chip.global_position.x - tl.frame_hbox.get_child(1).global_position.x) <= 3 and row.get_global_rect().end.x <= tl.get_global_rect().end.x and tl.tag_scroll_container.global_position.x >= tl.layer_vbox.get_global_rect().end.x); await shot("bl_tags")
 	tl.keyframe_timeline_button.pressed.emit(); await w(4); ok("no row with keyframes", not row.visible); pr.animation_tags = a; await w(3); ok("still no row", not row.visible); tl.keyframe_timeline_button.pressed.emit(); await w(5); ok("row is back", row.visible)
 	tl.motion_bar.add_motion(pr.get_motions()[-1]); await w(6); ok("other motion, no row", pr.get_motions().size() == 2 and pr.get_current_motion() == pr.get_motions()[1] and not row.visible)
 	pr.selected_cels.clear(); pr.change_cel(0, 0); await w(6); ok("first motion, row", row.visible); var none: Array[AnimationTag] = []; pr.animation_tags = none; tl.motion_bar.remove_motion(pr.get_motions()[1]); await w(6); ok("tags removed %s %s" % [y0, body.size.y], not row.visible and body.size.y == y0)
-	pr.animation_tags = a; await w(4); await fresh(); await w(6); ok("other project, no row", not Global.animation_timeline.tag_scroll_container.visible); Global.tabs.current_tab = Global.projects.find(pr); await w(6); ok("back in the project, row", row.visible)
+	pr.animation_tags = a; await w(4); await fresh(); await w(6); ok("other project, no row", not Global.animation_timeline.tag_row.visible); Global.tabs.current_tab = Global.projects.find(pr); await w(6); ok("back in the project, row", row.visible)
 	# narrow
 	get_window().size = Vector2i(900, 700); await w(10); var tools = tl.get_node("%LayerTools"); var over = tools.find_children("*", "Button", true, false).filter(func(x): return x.is_visible_in_tree() and not tl.get_global_rect().encloses(x.get_global_rect())); print("DBG narrow ", tl.size, tl.get_combined_minimum_size(), tools.size); ok("narrow", over.is_empty()); await shot("bl_narrow")
 	get_window().size = Vector2i(1400, 900); await w(5); done()

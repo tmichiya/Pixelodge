@@ -17,6 +17,7 @@ exclusive = true
 script = ExtResource("1_pwcwi")
 
 [node name="TabContainer" type="TabContainer" parent="." unique_id=1552507201]
+theme_type_variation = &"DialogTabContainer"
 unique_name_in_owner = true
 clip_contents = true
 anchors_preset = 15

@@ -22,6 +22,8 @@ const BottomArea := preload("bottom_area.gd")
 const DropTarget := preload("drop_target.gd")
 const PanelTitle := preload("panel_title.gd")
 const SizeLock := preload("size_lock.gd")
+const OLD_TITLE_MARGIN := 6.0
+const OLD_PANEL_MARGIN := 6.0
 const EmptyArea := preload("empty_area.gd")
 const Columns := preload("columns.gd")
 const DRAG_TYPES: PackedStringArray = [
@@ -371,6 +373,15 @@ func _has_main_name(contents: Array[Control]) -> bool:
 
 func _are_toolbars(contents: Array[Control]) -> bool:
 	return contents.all(func(c: Control): return c.name in toolbar_names)
+
+
+## Returns how much higher the title and the margin of a panel were in older versions.
+func _get_old_margin(panel_name: String) -> float:
+	if panel_name in toolbar_names:
+		return 0.0  # The title is beside them.
+	var content := get_node_or_null(NodePath(panel_name))
+	var is_padded := content and content.is_in_group(DockableReferenceControl.PADDED_GROUP)
+	return OLD_TITLE_MARGIN + (OLD_PANEL_MARGIN if is_padded else 0.0)
 
 
 ## Returns the smallest size of new windows, which can be lower for the toolbars.
@@ -1067,6 +1078,7 @@ func _resort() -> void:
 
 	if _layout_dirty:
 		_update_layout_with_children()
+	_layout.remove_old_margins(_get_old_margin)
 
 	var rect := Rect2(Vector2.ZERO, size)
 	fit_child_in_rect(_panel_container, rect)

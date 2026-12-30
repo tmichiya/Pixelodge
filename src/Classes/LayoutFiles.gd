@@ -46,6 +46,7 @@ static func to_text(source: DockableLayout) -> String:
 		"windows": windows,
 		"window_locks": source.window_locks.keys().map(_to_string_value),
 		"size_locks": size_locks,
+		"small_margins": source.has_small_margins,
 	}
 	if not source.tool_order.is_empty():
 		data["tools"] = {"order": Array(source.tool_order), "hidden": Array(source.hidden_tools)}
@@ -164,6 +165,7 @@ func _parse(text: String) -> void:
 	for panel_name in _parse_names(data.get("window_locks", [])):
 		layout.window_locks[panel_name] = true
 	_parse_size_locks(data.get("size_locks", {}))
+	layout.has_small_margins = data.get("small_margins", false) == true
 	_parse_windows(data.get("windows", []))
 	if data.has("tools"):
 		_parse_tools(data["tools"])

@@ -25,6 +25,8 @@ static func add_to(theme: Theme) -> void:
 			stylebox.set_content_margin(side, maxf(stylebox.get_margin(side), MARGIN))
 		theme.set_type_variation(type, &"TabContainer")
 		theme.set_stylebox(&"panel", type, stylebox)
+		for icon: StringName in [&"menu", &"menu_highlight"]:
+			theme.set_icon(icon, type, theme.get_icon(&"padded_" + icon, &"TabContainer"))
 
 
 ## Draws the line of a panel with the area [param rect], while [param control] is being drawn.
