@@ -371,6 +371,7 @@ func _draw_shape() -> void:
 						mirr_b_y, _flip_rect(src_rect, box_size, false, true), y_dst, false
 					)
 	else:
+		_stroke_project = Global.current_project  # Needed for mirroring
 		var box_points := _control_pts.duplicate()
 		box_points.push_front(_origin)
 		for points: Array[Vector2i] in _iso_box_outline(box_points).values():
