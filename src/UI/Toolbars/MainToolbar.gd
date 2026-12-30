@@ -273,6 +273,7 @@ func refresh() -> void:
 		elif item == BRUSH_SIZE:
 			if not is_instance_valid(_brush_size_field):
 				_brush_size_field = BrushSizeField.new()
+				_container.add_child(_brush_size_field.label)
 				_container.add_child(_brush_size_field)
 		elif item in TOOL_OPTIONS:
 			if (
@@ -340,8 +341,6 @@ func _add_button(command: Command) -> void:
 
 ## Shows the same state as the menus, which can change at any time.
 func _update_states() -> void:
-	if is_instance_valid(_brush_size_field):
-		_brush_size_field.set_narrow(size.y > size.x)
 	if is_instance_valid(_zoom_button) and Global.camera:
 		_zoom_button.text = "%s %%" % roundi(Global.camera.zoom.x * 100)
 	for action in _buttons:

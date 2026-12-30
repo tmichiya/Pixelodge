@@ -19,7 +19,7 @@ func _ready():
 	Global.single_tool_mode = true; await w(5); ok("one tool", hid.call("Right Tool Options") and bt.button_pressed); bt.pressed.emit(); await w(5); ok("one tool, hidden", hid.call("Left Tool Options")); Global.single_tool_mode = false; await w(5); ok("stay hidden", hid.call("Left Tool Options") and hid.call("Right Tool Options"))
 	# the size
 	Tools.assign_tool("Pencil", L); Tools.assign_tool("Eraser", R); await w(3); var f: BrushSizeField = tb._brush_size_field; var t = func(b): return Tools.get_tool(b).tool_node
-	ok("first item", tb.items[0] == "brush_size" and tb.items[1] == "|" and tb._container.get_child(0) == f and f.size.y <= 28 and tr(f.prefix) == "サイズ:")
+	ok("first item", tb.items[0] == "brush_size" and tb.items[1] == "|" and tb._container.get_child(1) == f and f.size.y <= 28 and tb._container.get_child(0) == f.label and tr(f.label.text) == "サイズ" and f.label.is_visible_in_tree())
 	f.value = 7; await w(2); ok("to the tool", t.call(L).get_brush_size() == 7 and t.call(R).get_brush_size() != 7); t.call(L).set_brush_size(3); await w(2); ok("from the tool", f.value == 3 and f.editable)
 	Tools.mouse_controls._change_brush_size(2); await w(2); ok("wheel %s" % f.value, f.value == 5 and t.call(L).get_brush_size() == 5)
 	var send = func(act):

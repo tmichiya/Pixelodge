@@ -4,22 +4,24 @@ extends ValueSlider
 ## the slider in the options of the tool, which can be hidden.
 
 const INCREMENT_ACTION := "brush_size_increment"
-const WIDTH := 88
-const NARROW_WIDTH := 64
+
+## The name is separate, so that it can be above the number in vertical toolbars.
+var label := Label.new()
 
 var _source: ValueSlider
 
 
 func _init() -> void:
 	super()
-	custom_minimum_size = Vector2(WIDTH, 24)
+	custom_minimum_size = Vector2(64, 24)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	show_progress = false
 	allow_greater = true
 	min_value = 1
 	max_value = 25
-	prefix = "Size:"
+	label.text = "Size"
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	suffix = "px"
 	tooltip_text = "Brush size"
 	value_changed.connect(_on_value_edited)
@@ -28,6 +30,11 @@ func _init() -> void:
 func _ready() -> void:
 	super()
 	_update()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED:
+		_update_label_color()
 
 
 func _process(_delta: float) -> void:
@@ -50,12 +57,9 @@ static func find_source(button: MouseButton) -> ValueSlider:
 	return null
 
 
-## A vertical toolbar only has space for the number.
-func set_narrow(is_narrow: bool) -> void:
-	var new_prefix := "" if is_narrow else "Size:"
-	if prefix != new_prefix:
-		custom_minimum_size.x = NARROW_WIDTH if is_narrow else WIDTH
-		prefix = new_prefix
+func _update_label_color() -> void:
+	var color := get_theme_color(&"text_sub" if editable else &"text_disabled", &"Design")
+	label.add_theme_color_override(&"font_color", color)
 
 
 func _update() -> void:
@@ -63,6 +67,7 @@ func _update() -> void:
 	var can_edit := _source != null and _source.editable
 	if editable != can_edit:
 		editable = can_edit
+		_update_label_color()
 	if _source == null or state == TYPING:
 		return
 	if min_value != _source.min_value or max_value != _source.max_value:
