@@ -8,7 +8,7 @@ func _ready():
 		s.value = v; d._on_shrink_apply_button_pressed(); await w(6)
 		ok("%s applied" % v, is_equal_approx(get_window().content_scale_factor, v / 100.0) and Global.config_cache.get_value("preferences", "display_scale_percent") == v)
 		var c = Global.canvas; var vp = Global.main_viewport; var real = ((vp.get_global_rect().get_center() + Vector2(31, 17)) * get_window().content_scale_factor).round()
-		probe.at = Vector2.INF; var e = InputEventMouseMotion.new(); e.position = real; e.global_position = real; e.relative = Vector2.ONE; Input.parse_input_event(e); await w(3)
+		probe.at = Vector2.INF; var e = InputEventMouseMotion.new(); e.position = real; e.global_position = real; e.relative = Vector2.ONE; d.hide(); await w(2); get_window().push_input(e); await w(2)
 		var back = (vp.get_global_transform() * (c.get_viewport().canvas_transform * (c.get_global_transform() * probe.at))) * get_window().content_scale_factor
 		ok("%s canvas pointer error %s" % [v, back - real], back.distance_to(real) < 1.5)
 	probe.free(); d._on_shrink_apply_button_pressed(); d.hide()
