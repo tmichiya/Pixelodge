@@ -62,7 +62,6 @@ var _playback_clock := PlaybackClock.new()
 @onready var move_down_layer: Button = %MoveDownLayer
 @onready var merge_down_layer: Button = %MergeDownLayer
 @onready var keyframe_timeline_button: Button = %KeyframeTimelineButton
-@onready var blend_modes_button: OptionButton = %BlendModes
 @onready var frame_scroll_container: Control = %FrameScrollContainer
 @onready var timeline_scroll: ScrollContainer = %TimelineScroll
 @onready var frame_scroll_bar: HScrollBar = %FrameScrollBar
@@ -104,8 +103,6 @@ func _ready() -> void:
 			frame_hbox, cel_vbox, $TimelineContainer/MainBodyPanel/MainBodyVBoxContainer as Control
 		)
 	)
-	var layer_properties_dialog := Global.control.find_child("LayerProperties")
-	layer_properties_dialog.layer_property_changed.connect(_update_layer_settings_ui)
 	layer_container.custom_minimum_size.x = layer_settings_container.size.x + 12
 	layer_header_container.custom_minimum_size.x = layer_container.custom_minimum_size.x
 	var loaded_cel_size: int = Global.config_cache.get_value("timeline", "cel_size", 40)
@@ -118,7 +115,6 @@ func _ready() -> void:
 	playback_scroll_container.get_h_scroll_bar().changed.connect(
 		_show_playback_buttons, CONNECT_DEFERRED
 	)
-	_fill_blend_modes_option_button()
 	# Config loading.
 	layer_frame_h_split.split_offset = Global.config_cache.get_value("timeline", "layer_size", 0)
 	layer_frame_header_h_split.split_offset = layer_frame_h_split.split_offset
@@ -361,82 +357,6 @@ func _cel_size_changed(value: int) -> void:
 
 	for tag_c: Control in tag_container.get_children():
 		tag_c.update_position_and_size()
-
-
-## Fill the blend modes OptionButton with items
-func _fill_blend_modes_option_button() -> void:
-	blend_modes_button.clear()
-	var selected_layers_are_groups := true
-	if Global.current_project.layers.size() == 0:
-		selected_layers_are_groups = false
-	else:
-		for idx_pair in Global.current_project.selected_cels:
-			var layer := Global.current_project.layers[idx_pair[1]]
-			if not layer is GroupLayer:
-				selected_layers_are_groups = false
-				break
-	if selected_layers_are_groups:
-		# Special blend mode that appears only when group layers are selected
-		blend_modes_button.add_item("Pass through", BaseLayer.BlendModes.PASS_THROUGH)
-	blend_modes_button.add_item("Normal", BaseLayer.BlendModes.NORMAL)
-	blend_modes_button.add_item("Erase", BaseLayer.BlendModes.ERASE)
-	blend_modes_button.add_separator("Darken")
-	blend_modes_button.add_item("Darken", BaseLayer.BlendModes.DARKEN)
-	blend_modes_button.add_item("Multiply", BaseLayer.BlendModes.MULTIPLY)
-	blend_modes_button.add_item("Color burn", BaseLayer.BlendModes.COLOR_BURN)
-	blend_modes_button.add_item("Linear burn", BaseLayer.BlendModes.LINEAR_BURN)
-	blend_modes_button.add_separator("Lighten")
-	blend_modes_button.add_item("Lighten", BaseLayer.BlendModes.LIGHTEN)
-	blend_modes_button.add_item("Screen", BaseLayer.BlendModes.SCREEN)
-	blend_modes_button.add_item("Color dodge", BaseLayer.BlendModes.COLOR_DODGE)
-	blend_modes_button.add_item("Add", BaseLayer.BlendModes.ADD)
-	blend_modes_button.add_separator("Contrast")
-	blend_modes_button.add_item("Overlay", BaseLayer.BlendModes.OVERLAY)
-	blend_modes_button.add_item("Soft light", BaseLayer.BlendModes.SOFT_LIGHT)
-	blend_modes_button.add_item("Hard light", BaseLayer.BlendModes.HARD_LIGHT)
-	blend_modes_button.add_separator("Inversion")
-	blend_modes_button.add_item("Difference", BaseLayer.BlendModes.DIFFERENCE)
-	blend_modes_button.add_item("Exclusion", BaseLayer.BlendModes.EXCLUSION)
-	blend_modes_button.add_item("Subtract", BaseLayer.BlendModes.SUBTRACT)
-	blend_modes_button.add_item("Divide", BaseLayer.BlendModes.DIVIDE)
-	blend_modes_button.add_separator("Component")
-	blend_modes_button.add_item("Hue", BaseLayer.BlendModes.HUE)
-	blend_modes_button.add_item("Saturation", BaseLayer.BlendModes.SATURATION)
-	blend_modes_button.add_item("Color", BaseLayer.BlendModes.COLOR)
-	blend_modes_button.add_item("Luminosity", BaseLayer.BlendModes.LUMINOSITY)
-	blend_modes_button.add_separator("Masking")
-	blend_modes_button.add_item("Intersection", BaseLayer.BlendModes.INTERSECTION)
-	blend_modes_button.add_item("Match colors", BaseLayer.BlendModes.MATCH_COLORS)
-
-
-func _on_blend_modes_item_selected(index: int) -> void:
-	var project := Global.current_project
-	var current_mode := blend_modes_button.get_item_id(index)
-	if Global.layer_blend_mode_undoable:
-		project.undo_redo.create_action("Set Blend Mode")
-		for idx_pair in project.selected_cels:
-			var layer := project.layers[idx_pair[1]]
-			var previous_mode := layer.blend_mode
-			project.undo_redo.add_do_property(layer, "blend_mode", current_mode)
-			project.undo_redo.add_undo_property(layer, "blend_mode", previous_mode)
-		project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
-		project.undo_redo.add_do_method(_update_layer_settings_ui)
-		project.undo_redo.add_do_method(_update_layers)
-		project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
-		project.undo_redo.add_undo_method(_update_layer_settings_ui)
-		project.undo_redo.add_undo_method(_update_layers)
-		project.undo_redo.commit_action()
-	else:
-		for idx_pair in project.selected_cels:
-			var layer := project.layers[idx_pair[1]]
-			layer.blend_mode = current_mode as BaseLayer.BlendModes
-			_update_layer_settings_ui()
-			_update_layers()
-
-
-func _update_layers() -> void:
-	Global.canvas.update_all_layers = true
-	Global.canvas.draw_layers()
 
 
 ## If [param is_empty] is [code]true[/code], the new cels are not linked to those of the current
@@ -1447,8 +1367,7 @@ func _cel_switched() -> void:
 		update_motion_ui()
 	_toggle_frame_buttons()
 	_toggle_layer_buttons()
-	_fill_blend_modes_option_button()
-	_update_layer_settings_ui(true)
+	_update_layer_opacity()
 	var project := Global.current_project
 	frame_scroll_container.ensure_control_visible(frame_hbox.get_child(project.current_frame))
 	var layer_button_index := project.layers.size() - project.current_layer - 1
@@ -1458,14 +1377,11 @@ func _cel_switched() -> void:
 	layer.keyframe_unset.connect(_on_layer_keyframe_changed)
 
 
-## If [param animate_opacity] is [code]true[/code], the layer gets its opacity of the current frame.
-func _update_layer_settings_ui(animate_opacity := false) -> void:
+## Gives the current layer its opacity of the current frame.
+func _update_layer_opacity() -> void:
 	var project := Global.current_project
 	var layer := project.layers[project.current_layer]
-	if animate_opacity:
-		layer.opacity = layer.get_opacity(project.current_frame)
-	var blend_mode_index := blend_modes_button.get_item_index(layer.blend_mode)
-	blend_modes_button.selected = blend_mode_index
+	layer.opacity = layer.get_opacity(project.current_frame)
 
 
 ## Update the layer indices and layer/cel buttons
@@ -1502,7 +1418,7 @@ func update_cel_button_ui(layer_index: int) -> void:
 ## Needed for the keyframe button to update visually with undo/redo.
 func _on_layer_keyframe_changed(param_name: String) -> void:
 	if param_name == "opacity":
-		_update_layer_settings_ui(true)
+		_update_layer_opacity()
 
 
 func _on_animation_tags_changed() -> void:
@@ -1521,6 +1437,22 @@ func _on_animation_tags_changed() -> void:
 		tag_container.move_child(tag_c, tag_position)
 
 	set_timeline_first_and_last_frames()
+	_update_tag_row()
+
+
+## The row of the tags only takes up space if the current motion has any.
+func _update_tag_row() -> void:
+	var has_tags := tag_container.get_children().any(
+		func(child: Node): return not child.is_queued_for_deletion()
+	)
+	var is_shown := has_tags and not keyframe_timeline.visible
+	if tag_scroll_container.visible == is_shown:
+		return
+	tag_scroll_container.visible = is_shown
+	if is_shown:
+		# The position of the row is only known after the layout is updated.
+		await get_tree().process_frame
+		adjust_scroll_container()
 
 
 ## This is useful in case tags get modified DURING the animation is playing
@@ -1885,7 +1817,7 @@ func _on_layer_frame_h_split_dragged(offset: int) -> void:
 func _on_keyframe_timeline_button_pressed() -> void:
 	var keyframe_timeline_enabled := not keyframe_timeline.visible
 	keyframe_timeline.visible = keyframe_timeline_enabled
-	tag_scroll_container.visible = not keyframe_timeline_enabled
+	_update_tag_row()
 	_header.move_frame_buttons(not keyframe_timeline_enabled)
 	layer_frame_header_h_split.get_parent().visible = not keyframe_timeline_enabled
 	frame_scroll_container.get_parent().visible = not keyframe_timeline_enabled

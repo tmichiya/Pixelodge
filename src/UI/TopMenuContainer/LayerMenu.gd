@@ -34,7 +34,7 @@ enum Options {
 const MoveTool := preload("res://src/Tools/UtilityTools/Move.gd")
 
 var other_layers_submenu := PopupMenu.new()
-var blend_mode_submenu := PopupMenu.new()
+var blend_mode_submenu := BlendModeMenu.new(_get_selected_layers)
 var mask_submenu := LayerMaskMenu.new(_get_selected_layers)
 var select_submenu := PopupMenu.new()
 
@@ -56,8 +56,6 @@ func _ready() -> void:
 	MenuBuilder.add_labeled_item(self, Options.MOVE_DOWN, "Move layer down", &"move_layer_down")
 	MenuBuilder.add_item(self, Options.PROPERTIES, "Layer properties...", &"layer_properties")
 	add_separator()
-	blend_mode_submenu.about_to_popup.connect(_update_blend_mode_submenu)
-	blend_mode_submenu.index_pressed.connect(_on_blend_mode_index_pressed)
 	MenuBuilder.add_submenu(self, "Blend mode", blend_mode_submenu)
 	MenuBuilder.add_submenu(self, "Layer mask", mask_submenu)
 	var label_color_menu := LabelColorMenu.new(_get_selected_layers, "Change Layer Color")
@@ -164,26 +162,6 @@ func _update_items() -> void:
 		set_item_disabled(get_item_index(option), buttons[option].disabled)
 	set_item_disabled(get_item_index(Options.COPY), not LayerClipboard.can_copy(layer))
 	set_item_disabled(get_item_index(Options.PASTE), not LayerClipboard.can_paste(project))
-
-
-## Shows the same blend modes as the timeline.
-func _update_blend_mode_submenu() -> void:
-	var button: OptionButton = Global.animation_timeline.blend_modes_button
-	blend_mode_submenu.clear()
-	for i in button.item_count:
-		if button.is_item_separator(i):
-			blend_mode_submenu.add_separator()
-		else:
-			blend_mode_submenu.add_radio_check_item(button.get_item_text(i))
-			blend_mode_submenu.set_item_checked(i, i == button.selected)
-	for i in button.item_count:
-		blend_mode_submenu.set_item_disabled(i, button.disabled)
-
-
-func _on_blend_mode_index_pressed(index: int) -> void:
-	var button: OptionButton = Global.animation_timeline.blend_modes_button
-	button.select(index)
-	button.item_selected.emit(index)
 
 
 func _on_id_pressed(id: int) -> void:
