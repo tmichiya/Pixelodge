@@ -118,6 +118,7 @@ texture = ExtResource("2_enrtd")
 
 [node name="LayerMainButton" type="Button" parent="." unique_id=1707392079]
 unique_name_in_owner = true
+auto_translate_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -144,9 +145,11 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
+alignment = 2
 
 [node name="LayerHierarchyIndicator" type="Control" parent="LayerMainButton/LayerName" unique_id=784955876]
 unique_name_in_owner = true
+clip_contents = true
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("7_7gdso")

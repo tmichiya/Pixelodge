@@ -26,7 +26,11 @@ func _ready() -> void:
 		control.item_rect_changed.connect(queue_redraw)
 		if control is Container:
 			control.sort_children.connect(queue_redraw)
-	(_frame_container.get_parent() as Control).item_rect_changed.connect(queue_redraw)
+	# The numbers also move together with the containers around them.
+	var ancestor := _frame_container.get_parent() as Control
+	while ancestor != _body:
+		ancestor.item_rect_changed.connect(queue_redraw)
+		ancestor = ancestor.get_parent() as Control
 	Global.cel_switched.connect(queue_redraw)
 	Themes.theme_switched.connect(queue_redraw)
 

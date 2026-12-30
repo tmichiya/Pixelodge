@@ -10,6 +10,9 @@ const HIERARCHY_DEPTH_PIXEL_SHIFT := 24
 ## The width of the line that shows whether the layer is a group.
 const TYPE_LINE_WIDTH := 3.0
 const GROUP_LINE_GAP := 6.0
+## The name can be edited above the frames if there is less space for it.
+const SMALLEST_EDIT_WIDTH := 160.0
+const EDIT_MARGIN := 24.0
 const ARRAY_TEXTURE_TYPES: Array[Texture2D] = [
 	preload("res://assets/graphics/layers/type_icons/layer_pixel.svg"),
 	preload("res://assets/graphics/layers/type_icons/layer_group.svg"),
@@ -35,6 +38,8 @@ var animation_running := false
 var audio_playing_at_frame := 0
 var audio_player: AudioStreamPlayer
 
+var _has_mask := false
+var _has_effects := false
 var _old_camera_auto_release_gui_focus: bool
 @onready var properties: AcceptDialog = Global.control.find_child("LayerProperties")
 @onready var main_button: Button = %LayerMainButton
@@ -64,6 +69,7 @@ func _ready() -> void:
 		func():
 			label.text = layer.name
 			line_edit.text = layer.name
+			update_space()
 	)
 	layer.visibility_changed.connect(_on_layer_visibility_changed)
 	layer.locked_changed.connect(update_buttons)
@@ -86,12 +92,10 @@ func _ready() -> void:
 	label.text = layer.name
 	line_edit.text = layer.name
 	layer_ui_color.color = layer.get_ui_color()
-	layer_fx_texture_rect.visible = layer.effects.size() > 0
+	_has_effects = layer.effects.size() > 0
 	layer_type_texture_rect.texture = ARRAY_TEXTURE_TYPES[layer.get_layer_type()]
-	layer.effect_added.connect(func(_effect): layer_fx_texture_rect.visible = true)
-	layer.effect_removed.connect(
-		func(_effect): layer_fx_texture_rect.visible = layer.effects.size() > 0
-	)
+	layer.effect_added.connect(_on_effects_changed)
+	layer.effect_removed.connect(_on_effects_changed)
 	for child in $HBoxContainer.get_children():
 		if not child is Button:
 			continue
@@ -107,6 +111,8 @@ func _ready() -> void:
 	else:
 		popup_menu.remove_item(mask_index)
 	hierarchy_spacer.layer_index = layer_index
+	main_button.resized.connect(update_space)
+	Global.animation_timeline.layer_column.names_toggled.connect(update_space)
 	update_buttons()
 
 
@@ -125,6 +131,43 @@ func _draw() -> void:
 	draw_rect(rect, color)
 	rect.position.y = size.y - 1.0 - rect.size.y
 	draw_rect(rect, color)
+
+
+## Shows what there is space for. The name is cut off first, then follow the lines that show in
+## which groups the layer is, and the marks. The icon of the type is always shown.
+func update_space() -> void:
+	var container := layer_type_texture_rect.get_parent() as Control
+	var separation := container.get_theme_constant(&"separation")
+	var space := main_button.size.x - layer_type_texture_rect.get_combined_minimum_size().x
+	space -= (container.get_child(-1) as Control).custom_minimum_size.x + separation
+	for mark: TextureRect in [clipping_mask_icon, layer_fx_texture_rect]:
+		var mark_width := mark.get_combined_minimum_size().x + separation
+		var is_needed := _has_mask if mark == clipping_mask_icon else _has_effects
+		mark.visible = is_needed and mark_width <= space
+		if mark.visible:
+			space -= mark_width
+	space -= separation
+	hierarchy_spacer.visible = space >= 0.0
+	hierarchy_spacer.custom_minimum_size.x = clampf(space, 0.0, hierarchy_spacer.full_width)
+	space -= hierarchy_spacer.custom_minimum_size.x + separation
+	var is_editing := line_edit.visible
+	label.visible = _shows_names() and space > 0.0 and not is_editing
+	var text_width := _get_text_width(label.get_theme_font(&"font"), label)
+	main_button.tooltip_text = "" if label.visible and text_width <= space else label.text
+
+
+func _shows_names() -> bool:
+	return Global.animation_timeline.layer_column.shows_names
+
+
+func _get_text_width(font: Font, control: Control) -> float:
+	var font_size := control.get_theme_font_size(&"font_size")
+	return font.get_string_size(control.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
+func _on_effects_changed(_effect: LayerEffect) -> void:
+	_has_effects = Global.current_project.layers[layer_index].effects.size() > 0
+	update_space()
 
 
 func _on_cel_switched() -> void:
@@ -327,8 +370,14 @@ func _show_rename_edit() -> void:
 	# Temporarily disable gui focus release mechanism when renaming layer.
 	_old_camera_auto_release_gui_focus = Global.camera.auto_release_gui_focus
 	Global.camera.auto_release_gui_focus = false
+	var has_space := label.visible and label.size.x >= _get_edit_width()
 	label.visible = false
 	line_edit.visible = true
+	if not has_space:
+		line_edit.top_level = true
+		line_edit.z_index = 1
+		get_tree().process_frame.connect(_update_edit_rect)
+		_update_edit_rect()
 	line_edit.editable = true
 	line_edit.grab_focus()
 	line_edit.select_all()
@@ -336,12 +385,36 @@ func _show_rename_edit() -> void:
 	get_window().focus_exited.connect(_on_window_focus_exited)
 
 
+## Returns the width that the text field needs for the whole name.
+func _get_edit_width() -> float:
+	var text_width := _get_text_width(line_edit.get_theme_font(&"font"), line_edit)
+	return text_width + EDIT_MARGIN
+
+
+## Shows the text field above the frames, since the column is too narrow for it.
+func _update_edit_rect() -> void:
+	var timeline := Global.animation_timeline as Control
+	var transform := main_button.get_global_transform()
+	var end := timeline.get_global_rect().end.x
+	var width := maxf(_get_edit_width(), SMALLEST_EDIT_WIDTH)
+	line_edit.size = Vector2(
+		minf(width, end - transform.origin.x), line_edit.get_combined_minimum_size().y
+	)
+	line_edit.global_position = (
+		transform.origin + Vector2(0, (main_button.size.y - line_edit.size.y) / 2).floor()
+	)
+
+
 func _hide_rename_edit() -> void:
+	if line_edit.top_level:
+		get_tree().process_frame.disconnect(_update_edit_rect)
+		line_edit.top_level = false
+		line_edit.z_index = 0
 	Global.camera.auto_release_gui_focus = _old_camera_auto_release_gui_focus
 	get_window().focus_exited.disconnect(_on_window_focus_exited)
-	label.visible = true
 	line_edit.visible = false
 	line_edit.editable = false
+	update_space()
 
 
 func _save_layer_name(new_name: String) -> void:
@@ -491,9 +564,7 @@ func _select_current_layer() -> void:
 
 func _update_mask_ui() -> void:
 	var layer := Global.current_project.layers[layer_index]
-	clipping_mask_icon.visible = (
-		layer.clipping_mask or layer.mask_mode != BaseLayer.MaskModes.NONE
-	)
+	_has_mask = layer.clipping_mask or layer.mask_mode != BaseLayer.MaskModes.NONE
 	match layer.mask_mode:
 		BaseLayer.MaskModes.SHOW:
 			clipping_mask_icon.texture = MASK_SHOW_ICON
@@ -501,6 +572,7 @@ func _update_mask_ui() -> void:
 			clipping_mask_icon.texture = MASK_HIDE_ICON
 		_:
 			clipping_mask_icon.texture = CLIPPING_MASK_ICON
+	update_space()
 
 
 func _on_popup_menu_id_pressed(id: int) -> void:

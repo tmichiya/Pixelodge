@@ -18,7 +18,6 @@ const ANIMATION_TAG_TSCN := preload("res://src/UI/Timeline/AnimationTagUI.tscn")
 const CEL_MIN_SIZE_HARD_LIMIT := 22
 const CEL_MIN_SIZE_OFFSET := 15
 const DEFAULT_CEL_SIZE := 32
-const LAYER_COLUMN_WIDTH := 252  ## The smallest width of the column with the layers.
 const OLD_DEFAULT_CEL_SIZE := 40  ## Older versions saved it even if it was not changed.
 
 var is_animation_running := false
@@ -85,6 +84,7 @@ var _playback_clock := PlaybackClock.new()
 @onready var timeline_settings: Popup = $TimelineSettings
 @onready var new_tile_map_layer_dialog: ConfirmationDialog = $NewTileMapLayerDialog
 @onready var drag_highlight: ColorRect = $DragHighlight
+@onready var layer_column := LayerColumn.new(self)
 @onready var _header := TimelineHeader.new(self)
 
 
@@ -100,13 +100,12 @@ func _ready() -> void:
 	timeline_container.add_child(motion_bar)
 	timeline_container.move_child(motion_bar, 0)
 	add_child(_header)
+	add_child(layer_column)
 	add_child(
 		CurrentFrameLine.new(
 			frame_hbox, cel_vbox, $TimelineContainer/MainBodyPanel/MainBodyVBoxContainer as Control
 		)
 	)
-	layer_container.custom_minimum_size.x = LAYER_COLUMN_WIDTH
-	layer_header_container.custom_minimum_size.x = layer_container.custom_minimum_size.x
 	var loaded_cel_size := _load_cel_size()
 	min_cel_size = get_tree().current_scene.theme.default_font_size + CEL_MIN_SIZE_OFFSET
 	cel_size_slider.max_value = max_cel_size
@@ -119,8 +118,6 @@ func _ready() -> void:
 		_show_playback_buttons, CONNECT_DEFERRED
 	)
 	# Config loading.
-	layer_frame_h_split.split_offset = Global.config_cache.get_value("timeline", "layer_size", 0)
-	layer_frame_header_h_split.split_offset = layer_frame_h_split.split_offset
 	var past_rate = Global.config_cache.get_value(
 		"timeline", "past_rate", Global.onion_skinning_past_rate
 	)
@@ -333,16 +330,6 @@ func adjust_scroll_container() -> void:
 	tag_scroll_container.get_child(0).custom_minimum_size.x = frame_hbox.size.x
 	tag_container.custom_minimum_size = frame_hbox.size
 	tag_scroll_container.scroll_horizontal = frame_scroll_bar.value
-
-
-func _on_LayerFrameSplitContainer_gui_input(event: InputEvent) -> void:
-	Global.config_cache.set_value("timeline", "layer_size", layer_frame_h_split.split_offset)
-	if (
-		event is InputEventMouseButton
-		and event.button_index == MOUSE_BUTTON_LEFT
-		and not event.pressed
-	):
-		update_minimum_size()  # After you're done resizing the layers, update min size
 
 
 func _cel_size_changed(value: int) -> void:
@@ -1816,13 +1803,6 @@ func update_global_layer_buttons() -> void:
 		Global.change_button_texturerect(%GlobalExpandButton.get_child(0), "group_expanded.svg")
 	else:
 		Global.change_button_texturerect(%GlobalExpandButton.get_child(0), "group_collapsed.svg")
-
-
-func _on_layer_frame_h_split_dragged(offset: int) -> void:
-	if layer_frame_header_h_split.split_offset != offset:
-		layer_frame_header_h_split.split_offset = offset
-	if layer_frame_h_split.split_offset != offset:
-		layer_frame_h_split.split_offset = offset
 
 
 func _on_keyframe_timeline_button_pressed() -> void:

@@ -10326,3 +10326,7 @@ msgstr ""
 #. Tooltip of a button above the layers of the timeline.
 msgid "Expand/collapse all layers"
 msgstr ""
+
+#. Tooltip of a button above the layers of the timeline.
+msgid "Show layer names"
+msgstr ""

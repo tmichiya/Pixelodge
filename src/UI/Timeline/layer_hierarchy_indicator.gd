@@ -7,7 +7,10 @@ var layer_index := 0:
 	set(value):
 		layer_index = value
 		var hierarchy_depth := Global.current_project.layers[layer_index].get_hierarchy_depth()
-		custom_minimum_size.x = hierarchy_depth * hierarchy_depth_pixel_shift
+		full_width = hierarchy_depth * hierarchy_depth_pixel_shift
+		custom_minimum_size.x = full_width
+## Narrow columns do not have space for it, see [method LayerButton.update_space].
+var full_width := 0
 var hierarchy_depth_pixel_shift := 16
 var is_line_reaching_bottom := false
 var link_to_child := false
