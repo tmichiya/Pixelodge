@@ -1,7 +1,7 @@
 class_name LayerButton
 extends HBoxContainer
 
-enum MenuOptions { PROPERTIES, MASK, FLATTEN, FLATTEN_VISIBLE }
+enum MenuOptions { PROPERTIES, MASK, FLATTEN, FLATTEN_VISIBLE, MERGE_DOWN, REMOVE }
 
 const CLIPPING_MASK_ICON := preload("res://assets/graphics/layers/clipping_mask.svg")
 const MASK_SHOW_ICON := preload("res://assets/graphics/layers/mask_show.svg")
@@ -338,6 +338,7 @@ func _on_main_button_gui_input(event: InputEvent) -> void:
 			_show_rename_edit()
 
 	elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		_update_popup_menu()
 		PopupPlace.open_at_mouse(popup_menu, self)
 
 
@@ -522,24 +523,12 @@ func _on_lock_button_pressed() -> void:
 	if Global.layer_locking_undoable:
 		project.undo_redo.add_do_method(_update_buttons_all_layers)
 		project.undo_redo.add_undo_method(_update_buttons_all_layers)
-		project.undo_redo.add_do_method(_update_delete_layer_button)
-		project.undo_redo.add_undo_method(_update_delete_layer_button)
 		project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
 		project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
 
 		project.undo_redo.commit_action()
 	else:
 		_update_buttons_all_layers()
-		_update_delete_layer_button()
-
-
-func _update_delete_layer_button() -> void:
-	var layer := Global.current_project.layers[Global.current_project.current_layer]
-	var child_count := layer.get_child_count(true)
-	Global.disable_button(
-		Global.animation_timeline.remove_layer,
-		layer.is_locked_in_hierarchy() or Global.current_project.layers.size() == child_count + 1
-	)
 
 
 func _on_link_button_pressed() -> void:
@@ -575,6 +564,17 @@ func _update_mask_ui() -> void:
 	update_space()
 
 
+func _update_popup_menu() -> void:
+	var timeline := Global.animation_timeline
+	popup_menu.set_item_disabled(
+		popup_menu.get_item_index(MenuOptions.MERGE_DOWN), not timeline.can_merge_down(layer_index)
+	)
+	popup_menu.set_item_disabled(
+		popup_menu.get_item_index(MenuOptions.REMOVE),
+		not timeline.can_remove_layers(_get_layer_indices())
+	)
+
+
 func _on_popup_menu_id_pressed(id: int) -> void:
 	if id == MenuOptions.PROPERTIES:
 		properties.layer_indices = _get_layer_indices()
@@ -585,6 +585,10 @@ func _on_popup_menu_id_pressed(id: int) -> void:
 	elif id == MenuOptions.FLATTEN_VISIBLE:
 		var indices := _get_layer_indices()
 		Global.animation_timeline.flatten_layers.call_deferred(indices, true)
+	elif id == MenuOptions.MERGE_DOWN:
+		Global.animation_timeline.merge_down.call_deferred(layer_index)
+	elif id == MenuOptions.REMOVE:
+		Global.animation_timeline.remove_layers.call_deferred(_get_layer_indices())
 
 
 ## Returns the layer of this button first, followed by the other selected ones if it is one of them.

@@ -2,10 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bbphfji4k1f20" path="res://src/UI/Timeline/AnimationTimeline.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://d36mlbmq06q4e" path="res://assets/graphics/layers/new.svg" id="2"]
-[ext_resource type="Texture2D" uid="uid://dmhauk0dee42v" path="res://assets/graphics/layers/move_down.svg" id="3"]
-[ext_resource type="Texture2D" uid="uid://c7bha4a6x4bav" path="res://assets/graphics/layers/move_up.svg" id="4"]
-[ext_resource type="Texture2D" uid="uid://bx1xa5aacxfx4" path="res://assets/graphics/layers/merge_down.svg" id="5"]
-[ext_resource type="Texture2D" uid="uid://x2k652y15v04" path="res://assets/graphics/layers/delete.svg" id="6"]
 [ext_resource type="Texture2D" uid="uid://d3gx4phcox58s" path="res://assets/graphics/layers/clone.svg" id="7"]
 [ext_resource type="Texture2D" uid="uid://d1oxrkwndy5fi" path="res://assets/graphics/timeline/move_arrow.svg" id="8"]
 [ext_resource type="PackedScene" uid="uid://yjhp0ssng2mp" path="res://src/UI/Nodes/Sliders/ValueSlider.tscn" id="9"]
@@ -41,35 +37,11 @@ action = &"new_layer"
 [sub_resource type="Shortcut" id="Shortcut_tpvn2"]
 events = [SubResource("InputEventAction_r3l7p")]
 
-[sub_resource type="InputEventAction" id="InputEventAction_n6pnq"]
-action = &"remove_layer"
-
-[sub_resource type="Shortcut" id="Shortcut_xar00"]
-events = [SubResource("InputEventAction_n6pnq")]
-
-[sub_resource type="InputEventAction" id="InputEventAction_xm3sl"]
-action = &"move_layer_up"
-
-[sub_resource type="Shortcut" id="Shortcut_r300c"]
-events = [SubResource("InputEventAction_xm3sl")]
-
-[sub_resource type="InputEventAction" id="InputEventAction_wqdok"]
-action = &"move_layer_down"
-
-[sub_resource type="Shortcut" id="Shortcut_763li"]
-events = [SubResource("InputEventAction_wqdok")]
-
 [sub_resource type="InputEventAction" id="InputEventAction_4vegv"]
 action = &"clone_layer"
 
 [sub_resource type="Shortcut" id="Shortcut_0o4ap"]
 events = [SubResource("InputEventAction_4vegv")]
-
-[sub_resource type="InputEventAction" id="InputEventAction_ihf65"]
-action = &"merge_down_layer"
-
-[sub_resource type="Shortcut" id="Shortcut_wbf7k"]
-events = [SubResource("InputEventAction_ihf65")]
 
 [sub_resource type="InputEventAction" id="InputEventAction_sduor"]
 action = &"add_frame"
@@ -364,98 +336,6 @@ grow_vertical = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 texture = ExtResource("29_grpic")
-stretch_mode = 3
-
-[node name="RemoveLayer" type="Button" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons" unique_id=1422557780 groups=["UIButtons"]]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-tooltip_text = "Remove current layer"
-mouse_default_cursor_shape = 8
-disabled = true
-shortcut = SubResource("Shortcut_xar00")
-
-[node name="TextureRect" type="TextureRect" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/RemoveLayer" unique_id=1001592454]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-texture = ExtResource("6")
-stretch_mode = 3
-
-[node name="MoveUpLayer" type="Button" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons" unique_id=1567581643 groups=["UIButtons"]]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-tooltip_text = "Move up the current layer"
-mouse_default_cursor_shape = 8
-disabled = true
-shortcut = SubResource("Shortcut_r300c")
-
-[node name="TextureRect" type="TextureRect" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/MoveUpLayer" unique_id=1558863639]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-texture = ExtResource("4")
-stretch_mode = 3
-
-[node name="MoveDownLayer" type="Button" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons" unique_id=2035511876 groups=["UIButtons"]]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-tooltip_text = "Move down the current layer"
-mouse_default_cursor_shape = 8
-disabled = true
-shortcut = SubResource("Shortcut_763li")
-
-[node name="TextureRect" type="TextureRect" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/MoveDownLayer" unique_id=2117546946]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-texture = ExtResource("3")
-stretch_mode = 3
-
-[node name="MergeDownLayer" type="Button" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons" unique_id=1100508146 groups=["UIButtons"]]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-tooltip_text = "Merge current layer with the one below"
-mouse_default_cursor_shape = 8
-disabled = true
-shortcut = SubResource("Shortcut_wbf7k")
-
-[node name="TextureRect" type="TextureRect" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/MergeDownLayer" unique_id=356008434]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-texture = ExtResource("5")
 stretch_mode = 3
 
 [node name="KeyframeTimelineButton" type="Button" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons" unique_id=1561368505 groups=["UIButtons"]]
@@ -1202,11 +1082,7 @@ mouse_filter = 2
 color = Color(0, 0.741176, 1, 0.501961)
 
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/AddLayer" to="." method="_on_add_layer_pressed"]
-[connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/RemoveLayer" to="." method="_on_RemoveLayer_pressed"]
-[connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/MoveUpLayer" to="." method="change_layer_order" binds= [true]]
-[connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/MoveDownLayer" to="." method="change_layer_order" binds= [false]]
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/CloneLayer" to="." method="_on_CloneLayer_pressed"]
-[connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/MergeDownLayer" to="." method="_on_MergeDownLayer_pressed"]
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/KeyframeTimelineButton" to="." method="_on_keyframe_timeline_button_pressed"]
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/AddFrame" to="." method="add_frame"]
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/VBoxContainer/PlaybackRow/AnimationToolsScrollContainer/AnimationTools/MarginContainer/AnimationButtons/FrameButtons/DeleteFrame" to="." method="_on_DeleteFrame_pressed"]

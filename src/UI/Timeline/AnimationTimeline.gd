@@ -58,10 +58,6 @@ var _playback_clock := PlaybackClock.new()
 @onready var cel_vbox: VBoxContainer = %CelVBox
 @onready var layer_header_container: HBoxContainer = %LayerHeaderContainer
 @onready var add_layer_list: MenuButton = %AddLayerList
-@onready var remove_layer: Button = %RemoveLayer
-@onready var move_up_layer: Button = %MoveUpLayer
-@onready var move_down_layer: Button = %MoveDownLayer
-@onready var merge_down_layer: Button = %MergeDownLayer
 @onready var keyframe_timeline_button: Button = %KeyframeTimelineButton
 @onready var frame_scroll_container: Control = %FrameScrollContainer
 @onready var timeline_scroll: ScrollContainer = %TimelineScroll
@@ -1090,22 +1086,25 @@ func _on_CloneLayer_pressed() -> void:
 	LayerDuplicator.duplicate_layers(project, indices, top_layer.index + 1, true, top_layer.parent)
 
 
-func _on_RemoveLayer_pressed() -> void:
+## Returns [code]true[/code] if the layers with the given [param indices] can be removed,
+## together with the ones inside of them.
+func can_remove_layers(indices: PackedInt32Array) -> bool:
 	var project := Global.current_project
-	if project.layers.size() == 1:
-		return
+	for index in indices:
+		var layer := project.layers[index]
+		if (
+			layer.is_locked_in_hierarchy()
+			or project.layers.size() == layer.get_child_count(true) + 1
+		):
+			return false
+	return not indices.is_empty()
 
-	var indices := PackedInt32Array()
-	for cel in project.selected_cels:
-		var layer_index: int = cel[1]
-		var layer := project.layers[layer_index]
-		if not layer_index in indices:
-			var children := project.layers[layer_index].get_children(true)
-			for child in children:
-				if not child.index in indices:
-					indices.append(child.index)
-			indices.append(layer.index)
-	indices.sort()
+
+func remove_layers(selected: PackedInt32Array) -> void:
+	if not can_remove_layers(selected):
+		return
+	var project := Global.current_project
+	var indices := project.get_indices_with_children(selected)
 	if indices.size() == project.layers.size():
 		indices.remove_at(0)  # Ensure the project has at least 1 layer.
 
@@ -1117,19 +1116,37 @@ func _on_RemoveLayer_pressed() -> void:
 		for frame in project.frames:
 			cels[-1].append(frame.cels[index])
 
+	var new_layer := maxi(indices[0] - 1, 0)
+	if project.current_layer not in indices:
+		new_layer = project.current_layer
+		for index in indices:
+			if index < project.current_layer:
+				new_layer -= 1
+
 	project.undo_redo.create_action("Remove Layer")
 	project.undo_redo.add_do_method(project.remove_layers.bind(indices))
 	project.undo_redo.add_undo_method(project.add_layers.bind(layers, indices, cels))
-	project.undo_redo.add_do_method(project.change_cel.bind(-1, maxi(indices[0] - 1, 0)))
+	project.undo_redo.add_do_method(project.change_cel.bind(-1, new_layer))
 	project.undo_redo.add_undo_method(project.change_cel.bind(-1, project.current_layer))
 	project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
 	project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
 	project.undo_redo.commit_action()
 
 
+## Returns [code]true[/code] if [method change_layer_order] can move the current layer.
+func can_change_layer_order(up: bool) -> bool:
+	var project := Global.current_project
+	var layer := project.layers[project.current_layer]
+	if up:
+		return project.current_layer < project.layers.size() - 1
+	return project.current_layer != layer.get_child_count(true) or is_instance_valid(layer.parent)
+
+
 ## Move the layer up or down in layer order and/or reparent to be deeper/shallower in the
 ## layer hierarchy depending on its current index and parent
 func change_layer_order(up: bool) -> void:
+	if not can_change_layer_order(up):
+		return
 	var project := Global.current_project
 	var layer := project.layers[project.current_layer]
 	var child_count := layer.get_child_count(true)
@@ -1184,11 +1201,22 @@ func change_layer_order(up: bool) -> void:
 	project.undo_redo.commit_action()
 
 
-func _on_MergeDownLayer_pressed() -> void:
+## Returns [code]true[/code] if the layer at [param index] can be merged with the one below it.
+func can_merge_down(index: int) -> bool:
 	var project := Global.current_project
-	var indices := [project.current_layer - 1, project.current_layer]
-	var bottom_layer := project.layers[project.current_layer - 1]
-	flatten_layers(indices, false, bottom_layer.name)
+	var layer := project.layers[index]
+	if index == 0 or layer is GroupLayer or layer is AudioLayer:
+		return false
+	var below := project.layers[index - 1]
+	if below is LayerTileMap and (below as LayerTileMap).place_only_mode:
+		return false
+	return not (below is GroupLayer or below is Layer3D or below is AudioLayer)
+
+
+func merge_down(index: int) -> void:
+	if can_merge_down(index):
+		var below := Global.current_project.layers[index - 1]
+		flatten_layers([index - 1, index], false, below.name)
 
 
 func flatten_layers(
@@ -1364,7 +1392,6 @@ func _cel_switched() -> void:
 		_on_animation_tags_changed()
 		update_motion_ui()
 	_toggle_frame_buttons()
-	_toggle_layer_buttons()
 	_update_layer_opacity()
 	var project := Global.current_project
 	frame_scroll_container.ensure_control_visible(frame_hbox.get_child(project.current_frame))
@@ -1468,48 +1495,12 @@ func _toggle_frame_buttons() -> void:
 	Global.disable_button(move_frame_right, project.current_frame == motion_range.y)
 
 
-func _toggle_layer_buttons() -> void:
-	var project := Global.current_project
-	if project.layers.is_empty() or project.current_layer >= project.layers.size():
-		return
-	var layer := project.layers[project.current_layer]
-	var child_count := layer.get_child_count(true)
-
-	Global.disable_button(
-		remove_layer, layer.is_locked_in_hierarchy() or project.layers.size() == child_count + 1
-	)
-	Global.disable_button(move_up_layer, project.current_layer == project.layers.size() - 1)
-	Global.disable_button(
-		move_down_layer,
-		project.current_layer == child_count and not is_instance_valid(layer.parent)
-	)
-	var below_layer: BaseLayer = null
-	if project.current_layer - 1 >= 0:
-		below_layer = project.layers[project.current_layer - 1]
-	var is_place_only_tilemap := (
-		below_layer is LayerTileMap and (below_layer as LayerTileMap).place_only_mode
-	)
-	Global.disable_button(
-		merge_down_layer,
-		(
-			project.current_layer == child_count
-			or layer is GroupLayer
-			or layer is AudioLayer
-			or is_place_only_tilemap
-			or below_layer is GroupLayer
-			or below_layer is Layer3D
-			or below_layer is AudioLayer
-		)
-	)
-
-
 func project_changed() -> void:
 	var project := Global.current_project
 	_on_fps_changed()
 	if not project.fps_changed.is_connected(_on_fps_changed):
 		project.fps_changed.connect(_on_fps_changed)
 	_toggle_frame_buttons()
-	_toggle_layer_buttons()
 	# These must be removed from tree immediately to not mess up the indices of
 	# the new buttons, so use either free or queue_free + parent.remove_child
 	for layer_button in layer_vbox.get_children():
@@ -1727,8 +1718,6 @@ func _on_global_visibility_button_pressed() -> void:
 
 		project.undo_redo.add_do_method(update_global_layer_buttons)
 		project.undo_redo.add_undo_method(update_global_layer_buttons)
-		project.undo_redo.add_do_method(_toggle_layer_buttons)
-		project.undo_redo.add_undo_method(_toggle_layer_buttons)
 		project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
 		project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
 
@@ -1736,7 +1725,6 @@ func _on_global_visibility_button_pressed() -> void:
 	else:
 		Global.canvas.mandatory_update_layers = mandatory_update
 		update_global_layer_buttons()
-		_toggle_layer_buttons()
 
 
 func _on_global_lock_button_pressed() -> void:
@@ -1753,8 +1741,6 @@ func _on_global_lock_button_pressed() -> void:
 
 		project.undo_redo.add_do_method(update_global_layer_buttons)
 		project.undo_redo.add_undo_method(update_global_layer_buttons)
-		project.undo_redo.add_do_method(_toggle_layer_buttons)
-		project.undo_redo.add_undo_method(_toggle_layer_buttons)
 		project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
 		project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
 		project.undo_redo.commit_action()
@@ -1764,7 +1750,6 @@ func _on_global_lock_button_pressed() -> void:
 			if layer.parent == null and layer.locked != locked:
 				layer.locked = locked
 		update_global_layer_buttons()
-		_toggle_layer_buttons()
 
 
 func _on_global_expand_button_pressed() -> void:
