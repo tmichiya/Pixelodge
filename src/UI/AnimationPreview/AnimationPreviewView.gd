@@ -56,6 +56,8 @@ var offset := Vector2.ZERO
 var _is_fitted := true
 var _is_panning := false
 var _checker_texture := ImageTexture.new()
+var _touch_zoom := 1.0  ## The zoom before the fingers moved.
+var _touch_point := Vector2.ZERO  ## What stays between the fingers, relative to the center.
 
 
 func _init() -> void:
@@ -65,6 +67,8 @@ func _init() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	custom_minimum_size = Vector2(80, 80)
 	resized.connect(_on_shape_changed)
+	add_to_group(TouchGestures.VIEW_GROUP)
+	TouchGestures.second_finger_pressed.connect(func(): _is_panning = false)
 
 
 func _draw() -> void:
@@ -124,7 +128,7 @@ func _gui_input(event: InputEvent) -> void:
 		_is_fitted = false
 		offset += event.relative
 		queue_redraw()
-	elif event is InputEventMagnifyGesture:
+	elif event is InputEventMagnifyGesture and not TouchGestures.is_moving_view():
 		zoom_at(event.position, signf(event.factor - 1))
 		accept_event()
 
@@ -161,6 +165,26 @@ func zoom_at(point: Vector2, direction: int) -> void:
 	var distance := point - size / 2
 	offset = distance - (distance - offset) * new_zoom / zoom
 	zoom = new_zoom
+	zoom_changed.emit()
+	queue_redraw()
+
+
+## See [code]TouchGestures[/code].
+func get_touch_area() -> Control:
+	return self
+
+
+func start_touch(center: Vector2) -> void:
+	_is_fitted = false
+	_touch_zoom = zoom
+	_touch_point = (center - size / 2 - offset) / zoom
+
+
+func move_touch(center: Vector2, scale_factor: float, _angle: float) -> void:
+	zoom = clampf(_touch_zoom * scale_factor, ZOOM_LEVELS[0], ZOOM_LEVELS[-1])
+	if Global.integer_zoom:
+		zoom = maxf(roundf(zoom), 1.0)
+	offset = center - size / 2 - _touch_point * zoom
 	zoom_changed.emit()
 	queue_redraw()
 
