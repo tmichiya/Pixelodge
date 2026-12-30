@@ -1598,6 +1598,7 @@ func find_font_from_name(font_name: String) -> Font:
 func undo_redo_compress_images(
 	redo_data: Dictionary, undo_data: Dictionary, project := current_project
 ) -> void:
+	Palettes.registration.record_change(project, redo_data, undo_data)
 	for image in redo_data:
 		if not image is Image:
 			continue

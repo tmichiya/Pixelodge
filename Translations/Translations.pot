@@ -10242,3 +10242,83 @@ msgstr ""
 #. The tooltip of the last button of the tools panel, which opens a list of the tools that have no button.
 msgid "Hidden tools"
 msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Create a new palette with the canvas colors"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Register used colors"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Register used colors\nColors that are drawn are added to the palette automatically."
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Add and sort the used colors"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Add unregistered colors…"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Add unregistered colors"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Sort registered colors"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Off (order of registration)"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Lightness"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Also change the image\nAlways enabled while used colors are registered."
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "The image has %s colors that are not in the palette. Add them to the palette?"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "This has made %s colors that are not in the palette. Add them to the palette?"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "The image has %s colors that are not in the palette. Merge similar colors into 256 colors, and add them to the palette?"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Add colors"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Don't add"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "A new color has been registered"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "%s colors have been registered"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "Colors that the image uses can't be removed"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "There are no unregistered colors"
+msgstr ""
+
+#. Registering the used colors in the palette.
+msgid "There is no space for more colors in indexed mode"
+msgstr ""

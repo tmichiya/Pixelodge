@@ -22,6 +22,8 @@ var selected_indices := PackedInt32Array():
 		for swatch in swatches:
 			swatch.is_selected = swatch.index in selected_indices
 var _dragged_index := -1
+## The buttons whose swatch was not chosen by the user, but has the same color as the button.
+var _matched_buttons: Dictionary[int, bool] = {}
 ## The swatch and the mode that are currently shown while dragging.
 var _shown_drop := Vector2i(-1, -1)
 
@@ -33,6 +35,8 @@ func _ready() -> void:
 	Tools.color_changed.connect(find_and_select_color)
 	Palettes.editor.color_previewed.connect(set_swatch_color)
 	Palettes.editor.color_found.connect(flash_swatch)
+	Palettes.editor.lock_changed.connect(_on_lock_changed)
+	Palettes.registration.swatches_moved.connect(_on_swatches_moved)
 	Global.project_color_mode_changed.connect(update_transparent_index)
 
 
@@ -134,10 +138,40 @@ func select_palette(_new_palette_name: String) -> void:
 	resize_grid()
 	find_and_select_color({"color": Tools._slots[MOUSE_BUTTON_LEFT].color}, MOUSE_BUTTON_LEFT)
 	find_and_select_color({"color": Tools._slots[MOUSE_BUTTON_RIGHT].color}, MOUSE_BUTTON_RIGHT)
+	_show_selected_swatches()
+
+
+func _show_selected_swatches() -> void:
 	var left_selected := Palettes.left_selected_color
 	var right_selected := Palettes.right_selected_color
 	select_swatch(MOUSE_BUTTON_LEFT, left_selected, left_selected)
 	select_swatch(MOUSE_BUTTON_RIGHT, right_selected, right_selected)
+
+
+## Colors that were moved automatically stay selected.
+func _on_swatches_moved(moves: Dictionary[int, int]) -> void:
+	var new_indices := PackedInt32Array()
+	for index in selected_indices:
+		new_indices.append(moves.get(index, index))
+	selected_indices = new_indices
+	resize_grid()
+	_show_selected_swatches()
+
+
+## An unlocked color that is selected changes together with the color picker, which must not happen
+## to registered colors that the user did not choose.
+func _on_lock_changed() -> void:
+	for button in _matched_buttons:
+		var index := Palettes.current_palette_get_selected_color_index(button)
+		if _matched_buttons[button] and not _can_match_swatch(index):
+			unselect_swatch(button, index)
+			Palettes._select_color(button, -1)
+
+
+func _can_match_swatch(index: int) -> bool:
+	if Palettes.editor.is_locked or not current_palette.colors.has(index):
+		return true
+	return current_palette.colors[index].registered_order == 0
 
 
 func setup_swatches() -> void:
@@ -201,6 +235,7 @@ func find_and_select_color(color_info: Dictionary, mouse_button: int) -> void:
 		return
 	var selected_index := Palettes.current_palette_get_selected_color_index(mouse_button)
 	if palette_color_index != -1:  # If color has a defined index in palette then prioritize index
+		_matched_buttons[mouse_button] = false
 		if selected_index == palette_color_index:  # Index already selected
 			return
 		select_swatch(mouse_button, palette_color_index, selected_index)
@@ -215,6 +250,9 @@ func find_and_select_color(color_info: Dictionary, mouse_button: int) -> void:
 				or target_color.to_html() == swatches[color_ind].color.to_html()
 			):
 				var index := convert_grid_index_to_palette_index(color_ind)
+				if not _can_match_swatch(index):
+					continue
+				_matched_buttons[mouse_button] = true
 				select_swatch(mouse_button, index, selected_index)
 				Palettes._select_color(mouse_button, index)
 				return

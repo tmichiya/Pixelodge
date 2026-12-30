@@ -304,8 +304,28 @@ func update_line_polylines(start: Vector2i, end: Vector2i) -> void:
 	_line_polylines = _create_polylines(indicator)
 
 
+func get_used_colors() -> Variant:
+	if _is_eraser:
+		return PackedColorArray()
+	if Tools.is_placing_tiles() or not _is_drawing_with_color():
+		return null
+	if _brush.type == Brushes.RANDOM_FILE:
+		return null
+	if is_image_brush():
+		var images: Array[Image] = [_brush_image]
+		return CanvasColors.sort(CanvasColors.count(images))
+	var colors := PackedColorArray([tool_slot.color])
+	if Tools.dithering.is_enabled() and Tools.dithering.is_mixing_colors:
+		var is_left := tool_slot.button == MOUSE_BUTTON_LEFT
+		colors.append(
+			Tools.get_assigned_color(MOUSE_BUTTON_RIGHT if is_left else MOUSE_BUTTON_LEFT)
+		)
+	return colors
+
+
 func prepare_undo() -> void:
 	Tools.hidden_area_lock.clear_cache()
+	Palettes.registration.prepare_stroke(get_used_colors())
 	_undo_data = _get_undo_data()
 
 
@@ -347,8 +367,7 @@ func commit_undo(action := "Draw") -> void:
 				if l.tileset in used_tilesets:
 					layers_to_update.append(l.index)
 		project.undo_redo.create_action(action)
-		if not _is_eraser:
-			manage_undo_redo_palettes()
+		Palettes.registration.note_colors(get_used_colors())
 		project.deserialize_cel_undo_data(redo_data, _undo_data)
 		# we may be on a different layer during undo/redo
 		project.undo_redo.add_do_property(
@@ -385,6 +404,7 @@ func draw_end(pos: Vector2i) -> void:
 func cancel_tool() -> void:
 	super()
 	restore_undo_data(_undo_data)
+	Palettes.registration.cancel_stroke()
 	_undo_data.clear()
 	for mat in materials_3d:
 		mat.albedo_texture.update(materials_3d[mat][0])

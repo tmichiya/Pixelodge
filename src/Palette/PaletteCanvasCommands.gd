@@ -9,7 +9,7 @@ var _is_busy := false
 
 
 func fill_menu(menu: PopupMenu) -> void:
-	menu.add_item("Add canvas colors", MenuId.ADD)
+	menu.add_item("Create a new palette with the canvas colors", MenuId.ADD)
 	menu.add_item("Replace with canvas colors", MenuId.REPLACE)
 
 
@@ -59,7 +59,11 @@ func _run(action: Callable) -> void:
 
 func _ask(counts: Dictionary[int, int], is_replacing: bool, project: Project) -> void:
 	var dialog := ConfirmationDialog.new()
-	dialog.title = "Replace with canvas colors" if is_replacing else "Add canvas colors"
+	dialog.title = (
+		"Replace with canvas colors"
+		if is_replacing
+		else "Create a new palette with the canvas colors"
+	)
 	dialog.ok_button_text = "Reduce to 256 colors"
 	dialog.dialog_autowrap = true
 	dialog.dialog_text = (

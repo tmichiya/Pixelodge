@@ -12,6 +12,10 @@ const TRANSPARENT := Color(0)
 const SET_INDICES := preload("res://src/Shaders/SetIndices.gdshader")
 const INDEXED_TO_RGB := preload("res://src/Shaders/IndexedToRGB.gdshader")
 
+## Set while the indices of all images have already been adapted to a new order of the palette,
+## so that the images do not have to be drawn again.
+static var is_palette_rearranged := false
+
 ## If [code]true[/code], the image uses indexed mode.
 var is_indexed := false
 ## The [Palette] the image is currently using for indexed mode.
@@ -149,6 +153,8 @@ func _get_palette_image() -> Image:
 
 ## Displays the actual RGBA values of each pixel in the image from indexed mode.
 func convert_indexed_to_rgb() -> void:
+	if is_palette_rearranged:
+		return
 	if not is_indexed or not is_instance_valid(current_palette):
 		return
 	var palette_image := _get_palette_image()
@@ -283,6 +289,17 @@ func remap_palette_indices(
 			indices[i] = stored_map[indices[i]]
 	indices_image.set_data(image_width, get_height(), false, Image.FORMAT_R8, indices)
 	update_colors_from_indices()
+
+
+## Replaces every stored index with the number at its position in [param stored_map], without
+## changing the colors. Unlike most other methods, it can be used in a thread.
+func move_stored_indices(stored_map: PackedByteArray) -> void:
+	var indices := indices_image.get_data()
+	for i in indices.size():
+		indices[i] = stored_map[indices[i]]
+	indices_image.set_data(
+		indices_image.get_width(), indices_image.get_height(), false, Image.FORMAT_R8, indices
+	)
 
 
 ## Does the same as [method convert_indexed_to_rgb], without needing the GPU.

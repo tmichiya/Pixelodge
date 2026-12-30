@@ -31,6 +31,7 @@ layout_mode = 2
 
 [node name="PaletteButtons" type="HFlowContainer" parent="PaletteVBoxContainer" unique_id=2138896527]
 layout_mode = 2
+theme_override_constants/h_separation = 1
 
 [node name="AddColor" type="Button" parent="PaletteVBoxContainer/PaletteButtons" unique_id=1738955467 groups=["UIButtons"]]
 unique_name_in_owner = true

@@ -287,6 +287,11 @@ func _preview_updater(point_a: Vector2, point_b: Vector2, str_value: String) -> 
 	Global.canvas.measurements.draw.disconnect(_preview_updater)
 
 
+## The sides of a filled box have different colors.
+func get_used_colors() -> Variant:
+	return null if _fill_inside else super()
+
+
 func _draw_shape() -> void:
 	prepare_undo()
 	var images := _get_selected_draw_images()

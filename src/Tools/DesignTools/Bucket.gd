@@ -184,6 +184,7 @@ func _blend_image(image: Image, color: Color, factor: float) -> Image:
 func draw_start(pos: Vector2i) -> void:
 	super.draw_start(pos)
 	Global.transform_content_confirmed.emit()
+	Palettes.registration.prepare_stroke(get_used_colors())
 	_undo_data = _get_undo_data()
 	if !Global.current_project.layers[Global.current_project.current_layer].can_layer_get_drawn():
 		return
@@ -222,6 +223,7 @@ func draw_end(pos: Vector2i) -> void:
 func cancel_tool() -> void:
 	super()
 	restore_undo_data(_undo_data)
+	Palettes.registration.cancel_stroke()
 	_undo_data.clear()
 	_sample_masks.clear()
 
@@ -514,6 +516,12 @@ func _set_pixel_pattern(image: Image, x: int, y: int, pattern_size: Vector2i) ->
 	image.set_pixel(x, y, pc)
 
 
+func get_used_colors() -> Variant:
+	if Tools.is_placing_tiles() or (_fill_with == FillWith.PATTERN and _pattern != null):
+		return null
+	return PackedColorArray([tool_slot.color])
+
+
 func commit_undo() -> void:
 	var project := Global.current_project
 	var tile_editing_mode := TileSetPanel.tile_editing_mode
@@ -528,7 +536,7 @@ func commit_undo() -> void:
 		layer = project.current_layer
 
 	project.undo_redo.create_action("Draw")
-	manage_undo_redo_palettes()
+	Palettes.registration.note_colors(get_used_colors())
 	var layers_to_update := PackedInt32Array()
 	for l in Global.current_project.layers:
 		if l is LayerTileMap:

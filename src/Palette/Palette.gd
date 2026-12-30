@@ -33,16 +33,23 @@ var transparent_index := -1
 class PaletteColor:
 	var color := Color(0, 0, 0, 0)
 	var index := -1
+	## The colors that have been added by [ColorRegistration] are numbered from 1 on.
+	## 0 means that it is a color of the user, which never gets moved automatically.
+	var registered_order := 0
 
-	func _init(init_color := Color.BLACK, init_index := -1) -> void:
+	func _init(init_color := Color.BLACK, init_index := -1, init_order := 0) -> void:
 		color = init_color
 		index = init_index
+		registered_order = init_order
 
 	func duplicate() -> PaletteColor:
-		return PaletteColor.new(color, index)
+		return PaletteColor.new(color, index, registered_order)
 
 	func serialize() -> Dictionary:
-		return {"color": color, "index": index}
+		var dict := {"color": color, "index": index}
+		if registered_order > 0:
+			dict["registered"] = registered_order
+		return dict
 
 	func deserialize(dict: Dictionary) -> void:
 		if dict.has("color"):
@@ -115,6 +122,12 @@ func set_color_data(new_colors: Dictionary[int, PaletteColor]):
 		colors[color] = new_colors[color].duplicate()
 
 
+## Makes all of the colors the ones of the user, for a copy that is used somewhere else.
+func forget_registered_colors() -> void:
+	for index in colors:
+		colors[index].registered_order = 0
+
+
 ## Gets data without referencing the original dictionary. Useful for undo/redo.
 func get_color_data() -> Dictionary[int, PaletteColor]:
 	var color_data: Dictionary[int, PaletteColor] = {}
@@ -161,7 +174,8 @@ func deserialize_from_dictionary(data: Dictionary) -> void:
 				color = str_to_var("Color" + color)
 			var index := _to_int(color_data.get("index"), -1)
 			if color is Color and index >= 0:
-				colors[index] = PaletteColor.new(color, index)
+				var order := maxi(_to_int(color_data.get("registered"), 0), 0)
+				colors[index] = PaletteColor.new(color, index, order)
 	width = maxi(_to_int(data.get("width"), width), 1)
 	height = maxi(_to_int(data.get("height"), height), 1)
 	colors_max = width * height

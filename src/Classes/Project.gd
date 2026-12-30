@@ -33,6 +33,10 @@ var undo_redo := UndoRedo.new()
 var content_version := 0
 var tiles: Tiles
 var can_undo := true
+## The cel images that [ColorRegistration] has already seen, by their instance ID.
+var known_images: Dictionary[int, bool] = {}
+## The colors that the user did not want to have in the palette, as numbers of the image data.
+var ignored_colors: Dictionary[int, bool] = {}
 var color_mode: int = Image.FORMAT_RGBA8:
 	set(value):
 		if color_mode != value:
@@ -221,19 +225,21 @@ func commit_undo() -> void:
 	if Global.canvas.selection.transformation_handles.is_transforming():
 		Global.transform_content_canceled.emit(self)
 	else:
-		undo_redo.undo()
+		Palettes.registration.undo(undo_redo)
 
 
 func commit_redo() -> void:
 	if not can_undo:
 		return
 	Global.control.redone = true
-	undo_redo.redo()
+	Palettes.registration.redo(undo_redo)
 	Global.control.redone = false
 
 
 func _on_undo_redo_version_changed() -> void:
 	content_version += 1
+	if undo_redo.is_committing_action():
+		Palettes.registration.on_action_committed(self)
 	if is_instance_valid(file):
 		file.sprites.was_edited_last = false
 

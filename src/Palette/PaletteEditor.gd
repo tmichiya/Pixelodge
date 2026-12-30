@@ -103,6 +103,8 @@ func finish_editing() -> void:
 	set_process(false)
 	if not palette.colors.has(index) or palette != Palettes.current_palette:
 		return
+	# From now on, this is a color of the user.
+	palette.colors[index].registered_order = 0
 	var old_color := _colors_before_edit[index].color
 	var new_color := palette.colors[index].color
 	if old_color.to_rgba32() == new_color.to_rgba32():
@@ -222,7 +224,10 @@ func sort(option: Palettes.SortOptions) -> void:
 	var result := create_result(palette)
 	result.colors = sorted_palette.colors
 	for new_index in sorted_palette.colors:
-		result.move_index(old_indices[sorted_palette.colors[new_index]], new_index)
+		var old_index := old_indices[sorted_palette.colors[new_index]]
+		result.move_index(old_index, new_index)
+		if old_index != new_index:
+			result.colors[new_index].registered_order = 0
 	apply("Sort Palette", result)
 
 
@@ -240,7 +245,7 @@ func replace_colors(new_palette: Palette) -> void:
 			if not result.colors.has(index):
 				result.colors[index] = Palette.PaletteColor.new(palette.colors[index].color, index)
 	result.fit_height()
-	apply("Replace palette colors", result)
+	apply("Replace palette colors", result, {}, Color.TRANSPARENT, false)
 
 
 ## Replaces all colors with [param colors]. In indexed mode, the images keep looking the same,
@@ -254,7 +259,10 @@ func replace_with_canvas_colors(colors: PackedColorArray) -> void:
 		used_indices = PaletteColorTools.find_used_indices(project, palette)
 	apply(
 		"Replace palette colors",
-		PaletteColorTools.create_from_colors(colors, palette, used_indices)
+		PaletteColorTools.create_from_colors(colors, palette, used_indices),
+		{},
+		Color.TRANSPARENT,
+		false
 	)
 
 
@@ -274,21 +282,29 @@ static func create_result(palette: Palette) -> PaletteColorTools.Result:
 ## [param selection] contains the swatch that gets selected for each mouse button.
 ## If the only change is a different color for the swatch with [param old_color], and
 ## [member is_applied_to_image] is enabled, the pixels with that color change too.
+## Colors that have to stay in the palette keep their places, or if [param keeps_places] is
+## [code]false[/code], are added again. See [method ColorRegistration.protect_colors].
 ## Returns [code]false[/code] if the images do not allow the change.
 func apply(
 	action_name: String,
 	result: PaletteColorTools.Result,
 	selection: Dictionary[int, int] = {},
-	old_color := Color.TRANSPARENT
+	old_color := Color.TRANSPARENT,
+	keeps_places := true
 ) -> bool:
 	finish_editing()
 	var project := Global.current_project
 	var palette := Palettes.current_palette
+	var old_contents := create_result(palette)
+	if old_color.a > 0:
+		Palettes.registration.keep_color_of_other_assets(project, result, old_color)
+	elif Palettes.registration.protect_colors(project, palette, result, keeps_places):
+		if result.has_same_contents(old_contents):
+			return false
 	var changes_indices := project.is_indexed() and result.index_map != PackedInt32Array(range(256))
-	if changes_indices and not _can_change_indices(project, palette):
+	if changes_indices and not can_change_indices(project, palette, true):
 		return false
 	var undo_redo := project.undo_redo
-	var old_contents := create_result(palette)
 	var old_selection: Dictionary[int, int] = {
 		MOUSE_BUTTON_LEFT: Palettes.left_selected_color,
 		MOUSE_BUTTON_RIGHT: Palettes.right_selected_color
@@ -311,7 +327,7 @@ func apply(
 				project, PaletteColorTools.save_image_indices(project, palette)
 			)
 		)
-	if is_applied_to_image and not project.is_indexed() and old_color.a > 0:
+	if changes_image_colors() and not project.is_indexed() and old_color.a > 0:
 		_change_image_color(project, old_color, _get_changed_color(old_contents, result))
 	undo_redo.add_do_method(_refresh.bind(new_selection))
 	undo_redo.add_undo_method(_refresh.bind(old_selection))
@@ -320,6 +336,11 @@ func apply(
 	undo_redo.commit_action()
 	_select(new_selection)
 	return true
+
+
+## This always happens while the used colors are registered, since they have to stay the same.
+func changes_image_colors() -> bool:
+	return is_applied_to_image or Palettes.registration.is_enabled()
 
 
 ## Adds the change of a color in all layers and frames to the current undo action.
@@ -341,14 +362,17 @@ func _get_changed_color(
 	return Color.TRANSPARENT
 
 
-func _can_change_indices(project: Project, palette: Palette) -> bool:
+## Returns [code]false[/code] if moving colors of the palette would change images that can not be
+## adapted. If [param shows_error] is [code]true[/code], the user is told why.
+func can_change_indices(project: Project, palette: Palette, shows_error := false) -> bool:
+	var error := ""
 	if project.is_palette_used_by_other_assets(palette):
-		Global.popup_error(tr("This palette is also used by other image assets of the file."))
-		return false
-	if project.shares_images_with_other_palettes(palette):
-		Global.popup_error(
-			tr("This palette is used by cels that are linked to frames with another palette.")
-		)
+		error = "This palette is also used by other image assets of the file."
+	elif project.shares_images_with_other_palettes(palette):
+		error = "This palette is used by cels that are linked to frames with another palette."
+	if not error.is_empty():
+		if shows_error:
+			Global.popup_error(tr(error))
 		return false
 	return true
 

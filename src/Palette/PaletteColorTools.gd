@@ -36,6 +36,19 @@ class Result:
 			transparent_index = new_index
 			_is_transparent_index_moved = true
 
+	func has_same_contents(other: Result) -> bool:
+		if (
+			width != other.width
+			or height != other.height
+			or transparent_index != other.transparent_index
+			or colors.size() != other.colors.size()
+		):
+			return false
+		return colors.keys().all(
+			func(index: int) -> bool:
+				return other.colors.has(index) and other.colors[index].color == colors[index].color
+		)
+
 	## Adds rows until all colors are inside of the grid.
 	func fit_height() -> void:
 		var last_index: int = colors.keys().max() if not colors.is_empty() else 0
@@ -49,10 +62,10 @@ class Result:
 static func find_used_indices(project: Project, palette: Palette) -> PackedInt32Array:
 	var used: Dictionary[int, bool] = {}
 	if project.is_indexed():
-		return find_stored_indices(_get_images_of_file(project, palette), palette)
+		return find_stored_indices(get_images_of_file(project, palette), palette)
 	else:
 		var used_colors: Dictionary[int, bool] = {}
-		for image in _get_images_of_file(project, palette):
+		for image in get_images_of_file(project, palette):
 			var rgba_image: Image = image
 			if image.get_format() != Image.FORMAT_RGBA8:
 				rgba_image = Image.new()
@@ -207,7 +220,7 @@ static func get_images(project: Project, palette: Palette = null) -> Array[Image
 
 
 ## Also returns the images of the other image assets, since they share the palettes.
-static func _get_images_of_file(project: Project, palette: Palette) -> Array[ImageExtended]:
+static func get_images_of_file(project: Project, palette: Palette) -> Array[ImageExtended]:
 	var images: Array[ImageExtended] = []
 	for asset in project.file.assets:
 		if asset.is_indexed() == project.is_indexed():
@@ -219,7 +232,7 @@ static func _get_images_of_file(project: Project, palette: Palette) -> Array[Ima
 static func remap_images(project: Project, palette: Palette, index_map: PackedInt32Array) -> void:
 	for image in get_images(project, palette):
 		image.remap_palette_indices(index_map)
-	_update_canvas(project)
+	update_canvas(project)
 
 
 ## Returns the indices of every image of the project, for [method restore_image_indices].
@@ -243,7 +256,7 @@ static func restore_image_indices(
 			image.get_width(), image.get_height(), false, Image.FORMAT_R8, data
 		)
 		image.update_colors_from_indices()
-	_update_canvas(project)
+	update_canvas(project)
 
 
 ## Finds the pixels with exactly this color in all layers and frames of the project,
@@ -255,11 +268,11 @@ static func find_pixels(project: Project, color: Color) -> Dictionary[Image, Pac
 	for tileset in project.tilesets:
 		for tile in tileset.tiles:
 			images.append(tile.image)
-	var target := _get_stored_color(color)
+	var target := get_stored_color(color)
 	for image in images:
 		if image.is_empty():
 			continue
-		var data := _get_pixel_data(image)
+		var data := get_pixel_data(image)
 		var positions := PackedInt32Array()
 		var position := data.find(target)
 		while position != -1:
@@ -274,9 +287,9 @@ static func find_pixels(project: Project, color: Color) -> Dictionary[Image, Pac
 static func set_pixels(
 	project: Project, pixels: Dictionary[Image, PackedInt32Array], color: Color
 ) -> void:
-	var new_color := _get_stored_color(color)
+	var new_color := get_stored_color(color)
 	for image in pixels:
-		var data := _get_pixel_data(image)
+		var data := get_pixel_data(image)
 		for position in pixels[image]:
 			data[position] = new_color
 		var image_format := image.get_format()
@@ -287,10 +300,10 @@ static func set_pixels(
 			image.convert(image_format)
 	for tileset in project.tilesets:
 		tileset.updated.emit()
-	_update_canvas(project)
+	update_canvas(project)
 
 
-static func _get_pixel_data(image: Image) -> PackedInt32Array:
+static func get_pixel_data(image: Image) -> PackedInt32Array:
 	if image.get_format() != Image.FORMAT_RGBA8:
 		var rgba_image := Image.new()
 		rgba_image.copy_from(image)
@@ -299,15 +312,15 @@ static func _get_pixel_data(image: Image) -> PackedInt32Array:
 	return image.get_data().to_int32_array()
 
 
-## Returns the color as one of the numbers of [method _get_pixel_data].
-static func _get_stored_color(color: Color) -> int:
+## Returns the color as one of the numbers of [method get_pixel_data].
+static func get_stored_color(color: Color) -> int:
 	var bytes := PackedByteArray()
 	bytes.resize(4)
 	bytes.encode_u32(0, color.to_abgr32())
 	return bytes.decode_s32(0)
 
 
-static func _update_canvas(project: Project) -> void:
+static func update_canvas(project: Project) -> void:
 	for cel in project.get_all_pixel_cels():
 		cel.update_texture(true)
 	if project == Global.current_project:

@@ -84,20 +84,11 @@ func draw_end(_pos: Vector2i) -> void:
 	project.can_undo = true
 
 
-## Adds the color to the palette, if the user wants this to happen automatically.
-func manage_undo_redo_palettes() -> void:
-	var palette := Palettes.current_palette
-	if not Palettes.auto_add_colors or not is_instance_valid(palette):
-		return
-	if palette.has_theme_color(tool_slot.color):
-		return
-	# The palette grows if it is full.
-	var index := palette.find_empty_index()
-	var undo_redo := Global.current_project.undo_redo
-	undo_redo.add_do_method(palette.add_color.bind(tool_slot.color, 0))
-	undo_redo.add_undo_method(palette.remove_color.bind(index))
-	undo_redo.add_do_method(func(): Global.palette_panel_updated.emit())
-	undo_redo.add_undo_method(func(): Global.palette_panel_updated.emit())
+## Returns the colors that this tool draws with, which can be added to the palette automatically.
+## If it returns [code]null[/code], all of the colors that did not exist before are used instead.
+## See [ColorRegistration].
+func get_used_colors() -> Variant:
+	return null
 
 
 ## Replaces the contents of [param cel] with [param image], which has the size of the project.
