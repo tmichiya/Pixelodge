@@ -3,9 +3,9 @@ extends RefCounted
 ## Determines the scale of the interface that is used until another one is set in the preferences.
 
 ## The default size on computers, relative to the usual size on the same screen.
-const DESKTOP := 1.1
+const DESKTOP := 1.0
 ## The default scale on tablets, phones and in browsers.
-const MOBILE := 1.4
+const MOBILE := 1.0
 ## The pixel ratio of the tablets that [constant MOBILE] is made for. The interface has the same
 ## size in reality on screens with smaller pixels.
 const TABLET_PIXEL_RATIO := 2.0
