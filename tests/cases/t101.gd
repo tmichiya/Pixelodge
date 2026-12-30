@@ -37,6 +37,7 @@ func set_up():
 func relayout():
 	for i in Global.layouts.size(): if Global.layouts[i].resource_path.get_file().get_basename() == "EDGE3": t._layouts_submenu_id_pressed(i); t._layouts_submenu_id_pressed(Global.layouts.size() + 3)
 	await w(12)
+func is_column(r): return near(r.position.y, panel_of("Main toolbar").get_full_rect().end.y + 2) and near(r.end.y, area().end.y) # from the main toolbar to the bottom
 func area(): return gr(ui)
 func same_leaf(a, b): return ui.layout.get_leaf_for_node(c(a)) == ui.layout.get_leaf_for_node(c(b))
 func check(what): # the layout has to stay consistent
@@ -79,7 +80,7 @@ func _ready():
 	await wdrag("Color Picker", title("Tools") + Vector2(6, 0)); await check("window to a title"); print("DBG ", last, title("Tools")); ok("tabs of tools", same_leaf("Tools", "Color Picker")); await relayout()
 	# all outer sides
 	for e in [[Vector2(4, 500), "x0"], [Vector2(area().end.x - 4, 500), "x1"], [Vector2(700, area().end.y - 4), "y1"]]:
-		ui.make_floating(c("Left Tool Options")); await w(6); await wdrag("Left Tool Options", e[0]); await check("window " + e[1]); var g = panel_of("Left Tool Options").get_full_rect(); ok("outer " + e[1] + str(g), {"x0": near(g.position.x, 0) and near(g.size.y, area().size.y), "x1": near(g.end.x, area().end.x) and near(g.size.y, area().size.y), "y1": near(g.end.y, area().end.y) and near(g.size.x, area().size.x)}[e[1]])
+		ui.make_floating(c("Left Tool Options")); await w(6); await wdrag("Left Tool Options", e[0]); await check("window " + e[1]); var g = panel_of("Left Tool Options").get_full_rect(); ok("outer " + e[1] + str(g), {"x0": near(g.position.x, 0) and is_column(g), "x1": near(g.end.x, area().end.x) and is_column(g), "y1": near(g.end.y, area().end.y) and near(g.size.x, area().size.x)}[e[1]])
 	# the menu
 	await relayout(); await rclick(title("Color Picker")); await w(3); var m = ui._menu; ok("menu of a box", m.visible and ui._menu_contents.size() == 2 and item(m, M.HIDE) == 0 and item(m, M.MAKE_FLOATING) == 1); await shot("dk_rmenu"); m.id_pressed.emit(M.HIDE); m.hide(); await w(6); await check("hide a box")
 	ok("hidden", ui.is_control_hidden(c("Color Picker")) and ui.is_control_hidden(c("Reference Images"))); var s = sub("Color Picker"); ok("unchecked", not s[0].is_item_checked(s[2]))
