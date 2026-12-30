@@ -1,7 +1,8 @@
 extends RefCounted
 ## The place where a dragged panel would be dropped.
 
-enum Kind { HOME, TAB, SPLIT, WINDOW }
+## The new place is a column if it goes from the top to the bottom, see [code]columns.gd[/code].
+enum Kind { HOME, TAB, SPLIT, WINDOW, COLUMN }
 
 ## Panels are placed beside all others near the edges of the whole area.
 const OUTER_EDGE_SIZE := 12.0
@@ -20,6 +21,8 @@ var node: DockableLayoutNode
 var margin := -1
 ## The position of the border between the panel and [member node].
 var percent := 0.5
+## The columns with their new widths, if this is one of them.
+var columns: Array = []
 
 
 func _init(new_kind: Kind, new_rect: Rect2, new_leaf: DockableLayoutPanel = null) -> void:

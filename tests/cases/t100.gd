@@ -37,6 +37,7 @@ func set_up():
 func relayout():
 	for i in Global.layouts.size(): if Global.layouts[i].resource_path.get_file().get_basename() == "EDGE3": t._layouts_submenu_id_pressed(i); t._layouts_submenu_id_pressed(Global.layouts.size() + 3)
 	await w(12)
+func is_column(r): return near(r.position.y, panel_of("Main toolbar").get_full_rect().end.y + 2) and near(r.end.y, area().end.y) # from the main toolbar to the bottom
 func area(): return gr(ui)
 func same_leaf(a, b): return ui.layout.get_leaf_for_node(c(a)) == ui.layout.get_leaf_for_node(c(b))
 func check(what): # the layout has to stay consistent
@@ -61,8 +62,8 @@ func _ready():
 	for n in all:
 		var q = panel_of(n); var g = q.title if q.title.visible else q.tabs_grip; ok("grip " + n, g.is_visible_in_tree() and gr(g).has_area() and gr(g).size.x >= 9)
 	# a whole box to the left side
-	var old = c("Palettes").size; await drag(title("Palettes"), area().position + Vector2(4, 400), true); await check("left")
-	ok("palettes left %s %s" % [gr(panel_of("Palettes")), old], near(panel_of("Palettes").get_full_rect().position.x, 0) and same_leaf("Palettes", "Layer FX") and absf(gr(panel_of("Palettes")).size.x - old.x) < 5); ok("full height", near(panel_of("Palettes").get_full_rect().size.y, area().size.y)); await shot("dk_left")
+	var old = panel_of("Palettes").get_full_rect().size; await drag(title("Palettes"), area().position + Vector2(4, 400), true); await check("left")
+	ok("palettes left %s %s" % [gr(panel_of("Palettes")), old], near(panel_of("Palettes").get_full_rect().position.x, 0) and same_leaf("Palettes", "Layer FX") and absf(panel_of("Palettes").get_full_rect().size.x - old.x) < 5); ok("full height", is_column(panel_of("Palettes").get_full_rect())); await shot("dk_left")
 	# beside the canvas
 	var r = gr(panel_of("Main Canvas")); await drag(title("Animation Timeline"), Vector2(r.end.x - 8, r.get_center().y)); await check("canvas right")
 	ok("timeline right of the canvas", near(gr(panel_of("Animation Timeline")).position.x, gr(panel_of("Main Canvas")).end.x + 2))

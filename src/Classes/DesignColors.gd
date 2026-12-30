@@ -5,6 +5,8 @@ class_name DesignColors
 ## and never contain the values themselves.
 
 const THEME_TYPE := &"Design"
+## The place of a new column of panels, which has the same color in all themes.
+const DROP_COLUMN := Color("4a90e2")
 ## The values of the default theme.
 const PIXELODGE: Dictionary[String, Color] = {
 	"background": Color("0c0c0d"),
@@ -32,6 +34,7 @@ const PIXELODGE: Dictionary[String, Color] = {
 	"mark": Color("ededef"),
 	"drop": Color("d0d0d4"),
 	"drop_area": Color("d0d0d459"),
+	"drop_column": DROP_COLUMN,
 	"folder": Color("a8a8ae"),
 	"danger": Color("e5645c"),
 }
@@ -85,6 +88,7 @@ static func add_to(
 		"mark": Color.ORANGE,
 		"drop": Color(0.2, 0.8, 1.0),
 		"drop_area": Color(0.0, 0.741, 1.0, 0.5),
+		"drop_column": DROP_COLUMN,
 		"folder": Color("c98a3c"),
 		"danger": PIXELODGE["danger"],
 	}
