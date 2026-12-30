@@ -24,6 +24,7 @@ var _header_text_color := HEADER_TEXT
 ## [param background] is the color of the tooltips in the current theme.
 func _init(background: Color) -> void:
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	theme = Global.control.theme  # Some dialogs do not inherit it.
 	add_theme_constant_override(&"separation", 0)
 	_body_color = get_body_color(background)
 	_header_color = get_header_color(background)
