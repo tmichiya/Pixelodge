@@ -15,6 +15,9 @@ var _brush_interpolate := 0
 var _brush_image := Image.new()
 var _orignal_brush_image := Image.new()  ## Contains the original _brush_image, without resizing
 var _brush_texture := ImageTexture.new()
+var _brush_image_key := []  ## Everything that [member _brush_image] has been created from.
+## True if every pixel of [member _brush_image] is either fully opaque or fully transparent.
+var _is_brush_image_opaque := false
 var _strength := 1.0
 var _is_eraser := false
 
@@ -30,8 +33,8 @@ var _line_end := Vector2i.ZERO
 var _indicator := BitMap.new()
 var _polylines := []
 var _line_polylines := []
-## The last indicator that has been created for a brush without an image, with its polylines and
-## the type and the size of the brush.
+## The last indicator that has been created, with its polylines and what it depends on, which is
+## the type and the size of the brush, and [member _brush_image_key].
 var _cached_indicator := []
 var _painter := BrushPainter.new(self)
 var _preview_key := []  ## Everything that the current preview depends on.
@@ -41,6 +44,10 @@ var _preview_texture := ImageTexture.new()
 var _stroke_project: Project
 var _stroke_images: Dictionary[Image, Variant]
 var _is_mask_size_zero := true
+var _stroke_selection_rect := Rect2i()  ## The area that is selected in the selection map.
+## Images in indexed mode that a brush has changed. Their indices still have to be updated.
+var _unconverted_images: Dictionary[Image, bool] = {}
+var _is_drawing_points := false  ## True if [method _convert_images] gets called afterwards.
 var _mm_action: Keychain.MouseMovementInputAction
 var _is_using_mm_action := false
 
@@ -221,6 +228,7 @@ func update_brush() -> void:
 			TileSetPanel.is_flipped_v,
 			TileSetPanel.is_transposed
 		)
+		_brush_image_key = []
 		_brush_image.copy_from(tile_image)
 		_brush_texture = ImageTexture.create_from_image(_brush_image)
 	else:
@@ -247,11 +255,7 @@ func update_brush() -> void:
 				else:
 					var random := randi() % _brush.random.size()
 					_orignal_brush_image = _brush.random[random]
-				_brush_image = _create_blended_brush_image(_orignal_brush_image)
-				update_brush_image_flip_and_rotate()
-				_brush_texture = ImageTexture.create_from_image(_brush_image)
-				update_mirror_brush()
-				_stroke_dimensions = _brush_image.get_size()
+				_update_brush_image()
 	_update_brush_indicator()
 	$Brush/Type/Texture.texture = _brush_texture
 	$DensityValueSlider.visible = _brush.type not in IMAGE_BRUSHES
@@ -264,12 +268,37 @@ func update_random_image() -> void:
 	if _brush.type != Brushes.RANDOM_FILE:
 		return
 	var random := randi() % _brush.random.size()
+	_brush_image_key = []
 	_brush_image = _create_blended_brush_image(_brush.random[random])
 	_orignal_brush_image = _brush_image
 	update_brush_image_flip_and_rotate()
 	_brush_texture = ImageTexture.create_from_image(_brush_image)
 	_indicator = _create_brush_indicator()
 	update_mirror_brush()
+
+
+## Creates the image that gets drawn, if something that it depends on has changed.
+func _update_brush_image() -> void:
+	var original := _orignal_brush_image
+	var key := [
+		original.get_size(),
+		original.get_format(),
+		original.get_data(),
+		_brush_size_dynamics,
+		_brush_interpolate,
+		tool_slot.color if _brush_interpolate > 0 else Color.WHITE,
+		_brush_transposed,
+		_brush_flip_x,
+		_brush_flip_y
+	]
+	if key == _brush_image_key:
+		return
+	_brush_image_key = key
+	_brush_image = _create_blended_brush_image(original)
+	update_brush_image_flip_and_rotate()
+	_brush_texture = ImageTexture.create_from_image(_brush_image)
+	update_mirror_brush()
+	_stroke_dimensions = _brush_image.get_size()
 
 
 func update_mirror_brush() -> void:
@@ -292,6 +321,7 @@ func update_brush_image_flip_and_rotate() -> void:
 
 func update_mask(can_skip := true) -> void:
 	_painter.reset_stroke()
+	_stroke_selection_rect = Rect2i()
 	if can_skip and Tools.dynamics_alpha == Tools.Dynamics.NONE:
 		if _mask:
 			_mask = PackedFloat32Array()
@@ -387,15 +417,15 @@ func commit_undo(action := "Draw") -> void:
 
 
 func draw_tool(pos: Vector2i) -> void:
-	var project := Global.current_project
-	if project.has_selection:
-		project.selection_map.lock_selection_rect(project, true)
 	_prepare_tool()
 	if not _painter.draw_points([pos]):
+		_lock_selection(true)
+		_is_drawing_points = true
 		for coord in _draw_tool(pos):
 			_set_pixel_no_cache(coord)
-	if project.has_selection:
-		project.selection_map.lock_selection_rect(project, false)
+		_is_drawing_points = false
+		_lock_selection(false)
+		_convert_images()
 
 
 func draw_end(pos: Vector2i) -> void:
@@ -416,6 +446,13 @@ func cancel_tool() -> void:
 	_reset_stroke()
 
 
+## Finding the area of the selection takes long, so only do it once for many pixels.
+func _lock_selection(locked: bool) -> void:
+	var project := Global.current_project
+	if project.has_selection and project.selection_map.is_offset_negative(project):
+		project.selection_map.lock_selection_rect(project, locked)
+
+
 ## Clears the data that are only needed during a stroke.
 func _reset_stroke() -> void:
 	_stroke_project = null
@@ -423,13 +460,9 @@ func _reset_stroke() -> void:
 	drawing_on_3d_node = null
 	materials_3d = {}
 	_brush_size_dynamics = _brush_size
-	match _brush.type:
-		Brushes.FILE, Brushes.RANDOM_FILE, Brushes.CUSTOM:
-			_brush_image = _create_blended_brush_image(_orignal_brush_image)
-			update_brush_image_flip_and_rotate()
-			_brush_texture = ImageTexture.create_from_image(_brush_image)
-			update_mirror_brush()
-			_stroke_dimensions = _brush_image.get_size()
+	_stroke_selection_rect = Rect2i()
+	if is_image_brush():
+		_update_brush_image()
 	_update_brush_indicator()
 
 
@@ -472,14 +505,8 @@ func _prepare_tool() -> void:
 	_stroke_images = _get_selected_draw_images()
 	# This may prevent a few tests when setting pixels
 	_is_mask_size_zero = _mask.size() == 0
-	match _brush.type:
-		Brushes.FILE, Brushes.RANDOM_FILE, Brushes.CUSTOM:
-			# save _brush_image for safe keeping
-			_brush_image = _create_blended_brush_image(_orignal_brush_image)
-			update_brush_image_flip_and_rotate()
-			_brush_texture = ImageTexture.create_from_image(_brush_image)
-			update_mirror_brush()
-			_stroke_dimensions = _brush_image.get_size()
+	if is_image_brush():
+		_update_brush_image()
 
 
 ## Make sure to always have invoked _prepare_tool() before this. This computes the coordinates to be
@@ -504,8 +531,6 @@ func _draw_tool(pos: Vector2, draw_brush := true) -> PackedVector2Array:
 
 func draw_fill_gap(start: Vector2i, end: Vector2i) -> void:
 	var project := Global.current_project
-	if project.has_selection:
-		project.selection_map.lock_selection_rect(project, true)
 	_prepare_tool()
 	var pixel_coords := Geometry2D.bresenham_line(start, end)
 	pixel_coords.pop_front()
@@ -518,10 +543,13 @@ func draw_fill_gap(start: Vector2i, end: Vector2i) -> void:
 				return
 			pixel_coords[i] = Vector2i(draw_pos)
 	if not _painter.draw_points(pixel_coords):
+		_lock_selection(true)
+		_is_drawing_points = true
 		for coord in get_coords_to_draw(pixel_coords):
 			_set_pixel_no_cache(coord)
-	if project.has_selection:
-		project.selection_map.lock_selection_rect(project, false)
+		_is_drawing_points = false
+		_lock_selection(false)
+		_convert_images()
 
 
 func get_coords_to_draw(points: Array[Vector2i], draw_brush := true) -> PackedVector2Array:
@@ -725,11 +753,15 @@ func draw_tool_brush(brush_position: Vector2i) -> void:
 		positions = Global.current_project.selection_map.get_point_in_tile_mode(central_point)
 
 	var brush_size := _brush_image.get_size()
+	var draw_rectangle := Rect2i(Vector2i.ZERO, project.size)
+	if project.has_selection:
+		if not _stroke_selection_rect.has_area():
+			_stroke_selection_rect = _get_draw_rect()
+		draw_rectangle = _stroke_selection_rect
 	for i in positions.size():
 		var pos := positions[i]
 		var dst := pos - (brush_size / 2)
 		var dst_rect := Rect2i(dst, brush_size)
-		var draw_rectangle := _get_draw_rect()
 		dst_rect = dst_rect.intersection(draw_rectangle)
 		if dst_rect.size == Vector2i.ZERO:
 			continue
@@ -763,6 +795,26 @@ func remove_unselected_parts_of_brush(brush: Image, dst: Vector2i) -> Image:
 	if !project.has_selection:
 		return brush
 	var brush_size := brush.get_size()
+	var map := project.selection_map
+	if project.tiles.mode == Tiles.MODE.NONE or not project.tiles.has_mask:
+		var selected_brush := Image.create_empty(
+			brush_size.x, brush_size.y, false, brush.get_format()
+		)
+		var visible_rect := Rect2i(dst, brush_size).intersection(
+			Rect2i(Vector2i.ZERO, project.size)
+		)
+		if not visible_rect.has_area():
+			return selected_brush
+		var map_position := Vector2i.ZERO
+		if map.is_offset_negative(project):
+			map_position = map.get_selection_rect(project).position.min(Vector2i.ZERO)
+		selected_brush.blit_rect_mask(
+			brush,
+			map.get_region(Rect2i(dst - map_position, brush_size)),
+			Rect2i(visible_rect.position - dst, visible_rect.size),
+			visible_rect.position - dst
+		)
+		return selected_brush
 	var new_brush := Image.new()
 	new_brush.copy_from(brush)
 
@@ -944,9 +996,8 @@ func _draw_brush_image(
 		if variant is PixelCel:
 			variant.ensure_canvas_rect_in_bounds(dst, brush_image.get_size())
 			final_dst -= variant.offset
-		var before := Image.new()
-		if Tools.hidden_area_lock.enabled or Tools.dithering.is_enabled():
-			before.copy_from(draw_image)
+		var changed_rect := Rect2i(final_dst, src_rect.size)
+		var before := _copy_before_drawing(draw_image, changed_rect)
 		if Tools.alpha_locked:
 			var mask := draw_image.get_region(Rect2i(final_dst, brush_image.get_size()))
 			if overwrite:
@@ -958,13 +1009,44 @@ func _draw_brush_image(
 				draw_image.blit_rect(brush_image, src_rect, final_dst)
 			else:
 				draw_image.blend_rect(brush_image, src_rect, final_dst)
-		if variant is PixelCel and Tools.hidden_area_lock.enabled:
-			Tools.hidden_area_lock.restore(variant, draw_image, before, variant.offset)
-		Tools.dithering.restore(
-			draw_image, before, Rect2i(final_dst, src_rect.size), dst - final_dst
-		)
-		draw_image.convert_rgb_to_indexed()
+		_restore_protected_pixels(draw_image, before, changed_rect, variant)
+		if _is_drawing_points and _is_brush_image_opaque and not Tools.alpha_locked:
+			_unconverted_images[draw_image] = true
+		else:
+			# Colors that get blended with the ones below have to be a part of the palette.
+			draw_image.convert_rgb_to_indexed()
 	update_materials(images)
+
+
+## Updates the indices of the images that have been changed by an image brush.
+func _convert_images() -> void:
+	for image: ImageExtended in _unconverted_images:
+		image.convert_rgb_to_indexed()
+	_unconverted_images.clear()
+
+
+## Returns the part of [param image] that [method _restore_protected_pixels] needs.
+func _copy_before_drawing(image: Image, rect: Rect2i) -> Image:
+	rect = rect.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+	if rect.has_area() and (Tools.hidden_area_lock.enabled or Tools.dithering.is_enabled()):
+		return image.get_region(rect)
+	return null
+
+
+## Brings back the pixels inside of [param rect] that must not be changed because of an option.
+func _restore_protected_pixels(image: Image, before: Image, rect: Rect2i, cel: Variant) -> void:
+	if before == null:
+		return
+	rect = rect.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+	var whole := Rect2i(Vector2i.ZERO, rect.size)
+	var position := rect.position
+	if cel is PixelCel:
+		position += cel.offset
+	var changed := image.get_region(rect)
+	if cel is PixelCel:
+		Tools.hidden_area_lock.restore(cel, changed, before, position)
+	Tools.dithering.restore(changed, before, whole, position)
+	image.blit_rect(changed, whole, rect.position)
 
 
 func _create_blended_brush_image(image: Image) -> Image:
@@ -978,10 +1060,15 @@ func _create_blended_brush_image(image: Image) -> Image:
 
 func _blend_image(image: Image, color: Color, factor: float) -> Image:
 	var image_size := image.get_size()
+	_is_brush_image_opaque = true
 	for y in image_size.y:
 		for x in image_size.x:
 			var color_old := image.get_pixel(x, y)
 			if color_old.a > 0:
+				if color_old.a < 1:
+					_is_brush_image_opaque = false
+				if factor == 0.0:
+					continue
 				var color_new := color_old.lerp(color, factor)
 				color_new.a = color_old.a
 				image.set_pixel(x, y, color_new)
@@ -992,15 +1079,16 @@ func _blend_image(image: Image, color: Color, factor: float) -> Image:
 func _update_brush_indicator() -> void:
 	var key := [_brush.type, _brush_size_dynamics]
 	if is_image_brush():
-		_cached_indicator = []
-	elif _cached_indicator and _cached_indicator[2] == key:
+		key.append_array(_brush_image_key)
+	if _cached_indicator and _cached_indicator[2] == key:
 		_indicator = _cached_indicator[0]
 		_polylines = _cached_indicator[1]
 		return
 	_indicator = _create_brush_indicator()
 	_polylines = _create_polylines(_indicator)
-	if not is_image_brush():
-		_cached_indicator = [_indicator, _polylines, key]
+	_cached_indicator = [_indicator, _polylines, key]
+	if is_image_brush() and _brush_image_key.is_empty():
+		_cached_indicator = []  # The image is not the one of the brush.
 
 
 func _create_brush_indicator() -> BitMap:

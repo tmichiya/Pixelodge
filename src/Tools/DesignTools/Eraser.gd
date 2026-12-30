@@ -122,17 +122,15 @@ func _draw_brush_image(image: Image, src_rect: Rect2i, dst: Vector2i, _overwrite
 				if EraseColorMenu.is_secondary():
 					variant.ensure_canvas_rect_in_bounds(dst, image.get_size())
 				final_dst -= variant.offset
-			var before := Image.new()
-			if Tools.hidden_area_lock.enabled or Tools.dithering.is_enabled():
-				before.copy_from(draw_image)
+			var changed_rect := Rect2i(final_dst, src_rect.size)
+			var before := _copy_before_drawing(draw_image, changed_rect)
 			draw_image.blit_rect_mask(_clear_image, image, src_rect, final_dst)
-			if variant is PixelCel and Tools.hidden_area_lock.enabled:
-				Tools.hidden_area_lock.restore(variant, draw_image, before, variant.offset)
-			Tools.dithering.restore(
-				draw_image, before, Rect2i(final_dst, src_rect.size), dst - final_dst
-			)
-			draw_image.convert_rgb_to_indexed()
-	else:
+			_restore_protected_pixels(draw_image, before, changed_rect, variant)
+			if _is_drawing_points:
+				_unconverted_images[draw_image] = true
+			else:
+				draw_image.convert_rgb_to_indexed()
+	elif not _painter.draw_image_shape(image, dst - src_rect.position):
 		for xx in image.get_size().x:
 			for yy in image.get_size().y:
 				if image.get_pixel(xx, yy).a > 0:

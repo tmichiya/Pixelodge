@@ -221,13 +221,8 @@ func cancel_tool() -> void:
 
 
 func draw_preview() -> void:
-	var previews := Global.canvas.previews_sprite
 	if not _drawing:
 		return
-	var image := Image.create(
-		Global.current_project.size.x, Global.current_project.size.y, false, Image.FORMAT_LA8
-	)
-
 	var box_points := _control_pts.duplicate()
 	box_points.push_front(_origin)
 	var canvas := Global.canvas.previews
@@ -257,17 +252,19 @@ func draw_preview() -> void:
 		)
 		Global.canvas.measurements.queue_redraw()
 
-	for points: Array[Vector2i] in _iso_box_outline(box_points).values():
-		for i in points.size():
-			if Rect2i(Vector2i.ZERO, image.get_size()).has_point(points[i]):
-				image.set_pixelv(points[i], Color.WHITE)
-		# Handle mirroring
-		for point in mirror_array(points):
-			if Rect2i(Vector2i.ZERO, image.get_size()).has_point(point):
-				image.set_pixelv(point, Color.WHITE)
-
-	var texture := ImageTexture.create_from_image(image)
-	previews.texture = texture
+	if not _is_preview_outdated([box_points, _last_pixel, _current_state]):
+		return
+	var pixels: Array[Vector2i] = []
+	for points: Array[Vector2i] in _iso_box_outline(box_points.duplicate()).values():
+		pixels.append_array(points)
+	var bounds := Rect2i()
+	if pixels:
+		bounds = Rect2i(pixels[0], Vector2i.ONE)
+	for point in pixels:
+		bounds = bounds.merge(Rect2i(point, Vector2i.ONE))
+	var mask := DrawMask.new(bounds.intersection(_get_preview_area()))
+	mask.add_points(pixels)
+	_show_preview(mask)
 
 
 func _preview_updater(point_a: Vector2, point_b: Vector2, str_value: String) -> void:
@@ -402,7 +399,7 @@ func _clear() -> void:
 		Tools.active_multi_state_tools -= 1
 		_drawing = false
 	_current_state = BoxState.SIDE_A
-	Global.canvas.previews_sprite.texture = null
+	_clear_preview()
 	Global.canvas.previews.queue_redraw()
 	Global.canvas.measurements.queue_redraw()
 

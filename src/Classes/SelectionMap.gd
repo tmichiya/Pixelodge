@@ -27,7 +27,7 @@ func _init() -> void:
 func is_pixel_selected(
 	pixel: Vector2i, calculate_offset := true, project := Global.current_project
 ) -> bool:
-	if calculate_offset:
+	if calculate_offset and is_offset_negative(project):
 		var selection_position := get_selection_rect(project).position
 		if selection_position.x < 0:
 			pixel.x -= selection_position.x
@@ -123,6 +123,12 @@ func apply_alpha_threshold() -> void:
 	#var params := {"red": true, "green": true, "blue": true, "alpha": true}
 	var gen := ShaderImageEffect.new()
 	gen.generate_image(self, alpha_threshold_shader, {}, get_size())
+
+
+## Returns [code]true[/code] if the map begins outside of the canvas. Otherwise its pixels are at
+## the same positions as the ones of the canvas, and finding its area can be skipped.
+func is_offset_negative(project: Project) -> bool:
+	return project.selection_offset.x < 0 or project.selection_offset.y < 0
 
 
 ## An optimization. Stores existing selection rect as cache and forces [method get_selection_rect]

@@ -17,6 +17,10 @@ var layer_metadata_texture := ImageTexture.new()
 
 ## What is in every layer of [member layer_texture_array], so that only changes are uploaded.
 var _uploaded_contents: Array[Array] = []
+## True if a tool has changed the selected cels since the last time the layers were drawn.
+var _is_drawing := false
+## Used by [method _get_project_sized_image], to not create an image on every movement.
+var _project_sized_image: Image
 
 @onready var currently_visible_frame: SubViewport = $CurrentlyVisibleFrame
 @onready var current_frame_drawer: Node2D = $CurrentlyVisibleFrame/CurrentFrameDrawer
@@ -95,8 +99,14 @@ func _input(event: InputEvent) -> void:
 	Tools.handle_draw(Vector2i(current_pixel.floor()), event)
 
 	if sprite_changed_this_frame:
-		queue_redraw()
-		update_selected_cels_textures()
+		show_drawn_pixels()
+
+
+## Has to be called after a tool has changed the images of the selected cels.
+func show_drawn_pixels() -> void:
+	_is_drawing = true
+	queue_redraw()
+	update_selected_cels_textures()
 
 
 func queue_redraw_all_layers() -> void:
@@ -230,6 +240,7 @@ func draw_layers(force_recreate := false) -> void:
 
 	mandatory_update_layers = []
 	update_all_layers = false
+	_is_drawing = false
 
 
 func _update_texture_array_layer(project: Project, layer: BaseLayer) -> void:
@@ -253,6 +264,14 @@ func _upload_layer(layer: BaseLayer, ordered_index: int) -> void:
 	if not is_instance_valid(image):
 		return
 	if not layer.is_blender() and not layer.has_visible_effects():
+		if _is_drawing and [project.current_frame, layer.index] in project.selected_cels:
+			# The image has changed for sure, so it does not have to be compared. Its data is not
+			# remembered, because the next change would have to copy all of it.
+			_uploaded_contents[ordered_index] = []
+			layer_texture_array.update_layer(
+				_get_project_sized_image(project, image, cel.offset), ordered_index
+			)
+			return
 		# Compare the image of the cel itself, to avoid copying it if nothing has changed.
 		content = [cel.offset, image.get_size(), image.get_format(), image.get_data()]
 		if content == _uploaded_contents[ordered_index]:
@@ -267,6 +286,26 @@ func _upload_layer(layer: BaseLayer, ordered_index: int) -> void:
 	image.convert(Image.FORMAT_RGBA8)
 	layer_texture_array.update_layer(image, ordered_index)
 	_uploaded_contents[ordered_index] = content
+
+
+## Returns [param image] itself if it covers the canvas exactly, to avoid copying it.
+## Otherwise the result is only valid until the next call.
+func _get_project_sized_image(project: Project, image: Image, offset: Vector2i) -> Image:
+	var is_rgba := image.get_format() == Image.FORMAT_RGBA8 and not image.has_mipmaps()
+	if is_rgba and offset == Vector2i.ZERO and image.get_size() == project.size:
+		return image
+	if not is_rgba:
+		image = project.crop_image_to_project_size(image, offset)
+		image.convert(Image.FORMAT_RGBA8)
+		return image
+	if not _project_sized_image or _project_sized_image.get_size() != project.size:
+		_project_sized_image = Image.create_empty(
+			project.size.x, project.size.y, false, Image.FORMAT_RGBA8
+		)
+	else:
+		_project_sized_image.fill(Color(0, 0, 0, 0))
+	_project_sized_image.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), offset)
+	return _project_sized_image
 
 
 func refresh_onion() -> void:
