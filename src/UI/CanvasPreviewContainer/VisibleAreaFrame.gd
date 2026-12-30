@@ -7,6 +7,7 @@ const LINE_WIDTH := 2.0
 var preview_camera: CanvasCamera
 var _corners := PackedVector2Array()
 var _is_dragging := false
+var _offset_before_drag := Vector2.ZERO
 
 
 func _init() -> void:
@@ -14,6 +15,7 @@ func _init() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	visibility_changed.connect(func(): _is_dragging = false)
+	TouchGestures.second_finger_pressed.connect(_cancel_drag)
 
 
 ## Both views can be moved, zoomed, rotated and flipped in many ways.
@@ -40,6 +42,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		# Dragging with the pan shortcut moves the preview itself.
 		_is_dragging = event.pressed and not CanvasCamera.is_pan_key_pressed()
+		_offset_before_drag = Global.camera.offset
 		if _is_dragging and not event.double_click:
 			if not Geometry2D.is_point_in_polygon(event.position, _find_corners()):
 				Global.camera.offset = _get_canvas_point(event.position)
@@ -49,6 +52,14 @@ func _gui_input(event: InputEvent) -> void:
 		Global.camera.offset += movement
 		_update_camera()
 		accept_event()
+
+
+## Two fingers move the preview, so the first one should not move the main view.
+func _cancel_drag() -> void:
+	if _is_dragging:
+		_is_dragging = false
+		Global.camera.offset = _offset_before_drag
+		_update_camera()
 
 
 func _update_camera() -> void:

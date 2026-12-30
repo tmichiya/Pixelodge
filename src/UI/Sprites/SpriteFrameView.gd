@@ -24,6 +24,8 @@ var _layers_before_drag: Array[int] = []
 var _moved_parts: Dictionary[SpritePart, Vector2i] = {}  ## The offsets before the drag.
 var _movement := Vector2i.ZERO
 var _checker_texture := ImageTexture.new()
+var _touch_zoom := 1.0  ## The zoom before the fingers moved.
+var _touch_point := Vector2.ZERO  ## The point of the clip that stays between the fingers.
 
 
 func _init() -> void:
@@ -32,6 +34,8 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	custom_minimum_size = Vector2(100, 120)
+	add_to_group(TouchGestures.VIEW_GROUP)
+	TouchGestures.second_finger_pressed.connect(_cancel_drag)
 
 
 func _draw() -> void:
@@ -111,6 +115,25 @@ func zoom_at(point: Vector2, new_zoom: int) -> void:
 	var clip_point := (point - origin) / zoom
 	zoom = new_zoom
 	origin = (point - clip_point * zoom).round()
+	queue_redraw()
+
+
+## See [code]TouchGestures[/code].
+func get_touch_area() -> Control:
+	return null if _sprites == null else self
+
+
+func start_touch(center: Vector2) -> void:
+	_touch_zoom = zoom
+	_touch_point = (center - origin) / zoom
+
+
+## The zoom is always a whole number here.
+func move_touch(center: Vector2, scale_factor: float, _angle: float) -> void:
+	var new_zoom := clampi(roundi(_touch_zoom * scale_factor), 1, MAX_ZOOM)
+	if new_zoom != zoom:
+		zoom = new_zoom
+	origin = (center - _touch_point * zoom).round()
 	queue_redraw()
 
 

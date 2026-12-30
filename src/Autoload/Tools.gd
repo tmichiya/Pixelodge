@@ -1018,6 +1018,9 @@ func cancel_active_tool() -> void:
 		return
 	_slots[active_button].tool_node.cancel_tool()
 	active_button = -1
+	# The canvas only updates itself after the mouse events that it handles.
+	Global.canvas.update_selected_cels_textures()
+	Global.canvas.queue_redraw()
 
 
 ## Ignores new tool activations until all of the tool buttons have been released.

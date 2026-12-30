@@ -61,7 +61,12 @@ var zoom_slider: ValueSlider
 var should_tween := true
 var auto_release_gui_focus := true
 
-var _finger_angle := 0.0
+var _touch_point := Vector2.ZERO  ## The point of the canvas that stays between the fingers.
+var _touch_center := Vector2.ZERO  ## Where that point is on the screen.
+var _touch_zoom := 1.0  ## The zoom before the fingers moved.
+var _touch_angle := 0.0  ## The angle before the fingers moved.
+var _touch_zoom_target := 1.0
+var _touch_tween: Tween
 var _is_left_button_drag := false
 var _middle_drag := MouseControls.MiddleDrag.NONE  ## What the held middle button does.
 
@@ -71,7 +76,7 @@ var _middle_drag := MouseControls.MiddleDrag.NONE  ## What the held middle butto
 func _ready() -> void:
 	viewport.size_changed.connect(func(): offset = offset)
 	Global.project_switched.connect(_project_switched)
-	TouchGestures.twist.connect(_on_twist)
+	add_to_group(TouchGestures.VIEW_GROUP)
 	if not DisplayServer.is_touchscreen_available():
 		set_process_input(false)
 	if index == Cameras.MAIN:
@@ -94,6 +99,10 @@ func _input(event: InputEvent) -> void:
 		_middle_drag = MouseControls.MiddleDrag.NONE
 		return
 	mouse_pos = viewport_container.get_local_mouse_position()
+	if event is InputEventGesture and TouchGestures.is_moving_view():
+		return
+	if _is_emulated_by_finger(event) and TouchGestures.has_two_fingers():
+		return
 	if _handle_edge3_input(event):
 		return
 	if event is InputEventKey and Global.is_writing_text():
@@ -119,9 +128,7 @@ func _input(event: InputEvent) -> void:
 		# Pan gesture on touchscreens
 		offset = offset + screen_to_canvas_direction(event.delta) * 2.0 / zoom
 	elif event is InputEventMouseMotion:
-		var move_with_touch := (
-			event.device == InputEvent.DEVICE_ID_EMULATION and not Global.draw_with_finger
-		)
+		var move_with_touch := _is_emulated_by_finger(event) and not Global.draw_with_finger
 		if drag or move_with_touch:
 			offset = offset - screen_to_canvas_direction(event.relative) / zoom
 			update_transparent_checker_offset()
@@ -244,6 +251,44 @@ func zoom_camera(dir: float, event_pos := mouse_pos) -> void:
 				* (Vector2.ONE / prev_zoom - Vector2.ONE / zoom)
 			)
 		)
+
+
+## See [code]TouchGestures[/code]. The canvas does not move while a guide is being dragged.
+func get_touch_area() -> Control:
+	return viewport_container if Global.can_draw else null
+
+
+func start_touch(center: Vector2) -> void:
+	drag = false
+	if _touch_tween:
+		_touch_tween.kill()
+	_touch_center = center
+	var distance := center - viewport_container.size * 0.5
+	_touch_point = offset + screen_to_canvas_direction(distance) / zoom
+	_touch_zoom = zoom.x
+	_touch_zoom_target = zoom.x
+	_touch_angle = camera_angle
+
+
+func move_touch(center: Vector2, scale_factor: float, angle: float) -> void:
+	if Global.move_canvas_with_swipe:
+		_touch_center = center
+	if Global.rotate_canvas_with_twist and angle != 0.0:
+		camera_angle = _snapped_angle(_touch_angle - angle)
+	var new_zoom := clampf(_touch_zoom * scale_factor, zoom_out_max.x, zoom_in_max.x)
+	if Global.integer_zoom:
+		new_zoom = maxf(roundf(new_zoom), 1.0)
+	if not is_equal_approx(new_zoom, _touch_zoom_target):
+		_touch_zoom_target = new_zoom
+		if _touch_tween:
+			_touch_tween.kill()
+		if Global.smooth_zoom and Global.integer_zoom:
+			# Without the steps of whole numbers, the fingers already zoom smoothly.
+			_touch_tween = create_tween()
+			_touch_tween.tween_method(_set_touch_zoom, zoom.x, new_zoom, 0.05)
+		else:
+			zoom = Vector2.ONE * new_zoom
+	_follow_touch()
 
 
 func zoom_100() -> void:
@@ -407,11 +452,20 @@ func _rotation_changed() -> void:
 		rotation_slider.value = -camera_angle_degrees
 
 
-func _on_twist(angle: float, _center: Vector2) -> void:
-	if not Global.rotate_canvas_with_twist:
-		return
-	_finger_angle -= angle
-	camera_angle = _snapped_angle(_finger_angle)
+func _is_emulated_by_finger(event: InputEvent) -> bool:
+	return event is InputEventMouseMotion and event.device == InputEvent.DEVICE_ID_EMULATION
+
+
+## Moves the view so that [member _touch_point] is between the fingers.
+func _follow_touch() -> void:
+	var distance := _touch_center - viewport_container.size * 0.5
+	offset = _touch_point - screen_to_canvas_direction(distance) / zoom
+	update_transparent_checker_offset()
+
+
+func _set_touch_zoom(value: float) -> void:
+	zoom = Vector2.ONE * value
+	_follow_touch()
 
 
 func _snapped_angle(angle: float) -> float:
