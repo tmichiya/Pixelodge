@@ -17,6 +17,9 @@ var assets: Array[Project] = []
 var pixel_aspect_ratio := Vector2i.ONE:
 	set(value):
 		pixel_aspect_ratio = value.clampi(1, MAX_PIXEL_ASPECT)
+## If [code]true[/code], [ColorRegistration] adds the colors that are drawn to the palette.
+var registers_used_colors := false
+var registered_colors_sort := RegisteredColors.Sort.HUE
 ## Created when needed, since every new project has its own file until it is added to another.
 var sprites: SpriteClips:
 	get:
@@ -211,7 +214,11 @@ func get_undo_redo_names() -> PackedStringArray:
 			redo_source = sprites_undo_redo
 	var names: PackedStringArray = ["", ""]
 	if undo_source.has_undo():
-		names[0] = undo_source.get_current_action_name()
+		var index := undo_source.get_current_action()
+		# The colors that were registered are undone together with what was drawn.
+		while index > 0 and ColorRegistration.is_companion(undo_source, index):
+			index -= 1
+		names[0] = undo_source.get_action_name(index)
 	if redo_source.has_redo():
 		names[1] = redo_source.get_action_name(redo_source.get_current_action() + 1)
 	return names

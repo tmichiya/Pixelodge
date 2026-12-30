@@ -340,6 +340,12 @@ func open_pxo_file(
 		new_project.file.sprites.deserialize(result.get("sprites", {}))
 		var pixel_aspect_ratio: Array = result.get("pixel_aspect_ratio", [1, 1])
 		new_project.file.pixel_aspect_ratio = Vector2i(pixel_aspect_ratio[0], pixel_aspect_ratio[1])
+		new_project.file.registers_used_colors = result.get("registers_used_colors", false)
+		new_project.file.registered_colors_sort = clampi(
+			result.get("registered_colors_sort", RegisteredColors.Sort.HUE),
+			0,
+			RegisteredColors.Sort.size() - 1
+		)
 		saved_asset_index = result.get("current_asset", 0)
 		zip_reader.close()
 	ExportFolders.restore(path, new_project.file.assets)
@@ -615,6 +621,10 @@ func save_pxo_file(path: String, autosave: bool, project := Global.current_proje
 	if project.file.pixel_aspect_ratio != Vector2i.ONE:
 		var pixel_aspect_ratio := project.file.pixel_aspect_ratio
 		serialized_data["pixel_aspect_ratio"] = [pixel_aspect_ratio.x, pixel_aspect_ratio.y]
+	if project.file.registers_used_colors:
+		serialized_data["registers_used_colors"] = true
+	if project.file.registered_colors_sort != RegisteredColors.Sort.HUE:
+		serialized_data["registered_colors_sort"] = project.file.registered_colors_sort
 	if not project.file.sprites.is_empty():
 		serialized_data["sprites"] = project.file.sprites.serialize()
 	var to_save := JSON.stringify(serialized_data)

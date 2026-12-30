@@ -50,6 +50,8 @@ func get_result(palette: Palette) -> PaletteColorTools.Result:
 		result.colors[new_index] = Palette.PaletteColor.new(
 			palette.colors[old_index].color, new_index
 		)
+		if new_index == old_index and not new_index in targets:
+			result.colors[new_index].registered_order = palette.colors[old_index].registered_order
 		# The original of a copied color stays where it is.
 		if new_index == old_index or not slots.get(old_index, -1) == old_index:
 			result.move_index(old_index, new_index)

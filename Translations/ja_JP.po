@@ -10257,3 +10257,83 @@ msgstr "初期設定に戻す"
 #. The tooltip of the last button of the tools panel, which opens a list of the tools that have no button.
 msgid "Hidden tools"
 msgstr "非表示のツール"
+
+#. Registering the used colors in the palette.
+msgid "Create a new palette with the canvas colors"
+msgstr "キャンバスの色で新しいパレットを作成"
+
+#. Registering the used colors in the palette.
+msgid "Register used colors"
+msgstr "使用した色を登録"
+
+#. Registering the used colors in the palette.
+msgid "Register used colors\nColors that are drawn are added to the palette automatically."
+msgstr "使用した色を登録\n描いた色がパレットになければ、自動で追加"
+
+#. Registering the used colors in the palette.
+msgid "Add and sort the used colors"
+msgstr "未登録の色の追加と並べ替え"
+
+#. Registering the used colors in the palette.
+msgid "Add unregistered colors…"
+msgstr "未登録の色を追加…"
+
+#. Registering the used colors in the palette.
+msgid "Add unregistered colors"
+msgstr "未登録の色を追加"
+
+#. Registering the used colors in the palette.
+msgid "Sort registered colors"
+msgstr "登録した色の並べ替え"
+
+#. Registering the used colors in the palette.
+msgid "Off (order of registration)"
+msgstr "オフ(登録した順)"
+
+#. Registering the used colors in the palette.
+msgid "Lightness"
+msgstr "明るさ"
+
+#. Registering the used colors in the palette.
+msgid "Also change the image\nAlways enabled while used colors are registered."
+msgstr "画像の色も変更\n使用した色を登録がオンの間は常にオン"
+
+#. Registering the used colors in the palette.
+msgid "The image has %s colors that are not in the palette. Add them to the palette?"
+msgstr "パレットにない色が、絵に%s色あります。パレットに追加しますか？"
+
+#. Registering the used colors in the palette.
+msgid "This has made %s colors that are not in the palette. Add them to the palette?"
+msgstr "この操作で、パレットにない色が%s色できました。パレットに追加しますか？"
+
+#. Registering the used colors in the palette.
+msgid "The image has %s colors that are not in the palette. Merge similar colors into 256 colors, and add them to the palette?"
+msgstr "パレットにない色が、絵に%s色あります。似た色を256色にまとめて、パレットに追加しますか？"
+
+#. Registering the used colors in the palette.
+msgid "Add colors"
+msgstr "追加"
+
+#. Registering the used colors in the palette.
+msgid "Don't add"
+msgstr "追加しない"
+
+#. Registering the used colors in the palette.
+msgid "A new color has been registered"
+msgstr "新しい色を登録しました"
+
+#. Registering the used colors in the palette.
+msgid "%s colors have been registered"
+msgstr "%s色を登録しました"
+
+#. Registering the used colors in the palette.
+msgid "Colors that the image uses can't be removed"
+msgstr "絵に使用中の色は削除できません"
+
+#. Registering the used colors in the palette.
+msgid "There are no unregistered colors"
+msgstr "未登録の色はありません"
+
+#. Registering the used colors in the palette.
+msgid "There is no space for more colors in indexed mode"
+msgstr "インデックスモードで登録できる色数の上限です"

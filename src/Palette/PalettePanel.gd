@@ -5,6 +5,7 @@ const CREATE_PALETTE_SCENE_PATH := "res://src/Palette/CreatePaletteDialog.tscn"
 const EDIT_PALETTE_SCENE_PATH := "res://src/Palette/EditPaletteDialog.tscn"
 const APPLY_TO_IMAGE_ICON := preload("res://assets/graphics/palette/apply_to_image.svg")
 const GRADIENT_ICON := preload("res://assets/graphics/palette/gradient.svg")
+const REGISTER_COLORS_ICON := preload("res://assets/graphics/palette/register_colors.svg")
 const LIST_ICON := preload("res://assets/graphics/misc/value_arrow.svg")
 
 var edited_swatch_index := -1
@@ -14,6 +15,10 @@ var select_submenu := PopupMenu.new()
 var gradient_submenu := PopupMenu.new()
 var context_menu := PaletteContextMenu.new()
 var apply_to_image_button := Button.new()
+var register_colors_button := Button.new()
+var register_colors_list_button := Button.new()
+var register_colors_menu := RegisterColorsMenu.new()
+var notice := PaletteNotice.new(self)
 var gradient_button := Button.new()
 var gradient_list_button := Button.new()
 var gradient_menu := PaletteGradientMenu.new()
@@ -63,7 +68,6 @@ var _gradient_mode := PaletteColorTools.GradientMode.RGB
 
 
 func _ready() -> void:
-	sort_button_popup.add_check_item("Auto add new colors", 0)
 	sort_submenu.add_check_item("Create a new palette", Palettes.SortOptions.NEW_PALETTE)
 	sort_submenu.set_item_checked(Palettes.SortOptions.NEW_PALETTE, true)
 	sort_submenu.add_item("Reverse colors", Palettes.SortOptions.REVERSE)
@@ -84,6 +88,7 @@ func _ready() -> void:
 	Palettes.editor.lock_changed.connect(_update_lock_button)
 	_update_lock_button()
 	_setup_apply_to_image_button()
+	_setup_register_colors_buttons()
 
 	palette_tabs.edit_requested.connect(_on_EditPalette_pressed)
 	palette_grid.get_parent().add_sibling(palette_tabs)
@@ -96,13 +101,9 @@ func _ready() -> void:
 	Global.palette_panel_updated.connect(redraw_current_palette)
 	Global.palette_panel_updated.connect(toggle_add_delete_buttons)
 	sort_submenu.id_pressed.connect(sort_pressed)
-	sort_button_popup.id_pressed.connect(
-		func(id: int):
-			if id == 0:
-				sort_button_popup.set_item_checked(0, not Palettes.auto_add_colors)
-				Palettes.auto_add_colors = sort_button_popup.is_item_checked(0)
-	)
+	Palettes.registration.swatches_moved.connect(_on_swatches_moved)
 
+	add_child(notice)
 	add_child(file_commands)
 	add_child(canvas_commands)
 	add_child(context_menu)
@@ -120,6 +121,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED:
 		_update_gradient_tooltip()
+	elif what == NOTIFICATION_THEME_CHANGED and is_node_ready():
+		_update_apply_to_image_button.call_deferred()
 
 
 ## Deletes colors with the same key as the edit menu, while the mouse is above the palette.
@@ -189,7 +192,7 @@ func toggle_add_delete_buttons() -> void:
 	if not is_instance_valid(Palettes.current_palette):
 		return
 	delete_color_button.disabled = Palettes.current_palette.is_empty()
-	sort_button_popup.set_item_disabled(1, Palettes.current_palette.is_empty())
+	sort_button_popup.set_item_disabled(0, Palettes.current_palette.is_empty())
 	if delete_color_button.disabled:
 		delete_color_button.mouse_default_cursor_shape = CURSOR_FORBIDDEN
 	else:
@@ -362,22 +365,10 @@ func _setup_gradient_buttons() -> void:
 	_setup_icon_button(gradient_button, GRADIENT_ICON)
 	gradient_button.pressed.connect(func(): create_gradient(_gradient_mode))
 	container.add_child(gradient_button)
-	_setup_icon_button(gradient_list_button, LIST_ICON)
+	_setup_list_button(gradient_list_button, gradient_menu)
 	gradient_list_button.tooltip_text = "Choose how to create colors"
-	gradient_list_button.toggle_mode = true
-	gradient_list_button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-	gradient_list_button.add_child(gradient_menu)
-	gradient_list_button.pressed.connect(
-		func():
-			var rect := gradient_list_button.get_global_rect()
-			gradient_menu.reset_size()
-			gradient_menu.popup_on_parent(
-				Rect2(rect.position + Vector2(0, rect.size.y), Vector2.ONE)
-			)
-	)
-	gradient_menu.popup_hide.connect(gradient_list_button.set_pressed_no_signal.bind(false))
 	container.add_child(gradient_list_button)
-	apply_to_image_button.add_sibling(container)
+	register_colors_button.get_parent().add_sibling(container)
 	for menu: PaletteGradientMenu in [gradient_menu, context_menu.gradient_menu]:
 		menu.gradient_requested.connect(create_gradient)
 		menu.corners_requested.connect(mix_corner_colors)
@@ -388,6 +379,44 @@ func _setup_gradient_buttons() -> void:
 			"palettes", "gradient_mode", PaletteColorTools.GradientMode.RGB
 		)
 	)
+
+
+func _setup_register_colors_buttons() -> void:
+	var container := HBoxContainer.new()
+	container.add_theme_constant_override(&"separation", 0)
+	_setup_icon_button(register_colors_button, REGISTER_COLORS_ICON)
+	register_colors_button.toggle_mode = true
+	register_colors_button.tooltip_text = (
+		"Register used colors\nColors that are drawn are added " + "to the palette automatically."
+	)
+	register_colors_button.toggled.connect(Palettes.registration.set_enabled)
+	container.add_child(register_colors_button)
+	_setup_list_button(register_colors_list_button, register_colors_menu)
+	register_colors_list_button.tooltip_text = "Add and sort the used colors"
+	container.add_child(register_colors_list_button)
+	apply_to_image_button.add_sibling(container)
+	Palettes.registration.enabled_changed.connect(_update_register_colors_button)
+	_update_register_colors_button()
+
+
+func _update_register_colors_button() -> void:
+	register_colors_button.set_pressed_no_signal(Palettes.registration.is_enabled())
+	_update_apply_to_image_button()
+
+
+## Opens [param menu] below the small arrow button beside another one.
+func _setup_list_button(button: Button, menu: PopupMenu) -> void:
+	_setup_icon_button(button, LIST_ICON)
+	button.toggle_mode = true
+	button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	button.add_child(menu)
+	button.pressed.connect(
+		func() -> void:
+			var rect := button.get_global_rect()
+			menu.reset_size()
+			menu.popup_on_parent(Rect2(rect.position + Vector2(0, rect.size.y), Vector2.ONE))
+	)
+	menu.popup_hide.connect(button.set_pressed_no_signal.bind(false))
 
 
 func _setup_icon_button(button: Button, icon: Texture2D) -> void:
@@ -441,7 +470,22 @@ func _setup_apply_to_image_button() -> void:
 
 func _update_apply_to_image_button() -> void:
 	var is_indexed := Global.current_project != null and Global.current_project.is_indexed()
-	apply_to_image_button.disabled = is_indexed
+	var is_registering := Palettes.registration.is_enabled()
+	apply_to_image_button.disabled = is_indexed or is_registering
+	apply_to_image_button.set_pressed_no_signal(Palettes.editor.changes_image_colors())
+	# It keeps looking enabled, since it always is while colors are registered.
+	apply_to_image_button.remove_theme_stylebox_override(&"disabled")
+	if is_registering:
+		apply_to_image_button.add_theme_stylebox_override(
+			&"disabled", apply_to_image_button.get_theme_stylebox(&"pressed")
+		)
+	for child: CanvasItem in apply_to_image_button.get_children():
+		child.modulate.a = 0.5 if is_indexed and not is_registering else 1.0
+	if is_registering and not is_indexed:
+		apply_to_image_button.tooltip_text = (
+			"Also change the image\nAlways enabled " + "while used colors are registered."
+		)
+		return
 	apply_to_image_button.tooltip_text = (
 		"The image always changes together with the palette in indexed mode."
 		if is_indexed
@@ -567,6 +611,11 @@ func _on_ColorPicker_color_changed(color: Color) -> void:
 func _on_colorpicker_visibility_changed() -> void:
 	if not hidden_color_picker.get_picker().is_visible_in_tree():
 		Palettes.editor.finish_editing()
+
+
+func _on_swatches_moved(moves: Dictionary[int, int]) -> void:
+	edited_swatch_index = moves.get(edited_swatch_index, edited_swatch_index)
+	toggle_add_delete_buttons()
 
 
 func _project_switched() -> void:

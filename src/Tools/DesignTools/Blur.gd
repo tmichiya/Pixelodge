@@ -75,6 +75,10 @@ func update_config() -> void:
 	$BlurAmount.value = _blur_amount
 
 
+func get_used_colors() -> Variant:
+	return null
+
+
 func update_brush() -> void:
 	super()
 	$ColorInterpolation.visible = false

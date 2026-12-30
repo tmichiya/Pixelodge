@@ -18,8 +18,8 @@ var palettes_write_path := Global.home_data_directory.path_join("Palettes")
 var palettes: Dictionary[String, Palette] = {}
 ## Currently displayed palette. It is one of [member Project.palettes].
 var current_palette: Palette = null
-var auto_add_colors := false
 var editor := PaletteEditor.new()
+var registration := ColorRegistration.new()
 
 # Indexes of colors that are selected in palette
 # by left and right mouse button
@@ -29,6 +29,7 @@ var right_selected_color := -1
 
 func _ready() -> void:
 	add_child(editor)
+	add_child(registration)
 	_load_palettes()
 	select_file_palette()
 	# This class is connected before the interface, so that the palettes are up to date there.
@@ -97,6 +98,7 @@ func copy_palette(palette: Palette, palette_name := palette.name) -> Palette:
 	var new_palette := palette.duplicate()
 	new_palette.name = palette_name
 	new_palette.is_project_palette = true
+	new_palette.forget_registered_colors()
 	return new_palette
 
 
@@ -121,6 +123,7 @@ func register_palette(palette: Palette, palette_name: String, action_name: Strin
 	editor.finish_editing()
 	var new_palette := palette.duplicate()
 	new_palette.name = palette_name
+	new_palette.forget_registered_colors()
 	_change_registered_palette(palette_name, new_palette, action_name)
 	Global.config_cache.set_value("data", "last_palette", palette_name)
 
@@ -481,6 +484,7 @@ func current_palette_edit(palette_name: String, comment: String, width: int, hei
 	_check_palette_settings_values(palette_name, width, height)
 	var project := Global.current_project
 	var palette := current_palette
+	height = registration.get_kept_height(project, palette, width, height)
 	var undo_redo := project.undo_redo
 	undo_redo.create_action("Edit Palette")
 	undo_redo.add_do_method(palette.edit.bind(palette_name, width, height, comment))

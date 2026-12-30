@@ -170,6 +170,11 @@ class Recorder:
 			return
 		if recorder_panel.options_dialog.visible:
 			return
+		if recorder_panel.capture_method == RecorderPanel.CaptureMethod.ACTIONS:
+			# This only changes the palette, together with the previous action.
+			var undo_redo := project.undo_redo
+			if ColorRegistration.is_companion(undo_redo, undo_redo.get_current_action()):
+				return
 		match recorder_panel.capture_method:
 			RecorderPanel.CaptureMethod.ACTIONS:
 				actions_done += 1

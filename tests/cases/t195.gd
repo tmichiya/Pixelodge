@@ -38,7 +38,7 @@ func _ready():
 	await click(pan("Tools").get_full_rect().end - Vector2(12, 8)); ok("tools", opened("Tools"))
 	r = n("Main Canvas").get_global_rect(); await click(r.get_center()); ok("canvas", closed()); await click(r.position + Vector2(5, 5)); ok("rulers", closed()); await click(pan("Main Canvas").title.get_global_rect().get_center()); ok("title of the canvas", opened("Main Canvas"))
 	# the menu is at the mouse
-	var q = pal.get_full_rect().end - Vector2(200, 30); await click(q); var want = Vector2(get_window().get_final_transform() * q) + (Vector2.ZERO if ui._menu.is_embedded() else Vector2(get_window().position)); ok("position %s %s" % [ui._menu.position, want], ui._menu.visible and (Vector2(ui._menu.position) - want).length() < 6); ui._menu.hide()
+	var q = pal.get_full_rect().end - Vector2(300, 30); await click(q); var want = Vector2(get_window().get_final_transform() * q) + (Vector2.ZERO if ui._menu.is_embedded() else Vector2(get_window().position)); ok("position %s %s" % [ui._menu.position, want], ui._menu.visible and (Vector2(ui._menu.position) - want).length() < 6); ui._menu.hide()
 	# windows
 	for k in ["Brush size", "Palettes"]:
 		ui.make_floating(n(k), get_window().position + Vector2i(80, 80)); await w(10); var f = ui.get_floating_window(n(k)); f.size = Vector2i(700, 260); await w(6); ok("gear of the window %s" % k, f._menu_button.is_visible_in_tree() and f._menu_button.size.x >= 24)
