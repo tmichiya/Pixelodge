@@ -24,7 +24,7 @@ func col(n): return DesignColors.get_color(n)
 func move(pos):
 	var e = InputEventMouseMotion.new(); e.position = pos; e.global_position = pos; e.relative = Vector2(1, 1); get_viewport().push_input(e, true); await w(3)
 func px(img, item, pos): return img.get_pixelv(Vector2i((item.get_viewport_transform() * item.get_global_transform() * pos).floor()))
-func splits(): return get_tree().root.find_children("*", "HBoxContainer", true, false).filter(func(c): return c is SplitButton)
+func splits(): return get_tree().root.find_children("*", "BoxContainer", true, false).filter(func(c): return c is SplitButton)
 func crop(img, item, n):
 	var t = item.get_viewport_transform() * item.get_global_transform(); var r = Rect2i(t * Rect2(Vector2(-90, -6), item.size + Vector2(170, 12))).intersection(Rect2i(Vector2i.ZERO, img.get_size())); var c = img.get_region(r); c.resize(c.get_width() * 3, c.get_height() * 3, Image.INTERPOLATE_NEAREST); c.save_png("user://d_%s.png" % n)
 func _ready():
@@ -73,6 +73,9 @@ func _ready():
 	# several buttons
 	var ms = g.mirror_options.get_parent(); ok("mirrors", ms is SplitButton and ms.buttons.size() == 4); g.vertical_mirror.button_pressed = true; await move(Vector2(3, 3)); var im = await grab(); var v = g.vertical_mirror
 	ok("one of several", near(px(im, v, Vector2(v.size.x / 2, .5)), col("selected")) and near(px(im, ms, Vector2(5, .5)), col("border"))); crop(im, ms, "mirror"); g.vertical_mirror.button_pressed = false
+	# a narrow toolbar
+	tb.resized.disconnect(tb._update_split_buttons); ms.vertical = true; await w(3); im = await grab(); var lb = ms.list_button;
+	ok("vertical %s" % ms.size, ms.size.x < 40 and lb.position.y >= g.diagonal_x_minus_y_mirror.position.y + 24 and near(px(im, ms, Vector2(ms.size.x / 2, lb.position.y + .5)), col("border")) and near(px(im, ms, Vector2(3, lb.position.y + .5)), col("band"))); crop(im, ms, "vertical"); ms.vertical = false; tb.resized.connect(tb._update_split_buttons); await w(3)
 	# the toolbar can be changed
 	tb.set_items(PackedStringArray(["edit_unit_options", "edit_unit", "|", "vertical_mirror", "undo", "mirror_options", "horizontal_mirror"])); await w(5)
 	ok("not next to each other", [g.edit_unit, g.edit_unit_options, g.mirror_options, g.vertical_mirror].all(func(b): return b.get_parent() == tb._container and b.theme_type_variation == &"IconButton" and b.size.x >= 24))

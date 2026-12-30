@@ -153,6 +153,7 @@ func _init() -> void:
 func _ready() -> void:
 	_container.add_theme_constant_override("h_separation", 2)
 	add_child(_container)
+	resized.connect(_update_split_buttons)
 	items = _load_items()
 	# The menus of extensions are only available after they have been loaded.
 	Global.pixelorama_opened.connect(refresh)
@@ -342,6 +343,13 @@ func _join_split_buttons() -> void:
 			joined.push_front(button)
 		if not joined.is_empty():
 			_split_buttons.append(SplitButton.join(joined, list_button))
+	_update_split_buttons()
+
+
+## A toolbar on the left or right side of the window has to stay narrow.
+func _update_split_buttons() -> void:
+	for split_button in _split_buttons:
+		split_button.vertical = size.y > size.x
 
 
 func is_empty() -> bool:

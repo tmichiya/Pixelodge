@@ -1,6 +1,7 @@
 class_name SplitButton
-extends HBoxContainer
+extends BoxContainer
 ## One frame around a button, or several ones, and the arrow on their right that opens their list.
+## If it is [member BoxContainer.vertical], the arrow is below them.
 ##
 ## The buttons themselves have no background. Everything is drawn by this container, so that the
 ## frame is not interrupted. If there is only one button and it is turned on, the whole frame is
@@ -98,10 +99,15 @@ func _draw() -> void:
 			_draw_fill(_get_rect_of(button), DesignColors.get_color(&"hover"))
 	if list_button.is_hovered() or _is_on(list_button):
 		_draw_fill(_get_rect_of(list_button), DesignColors.get_color(&"hover"))
-	var line := _get_rect_of(list_button).grow_individual(0, -LINE_MARGIN, 0, -LINE_MARGIN)
-	if is_layout_rtl():
-		line.position.x = line.end.x - SharpFrame.WIDTH
-	SharpFrame.draw_filled(self, item, line, Vector2.AXIS_X, border)
+	var line := _get_rect_of(list_button)
+	if vertical:
+		line = line.grow_individual(-LINE_MARGIN, 0, -LINE_MARGIN, 0)
+	else:
+		line = line.grow_individual(0, -LINE_MARGIN, 0, -LINE_MARGIN)
+		if is_layout_rtl():
+			line.position.x = line.end.x - SharpFrame.WIDTH
+	var axis := Vector2.AXIS_Y if vertical else Vector2.AXIS_X
+	SharpFrame.draw_filled(self, item, line, axis, border)
 	var is_on := buttons.size() == 1 and _is_on(buttons[0])
 	var frame := SharpFrame.new(selected if is_on else border, ThemeShapes.BUTTON_RADIUS)
 	draw_style_box(frame, area)
@@ -125,15 +131,15 @@ func _get_rect_of(button: Button) -> Rect2:
 func _draw_fill(rect: Rect2, color: Color) -> void:
 	var stylebox := StyleBoxFlat.new()
 	stylebox.bg_color = color
-	stylebox.set_expand_margin_all(-SharpFrame.WIDTH / 2.0)
-	if rect.position.x > 0.0:
-		stylebox.set_expand_margin(SIDE_LEFT, 0.0)
-	else:
-		stylebox.corner_radius_top_left = ThemeShapes.BUTTON_RADIUS
-		stylebox.corner_radius_bottom_left = ThemeShapes.BUTTON_RADIUS
-	if rect.end.x < size.x:
-		stylebox.set_expand_margin(SIDE_RIGHT, 0.0)
-	else:
-		stylebox.corner_radius_top_right = ThemeShapes.BUTTON_RADIUS
-		stylebox.corner_radius_bottom_right = ThemeShapes.BUTTON_RADIUS
+	var edges: Array[bool] = [
+		rect.position.x <= 0.0,
+		rect.position.y <= 0.0,
+		rect.end.x >= size.x,
+		rect.end.y >= size.y,
+	]
+	for side in edges.size():
+		stylebox.set_expand_margin(side, -SharpFrame.WIDTH / 2.0 if edges[side] else 0.0)
+		# The corner between this side and the next one, clockwise.
+		if edges[side] and edges[(side + 1) % edges.size()]:
+			stylebox.set_corner_radius(side, ThemeShapes.BUTTON_RADIUS)
 	draw_style_box(stylebox, rect)
