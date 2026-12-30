@@ -30,6 +30,7 @@ func begin(width, height, given, on = true, indexed = false):
 	if on: pan.register_colors_button.button_pressed = true; await idle()
 	said.clear(); Tools.assign_tool("Pencil", MOUSE_BUTTON_LEFT); await w(2); return pr
 func strokes():
+	P.editor.is_applied_to_image = false; pan._update_apply_to_image_button()
 	var pr = await begin(4, 2, {0: "ff0000", 6: "00ff00"}, false); ok("off at first", not R.is_enabled() and not pan.register_colors_button.button_pressed)
 	await color("445566"); await line(1); ok("off: nothing", cols().size() == 2)
 	pan.register_colors_button.button_pressed = true; await idle(); var d = dlg(); ok("asks when enabled: %s" % (d.dialog_text if d else ""), d != null and "1" in d.dialog_text and not "%" in d.dialog_text); await shot("rg_dialog"); await answer(false); ok("stays enabled", R.is_enabled() and cols().size() == 2)
