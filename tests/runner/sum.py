@@ -44,7 +44,7 @@ for path in sys.argv[2:]:
             print(test, line.strip())
         elif line.startswith("FAILS "):
             is_finished = True
-        elif not test and "SCRIPT ERROR" in line:
+        elif not test and ("SCRIPT ERROR" in line or line.startswith("FAIL ")):
             failed += 1
             print("Between the tests:", line.strip()[:200], path)
         elif line.startswith("FAIL ") or "SCRIPT ERROR" in line:
