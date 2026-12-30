@@ -21,6 +21,15 @@ class EraseOp:
 			dst = Color(0, 0, 0, 0)
 		return dst
 
+	func get_mode(_src: Color) -> Mode:
+		# Mixing with the secondary color rounds the result differently for every pixel.
+		if strength < 1.0 or EraseColorMenu.is_secondary():
+			return Mode.OTHER
+		return Mode.REPLACE
+
+	func get_replacement(_src: Color) -> Color:
+		return Color(0, 0, 0, 0)
+
 
 func _init() -> void:
 	_drawer.color_op = EraseOp.new()

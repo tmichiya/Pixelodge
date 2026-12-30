@@ -1,6 +1,10 @@
 extends "res://src/Tools/BaseShapeDrawer.gd"
 
 
+func _get_shape_filling(pos: Vector2i, shape_size: Vector2i) -> Array[Rect2i]:
+	return DrawingAlgos.get_ellipse_filling(pos, shape_size)
+
+
 func _get_shape_points_filled(pos: Vector2i, shape_size: Vector2i) -> Array[Vector2i]:
 	return DrawingAlgos.get_ellipse_points_filled(pos, shape_size, 1)
 

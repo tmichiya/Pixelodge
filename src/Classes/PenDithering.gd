@@ -15,11 +15,13 @@ const MATRIX: PackedInt32Array = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7,
 var level := MAX_LEVEL:
 	set(value):
 		level = clampi(value, 1, MAX_LEVEL)
+		_mask = null
 		changed.emit()
 ## Moves the pattern.
 var offset := Vector2i.ZERO:
 	set(value):
 		offset = Vector2i(posmod(value.x, SIZE), posmod(value.y, SIZE))
+		_mask = null
 		changed.emit()
 		Global.config_cache.set_value("tools", "dithering_offset", offset)
 ## If [code]true[/code], the other pixels are drawn with the color of the other mouse button.
@@ -28,6 +30,8 @@ var is_mixing_colors := false:
 		is_mixing_colors = value
 		changed.emit()
 		Global.config_cache.set_value("tools", "dithering_mixes_colors", value)
+
+var _mask: Image  ## The result of [method get_mask].
 
 
 func load_config() -> void:
@@ -50,6 +54,15 @@ func is_drawn(canvas_pos: Vector2i) -> bool:
 	return MATRIX[y * SIZE + x] < level
 
 
+## Returns an image of the pattern for a canvas of the size [param size].
+## The pixels that are not a part of the pattern are transparent.
+func get_mask(size: Vector2i) -> Image:
+	if _mask != null and _mask.get_size() == size:
+		return _mask
+	_mask = _create_mask(size)
+	return _mask
+
+
 ## Brings back the pixels of [param image] that are not a part of the pattern.
 ## [param before] is the same image from before [param rect] was changed,
 ## and [param position] is where both of them are located in the canvas.
@@ -57,10 +70,35 @@ func restore(image: Image, before: Image, rect: Rect2i, position: Vector2i) -> v
 	if not is_enabled():
 		return
 	rect = rect.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
-	for y in range(rect.position.y, rect.end.y):
-		for x in range(rect.position.x, rect.end.x):
-			if not is_drawn(Vector2i(x, y) + position):
-				image.set_pixel(x, y, before.get_pixel(x, y))
+	if not rect.has_area():
+		return
+	# Start at a position where the pattern repeats, so that it can begin at any pixel.
+	var start := Vector2i(
+		posmod(rect.position.x + position.x, SIZE), posmod(rect.position.y + position.y, SIZE)
+	)
+	var pattern := _create_mask(rect.size + Vector2i(SIZE, SIZE)).get_region(
+		Rect2i(start, rect.size)
+	)
+	var changed_part := image.get_region(rect)
+	image.blit_rect(before, rect, rect.position)
+	image.blit_rect_mask(changed_part, pattern, Rect2i(Vector2i.ZERO, rect.size), rect.position)
+
+
+func _create_mask(size: Vector2i) -> Image:
+	var mask := Image.create_empty(size.x, size.y, false, DrawMask.FORMAT)
+	for y in mini(SIZE, size.y):
+		for x in mini(SIZE, size.x):
+			if is_drawn(Vector2i(x, y)):
+				mask.set_pixel(x, y, Color.WHITE)
+	# Copy what is already there until the whole image is filled.
+	var filled := Vector2i(SIZE, SIZE)
+	while filled.x < size.x:
+		mask.blit_rect(mask, Rect2i(Vector2i.ZERO, filled), Vector2i(filled.x, 0))
+		filled.x *= 2
+	while filled.y < size.y:
+		mask.blit_rect(mask, Rect2i(0, 0, size.x, filled.y), Vector2i(0, filled.y))
+		filled.y *= 2
+	return mask
 
 
 ## Returns an image of the pattern with the given level, which is used as an icon.

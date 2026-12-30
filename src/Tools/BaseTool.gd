@@ -471,21 +471,27 @@ func _flip_rect(rect: Rect2, rect_size: Vector2, horiz: bool, vert: bool) -> Rec
 
 
 func _create_polylines(bitmap: BitMap) -> Array:
-	var lines := []
 	var bitmap_size := bitmap.get_size()
-	for y in bitmap_size.y:
-		for x in bitmap_size.x:
-			var p := Vector2i(x, y)
-			if not bitmap.get_bitv(p):
-				continue
-			if x <= 0 or not bitmap.get_bitv(p - Vector2i(1, 0)):
-				_add_polylines_segment(lines, p, p + Vector2i(0, 1))
-			if y <= 0 or not bitmap.get_bitv(p - Vector2i(0, 1)):
-				_add_polylines_segment(lines, p, p + Vector2i(1, 0))
-			if x + 1 >= bitmap_size.x or not bitmap.get_bitv(p + Vector2i(1, 0)):
-				_add_polylines_segment(lines, p + Vector2i(1, 0), p + Vector2i(1, 1))
-			if y + 1 >= bitmap_size.y or not bitmap.get_bitv(p + Vector2i(0, 1)):
-				_add_polylines_segment(lines, p + Vector2i(0, 1), p + Vector2i(1, 1))
+	if bitmap_size.x <= 0 or bitmap_size.y <= 0:
+		return []
+	var width := bitmap_size.x
+	var data := bitmap.convert_to_image().get_data()
+	var lines := []
+	# The lines that start or end at each position.
+	var lines_at: Dictionary[Vector2i, Array] = {}
+	var i := data.find(255)
+	while i != -1:
+		@warning_ignore("integer_division")
+		var p := Vector2i(i % width, i / width)
+		if p.x == 0 or data[i - 1] == 0:
+			_add_polylines_segment(lines, lines_at, p, p + Vector2i(0, 1))
+		if p.y == 0 or data[i - width] == 0:
+			_add_polylines_segment(lines, lines_at, p, p + Vector2i(1, 0))
+		if p.x + 1 == width or data[i + 1] == 0:
+			_add_polylines_segment(lines, lines_at, p + Vector2i(1, 0), p + Vector2i(1, 1))
+		if p.y + 1 == bitmap_size.y or data[i + width] == 0:
+			_add_polylines_segment(lines, lines_at, p + Vector2i(0, 1), p + Vector2i(1, 1))
+		i = data.find(255, i + 1)
 	return lines
 
 
@@ -501,25 +507,32 @@ func _fill_bitmap_with_points(points: Array[Vector2i], bitmap_size: Vector2i) ->
 	return bitmap
 
 
-func _add_polylines_segment(lines: Array, start: Vector2i, end: Vector2i) -> void:
-	for line in lines:
-		if line[0] == start:
-			line.insert(0, end)
-			return
-		if line[0] == end:
-			line.insert(0, start)
-			return
-		if line[line.size() - 1] == start:
-			line.append(end)
-			return
-		if line[line.size() - 1] == end:
-			line.append(start)
-			return
+## Makes a line longer that touches the segment, or adds a new one if there is none.
+func _add_polylines_segment(
+	lines: Array, lines_at: Dictionary[Vector2i, Array], start: Vector2i, end: Vector2i
+) -> void:
+	for segment: Array in [[start, end], [end, start]]:
+		var touching: Vector2i = segment[0]
+		var new_end: Vector2i = segment[1]
+		var candidates: Array = lines_at.get(touching, [])
+		if candidates.is_empty():
+			continue
+		var index: int = candidates.pop_back()
+		var line: Array = lines[index]
+		if line[0] == touching:
+			line.push_front(new_end)
+		else:
+			line.push_back(new_end)
+		lines_at.get_or_add(new_end, []).append(index)
+		return
 	lines.append([start, end])
+	lines_at.get_or_add(start, []).append(lines.size() - 1)
+	lines_at.get_or_add(end, []).append(lines.size() - 1)
 
 
 func _exit_tree() -> void:
 	if is_moving:
 		draw_end(Global.canvas.current_pixel.floor())
 	Global.canvas.previews_sprite.texture = null
+	Global.canvas.previews_sprite.position = Vector2.ZERO
 	Global.canvas.indicators.queue_redraw()

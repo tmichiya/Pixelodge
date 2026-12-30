@@ -17,11 +17,25 @@ var drawers := []
 
 
 class ColorOp:
+	## How [method process] changes a pixel. [constant REPLACE] always results in the color of
+	## [method get_replacement], [constant BLEND] is the same as [method Color.blend],
+	## and [constant OTHER] is anything else.
+	enum Mode { OTHER, REPLACE, BLEND }
+
 	var strength := 1.0
 	## If [code]true[/code], [method process_index] is used instead of [method process].
 	var uses_indices := false
 
 	func process(src: Color, _dst: Color) -> Color:
+		return src
+
+	## Returns how [method process] works for [param _src], so that many pixels can be changed at once.
+	## Needs to be overridden together with [method process] in order to be fast.
+	func get_mode(_src: Color) -> Mode:
+		return Mode.REPLACE if get_script() == ColorOp else Mode.OTHER
+
+	## Returns the color of every pixel if the mode is [constant REPLACE].
+	func get_replacement(src: Color) -> Color:
 		return src
 
 	## Changes a pixel of [param image] based on its palette index, instead of its color.

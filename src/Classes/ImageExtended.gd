@@ -248,6 +248,27 @@ func set_pixelv_custom(point: Vector2i, color: Color, index_image_only := false)
 		set_pixelv(point, new_color)
 
 
+## Changes all of the pixels that are visible in [param mask] to [param color].
+## [param position] is where the top left corner of the mask is located in the image.
+func fill_mask(mask: Image, position: Vector2i, color: Color) -> void:
+	var rect := Rect2i(Vector2i.ZERO, mask.get_size())
+	if is_indexed:
+		# Every pixel gets the same index, so it only has to be found once.
+		var first := mask.get_used_rect().position
+		if not mask.get_used_rect().has_area():
+			return
+		while mask.get_pixelv(first).a == 0.0:
+			first.x += 1
+		set_pixelv_custom(position + first, color)
+		color = get_pixelv(position + first)
+		var indices := Image.create_empty(rect.size.x, rect.size.y, false, Image.FORMAT_R8)
+		indices.fill(indices_image.get_pixelv(position + first))
+		indices_image.blit_rect_mask(indices, mask, rect, position)
+	var filled := Image.create_empty(rect.size.x, rect.size.y, false, get_format())
+	filled.fill(color)
+	blit_rect_mask(filled, mask, rect, position)
+
+
 ## Returns the palette index of a pixel in indexed mode, or -1 if nothing has been drawn there.
 func get_palette_index(point: Vector2i) -> int:
 	return indices_image.get_pixelv(point).r8 - 1

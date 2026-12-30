@@ -180,22 +180,9 @@ func cancel_tool() -> void:
 func draw_preview() -> void:
 	if not _drawing:
 		return
-	var previews := Global.canvas.previews_sprite
 	var points := _bezier()
-	var final_points := get_coords_to_draw(points, false)
-	var image := Image.create(
-		Global.current_project.size.x, Global.current_project.size.y, false, Image.FORMAT_LA8
-	)
-	for i in final_points.size():
-		if Rect2i(Vector2i.ZERO, image.get_size()).has_point(final_points[i]):
-			image.set_pixelv(final_points[i], Color.WHITE)
-
-	# Handle mirroring
-	for point in mirror_array(final_points):
-		if Rect2i(Vector2i.ZERO, image.get_size()).has_point(point):
-			image.set_pixelv(point, Color.WHITE)
-	var texture := ImageTexture.create_from_image(image)
-	previews.texture = texture
+	if _is_preview_outdated([points]):
+		_show_preview(_painter.create_shape_mask(points, [], _get_preview_area()))
 
 	var canvas := Global.canvas.previews
 	var circle_radius := Vector2.ONE * (5.0 / Global.camera.zoom.x)
@@ -228,26 +215,43 @@ func _draw_shape() -> void:
 	var points := _bezier()
 	prepare_undo()
 	_prepare_tool()
-	var final_points := get_coords_to_draw(points)
-	for point in final_points:
-		_fill_inside_rect = _fill_inside_rect.expand(point)
-		_set_pixel(point)
-
-	if _fill_inside:
-		if is_image_brush():
-			for point in points:
-				_fill_inside_rect = _fill_inside_rect.expand(point)
-		var v := Vector2i()
-		for x in _fill_inside_rect.size.x:
-			v.x = x + _fill_inside_rect.position.x
-			for y in _fill_inside_rect.size.y:
-				v.y = y + _fill_inside_rect.position.y
-				if Geometry2D.is_point_in_polygon(v, points):
-					var coords_to_draw := _draw_tool(v)
-					for coord in coords_to_draw:
+	if _painter.can_draw_mask():
+		var filling: Array[Rect2i] = []
+		if _fill_inside:
+			filling = _get_filling(points)
+		_painter.draw_mask(
+			_painter.create_shape_mask(points, filling, _painter.get_drawable_area(), false)
+		)
+	else:
+		for point in get_coords_to_draw(points):
+			_set_pixel(point)
+		if _fill_inside:
+			for area in _get_filling(points):
+				for y in range(area.position.y, area.end.y):
+					for coord in _draw_tool(Vector2i(area.position.x, y)):
 						_set_pixel(coord)
 	_clear()
 	commit_undo("Draw Shape")
+
+
+## Returns the area inside of [param points], as rectangles with a width of one pixel.
+func _get_filling(points: Array[Vector2i]) -> Array[Rect2i]:
+	var filling: Array[Rect2i] = []
+	var brush_rect := Rect2i(0, 0, 1, 1) if is_image_brush() else _painter.get_brush().rect
+	for point in points:
+		_fill_inside_rect = _fill_inside_rect.expand(point + brush_rect.position)
+		_fill_inside_rect = _fill_inside_rect.expand(point + brush_rect.end - Vector2i.ONE)
+	var polygon := PackedVector2Array(points)
+	for x in range(_fill_inside_rect.position.x, _fill_inside_rect.end.x):
+		var start := _fill_inside_rect.position.y
+		for y in range(_fill_inside_rect.position.y, _fill_inside_rect.end.y + 1):
+			if y < _fill_inside_rect.end.y:
+				if Geometry2D.is_point_in_polygon(Vector2(x, y), polygon):
+					continue
+			if y > start:
+				filling.append(Rect2i(x, start, 1, y - start))
+			start = y + 1
+	return filling
 
 
 func _clear() -> void:
@@ -256,7 +260,7 @@ func _clear() -> void:
 	if _drawing:
 		Tools.active_multi_state_tools -= 1
 		_drawing = false
-	Global.canvas.previews_sprite.texture = null
+	_clear_preview()
 	_editing_out_control_point = false
 	Global.canvas.previews.queue_redraw()
 
