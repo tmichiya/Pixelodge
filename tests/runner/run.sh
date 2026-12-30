@@ -11,5 +11,6 @@ printf '[autoload]\nZzRun="*res://zz_run.gd"\n[gui]\ntimers/tooltip_delay_sec=0.
 if [ "$(cat "$L/imported" 2>/dev/null)" != "$(git rev-parse HEAD)" ]; then
   timeout 200 "$GODOT" --headless --path . --import > "$L/imp.log" 2>&1 </dev/null; git rev-parse HEAD > "$L/imported"
 fi
-ZZ_TESTS="$*" ZZ_ALONE=$ALONE timeout ${TOTAL:-900} "$GODOT" --path . --language ja --windowed --resolution 1400x900 --position $((5000+K*1500)),100 > "$L/run.log" 2>&1 </dev/null
+# On a desktop of its own, so that the windows never take the focus away from other programs.
+ZZ_TESTS="$*" ZZ_ALONE=$ALONE timeout ${TOTAL:-900} "$PYTHON" "$R/hidden.py" "$GODOT" --path . --language ja --windowed --resolution 1400x900 --position $((5000+K*1500)),100 > "$L/run.log" 2>&1 </dev/null
 rm -rf override.cfg zz_run.gd zz_run.gd.uid zz
