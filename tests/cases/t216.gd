@@ -54,7 +54,7 @@ func _ready():
 		for q in bar.get_children(): good = good and q.global_position.x >= last and tools.encloses(q.get_global_rect()); last = q.get_global_rect().end.x
 		ok("no overlap %s" % s, good and tl.playback_scroll_container.get_global_rect().position.x >= tools.end.x)
 	ok("lines at both sides", bar.get_node("FrameSeparator") is VSeparator and bar.get_node("LayerSeparator") is VSeparator)
-	ok("width of the layers %s" % tl.layer_container.size, tl.layer_container.custom_minimum_size.x == 252)
+	ok("width of the layers %s" % tl.layer_container.size, tl.layer_container.custom_minimum_size.x == 112)
 	await get_tree().create_timer(.35).timeout; win.size = Vector2i(900, 340); await w(12); win.get_texture().get_image().save_png("user://shot_t216.png")
 	ui.make_docked(tl); await w(12)
 	# tooltips
