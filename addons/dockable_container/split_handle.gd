@@ -12,12 +12,15 @@ const SPLIT_MOUSE_CURSOR_SHAPE: Array[Control.CursorShape] = [
 ]
 
 const SizeLock := preload("size_lock.gd")
+const Columns := preload("columns.gd")
 
 ## The distance between two panels.
 const SEPARATION := 2
 ## The size of the area that can be dragged, which overlaps the panels.
 const GRAB_SIZE := 8
 
+## Moves the borders between columns, which only change the two columns beside them.
+var columns: Columns
 var layout_split: DockableLayoutSplit:
 	set(value):
 		layout_split = value
@@ -48,10 +51,12 @@ func _draw() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = event.is_pressed()
-		if event.double_click:
+		if event.double_click and not (columns and columns.center_border(layout_split)):
 			layout_split.percent = 0.5
 	elif _dragging and event is InputEventMouseMotion:
 		var mouse_in_parent: Vector2 = get_transform() * event.position
+		if columns and columns.move_border(layout_split, mouse_in_parent.x):
+			return
 		if layout_split.is_horizontal():
 			layout_split.percent = (
 				(mouse_in_parent.x - _parent_rect.position.x) / _parent_rect.size.x

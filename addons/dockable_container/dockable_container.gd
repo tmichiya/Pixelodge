@@ -23,6 +23,7 @@ const DropTarget := preload("drop_target.gd")
 const PanelTitle := preload("panel_title.gd")
 const SizeLock := preload("size_lock.gd")
 const EmptyArea := preload("empty_area.gd")
+const Columns := preload("columns.gd")
 const DRAG_TYPES: PackedStringArray = [
 	"tab_container_tab", "tabc_element", "tab", PanelTitle.DRAG_TYPE
 ]
@@ -103,6 +104,7 @@ var _current_split_index := 0
 var _children_names := {}
 var _layout_dirty := false
 var _bottom_area: BottomArea
+var _columns := Columns.new(self, _get_visible_names)
 
 
 func _init() -> void:
@@ -214,13 +216,16 @@ func _move_to_target(contents: Array[Control], target: DropTarget) -> void:
 			content.get_parent().remove_child(content)
 			add_child(content)
 	var first_content := contents[0]
-	if target.kind == DropTarget.Kind.SPLIT:
+	_columns.forget(contents)
+	if target.kind in [DropTarget.Kind.SPLIT, DropTarget.Kind.COLUMN]:
 		_layout.split_with_node(target.node, first_content, target.margin, target.percent)
 	else:
 		_layout.move_node_to_leaf(first_content, target.leaf, target.leaf.names.size())
 	var leaf := _layout.get_leaf_for_node(first_content)
 	for i in range(1, contents.size()):
 		_layout.move_node_to_leaf(contents[i], leaf, leaf.names.size())
+	if target.kind == DropTarget.Kind.COLUMN:
+		_columns.commit(target.columns)
 	for content in contents:
 		if is_size_locked(content):
 			_layout.size_locks[String(content.name)] = Vector2.ZERO  # It keeps its new size.
@@ -285,14 +290,27 @@ func _find_drop_target(point: Vector2, window: FloatingWindow = null) -> DropTar
 		if not target_panel.tabs_visible and DropTarget.find_edge(header_rect, point, 3) == 2:
 			return _create_split_target(_layout.root, get_global_rect(), 2, contents)
 		return DropTarget.new(DropTarget.Kind.TAB, header_rect, target_panel.leaf)
+	var is_too_narrow := false
 	if get_global_rect().has_point(point) and not (is_whole_home and panels.size() == 1):
 		var outer_edge := DropTarget.find_edge(get_global_rect(), point, DropTarget.OUTER_EDGE_SIZE)
-		if outer_edge >= 0:
+		if outer_edge >= 2:
 			return _create_split_target(_layout.root, get_global_rect(), outer_edge, contents)
+		var lengths := _get_dropped_lengths(contents, Vector2.AXIS_X)
+		if window and lengths.x > 0:
+			# Windows can be larger than small panels like the tools.
+			lengths.x = window.size.x / window.content_scale_factor
+			lengths.x = minf(lengths.x, _get_home_rect(window.window_content).size.x)
+		elif home and lengths.x > 0:
+			lengths.x = home.get_full_rect().size.x
+		lengths.y += PanelOutline.MARGIN * 2
+		var target := _columns.find_target(point, contents, lengths.x, lengths.y)
+		if target and target.kind != DropTarget.Kind.WINDOW:
+			return target
+		is_too_narrow = target != null
 	var home_rect := _get_home_rect(window.window_content) if window else Rect2()
 	if home_rect.has_point(point):
 		return DropTarget.new(DropTarget.Kind.HOME, home_rect)
-	if target_panel:
+	if target_panel and not is_too_narrow:
 		var target := _find_target_in_panel(point, target_panel, contents, window != null)
 		if target_panel == home and (is_whole_home or not target):
 			return DropTarget.new(DropTarget.Kind.HOME, home.get_full_rect())
@@ -326,6 +344,13 @@ func _create_split_target(
 	node: DockableLayoutNode, area: Rect2, edge: int, contents: Array[Control]
 ) -> DropTarget:
 	var axis := Vector2.AXIS_X if edge < 2 else Vector2.AXIS_Y
+	var lengths := _get_dropped_lengths(contents, axis)
+	return DropTarget.create_split(node, area, edge, lengths.x, lengths.y)
+
+
+## Returns the length that panels should have where they are dropped, and the smallest one.
+## The first one is zero for toolbars, which are always as small as possible.
+func _get_dropped_lengths(contents: Array[Control], axis: int) -> Vector2:
 	var smallest_length := 0.0
 	var length := 0.0
 	for content in contents:
@@ -337,7 +362,7 @@ func _create_split_target(
 		length = maxf(length, content_length)
 	if _are_toolbars(contents):
 		length = 0.0
-	return DropTarget.create_split(node, area, edge, length, smallest_length)
+	return Vector2(length, smallest_length)
 
 
 func _has_main_name(contents: Array[Control]) -> bool:
@@ -358,7 +383,8 @@ func _get_smallest_window_size(contents: Array[Control]) -> Vector2i:
 func _show_drop_target(target: DropTarget) -> void:
 	if target:
 		var is_window := target.kind == DropTarget.Kind.WINDOW
-		_drag_n_drop_panel.show_target(target.rect, is_window)
+		var is_column := target.kind == DropTarget.Kind.COLUMN
+		_drag_n_drop_panel.show_target(target.rect, is_window, is_column)
 	else:
 		_drag_n_drop_panel.show_target(Rect2(), false)
 
@@ -412,6 +438,8 @@ func _get_home_rect(content: Control) -> Rect2:
 	if not node:
 		return Rect2()
 	var rect := _get_visible_rect(node)
+	if not rect.has_area():
+		rect = _columns.get_returning_rect(node, content)
 	while not rect.has_area() and node.parent:
 		var split := node.parent
 		var is_first := split.first == node
@@ -446,7 +474,7 @@ func _on_window_dragged(mouse: Vector2i, window: FloatingWindow) -> void:
 	var target := _find_drop_target(_get_main_window_point(mouse), window)
 	if target:
 		_drag_n_drop_panel.enable(false)
-		_drag_n_drop_panel.show_target(target.rect, false)
+		_drag_n_drop_panel.show_target(target.rect, false, target.kind == DropTarget.Kind.COLUMN)
 	else:
 		_drag_n_drop_panel.disable()
 
@@ -780,6 +808,7 @@ func restore_windows() -> void:
 				contents.append(panel)
 		if not contents.is_empty():
 			_convert_to_window(contents)
+	_columns.reset()
 	_layout_dirty = true
 	queue_sort()
 
@@ -1057,7 +1086,13 @@ func _resort() -> void:
 		_calculate_all(children_list)
 	if _bottom_area and children_list.is_empty():
 		children_list.append(_bottom_area)
-	_fit_panel_and_split_list_to_rect(children_list, rect)
+	_columns.clear_rects()
+	_fit_panel_and_split_list_to_rect(children_list.duplicate(), rect)
+	for level in Columns.MAX_ROWS:
+		if _columns.keep_widths(level):
+			_columns.clear_rects()
+			_fit_panel_and_split_list_to_rect(children_list.duplicate(), rect)
+	_columns.remember()
 
 	_untrack_children_after(_panel_container, _current_panel_index)
 	_untrack_children_after(_split_container, _current_split_index)
@@ -1071,11 +1106,16 @@ func _calculate_all(result: Array):
 
 
 func _has_visible_panels(layout_node: DockableLayoutNode) -> bool:
+	return not _get_visible_names(layout_node).is_empty()
+
+
+func _get_visible_names(layout_node: DockableLayoutNode) -> PackedStringArray:
+	var names := PackedStringArray()
 	for node_name in layout_node.get_names():
 		var node: Control = _children_names.get(node_name)
 		if node and not is_control_hidden(node):
-			return true
-	return false
+			names.append(node_name)
+	return names
 
 
 ## Returns [code]true[/code] if the panels of a leaf are above or below other panels.
@@ -1169,6 +1209,8 @@ func _calculate_node(result: Array, layout_node: DockableLayoutNode):
 ## Be sure to call this with the result from `_calculate_split_minimum_sizes`.
 func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2) -> void:
 	var control = panel_and_split_list.pop_back()
+	if control:
+		_columns.add_rect(control, rect)
 	if control is DockablePanel:
 		var title: PanelTitle = control.title
 		var is_compact := not title.has_space_for_text(rect.size.x)
@@ -1222,6 +1264,7 @@ func _get_split(idx: int) -> SplitHandle:
 	if idx < _split_container.get_child_count():
 		return _split_container.get_child(idx)
 	var split := SplitHandle.new()
+	split.columns = _columns
 	_split_container.add_child(split)
 	return split
 
@@ -1243,6 +1286,7 @@ func _on_panel_tab_layout_changed(tab: int, panel: DockablePanel) -> void:
 	if not _is_managed_node(control):
 		control.get_parent().remove_child(control)
 		add_child(control)
+	_columns.forget([control])
 	_layout.move_node_to_leaf(control, panel.leaf, tab)
 	queue_sort()
 

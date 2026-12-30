@@ -6,12 +6,15 @@ extends Control
 const WINDOW_TITLE_HEIGHT := 24
 const LINE_WIDTH := 2
 const FILL_ALPHA := 0.3
+## New columns have a thicker frame in another color than places beside a single panel.
+const COLUMN_LINE_WIDTH := 4
 
 ## The areas that handle the dropped tabs themselves.
 var tab_bar_rects: Array[Rect2] = []
 
 var _target_rect := Rect2()
 var _is_window := false
+var _is_column := false
 
 
 func _init() -> void:
@@ -35,6 +38,10 @@ func _draw() -> void:
 		var title_rect := Rect2(_target_rect.position, Vector2(_target_rect.size.x, 0))
 		draw_rect(title_rect.grow_side(SIDE_TOP, WINDOW_TITLE_HEIGHT), fill_color)
 		draw_rect(_target_rect.grow_side(SIDE_TOP, WINDOW_TITLE_HEIGHT), color, false, LINE_WIDTH)
+	elif _is_column:
+		color = get_theme_color(&"drop_column", &"Design")
+		draw_rect(_target_rect, Color(color, FILL_ALPHA))
+		draw_rect(_target_rect.grow(-COLUMN_LINE_WIDTH * 0.5), color, false, COLUMN_LINE_WIDTH)
 	else:
 		draw_rect(_target_rect, fill_color)
 		draw_rect(_target_rect.grow(-LINE_WIDTH * 0.5), color, false, LINE_WIDTH)
@@ -54,7 +61,8 @@ func disable() -> void:
 	show_target(Rect2(), false)
 
 
-func show_target(rect: Rect2, is_window: bool) -> void:
+func show_target(rect: Rect2, is_window: bool, is_column := false) -> void:
 	_target_rect = rect
 	_is_window = is_window
+	_is_column = is_column
 	queue_redraw()
