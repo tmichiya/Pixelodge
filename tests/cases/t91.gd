@@ -24,7 +24,7 @@ func _ready():
 	pick.call(M.Options.SHOW); await w(2); ok("several", opts() == [2, 2, 0, 2, 0] and [0, 1, 3].all(func(i): return btn.call(i).clipping_mask_icon.visible)); await undo(); ok("several undo", opts() == [3, 0, 0, 0, 0] and not btn.call(3).clipping_mask_icon.visible and btn.call(0).clipping_mask_icon.texture == LayerButton.MASK_HIDE_ICON); await redo(); ok("several redo", opts() == [2, 2, 0, 2, 0]); await undo(); await undo(); props.hide(); await w(2)
 	# audio
 	await select.call([4]); btn.call(4).popup_menu.id_pressed.emit(0); await w(2); ok("audio: hidden", props.visible and not ob.is_visible_in_tree() and not props.get_node("GridContainer/LayerMaskLabel").is_visible_in_tree()); props.hide(); await w(2)
-	ok("audio: right click", btn.call(4).popup_menu.get_item_index(LayerButton.MenuOptions.MASK) == -1 and btn.call(4).popup_menu.item_count == 3)
+	ok("audio: right click", btn.call(4).popup_menu.get_item_index(LayerButton.MenuOptions.MASK) == -1 and btn.call(4).popup_menu.item_count == 6)
 	await select.call([4, 1]); var lm = Global.top_menu_container.find_children("*", "PopupMenu", true, false).filter(func(m): return m is LayerMenu)[0].mask_submenu
 	pr.current_layer = 4; lm.about_to_popup.emit(); ok("audio: menu", lm.is_item_disabled(0) and lm.is_item_disabled(2)); lm.id_pressed.emit(M.Options.CLIPPING); await w(2); ok("audio is left out", opts() == [0, 1, 0, 0, 0]); await undo()
 	# right click

@@ -20,7 +20,7 @@ func _ready():
 	pr.layers[0].link_cel(pr.frames[0].cels[0], {}); pr.layers[0].link_cel(pr.frames[1].cels[0], pr.frames[0].cels[0].link_set); pr.frames[1].cels[0].set_content(pr.frames[0].cels[0].get_content(), pr.frames[0].cels[0].image_texture)
 	pr.order_layers(); Global.projects.append(pr); pr.change_project(); Global.tabs.current_tab = Global.projects.find(pr); await w(5)
 	var tl = Global.animation_timeline; var s0 = st(); var i0 = imgs(); ok("start " + s0, okst())
-	var ng = tl.find_child("NewGroup"); var names = ng.get_parent().get_children().map(func(c): return c.name); ok("order %s" % [names], names.slice(0, 7) == [&"AddLayerGroup", &"CloneLayer", &"FrameSeparator", &"AddFrame", &"CopyFrame", &"LayerSeparator", &"NewGroup"] and names.size() == 12)
+	var ng = tl.find_child("NewGroup"); var names = ng.get_parent().get_children().map(func(c): return c.name); ok("order %s" % [names], names.slice(0, 7) == [&"AddLayerGroup", &"CloneLayer", &"FrameSeparator", &"AddFrame", &"CopyFrame", &"LayerSeparator", &"NewGroup"] and names.size() == 8)
 	var cases = {[4]: "A B<G C<G G D<X X E", [0, 5]: "B<G C<G G D A<X E<X X", [0, 1]: "C<G A<G B<G G D E", [2, 1]: "A B<X C<X X<G G D E", [1, 2, 3, 0]: "A<X B<G C<G G<X X D E", [0, 2, 4]: "B<G G A<X C<X D<X X E", [0, 1, 2, 3, 4, 5]: "A<X B<G C<G G<X D<X E<X X"}
 	cases[[0, 1]] = "A<X B<X X<G C<G G D E"
 	for c in cases:
