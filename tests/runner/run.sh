@@ -4,6 +4,8 @@
 export APPDATA="$(cygpath -w "$L/appdata")"; A="$L/appdata/pixelorama"; mkdir -p "$A"
 [ -n "$KEEP" ] || find "$A" -mindepth 1 -maxdepth 1 ! -name shader_cache -exec rm -rf {} +
 [ -n "$FIX" ] && cp -r "$FIX/." "$A/"
+# The tests expect the scale 100%, which is not the default one.
+[ -f "$A/config.ini" ] || printf '[preferences]\n\ndisplay_scale_percent=100.0\n' > "$A/config.ini"
 mkdir -p zz; for t in "$@"; do cat "$R/head.gd" "$TESTS/cases/$t.gd" > zz/$t.gd; done; cp "$R/runner.gd" zz_run.gd
 printf '[autoload]\nZzRun="*res://zz_run.gd"\n[gui]\ntimers/tooltip_delay_sec=0.12\n' > override.cfg
 if [ "$(cat "$L/imported" 2>/dev/null)" != "$(git rev-parse HEAD)" ]; then

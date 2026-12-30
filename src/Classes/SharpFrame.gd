@@ -67,16 +67,51 @@ static func has_colors(stylebox: StyleBox) -> bool:
 	return stylebox is StyleBoxFlat or stylebox is SharpFrame
 
 
-func _draw(to_canvas_item: RID, rect: Rect2) -> void:
-	var transform := Transform2D.IDENTITY
-	var item := get_current_item_drawn()
-	if is_instance_valid(item) and item.is_inside_tree():
-		transform = item.get_viewport_transform() * item.get_global_transform()
-		_track(item, transform)
+## Returns the frame of a control that fills [param area] with a color. The frame begins inside
+## of the area and ends just outside of it, without a gap at any display scale.
+static func get_frame_around(item: CanvasItem, area: Rect2) -> Rect2:
+	var transform := item.get_viewport_transform() * item.get_global_transform()
 	var scale := transform.get_scale()
 	if scale.x <= 0.0 or scale.y <= 0.0 or not is_zero_approx(transform.get_rotation()):
-		transform = Transform2D.IDENTITY
-		scale = Vector2.ONE
+		return area.grow_individual(0, 0, WIDTH, WIDTH)
+	var end := (transform * area.end).round() + Vector2.ONE * get_pixel_width(scale)
+	return Rect2(area.position, transform.affine_inverse() * end - area.position)
+
+
+## Draws a line that is as thick as a frame on the axis [param axis].
+static func draw_filled(
+	item: CanvasItem, to_canvas_item: RID, rect: Rect2, axis: int, color: Color
+) -> void:
+	var transform := _get_drawn_transform(item)
+	var scale := transform.get_scale()
+	var start := (transform * rect.position).round()
+	var end := (transform * rect.end).round()
+	end[axis] = start[axis] + get_pixel_width(scale)
+	var inverse := transform.affine_inverse()
+	rect = Rect2(inverse * start, (end - start) / scale)
+	RenderingServer.canvas_item_add_rect(to_canvas_item, rect, color)
+
+
+## Returns the thickness of frames in pixels of the screen.
+static func get_pixel_width(scale: Vector2) -> int:
+	return maxi(roundi(WIDTH * scale.x), 1)
+
+
+## Returns the transform to the screen of the item that is being drawn.
+static func _get_drawn_transform(item: CanvasItem) -> Transform2D:
+	if not is_instance_valid(item) or not item.is_inside_tree():
+		return Transform2D.IDENTITY
+	var transform := item.get_viewport_transform() * item.get_global_transform()
+	_track(item, transform)
+	var scale := transform.get_scale()
+	if scale.x <= 0.0 or scale.y <= 0.0 or not is_zero_approx(transform.get_rotation()):
+		return Transform2D.IDENTITY
+	return transform
+
+
+func _draw(to_canvas_item: RID, rect: Rect2) -> void:
+	var transform := _get_drawn_transform(get_current_item_drawn())
+	var scale := transform.get_scale()
 	var start := (transform * rect.position).round()
 	var end := (transform * rect.end).round()
 	var pixels := Vector2.ONE * roundf(inset * scale.x)
@@ -90,7 +125,7 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 		to_canvas_item,
 		Transform2D(0.0, Vector2.ONE / scale, 0.0, transform.affine_inverse() * start)
 	)
-	var width := maxi(roundi(WIDTH * scale.x), 1)
+	var width := get_pixel_width(scale)
 	var corner := mini(roundi(radius * scale.x), floori(mini(size.x, size.y) / 2.0))
 	if bg_color.a > 0.0:
 		_draw_part(to_canvas_item, size, corner, width, bg_color, border_color.a8)

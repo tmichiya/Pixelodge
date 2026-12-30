@@ -276,7 +276,7 @@ class ThemeProperty:
 					stylebox.border_color = color
 				else:
 					stylebox.bg_color = color
-			elif stylebox is StyleBoxLine:
+			elif SharpLine.has_color(stylebox):
 				stylebox.color = color
 			theme.set_stylebox(name, theme_type, stylebox)
 
@@ -289,7 +289,7 @@ class ThemeProperty:
 				if border:
 					return stylebox.border_color
 				return stylebox.bg_color
-			elif stylebox is StyleBoxLine:
+			elif SharpLine.has_color(stylebox):
 				return stylebox.color
 		return Color.BLACK
 

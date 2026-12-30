@@ -14,6 +14,7 @@ bash tests/runner/clean.sh               # 作業用のworktreeを片付ける
 
 - コミットした内容を試す。まだコミットしていない変更は入らない。
 - 作業用のworktree、設定、記録は一時フォルダの `pixelodge-tests` に作る(`PIXELODGE_TEST_DIR` で変えられる)。ふだん使うアプリの設定には触らない。
+- 表示スケールは100%で走らせる(アプリの初期値は画面によって違うため)。
 - 画面の外にウィンドウを4つまで開く。`FAIL` か `STOPPED` が出たら失敗。記録は `L0` から `L3` の `mix.log` と `own.log`。
 
 | 場所 | 中身 |

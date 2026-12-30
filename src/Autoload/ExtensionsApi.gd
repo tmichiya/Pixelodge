@@ -423,7 +423,7 @@ class ThemeAPI:
 						elif s_box is SharpFrame:
 							colors[main_key % "background_color"] = s_box.bg_color.to_html()
 							colors[main_key % "border_color"] = s_box.border_color.to_html()
-						elif s_box is StyleBoxLine:
+						elif SharpLine.has_color(s_box):
 							var color_key := main_key % "color"
 							colors[color_key] = s_box.color.to_html()
 		return colors
@@ -481,7 +481,7 @@ class ThemeAPI:
 										"Warning: Set Shadow size/offset of stylebox -> %s " % key
 									)
 								s_box.shadow_color = color
-					elif s_box is StyleBoxLine:
+					elif SharpLine.has_color(s_box):
 						match name_and_theme_type[2]:
 							"color":
 								s_box.color = color

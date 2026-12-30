@@ -83,25 +83,29 @@ func set_swatch_size(swatch_size: Vector2) -> void:
 
 
 func _draw() -> void:
+	var frame := SharpFrame.get_frame_around(self, Rect2(Vector2.ZERO, size))
 	if not empty:
+		# The frame may begin one pixel after the end of the color at scales such as 110%.
+		var gap := frame.size - size
+		draw_rect(Rect2(size.x, 0, gap.x * 0.6, size.y), color)
+		draw_rect(Rect2(0, size.y, size.x + gap.x * 0.6, gap.y * 0.6), color)
 		# Black border around swatches with a color
-		draw_rect(Rect2(Vector2.ONE, size), Color.BLACK, false, 1)
+		_draw_frame(frame, Color.BLACK)
 	else:
 		var border_color := Color(get_theme_color(&"font_color", &"Label"), EMPTY_BORDER_ALPHA)
-		draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE), border_color, false, 1)
+		_draw_frame(Rect2(Vector2.ZERO, size), border_color)
 
 	if show_left_highlight:
 		# Display outer border highlight
-		draw_rect(Rect2(Vector2.ONE, size), Color.WHITE, false, 1)
-		draw_rect(Rect2(Vector2(2, 2), size - Vector2(2, 2)), Color.BLACK, false, 1)
+		_draw_frame(frame, Color.WHITE)
+		_draw_frame(frame, Color.BLACK, 1)
 
 	if show_right_highlight:
 		# Display inner border highlight
-		var margin := size / 4
-		draw_rect(Rect2(margin, size - margin * 2), Color.BLACK, false, 1)
-		draw_rect(
-			Rect2(margin - Vector2.ONE, size - margin * 2 + Vector2(2, 2)), Color.WHITE, false, 1
-		)
+		var margin := size / 4 - Vector2(2, 2)
+		var inner_frame := Rect2(margin, size - margin * 2 - Vector2.ONE)
+		_draw_frame(inner_frame, Color.WHITE)
+		_draw_frame(inner_frame, Color.BLACK, 1)
 	if is_selected:
 		_draw_selection()
 	if is_transparent_index:
@@ -132,6 +136,12 @@ func _draw() -> void:
 			text_color.inverted()
 		)
 		draw_string(font, str_pos, text, HORIZONTAL_ALIGNMENT_RIGHT, -1, size.x / 2, text_color)
+
+
+func _draw_frame(rect: Rect2, frame_color: Color, inset := 0) -> void:
+	var frame := SharpFrame.new(frame_color)
+	frame.inset = inset
+	draw_style_box(frame, rect)
 
 
 ## A thick frame with a filled corner, which is different from the thin one of the current color.
