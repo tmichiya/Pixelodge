@@ -20,7 +20,7 @@ func _ready():
 	await w(8); ok("three windows", fws().size() == 3)
 	var l0 = ui.layout; var other = Global.default_layouts[0].clone(); ui.layout = other; await w(6); ok("other layout docks", fws().is_empty()); ok("data kept", dws(l0).size() == 3); ui.layout = l0; await w(8); ok("layout restores windows", fws().size() == 3 and ui.get_floating_window(ui.find_child("Palettes", true, false) if ui.has_node("Palettes") else fws()[0].window_content) != null)
 	m.id_pressed.emit(m.DOCK_ALL_ID); await w(8); ok("dock all", fws().is_empty() and dws(l0).is_empty())
-	var panel; for p in ui._panel_container.get_children(): if p is TabContainer and p.get_tab_count() > 1: panel = p; break
+	ui.show_in_place(ui.get_node("Reference Images")); await w(6); var panel; for p in ui._panel_container.get_children(): if p is TabContainer and p.get_tab_count() > 1: panel = p; break
 	var tab = panel.get_tab_control(1).reference_to; ui._dragged_contents = ui._get_dragged_contents({"type": "tab", "tab_index": 1, "from_path": panel.get_tab_bar().get_path()}); ok("dragged tab", ui._dragged_contents == [tab])
 	var mouse = DisplayServer.mouse_get_position(); var outside = not Rect2i(root.get_position_with_decorations(), root.get_size_with_decorations()).has_point(mouse); ui._is_drag_released = true; ui._drag_position = Vector2(-400, 200); outside = true; ui._finish_drag(); await w(8); ok("drop outside (%s)" % outside, (ui.get_floating_window(tab) != null) == outside)
 	m.id_pressed.emit(m.DOCK_ALL_ID); await w(4)

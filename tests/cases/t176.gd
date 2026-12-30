@@ -1,5 +1,5 @@
 func _ready():
-	await start(); var F = InterfaceFont; var G = Global; var tm = G.top_menu_container
+	await start(); await full_layouts(); var F = InterfaceFont; var G = Global; var tm = G.top_menu_container
 	for n in ["", "Pixelodge UI JP", "Roboto", "Arial"]:
 		G.theme_font_name = n; await w(4); var th = G.control.theme; var d = th.default_font; var num = th.get_font("font", "ValueSlider"); var b = th.get_font("font", "BoldLabel"); var thin = n in ["", "Pixelodge UI JP"]
 		ok("text " + n, (d is FontVariation and is_equal_approx(d.variation_embolden, .4) and d.base_font == G.theme_font) if thin else d == G.theme_font); ok("numbers " + n, is_equal_approx(num.variation_embolden, .4 if thin else 0.0))

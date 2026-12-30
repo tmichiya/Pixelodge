@@ -16,11 +16,13 @@ const BIG_BUTTON_SIZE := Vector2(36, 36)
 var pen_inverted := false
 
 @onready var scroll_container: ScrollContainer = $"../.."
+@onready var hidden_tools_button: HiddenToolsButton = $HiddenTools
 
 
 func _ready() -> void:
 	scroll_container.resized.connect(update_button_size)
 	child_entered_tree.connect(func(_child: Node): update_button_size.call_deferred())
+	update_button_size()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -41,14 +43,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	for action in FILLED_SHAPE_TOOLS:
 		var shape_tool := FILLED_SHAPE_TOOLS[action]
-		if get_node(shape_tool).visible and event.is_action_pressed(action, false, true):
+		if (
+			Tools.can_use_tool(Tools.tools[shape_tool])
+			and event.is_action_pressed(action, false, true)
+		):
 			_assign_shape_tool(shape_tool, true)
 			return
 
 	for tool_name in Tools.tools:  # Handle tool shortcuts
-		if not get_node(tool_name).visible:
-			continue
 		var t: Tools.Tool = Tools.tools[tool_name]
+		if not Tools.can_use_tool(t):
+			continue
 		var right_tool_shortcut := "right_" + t.shortcut + "_tool"
 		if not Global.single_tool_mode and InputMap.has_action(right_tool_shortcut):
 			if event.is_action_pressed(right_tool_shortcut, false, true):
@@ -80,11 +85,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Uses the amount of tools of pixel layers, so that the size does not depend on the current layer.
+## If there are hidden tools, there is always space for the ones that both mouse buttons can have.
 func update_button_size() -> void:
 	var tool_count := 0
-	for tool_name in Tools.tools:
-		if Tools.is_tool_available(Global.LayerTypes.PIXEL, Tools.tools[tool_name]):
-			tool_count += 1
+	var hidden_count := 0
+	for t: Tools.Tool in Tools.tools.values():
+		if Tools.is_tool_available(Global.LayerTypes.PIXEL, t):
+			if t.is_hidden:
+				hidden_count += 1
+			else:
+				tool_count += 1
+	tool_count += mini(hidden_count, 1 if Global.single_tool_mode else 2)
+	hidden_tools_button.visible = Tools.has_hidden_tools()
+	if hidden_tools_button.visible:
+		tool_count += 1
 	var new_size := BUTTON_SIZE
 	if Global.tool_button_size == Global.ButtonSize.BIG:
 		new_size = BIG_BUTTON_SIZE

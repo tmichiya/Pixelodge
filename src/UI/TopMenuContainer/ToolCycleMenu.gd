@@ -47,7 +47,7 @@ static func select_next_tool(index: int) -> void:
 	var available := PackedStringArray()
 	var current := String(Tools.get_tool(MOUSE_BUTTON_LEFT).tool_node.name)
 	for tool_name in get_cycle(index):
-		if Tools.tools[tool_name].button_node.visible or tool_name == current:
+		if Tools.can_use_tool(Tools.tools[tool_name]) or tool_name == current:
 			available.append(tool_name)
 	if available.is_empty():
 		return

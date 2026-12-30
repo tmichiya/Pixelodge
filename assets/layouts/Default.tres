@@ -162,6 +162,8 @@ script = ExtResource("3_4h5wj")
 root = SubResource("Resource_msuil")
 hidden_tabs = {
 "3D Object Tree": true,
+"Layer FX": true,
+"Reference Images": true,
 "Canvas Preview": true,
 "Color Picker Sliders": true,
 "Assets": true,

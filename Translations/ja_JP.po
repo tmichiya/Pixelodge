@@ -10253,3 +10253,7 @@ msgstr "レイヤーを選択"
 
 msgid "Restore the defaults"
 msgstr "初期設定に戻す"
+
+#. The tooltip of the last button of the tools panel, which opens a list of the tools that have no button.
+msgid "Hidden tools"
+msgstr "非表示のツール"
