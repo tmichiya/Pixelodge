@@ -120,6 +120,10 @@ static func break_lines(text: String, font: Font, font_size: int) -> String:
 	for line in text.split("\n"):
 		var paragraph := TextParagraph.new()
 		paragraph.width = MAX_LINE_WIDTH * font_size
+		# Paths can only be broken inside of a word.
+		paragraph.break_flags = (
+			TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		)
 		paragraph.add_string(line, font, font_size)
 		if paragraph.get_line_count() <= 1:
 			lines.append(line)

@@ -93,6 +93,7 @@ func _ready():
 			if not c is ButtonTooltip or not c.has_node("Header") or c.has_node("Body") != (lines.size() > 1) or c.find_children("*", "Label", true, false).any(func(l): return l.get_minimum_size().x > (ButtonTooltip.MAX_LINE_WIDTH + 2) * Global.font_size): bad.append([b.name, lines, c, texts(c), c.find_children("*", "Label", true, false).map(func(l): return l.get_minimum_size().x), Global.font_size, Global.control.theme.get_font_size("font_size", "Label")])
 			q.free()
 	ok("%s tooltips %s" % [count, bad.slice(0, 5)], bad.is_empty() and count > 300)
+	ok("paths are wrapped", ButtonTooltip.break_lines("C:/a_very_long_name".repeat(8), Themes.get_font(), 12).count("\n") >= 2)
 	ok("wrapped", texts(await tip(reg))[1] != "" and ButtonTooltip.break_lines("あ".repeat(60), Themes.get_font(), 12).count("\n") >= 2 and ButtonTooltip.break_lines("短い", Themes.get_font(), 12) == "短い")
 	reg.get_children().filter(func(c): return c is PopupPanel).map(func(c): c.free())
 	done()
