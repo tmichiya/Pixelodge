@@ -6,7 +6,8 @@ const EDIT_PALETTE_SCENE_PATH := "res://src/Palette/EditPaletteDialog.tscn"
 const APPLY_TO_IMAGE_ICON := preload("res://assets/graphics/palette/apply_to_image.svg")
 const GRADIENT_ICON := preload("res://assets/graphics/palette/gradient.svg")
 const REGISTER_COLORS_ICON := preload("res://assets/graphics/palette/register_colors.svg")
-const LIST_ICON := preload("res://assets/graphics/misc/value_arrow.svg")
+## The space between the two frames, in addition to the one between all buttons.
+const SPLIT_BUTTON_GAP := 2
 
 var edited_swatch_index := -1
 var sort_submenu := PopupMenu.new()
@@ -360,15 +361,14 @@ func _update_gradient_tooltip() -> void:
 
 
 func _setup_gradient_buttons() -> void:
-	var container := HBoxContainer.new()
-	container.add_theme_constant_override(&"separation", 0)
 	_setup_icon_button(gradient_button, GRADIENT_ICON)
 	gradient_button.pressed.connect(func(): create_gradient(_gradient_mode))
-	container.add_child(gradient_button)
 	_setup_list_button(gradient_list_button, gradient_menu)
 	gradient_list_button.tooltip_text = "Choose how to create colors"
-	container.add_child(gradient_list_button)
-	register_colors_button.get_parent().add_sibling(container)
+	# The space is on the right side of the other frame, so both can be the first in their row.
+	register_colors_button.get_parent().get_parent().add_sibling(
+		SplitButton.new([gradient_button], gradient_list_button)
+	)
 	for menu: PaletteGradientMenu in [gradient_menu, context_menu.gradient_menu]:
 		menu.gradient_requested.connect(create_gradient)
 		menu.corners_requested.connect(mix_corner_colors)
@@ -382,18 +382,19 @@ func _setup_gradient_buttons() -> void:
 
 
 func _setup_register_colors_buttons() -> void:
-	var container := HBoxContainer.new()
-	container.add_theme_constant_override(&"separation", 0)
 	_setup_icon_button(register_colors_button, REGISTER_COLORS_ICON)
 	register_colors_button.toggle_mode = true
 	register_colors_button.tooltip_text = (
 		"Register used colors\nColors that are drawn are added " + "to the palette automatically."
 	)
 	register_colors_button.toggled.connect(Palettes.registration.set_enabled)
-	container.add_child(register_colors_button)
 	_setup_list_button(register_colors_list_button, register_colors_menu)
 	register_colors_list_button.tooltip_text = "Add and sort the used colors"
-	container.add_child(register_colors_list_button)
+	var container := MarginContainer.new()
+	for side: StringName in [&"margin_left", &"margin_top", &"margin_bottom"]:
+		container.add_theme_constant_override(side, 0)
+	container.add_theme_constant_override(&"margin_right", SPLIT_BUTTON_GAP)
+	container.add_child(SplitButton.new([register_colors_button], register_colors_list_button))
 	apply_to_image_button.add_sibling(container)
 	Palettes.registration.enabled_changed.connect(_update_register_colors_button)
 	_update_register_colors_button()
@@ -406,7 +407,7 @@ func _update_register_colors_button() -> void:
 
 ## Opens [param menu] below the small arrow button beside another one.
 func _setup_list_button(button: Button, menu: PopupMenu) -> void:
-	_setup_icon_button(button, LIST_ICON)
+	_setup_icon_button(button, SplitButton.LIST_ICON)
 	button.toggle_mode = true
 	button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	button.add_child(menu)
@@ -480,7 +481,8 @@ func _update_apply_to_image_button() -> void:
 			&"disabled", apply_to_image_button.get_theme_stylebox(&"pressed")
 		)
 	for child: CanvasItem in apply_to_image_button.get_children():
-		child.modulate.a = 0.5 if is_indexed and not is_registering else 1.0
+		var is_faded := is_indexed and not is_registering
+		child.modulate.a = 0.5 if is_faded else Global.modulate_icon_color.a
 	if is_registering and not is_indexed:
 		apply_to_image_button.tooltip_text = (
 			"Also change the image\nAlways enabled " + "while used colors are registered."

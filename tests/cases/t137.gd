@@ -9,7 +9,7 @@ func err():
 func ver(): return Global.current_project.undo_redo.get_version()
 func _ready():
 	await start(); pp = Global.top_menu_container.palette_panel; pg = pp.palette_grid; await fresh(); await w(10); await shot("g0")
-	ok("buttons", pp.gradient_button.is_visible_in_tree() and pp.gradient_button.size.x >= 24 and pp.gradient_button.size.y >= 24 and pp.gradient_list_button.size.x >= 24); print("TIP ", pp.gradient_button.tooltip_text)
+	ok("buttons", pp.gradient_button.is_visible_in_tree() and pp.gradient_button.size.x >= 24 and pp.gradient_button.size.y >= 24 and pp.gradient_list_button.size.x >= 20); print("TIP ", pp.gradient_button.tooltip_text)
 	ok("first rgb", pp._gradient_mode == 0 and pp.gradient_menu.is_item_checked(0))
 	# selection
 	await setpal({0: Color.BLACK, 4: Color.WHITE, 8: Color.RED, 24: Color.BLUE}); var v = ver()

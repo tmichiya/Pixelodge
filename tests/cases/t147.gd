@@ -13,7 +13,7 @@ func _ready():
 	for a in all: var ev = InputEventKey.new(); ev.keycode = KEY_F1 + n; ev.physical_keycode = ev.keycode; ev.ctrl_pressed = true; ev.alt_pressed = true; InputMap.action_erase_events(a); InputMap.action_add_event(a, ev); n += 1
 	for mode in ["shown", "removed", "hidden"]:
 		if mode == "removed": tb.set_items(PackedStringArray(["undo", "|", "redo"])); await w(5); ok("taken back", O.all(func(a): return bt(a).get_parent() == g and not bt(a).is_visible_in_tree()))
-		if mode == "hidden": tb.set_items(MainToolbar.DEFAULT_ITEMS); await w(5); ok("returned", O.all(func(a): return bt(a).get_parent() == tb._container)); ui.set_control_hidden(tb, true); await w(5); ok("toolbar hidden", not tb.is_visible_in_tree())
+		if mode == "hidden": tb.set_items(MainToolbar.DEFAULT_ITEMS); await w(5); ok("returned", O.all(func(a): return tb._container.is_ancestor_of(bt(a)))); ui.set_control_hidden(tb, true); await w(5); ok("toolbar hidden", not tb.is_visible_in_tree())
 		for i in all.size():
 			var a = all[i]; var s0 = get_state.call(a); await key("Ctrl+Alt+F%d" % (i + 1)); var s1 = get_state.call(a); await key("Ctrl+Alt+F%d" % (i + 1)); var s2 = get_state.call(a)
 			ok("%s key %s %s%s%s" % [mode, a, s0, s1, s2], s0 != s1 and s2 == s0 and bt(a).button_pressed == s2)

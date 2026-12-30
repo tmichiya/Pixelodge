@@ -2523,7 +2523,7 @@ msgstr "連結済み"
 #. Tooltip of the curve tool's "mode" option button.
 msgid "Chained: Makes a chain of multiple bezier curves, similar to Krita's curve tool.\n"
 "Single: Makes a single bezier curve, similar to Aseprite's curve tool."
-msgstr "連結: 複数の曲線を連続描画\n単独: 曲線を1本だけ描画"
+msgstr "曲線のモード\n連結: 複数の曲線を連続描画\n単独: 曲線を1本だけ描画"
 
 msgid "Options"
 msgstr "オプション"
@@ -2720,7 +2720,7 @@ msgstr "タグ %s (フレーム %s-%s)"
 
 msgid "If it's selected, the animation plays only on the frames that have the same tag.\n"
 "If it's not, the animation will play for all frames, ignoring tags."
-msgstr "オン: 同じタグのフレームだけ再生\nオフ: 全フレームを再生"
+msgstr "再生するフレーム\nオン: 同じタグのフレームだけ再生\nオフ: 全フレームを再生"
 
 #. Found in the timeline, inside the timeline settings. It's a slider that sets the size of the cel buttons in the timeline.
 msgid "Cel size:"
@@ -6637,11 +6637,11 @@ msgstr "ドラッグ: 移動\n右クリック: メニュー"
 
 #. Tooltip of the palette and the color picker.
 msgid "The colors are locked. Choosing a new color does not change the palette."
-msgstr "色を保護中"
+msgstr "色を固定\nオン: 色を保護中"
 
 #. Tooltip of the palette and the color picker.
 msgid "The colors are unlocked. The color picker changes the selected color of the palette."
-msgstr "選択中の色を編集可能"
+msgstr "色を固定\nオフ: 選択中の色を編集可能"
 
 #. Tooltip of the palette and the color picker.
 msgid "Main color (left mouse button)\nWhile this is chosen, the color picker and the palette change this color."
@@ -6685,7 +6685,7 @@ msgstr "画像の色も変更\n全レイヤー・全フレームの同じ色が�
 
 #. Tooltip of a button of the palette.
 msgid "The image always changes together with the palette in indexed mode."
-msgstr "インデックスモードでは常に画像と連動"
+msgstr "画像の色も変更\nインデックスモードでは常に画像と連動"
 
 #. Palettes of a file and registered palettes.
 msgid "Registered palettes"
@@ -6996,7 +6996,7 @@ msgid "0: Color from the pattern itself, 100: the currently selected color"
 msgstr "0: パターンの色、100: 選択中の色"
 
 msgid "Disabled: Tiles below start immediately after above tiles.\n\nEnabled: Tiles below start with a vertical offset depending on tile size"
-msgstr "オフ: 上のタイルの直後に配置\nオン: タイルの大きさだけ下に配置"
+msgstr "Yで分割\nオフ: 上のタイルの直後に配置\nオン: タイルの大きさだけ下に配置"
 
 msgid "Enabling place-only mode is a permanent action. Once activated, you will only be able to place tiles, and you won't be able to modify existing tiles anymore on this layer."
 msgstr "タイルの配置専用（解除不可）\n既存タイルの編集不可"
@@ -10268,7 +10268,7 @@ msgstr "使用した色を登録"
 
 #. Registering the used colors in the palette.
 msgid "Register used colors\nColors that are drawn are added to the palette automatically."
-msgstr "使用した色を登録\n描いた色がパレットになければ、自動で追加"
+msgstr "使用した色を登録\n描画した色がパレットにない場合に自動で色を追加します"
 
 #. Registering the used colors in the palette.
 msgid "Add and sort the used colors"
@@ -10337,3 +10337,7 @@ msgstr "未登録の色はありません"
 #. Registering the used colors in the palette.
 msgid "There is no space for more colors in indexed mode"
 msgstr "インデックスモードで登録できる色数の上限です"
+
+#. The list beside the button that creates a layer.
+msgid "Choose the type of the layer"
+msgstr "レイヤーの種類を選択"

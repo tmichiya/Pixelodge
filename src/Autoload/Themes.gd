@@ -201,6 +201,7 @@ func apply_theme(base_theme_var: ThemeVariation) -> void:
 	var theme := ThemeUtils.generate_theme(theme_var)
 	PanelOutline.add_to(theme)
 	SharpLine.add_to(theme)
+	SplitButton.add_to(theme)
 	apply_fonts(theme)
 	apply_font_size(theme)
 	Global.control.theme = theme
@@ -334,7 +335,7 @@ func _on_node_added(node: Node) -> void:
 		TabTitles.attach(node)
 	elif node is PopupPanel:
 		if node.theme_type_variation == &"TooltipPanel":
-			KeyBadge.replace_tooltip(node)
+			ButtonTooltip.replace(node)
 	elif node.get_class() == "Button":
 		var button := node as Button
 		# Buttons are also drawn again if their state changes without a signal.

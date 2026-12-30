@@ -83,6 +83,12 @@ const TOOL_OPTIONS: PackedStringArray = [
 	"edit_unit_options",
 	"dynamics",
 ]
+## The buttons that are in one frame with the arrow of their options, if they are next to it.
+const SPLIT_BUTTONS: Dictionary[String, Array] = {
+	"mirror_options":
+	["horizontal_mirror", "vertical_mirror", "diagonal_xy_mirror", "diagonal_x_minus_y_mirror"],
+	"edit_unit_options": ["edit_unit"],
+}
 const TOOL_OPTIONS_NEIGHBOR := "tile_vertically"
 const CONFIG_SECTION := "toolbars"
 const CONFIG_KEY := "main"
@@ -98,6 +104,7 @@ var _container := HFlowContainer.new()
 var _commands: Dictionary[String, Command] = {}
 var _buttons: Dictionary[String, Button] = {}
 var _option_buttons: Array[Button] = []  ## The buttons of [GlobalToolOptions].
+var _split_buttons: Array[SplitButton] = []
 var _zoom_button: MenuButton
 var _brush_size_field: BrushSizeField
 
@@ -276,6 +283,9 @@ func refresh() -> void:
 	for button in _option_buttons:
 		tool_options.take_back(button)
 	_option_buttons.clear()
+	for split_button in _split_buttons:
+		split_button.release()
+	_split_buttons.clear()
 	for child in _container.get_children():
 		_container.remove_child(child)
 		child.queue_free()
@@ -307,8 +317,31 @@ func refresh() -> void:
 				_option_buttons.append(tool_options.buttons[item])
 		elif item in _commands and not item in _buttons:
 			_add_button(_commands[item])
+	_join_split_buttons()
 	items_changed.emit()
 	_update_states()
+
+
+## Puts the arrows of the options into a frame with the buttons directly before them.
+func _join_split_buttons() -> void:
+	var tool_options: GlobalToolOptions = Global.control.global_tool_options
+	for list_item in SPLIT_BUTTONS:
+		if not is_instance_valid(tool_options):
+			return
+		var list_button := tool_options.buttons[list_item]
+		if list_button not in _option_buttons:
+			continue
+		var candidates: Array[Button] = []
+		for item: String in SPLIT_BUTTONS[list_item]:
+			candidates.append(tool_options.buttons[item])
+		var joined: Array[Button] = []
+		for i in range(list_button.get_index() - 1, -1, -1):
+			var button := _container.get_child(i) as Button
+			if button not in candidates:
+				break
+			joined.push_front(button)
+		if not joined.is_empty():
+			_split_buttons.append(SplitButton.join(joined, list_button))
 
 
 func is_empty() -> bool:

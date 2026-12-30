@@ -104,7 +104,7 @@ func pick(x):
 	var cp = Global.control.find_child("Color Picker", true, false); cp._on_color_picker_color_changed(c(x)); await w(2)
 func looks():
 	var window = get_window().size; get_window().size = Vector2i(1600, 900); await w(6)
-	await begin(8, 4, {0: "ff0000"}); var row = pan.register_colors_button.get_parent().get_parent(); var ys = row.get_children().filter(func(x): return x.visible).map(func(x): return x.position.y); ok("one row %s" % [ys], ys.max() == ys.min()); get_window().size = window; await w(6); ok("1px", row.get_theme_constant("h_separation") == 1)
+	await begin(8, 4, {0: "ff0000"}); var row = pan.register_colors_button.get_parent().get_parent().get_parent(); var ys = row.get_children().filter(func(x): return x.visible).map(func(x): return x.position.y); ok("one row %s" % [ys], ys.max() == ys.min()); get_window().size = window; await w(6); ok("1px", row.get_theme_constant("h_separation") == 1)
 	await color("00ff00"); await line(1); var n = pan.notice; var last = pan.palette_grid.swatches[-1].get_global_rect(); ok("4px below %s" % n.get_global_rect(), absf(n.global_position.y - last.end.y - 4) < 1 and absf(n.global_position.x - pan.palette_grid.global_position.x) < 1 and absf(n.size.y - 25) < 0.6); ok("ignores the mouse", n.find_children("*", "Control", true, false).all(func(x): return x.mouse_filter == Control.MOUSE_FILTER_IGNORE)); await shot("rg_row")
 	pan.register_colors_menu.about_to_popup.emit(); pan.register_colors_list_button.pressed.emit(); await w(3); await shot("rg_menu"); ok("menu", pan.register_colors_menu.visible and pan.register_colors_menu.is_item_checked(3)); pan.register_colors_menu.hide(); await w(2)
 	await palette(8, 40, {0: "ff0000"}); await idle(); if dlg(): await answer(true)

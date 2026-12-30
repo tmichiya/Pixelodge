@@ -10322,3 +10322,7 @@ msgstr ""
 #. Registering the used colors in the palette.
 msgid "There is no space for more colors in indexed mode"
 msgstr ""
+
+#. The list beside the button that creates a layer.
+msgid "Choose the type of the layer"
+msgstr ""
