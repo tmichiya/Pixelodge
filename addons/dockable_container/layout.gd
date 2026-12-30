@@ -38,6 +38,11 @@ enum { MARGIN_LEFT, MARGIN_RIGHT, MARGIN_TOP, MARGIN_BOTTOM, MARGIN_CENTER }
 ## The sizes of the panels that keep their size, by the names of the panels. The size is zero until
 ## the panel is shown inside of the main window.
 @export var size_locks := {}
+## The names of all tools in the order that they have in this layout.
+## It is empty if the layout does not know anything about the tools.
+@export var tool_order := PackedStringArray()
+## The names of the tools that do not have a button in this layout.
+@export var hidden_tools := PackedStringArray()
 @export var save_on_change := false:
 	set(value):
 		save_on_change = value
@@ -91,6 +96,8 @@ func copy_from(other_layout: DockableLayout) -> void:
 	windows = other_layout.windows
 	window_locks = other_layout.window_locks
 	size_locks = other_layout.size_locks
+	tool_order = other_layout.tool_order
+	hidden_tools = other_layout.hidden_tools
 	changed.emit()
 
 

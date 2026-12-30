@@ -581,6 +581,7 @@ class ToolAPI:
 		)
 		Tools.tools[tool_name] = tool_class
 		Tools.add_tool_button(tool_class, insert_point)
+		LayoutTools.apply_to_new_tool(tool_name)
 		ExtensionsApi.add_action("ToolAPI", "add_tool")
 
 	## Removes a tool with name [param tool_name]

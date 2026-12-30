@@ -47,6 +47,8 @@ static func to_text(source: DockableLayout) -> String:
 		"window_locks": source.window_locks.keys().map(_to_string_value),
 		"size_locks": size_locks,
 	}
+	if not source.tool_order.is_empty():
+		data["tools"] = {"order": Array(source.tool_order), "hidden": Array(source.hidden_tools)}
 	return JSON.stringify(data, "\t", false)
 
 
@@ -163,6 +165,8 @@ func _parse(text: String) -> void:
 		layout.window_locks[panel_name] = true
 	_parse_size_locks(data.get("size_locks", {}))
 	_parse_windows(data.get("windows", []))
+	if data.has("tools"):
+		_parse_tools(data["tools"])
 
 
 ## Returns [code]null[/code] if the node does not contain a known panel, or if there is an error.
@@ -238,8 +242,21 @@ func _parse_windows(data: Variant) -> void:
 		layout.windows[StringName(tabs[0])] = window
 
 
+func _parse_tools(data: Variant) -> void:
+	if data is not Dictionary:
+		_fail()
+		return
+	var tool_names := PackedStringArray(Tools.tools.keys())
+	for tool_name in _parse_names(data.get("order"), tool_names):
+		if tool_name not in layout.tool_order:
+			layout.tool_order.append(tool_name)
+	for tool_name in _parse_names(data.get("hidden", []), tool_names):
+		if tool_name not in layout.hidden_tools:
+			layout.hidden_tools.append(tool_name)
+
+
 ## Returns the known names in an array. All others have to be strings too.
-func _parse_names(data: Variant) -> PackedStringArray:
+func _parse_names(data: Variant, known_names := _known_names) -> PackedStringArray:
 	var names := PackedStringArray()
 	if data is not Array:
 		_fail()
@@ -247,7 +264,7 @@ func _parse_names(data: Variant) -> PackedStringArray:
 	for panel_name: Variant in data:
 		if panel_name is not String:
 			_fail()
-		elif panel_name in _known_names:
+		elif panel_name in known_names:
 			names.append(panel_name)
 	return names
 
