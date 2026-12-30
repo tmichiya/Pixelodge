@@ -11,7 +11,7 @@ func _ready():
 	ok("size 7", Tools.get_tool(MOUSE_BUTTON_LEFT).tool_node._brush_size == 7 and t.brush_size_toolbar._container.get_child(6).button_pressed)
 	await key("Shift+N"); ok("status %s" % t.status_bar.action_label.text, t.status_bar.action_label.text == "レイヤーを追加")
 	ok("unsaved " + tab.get_tab_title(0), tab.get_tab_title(0).begins_with("●"))
-	ok("toolbar %s" % t.main_toolbar._buttons.size(), t.main_toolbar._buttons.size() == Array(MainToolbar.DEFAULT_ITEMS).filter(func(i): return not i in ["|", ">", "zoom_level"] and not i in MainToolbar.TOOL_OPTIONS).size() and t.main_toolbar._buttons.size() >= 18)
+	ok("toolbar %s" % t.main_toolbar._buttons.size(), t.main_toolbar._buttons.size() == Array(MainToolbar.DEFAULT_ITEMS).filter(func(i): return not i in ["|", ">", "zoom_level", "brush_size"] and not i in MainToolbar.TOOL_OPTIONS).size() and t.main_toolbar._buttons.size() >= 18)
 	t.main_toolbar._buttons["tile_horizontally"].pressed.emit(); await w(); ok("tile", Global.current_project.tiles.mode == Tiles.MODE.X_AXIS and t.main_toolbar._buttons["tile_horizontally"].button_pressed)
 	t.main_toolbar._buttons["mirror_view"].pressed.emit(); await w(); ok("mirror", Global.camera.flip.x < 0); t.main_toolbar._buttons["mirror_view"].pressed.emit()
 	t.main_toolbar._buttons["onion_skinning_toggle"].pressed.emit(); await w(); ok("onion", Global.onion_skinning and t.main_toolbar._buttons["onion_skinning_toggle"].button_pressed)

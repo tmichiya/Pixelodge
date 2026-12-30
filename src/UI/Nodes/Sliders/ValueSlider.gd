@@ -202,7 +202,7 @@ func _draw() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not editable or not is_visible_in_tree():
+	if not editable or not (is_visible_in_tree() or is_shown_in_tool()):
 		return
 	if (
 		not global_increment_action.is_empty()
@@ -220,6 +220,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			value -= step if event.ctrl_pressed else snap_step
 		else:
 			value -= snap_step if event.ctrl_pressed else step
+
+
+## Returns [code]true[/code] if this is one of the options of a tool, even if the panel that
+## contains the tool is hidden.
+func is_shown_in_tool() -> bool:
+	var node: Node = self
+	while node is Control and node.visible:
+		if node.is_in_group(&"ToolNodes"):
+			return true
+		node = node.get_parent()
+	return false
 
 
 func _gui_input(event: InputEvent) -> void:

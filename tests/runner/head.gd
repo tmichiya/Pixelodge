@@ -37,6 +37,12 @@ func start():
 	Global.pause_when_unfocused = false; get_tree().paused = false
 	Global.dialog_open(false); Global.can_draw = true
 	Keychain.change_profile(Keychain.profiles.find_custom(func(p): return p.name == "Default"))
+# layouts with more panels than the default ones, for tests of the panels; the runner takes them back
+func full_layouts():
+	for l in Global.layouts:
+		var p = "res://tests/runner/layouts/" + l.resource_path.get_file()
+		if ResourceLoader.exists(p): l.layout_reset_path = p; l.reset()
+	Global.top_menu_container.set_layout(Global.top_menu_container.selected_layout); await w(12)
 func done():
 	print("FAILS ", fails); finished = true
 func fresh(sz := Vector2i(8, 6), indexed := false):

@@ -3,7 +3,7 @@ func _ready():
 	await start(); var top = Global.top_menu_container; var ui = top.main_ui; var tb = top.main_toolbar; var m = top.panel_toggles_menu; await w(10)
 	var acts = ["toggle_color_panels", "toggle_layer_panel", "toggle_navigator_panel", "toggle_sprite_panel"]; var names = [["Palettes", "Color Picker"], ["Animation Timeline"], ["Canvas Preview"], ["Sprite Clips"]]
 	ok("buttons exist", acts.all(func(a): return a in tb._buttons and btn(a).size.x >= 24 and btn(a).size.y >= 24 and btn(a).toggle_mode)); await shot("b0")
-	var lastb = btn("toggle_animation_preview_panel"); ok("right end %s %s" % [lastb.get_global_rect().end.x, tb.get_global_rect().end.x], tb.get_global_rect().end.x - lastb.get_global_rect().end.x < 12 and lastb.get_global_rect().position.y == btn("new_file").get_global_rect().position.y)
+	var lastb = btn("toggle_tool_options_panels"); ok("right end %s %s" % [lastb.get_global_rect().end.x, tb.get_global_rect().end.x], tb.get_global_rect().end.x - lastb.get_global_rect().end.x < 12 and lastb.get_global_rect().position.y == btn("new_file").get_global_rect().position.y)
 	print("TIPS ", acts.map(func(a): return tr(btn(a).tooltip_text)))
 	var get_ps = func(k): return names[k].map(func(n): return ui.find_child(n, true, false) if ui.find_child(n, true, false) else null)
 	var nodes = []
@@ -34,6 +34,6 @@ func _ready():
 	top._toggle_zen_mode(); await w(5); m.id_pressed.emit(1); await w(3); ok("zen ignores", ui.is_control_hidden(nodes[1][0])); top._toggle_zen_mode(); await w(5)
 	# customize
 	top.toolbar_dialog.open(); await w(5); await shot("bd"); var its = tb.items.duplicate(); top.toolbar_dialog.hide(); its.remove_at(its.find("toggle_sprite_panel")); tb.set_items(its); await w(5); ok("can be removed", not "toggle_sprite_panel" in tb._buttons); ok("not added again", not "toggle_sprite_panel" in tb._load_items())
-	Global.config_cache.set_value("toolbars", "main", PackedStringArray(["undo", "redo"])); Global.config_cache.erase_section_key("toolbars", "main_added_items"); ok("old toolbars get them", tb._load_items() == PackedStringArray(["undo", "redo", "|"]) + tb.TOOL_OPTIONS + PackedStringArray([">"] + acts + ["toggle_animation_preview_panel"])); Global.config_cache.erase_section_key("toolbars", "main"); Global.config_cache.erase_section_key("toolbars", "main_added_items"); tb.items = tb._load_items(); tb.refresh(); await w(3)
+	Global.config_cache.set_value("toolbars", "main", PackedStringArray(["undo", "redo"])); Global.config_cache.erase_section_key("toolbars", "main_added_items"); ok("old toolbars get them", tb._load_items() == PackedStringArray(["brush_size", "|", "undo", "redo", "|"]) + tb.TOOL_OPTIONS + PackedStringArray([">"] + acts + ["toggle_animation_preview_panel", "toggle_tool_options_panels"])); Global.config_cache.erase_section_key("toolbars", "main"); Global.config_cache.erase_section_key("toolbars", "main_added_items"); tb.items = tb._load_items(); tb.refresh(); await w(3)
 	for sz in [Vector2i(700, 600), Vector2i(1000, 700)]: get_window().size = sz; await w(8); ok("narrow %s" % sz, acts.all(func(a): return tb.get_global_rect().encloses(btn(a).get_global_rect()))); await shot("bw%s" % sz.x)
 	done()

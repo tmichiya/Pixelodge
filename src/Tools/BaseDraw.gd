@@ -90,6 +90,18 @@ func _input(event: InputEvent) -> void:
 		$Brush/BrushSize.value += brush_size_value
 
 
+## Buttons do not run their shortcuts while the panel of the tool options is hidden.
+func _shortcut_input(event: InputEvent) -> void:
+	var container: Container = $TransformButtonsContainer
+	if not container.visible or container.is_visible_in_tree() or not event.is_pressed():
+		return
+	for button: Button in container.get_children():
+		if button.shortcut != null and button.shortcut.matches_event(event):
+			button.pressed.emit()
+			get_viewport().set_input_as_handled()
+			return
+
+
 func _on_BrushType_pressed() -> void:
 	if not Global.brushes_popup.brush_selected.is_connected(_on_Brush_selected):
 		Global.brushes_popup.brush_selected.connect(_on_Brush_selected, CONNECT_ONE_SHOT)

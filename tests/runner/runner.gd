@@ -81,7 +81,9 @@ func restore():
 	while Global.layouts.size() > snap.nlay: Global.layouts.pop_back()
 	if top.zen_mode: top.zen_mode = false
 	if ui.hide_single_tab != snap.hide_single_tab: top.window_menu_id_pressed(Global.WindowMenu.MOVABLE_PANELS)
-	for layout in Global.layouts: layout.reset()
+	for layout in Global.layouts:
+		for d in Global.default_layouts: if layout.resource_path.get_file() == d.resource_path.get_file(): layout.layout_reset_path = d.resource_path
+		layout.reset()
 	top.populate_layouts_submenu(); top.set_layout(snap.lay); ui.restore_windows()
 	for i in 2: Tools.assign_tool(snap.tools[i], i + 1, true); Tools.assign_color(snap.colors[i], i + 1)
 	Global.dialog_open(false); Global.can_draw = true; get_viewport().gui_release_focus(); await frames(6)

@@ -1130,6 +1130,7 @@ func _initialize_keychain() -> void:
 		&"toggle_navigator_panel": Keychain.InputAction.new("", "View menu", true),
 		&"toggle_sprite_panel": Keychain.InputAction.new("", "View menu", true),
 		&"toggle_animation_preview_panel": Keychain.InputAction.new("", "View menu", true),
+		&"toggle_tool_options_panels": Keychain.InputAction.new("", "View menu", true),
 		&"split_view_right": Keychain.InputAction.new("", "Window menu", true),
 		&"split_view_down": Keychain.InputAction.new("", "Window menu", true),
 		&"next_view": Keychain.InputAction.new("", "Window menu", true),

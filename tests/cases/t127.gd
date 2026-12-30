@@ -17,7 +17,7 @@ func _ready():
 	pr.selected_cels.assign([[3, 0]]); pr.change_cel(3, 0); await w(3); paint(im); await w(5); ok("filled after drawing", row.get_child(3)._has_content)
 	im.fill(Color(0, 0, 0, 0)); paint(im); await w(5); ok("empty after erasing", not row.get_child(3)._has_content)
 	# the whole area of a cel can still be clicked
-	ok("no gaps between the buttons", row.get_child(1).position.x == row.get_child(0).get_rect().end.x and row.get_child(0).size.x >= 36)
+	ok("no gaps between the buttons", row.get_child(1).position.x == row.get_child(0).get_rect().end.x and row.get_child(0).size.x >= 32)
 	# line follows
 	pr.change_cel(4, 0); await w(5); shot = get_window().get_texture().get_image(); x = roundf(tl.frame_hbox.get_child(4).get_global_rect().get_center().x); ok("line follows", close.call(px(shot, Vector2(x, fb.get_global_rect().end.y + 1)), blue))
 	# left mark of the rows

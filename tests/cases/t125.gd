@@ -18,7 +18,7 @@ func drags():
 		ok("drag %s expected %s" % [s.value, t[2]], absf(s.value - t[2]) < 3)
 	v.free()
 func _ready():
-	await start(); await w(20)
+	await start(); await full_layouts(); await w(20)
 	# sliders keep every way of changing the value
 	var dens = Tools.get_tool(MOUSE_BUTTON_LEFT).tool_node.find_child("DensityValueSlider", true, false)
 	ok("density slider", dens != null)

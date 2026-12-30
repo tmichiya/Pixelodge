@@ -37,15 +37,15 @@ func _ready():
 	# dialog
 	var d = top.toolbar_dialog; d.open(); await w(5); var texts = range(d.current_list.item_count).map(func(i): return d.current_list.get_item_text(i)); ok("in the list", "左右対称描画" in texts and "編集単位の選択" in texts and "ピクセルパーフェクト" in texts); var mi = Array(d._items[0]).find("pixel_perfect"); ok("icon", d.current_list.get_item_icon(mi) != null)
 	d.current_list.select(mi); d.remove_selected(); d.category_button.select(d.category_button.item_count - 1); d.category_button.item_selected.emit(0); await w(3); ok("available %s" % d.available_list.item_count, d.available_list.item_count == 1 and d.available_list.get_item_metadata(0) == "pixel_perfect"); await shot("to_dialog")
-	d.current_list.deselect_all(); d.current_list.select(0); d.available_list.select(0); d.add_selected(); d._on_confirmed(); d.hide(); await w(5); ok("moved", tb.items[1] == "pixel_perfect" and tb._container.get_child(1) == bt("pixel_perfect"))
+	d.current_list.deselect_all(); d.current_list.select(0); d.available_list.select(0); d.add_selected(); d._on_confirmed(); d.hide(); await w(5); ok("moved", tb.items[1] == "pixel_perfect" and tb._container.get_child(2) == bt("pixel_perfect"))
 	ok("no old conflicts", MainToolbar.find_commands().has("pixel_perfect")); tb.set_items(MainToolbar.DEFAULT_ITEMS); await w(3)
 	# older customized toolbars
 	var C = Global.config_cache; var mig = func(its, added): C.set_value("toolbars", "main", PackedStringArray(its)); C.set_value("toolbars", "main_added_items", PackedStringArray(added)); return Array(tb._load_items())
-	var N = Array(MainToolbar.NEW_ITEMS); var A = Array(O)
+	var N = Array(MainToolbar.NEW_ITEMS) + ["brush_size"]; var S = ["brush_size", "|"]; var A = Array(O)
 	ok("m1", mig.call(["undo", "tile_vertically", ">", "toggle_layer_panel"], N) == ["undo", "tile_vertically", "|"] + A + [">", "toggle_layer_panel"])
 	ok("m2", mig.call(["undo", ">", "redo"], N) == ["undo", "|"] + A + [">", "redo"]); ok("m3", mig.call(["undo", "tile_vertically", "redo"], N) == ["undo", "tile_vertically", "|"] + A + ["|", "redo"])
 	ok("m4", mig.call(["tile_vertically", "|", "redo", "pixel_perfect"], N) == ["tile_vertically", "|"] + A.filter(func(x): return x != "pixel_perfect") + ["|", "redo", "pixel_perfect"])
-	ok("m5 once", mig.call(["undo"], N + A) == ["undo"]); ok("m6", mig.call(["undo"], []) == ["undo"] + (["|"] + A + N)); ok("m7", mig.call([], N) == A)
+	ok("m5 once", mig.call(["undo"], N + A) == ["undo"]); ok("m6", mig.call(["undo"], []) == S + ["undo"] + (["|"] + A + Array(MainToolbar.NEW_ITEMS))); ok("m7", mig.call([], N) == A)
 	C.erase_section_key("toolbars", "main"); C.erase_section_key("toolbars", "main_added_items"); tb.items = tb._load_items(); tb.refresh(); await w(5)
 	for sz in [Vector2i(500, 600), Vector2i(700, 600), Vector2i(1000, 700)]:
 		get_window().size = sz; await w(10); ok("narrow %s" % sz, O.all(func(a): return tb.get_global_rect().encloses(bt(a).get_global_rect())) and get_viewport().get_visible_rect().grow(1).encloses(tb.get_global_rect())); await shot("to_w%d" % sz.x)

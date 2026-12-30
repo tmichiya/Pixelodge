@@ -7,8 +7,11 @@ signal items_changed
 
 const SEPARATOR := "|"
 const ZOOM_LEVEL := "zoom_level"  ## The button that shows the zoom level and a list of others.
+const BRUSH_SIZE := "brush_size"  ## The [BrushSizeField].
 const SPACE := ">"  ## Moves the items after it to the right end.
 const DEFAULT_ITEMS: PackedStringArray = [
+	BRUSH_SIZE,
+	SEPARATOR,
 	"new_file",
 	"open_file",
 	"save_file",
@@ -51,6 +54,7 @@ const DEFAULT_ITEMS: PackedStringArray = [
 	"toggle_navigator_panel",
 	"toggle_sprite_panel",
 	"toggle_animation_preview_panel",
+	"toggle_tool_options_panels",
 ]
 ## The items that did not exist in older versions. They are added once to customized toolbars.
 const NEW_ITEMS: PackedStringArray = [
@@ -60,6 +64,7 @@ const NEW_ITEMS: PackedStringArray = [
 	"toggle_navigator_panel",
 	"toggle_sprite_panel",
 	"toggle_animation_preview_panel",
+	"toggle_tool_options_panels",
 ]
 ## The items whose buttons belong to [GlobalToolOptions]. If they are new, they are added
 ## after [constant TOOL_OPTIONS_NEIGHBOR].
@@ -83,7 +88,7 @@ const CONFIG_KEY := "main"
 const ADDED_ITEMS_CONFIG_KEY := "main_added_items"
 
 ## The names of the input actions of the commands, [constant TOOL_OPTIONS],
-## [constant SEPARATOR], [constant SPACE] or [constant ZOOM_LEVEL].
+## [constant SEPARATOR], [constant SPACE], [constant BRUSH_SIZE] or [constant ZOOM_LEVEL].
 var items: PackedStringArray
 
 var _container := HFlowContainer.new()
@@ -91,6 +96,7 @@ var _commands: Dictionary[String, Command] = {}
 var _buttons: Dictionary[String, Button] = {}
 var _option_buttons: Array[Button] = []  ## The buttons of [GlobalToolOptions].
 var _zoom_button: MenuButton
+var _brush_size_field: BrushSizeField
 
 
 ## An item of one of the menus.
@@ -155,9 +161,18 @@ func _load_items() -> PackedStringArray:
 		if item not in added_items and item not in loaded_items:
 			loaded_items.append(item)
 	_add_tool_options(loaded_items, added_items)
+	if BRUSH_SIZE not in added_items and BRUSH_SIZE not in loaded_items:
+		loaded_items.insert(0, BRUSH_SIZE)
+		if loaded_items.size() > 1 and loaded_items[1] not in [SEPARATOR, SPACE]:
+			loaded_items.insert(1, SEPARATOR)
 	Global.config_cache.set_value(CONFIG_SECTION, CONFIG_KEY, loaded_items)
-	Global.config_cache.set_value(CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, NEW_ITEMS + TOOL_OPTIONS)
+	_save_added_items()
 	return loaded_items
+
+
+func _save_added_items() -> void:
+	var added_items := NEW_ITEMS + TOOL_OPTIONS + PackedStringArray([BRUSH_SIZE])
+	Global.config_cache.set_value(CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, added_items)
 
 
 ## Adds the tool options that did not exist in older versions between two separators.
@@ -227,7 +242,7 @@ static func _find_commands_in(
 func set_items(new_items: PackedStringArray) -> void:
 	items = new_items
 	Global.config_cache.set_value(CONFIG_SECTION, CONFIG_KEY, items)
-	Global.config_cache.set_value(CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, NEW_ITEMS + TOOL_OPTIONS)
+	_save_added_items()
 	Global.config_cache.save(Global.CONFIG_PATH)
 	refresh()
 
@@ -243,6 +258,7 @@ func refresh() -> void:
 		child.queue_free()
 	_buttons.clear()
 	_zoom_button = null
+	_brush_size_field = null
 	_commands = find_commands()
 	for item in items:
 		if item == SEPARATOR:
@@ -254,6 +270,11 @@ func refresh() -> void:
 			_container.add_child(space)
 		elif item == ZOOM_LEVEL:
 			_add_zoom_button()
+		elif item == BRUSH_SIZE:
+			if not is_instance_valid(_brush_size_field):
+				_brush_size_field = BrushSizeField.new()
+				_container.add_child(_brush_size_field.label)
+				_container.add_child(_brush_size_field)
 		elif item in TOOL_OPTIONS:
 			if (
 				is_instance_valid(tool_options)
@@ -270,7 +291,7 @@ func refresh() -> void:
 func is_empty() -> bool:
 	if not _buttons.is_empty() or not _option_buttons.is_empty():
 		return false
-	return not is_instance_valid(_zoom_button)
+	return not is_instance_valid(_zoom_button) and not is_instance_valid(_brush_size_field)
 
 
 func _add_zoom_button() -> void:

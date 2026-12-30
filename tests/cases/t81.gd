@@ -33,7 +33,7 @@ func column(n: String, edges = true):
 	var sp = t.status_bar.get_child(0); ok(n + ": 2 pixels above the status bar", is_equal_approx(gr(sp).position.y - gr(ui).end.y, 2) and near(b.end.y, gr(ui).end.y))
 	ok(n + ": status bar is full width", near(gr(sp).size.x, t.main.size.x) and near(gr(sp).end.y, t.main.size.y))
 func _ready():
-	await start(); t = Global.top_menu_container; ui = t.main_ui
+	await start(); await full_layouts(); t = Global.top_menu_container; ui = t.main_ui
 	get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1920, 1080); get_window().position = Vector2i(6000, 100); await w(20); await demo()
 	var ids = {}; for i in Global.layouts.size(): ids[Global.layouts[i].resource_path.get_file().get_basename()] = i
 	for l in ["Default", "EDGE3"]:
