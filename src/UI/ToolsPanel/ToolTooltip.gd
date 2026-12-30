@@ -35,8 +35,8 @@ func _enter_tree() -> void:
 	var panel := get_parent() as PopupPanel
 	if not panel:
 		return
-	var stylebox := panel.get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
-	if not stylebox:
+	var stylebox := panel.get_theme_stylebox(&"panel").duplicate() as StyleBox
+	if not SharpFrame.has_colors(stylebox):
 		return
 	stylebox.bg_color = _body_color
 	stylebox.set_content_margin_all(1)

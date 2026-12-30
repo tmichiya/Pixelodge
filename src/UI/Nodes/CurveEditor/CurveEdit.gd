@@ -186,7 +186,7 @@ func _draw() -> void:
 	if current_scene is Control:
 		var current_theme := (current_scene as Control).theme
 		var panel_stylebox := current_theme.get_stylebox("panel", "Panel")
-		if panel_stylebox is StyleBoxFlat:
+		if SharpFrame.has_colors(panel_stylebox):
 			bg = panel_stylebox.bg_color
 		fg = current_theme.get_color("font_color", "Label")
 	var axes_color := bg.lerp(fg, 0.25)

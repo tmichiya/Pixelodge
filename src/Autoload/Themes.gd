@@ -106,7 +106,7 @@ class ThemeVariation:
 	func get_base_color() -> Color:
 		if base_color.is_equal_approx(Color.TRANSPARENT):
 			var panel_stylebox := theme.get_stylebox(&"panel", &"Panel")
-			if panel_stylebox is StyleBoxFlat:
+			if SharpFrame.has_colors(panel_stylebox):
 				return Color(panel_stylebox.bg_color, 1.0)
 			elif panel_stylebox is StyleBoxTexture:
 				var sub_region := (panel_stylebox as StyleBoxTexture).region_rect
@@ -118,7 +118,7 @@ class ThemeVariation:
 	func get_accent_color() -> Color:
 		if accent_color.is_equal_approx(Color.TRANSPARENT):
 			var button_stylebox := theme.get_stylebox(&"pressed", &"Button")
-			if button_stylebox is StyleBoxFlat:
+			if SharpFrame.has_colors(button_stylebox):
 				return button_stylebox.border_color
 			elif button_stylebox is StyleBoxTexture:
 				var sub_region := (button_stylebox as StyleBoxTexture).region_rect
@@ -233,7 +233,7 @@ func change_clear_color() -> void:
 	var clear_color: Color = Global.control.theme.get_color("clear_color", "Misc")
 	if not clear_color:
 		var panel_stylebox: StyleBox = Global.control.theme.get_stylebox("panel", "PanelContainer")
-		if panel_stylebox is StyleBoxFlat:
+		if SharpFrame.has_colors(panel_stylebox):
 			clear_color = panel_stylebox.bg_color
 		else:
 			clear_color = Color.GRAY
@@ -322,6 +322,8 @@ func _on_set_system_theme_changed() -> void:
 
 ## Styles the parts of the controls of the engine that a [Theme] cannot change.
 func _on_node_added(node: Node) -> void:
+	if node is PopupMenu or node is PopupPanel:
+		PopupFrame.attach(node)
 	# Dialogs that are loaded later than the theme would keep their white icons.
 	if node.is_in_group(&"UIButtons") and not node.is_node_ready():
 		node.ready.connect(_change_icon_color.bind(node), CONNECT_ONE_SHOT)

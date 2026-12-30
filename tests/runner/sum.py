@@ -44,10 +44,17 @@ for path in sys.argv[2:]:
             print(test, line.strip())
         elif line.startswith("FAILS "):
             is_finished = True
+        elif not test and "SCRIPT ERROR" in line:
+            failed += 1
+            print("Between the tests:", line.strip()[:200], path)
         elif line.startswith("FAIL ") or "SCRIPT ERROR" in line:
             fails.append(line.strip()[:200])
         elif line.startswith("END "):
             close_test(line.split()[-1])
+        elif "Program crashed" in line and not test:
+            # The rest of the tests of this launch did not run.
+            failed += 1
+            print("CRASHED after a test", path)
     if test and is_finished:
         close_test()
     elif test or not was_run:
