@@ -11,7 +11,8 @@ var _has_content := false
 
 @onready var popup_menu: PopupMenu = $PopupMenu
 @onready var ui_color_rect: ColorRect = $UIColorRect
-@onready var linked_rect: ColorRect = $Linked
+## The part of the timeline in which the sound of an audio layer is played.
+@onready var audio_range: ColorRect = $AudioRange
 @onready var cel_texture: TextureRect = $CelTexture
 @onready var transparent_checker: ColorRect = $CelTexture/TransparentChecker
 @onready var z_index_indicator: TextureRect = $ZIndexIndicator
@@ -110,10 +111,6 @@ func button_setup() -> void:
 	tooltip_text = tr("Frame: %s, Layer: %s") % [frame + 1, base_layer.name]
 	if cel is not AudioCel:
 		cel_texture.texture = cel.get_frame_texture()
-	if is_instance_valid(linked_rect):
-		linked_rect.visible = cel.link_set != null
-		if cel.link_set != null:
-			linked_rect.color.h = cel.link_set["hue"]
 
 
 func _on_CelButton_pressed() -> void:
@@ -653,8 +650,8 @@ func _is_playing_audio() -> void:
 	if frame_pos == 0 or (is_last_frame and frame_pos < audio_length and audio_length >= 1.0):
 		cel_texture.texture = preload("res://assets/graphics/misc/musical_note.svg")
 		cel_texture.self_modulate = audio_color
-		linked_rect.visible = false
+		audio_range.visible = false
 	else:
-		linked_rect.visible = frame_pos < audio_length and frame_pos > 0
-		linked_rect.color = audio_color
+		audio_range.visible = frame_pos < audio_length and frame_pos > 0
+		audio_range.color = audio_color
 		cel_texture.texture = null

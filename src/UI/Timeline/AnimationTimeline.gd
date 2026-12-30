@@ -106,6 +106,7 @@ func _ready() -> void:
 			frame_hbox, cel_vbox, $TimelineContainer/MainBodyPanel/MainBodyVBoxContainer as Control
 		)
 	)
+	cel_vbox.get_parent().add_child(SharedCelFrames.new(cel_vbox), false, Node.INTERNAL_MODE_BACK)
 	var loaded_cel_size := _load_cel_size()
 	min_cel_size = get_tree().current_scene.theme.default_font_size + CEL_MIN_SIZE_OFFSET
 	cel_size_slider.max_value = max_cel_size
