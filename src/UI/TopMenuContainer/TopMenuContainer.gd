@@ -929,7 +929,7 @@ func _on_panel_menu_opening(menu: PopupMenu, contents: Array[Control]) -> void:
 	if main_toolbar in contents:
 		menu.add_separator()
 		menu.add_item("Customize toolbars", Global.WindowMenu.TOOLBARS)
-	if main_ui.get_node("Tools") in contents:
+	if contents.any(func(content: Control): return content.name == &"Tools"):
 		menu.add_separator()
 		VisibleToolsMenu.add_to(menu)
 	if color_picker_panel in contents:

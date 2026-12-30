@@ -1,7 +1,7 @@
 func names(): return ui.layout.get_names()
 var ui
 func _ready():
-	await start(); ui = Global.control.main_ui; var t = Global.top_menu_container; var pr = await fresh(Vector2i(16, 16)); var root = get_window()
+	await start(); await full_layouts(); ui = Global.control.main_ui; var t = Global.top_menu_container; var pr = await fresh(Vector2i(16, 16)); var root = get_window()
 	var m = t.window_menu.get_children().filter(func(c): return c is FloatingPanelsMenu)[0]; var tl = Global.animation_timeline; var id = t.ui_elements.find(tl)
 	tl.get_combined_minimum_size(); print("DBG min ", tl.get_combined_minimum_size(), " ", Vector2(ui.get_node("Tools").get_combined_minimum_size()), " ", ui.get_node("Palettes").get_combined_minimum_size()); print("DBG native ", FloatingWindow.can_be_native(), " single ", root.gui_embed_subwindows)
 	var old = tl.get_global_rect(); var leaf = ui.layout.get_leaf_for_node(tl); ok("leaf", leaf != null)

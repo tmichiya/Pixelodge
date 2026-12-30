@@ -1,6 +1,6 @@
 func btn(a): return Global.top_menu_container.main_toolbar._buttons[a]
 func _ready():
-	await start(); var top = Global.top_menu_container; var ui = top.main_ui; var tb = top.main_toolbar; var m = top.panel_toggles_menu; await w(10)
+	await start(); await full_layouts(); var top = Global.top_menu_container; var ui = top.main_ui; var tb = top.main_toolbar; var m = top.panel_toggles_menu; await w(10)
 	var acts = ["toggle_color_panels", "toggle_layer_panel", "toggle_navigator_panel", "toggle_sprite_panel"]; var names = [["Palettes", "Color Picker"], ["Animation Timeline"], ["Canvas Preview"], ["Sprite Clips"]]
 	ok("buttons exist", acts.all(func(a): return a in tb._buttons and btn(a).size.x >= 24 and btn(a).size.y >= 24 and btn(a).toggle_mode)); await shot("b0")
 	var lastb = btn("toggle_tool_options_panels"); ok("right end %s %s" % [lastb.get_global_rect().end.x, tb.get_global_rect().end.x], tb.get_global_rect().end.x - lastb.get_global_rect().end.x < 12 and lastb.get_global_rect().position.y == btn("new_file").get_global_rect().position.y)

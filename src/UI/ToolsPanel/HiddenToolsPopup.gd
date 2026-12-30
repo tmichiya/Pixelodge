@@ -25,20 +25,31 @@ func _init() -> void:
 ## Shows the list next to [param button], with the last tool at the same height.
 func open(button: Control) -> void:
 	_fill()
-	var area := button.get_viewport().get_visible_rect().grow(-MARGIN)
+	var window := button.get_window()
+	# The window of the tools panel is usually narrower than the list, which has to leave it.
+	force_native = window.force_native
+	content_scale_factor = window.content_scale_factor if force_native else 1.0
+	var area := button.get_viewport().get_visible_rect()
+	var rect := button.get_global_rect()
+	if force_native:
+		area = DisplayServer.screen_get_usable_rect(window.current_screen)
+		rect = Rect2(rect.position * content_scale_factor, rect.size * content_scale_factor)
+		rect.position += Vector2(window.position)
+	var margin := MARGIN * content_scale_factor
+	area = area.grow(-margin)
+
 	var content_size := _rows.get_combined_minimum_size()
 	var frame := get_theme_stylebox(&"panel").get_minimum_size()
-	var height := minf(content_size.y, area.size.y - frame.y)
+	var height := minf(content_size.y, area.size.y / content_scale_factor - frame.y)
 	var bar := _scroll.get_v_scroll_bar().get_combined_minimum_size().x
 	_scroll.custom_minimum_size.y = height
 	_scroll.custom_minimum_size.x = content_size.x + (bar if height < content_size.y else 0.0)
 	reset_size()
-	var rect := button.get_global_rect()
-	var pos := Vector2(rect.end.x + MARGIN, rect.end.y - size.y)
+	var pos := Vector2(rect.end.x + margin, rect.end.y - size.y)
 	if pos.x + size.x > area.end.x:
-		pos.x = rect.position.x - MARGIN - size.x
+		pos.x = rect.position.x - margin - size.x
 	pos = pos.clamp(area.position, (area.end - Vector2(size)).max(area.position))
-	popup_on_parent(Rect2(pos, size))
+	popup(Rect2i(pos, size))
 	for row: Button in _rows.get_children():
 		if not row.disabled:
 			row.grab_focus(true)
@@ -82,6 +93,7 @@ func _create_row(tool: Tools.Tool) -> Button:
 	content.add_child(icon)
 	var label := Label.new()
 	label.text = tool.display_name
+	label.theme_type_variation = &"ContentLabel"
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(label)
 	var keys := KeyBadge.create_row(ToolHints.get_shortcuts(tool))

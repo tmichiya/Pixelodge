@@ -38,6 +38,9 @@ func _ready():
 	await row_click("Spray", R); ok("right click %s" % nm(R), nm(R) == "Spray" and nm(L) == "Blur" and "Spray" in shown() and not "Eraser" in shown()); await shot("ht_used")
 	await row_click("3DShapeEdit", L); ok("disabled", nm(L) == "Blur"); q.hide(); var sz = tb.get_child(0).size
 	Tools.assign_tool("Pencil", L); Tools.assign_tool("Bucket", R); await w(3); ok("gone again", shown()[-1] == "HiddenTools" and not ["Blur", "Spray", "Eraser"].any(func(n): return n in shown()) and tb.get_child(0).size == sz)
+	# in its own window
+	var tools = panel[0]; ui.make_floating(tools); await w(10); var f = ui.get_floating_window(tools); ui.open_menu(panel, Vector2(20, 20), f); await w(3); ok("menu of the window", menu.item_count > 0 and range(menu.item_count).any(func(i): return menu.get_item_submenu_node(i) == sub)); menu.hide(); await w(2)
+	dots.pressed.emit(); await w(4); var gap = Vector2(q.position) - (Vector2(f.position) + dots.get_global_rect().end * f.content_scale_factor if q.force_native else dots.get_global_rect().end); ok("next to the button %s" % gap, q.visible and q.is_embedded() == f.is_embedded() and gap.x < 8); q.hide(); await w(2); ui.make_docked(tools); await w(10); dots.pressed.emit(); await w(4); ok("inside again", q.is_embedded() and Rect2(get_viewport().get_visible_rect()).encloses(Rect2(q.position, q.size))); q.hide(); await w(2); ok("docked", tools.get_parent() == ui and dots.is_visible_in_tree())
 	# shortcuts
 	var send = func(act, down = null):
 		var k = InputEventKey.new(); k.keycode = KEY_F20; InputMap.action_add_event(act, k)
