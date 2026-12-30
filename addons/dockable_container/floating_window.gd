@@ -168,6 +168,7 @@ func _init(new_contents: Array[Control], data := {}, default_rect := Rect2i()) -
 	)
 	_header.add_child(_menu_button)
 	add_child(_header)
+	_header.minimum_size_changed.connect(window_size_changed, CONNECT_DEFERRED)
 	var empty_area := EmptyArea.new()
 	empty_area.pressed.connect(_on_empty_area_pressed)
 	add_child(empty_area)
@@ -321,7 +322,9 @@ func window_size_changed() -> void:
 	# The button at the right end is not in the round corner.
 	_header.size = Vector2(content_rect.size.x - margin, header_height)
 	content_rect = content_rect.grow_individual(-margin, -header_height, -margin, -margin)
-	var padded_rect := DockableReferenceControl.get_padded_rect(window_content, content_rect.size)
+	var padded_rect := DockableReferenceControl.get_padded_rect(
+		window_content, content_rect.size, _get_padding()
+	)
 	window_content.position = content_rect.position + padded_rect.position
 	window_content.size = padded_rect.size
 	_queue_save()
@@ -344,6 +347,11 @@ func _get_header_height() -> float:
 ## Returns the space at the sides and at the bottom, where the window can be resized.
 func _get_margin() -> float:
 	return _frame.get_margin() if is_instance_valid(_frame) else 0.0
+
+
+## Returns the space at the sides of contents that need it, if there is no frame.
+func _get_padding() -> float:
+	return maxf(PanelOutline.MARGIN - _get_margin(), 0.0)
 
 
 ## The window can also be moved by the empty part beside the tabs.
@@ -432,7 +440,7 @@ func _update_contents() -> void:
 	var smallest_size := window_content.get_combined_minimum_size()
 	smallest_size += Vector2(_get_margin() * 2, _get_header_height() + _get_margin())
 	if window_content.is_in_group(DockableReferenceControl.PADDED_GROUP):
-		smallest_size.x += DockableReferenceControl.TINY_MARGIN * 2
+		smallest_size.x += _get_padding() * 2
 	min_size = Vector2i(smallest_size * content_scale_factor).max(SMALLEST_SIZE)
 	if not visible_contents.is_empty():
 		_place_at_first()

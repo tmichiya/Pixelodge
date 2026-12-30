@@ -24,7 +24,8 @@ class TitleBar:
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_THEME_CHANGED:
 			custom_minimum_size.y = maxf(
-				PanelTitle.get_tab_height(self), close_button.get_combined_minimum_size().y
+				PanelTitle.get_tab_height(self, &"DialogTabBar"),
+				close_button.get_combined_minimum_size().y
 			)
 		elif what == NOTIFICATION_RESIZED:
 			close_button.size = Vector2(close_button.get_combined_minimum_size().x, size.y)

@@ -14,7 +14,7 @@ const MARGIN := 4
 const LOCKED_ALPHA := 0.25
 const MENU_BUTTON_WIDTH := 32.0
 const COMPACT_MENU_BUTTON_WIDTH := 24.0
-## Buttons that are lower than this have a smaller icon.
+## Buttons on toolbars that are lower than this have a smaller icon, like those in titles.
 const SMALL_ICON_HEIGHT := 20.0
 ## The dots would cover the line of the panel if they were further to the left.
 const SMALLEST_DOTS_POSITION := 10.0
@@ -191,7 +191,7 @@ func _get_menu_button_width() -> float:
 	return MENU_BUTTON_WIDTH if has_space_for_text(size.x) else COMPACT_MENU_BUTTON_WIDTH
 
 
-## Returns a button with the same icon as the one beside the tabs of a [TabContainer].
+## Returns a button with the same small icon as the one beside the tabs of a panel.
 ## It has no minimum size, since some titles are low.
 static func create_menu_button() -> Button:
 	var button := Button.new()
@@ -202,7 +202,8 @@ static func create_menu_button() -> Button:
 		func():
 			var is_hovered := button.is_hovered() or button.button_pressed
 			var icon_name := &"menu_highlight" if is_hovered else &"menu"
-			if button.size.y < SMALL_ICON_HEIGHT:
+			var is_on_toolbar: bool = button.get_parent().get(&"side") == SIDE_LEFT
+			if not is_on_toolbar or button.size.y < SMALL_ICON_HEIGHT:
 				icon_name = &"small_" + icon_name
 			var icon := button.get_theme_icon(icon_name, &"TabContainer")
 			var icon_position := ((button.size - icon.get_size()) / 2).ceil()
@@ -218,9 +219,9 @@ static func get_menu_position(button: Button) -> Vector2:
 	return button.get_global_transform_with_canvas() * button.size
 
 
-## Returns the height of tabs, which titles have too.
-static func get_tab_height(control: Control) -> float:
-	var stylebox := control.get_theme_stylebox(&"tab_selected", &"TabBar")
+## Returns the height of tabs, which titles have too. [param type] is that of the tabs.
+static func get_tab_height(control: Control, type := &"TabBar") -> float:
+	var stylebox := control.get_theme_stylebox(&"tab_selected", type)
 	var font := control.get_theme_font(&"font", &"TabBar")
 	var font_size := control.get_theme_font_size(&"font_size", &"TabBar")
 	return ceilf(font.get_height(font_size) + stylebox.get_minimum_size().y)

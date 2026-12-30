@@ -38,6 +38,9 @@ enum { MARGIN_LEFT, MARGIN_RIGHT, MARGIN_TOP, MARGIN_BOTTOM, MARGIN_CENTER }
 ## The sizes of the panels that keep their size, by the names of the panels. The size is zero until
 ## the panel is shown inside of the main window.
 @export var size_locks := {}
+## If [code]false[/code], [member size_locks] has the heights of an older version, in which the
+## panels had larger margins. See [method remove_old_margins].
+@export var has_small_margins := false
 ## The names of all tools in the order that they have in this layout.
 ## It is empty if the layout does not know anything about the tools.
 @export var tool_order := PackedStringArray()
@@ -96,6 +99,7 @@ func copy_from(other_layout: DockableLayout) -> void:
 	windows = other_layout.windows
 	window_locks = other_layout.window_locks
 	size_locks = other_layout.size_locks
+	has_small_margins = other_layout.has_small_margins
 	tool_order = other_layout.tool_order
 	hidden_tools = other_layout.hidden_tools
 	changed.emit()
@@ -107,6 +111,20 @@ func reset() -> void:
 		if is_instance_valid(layout_to_reset) and layout_to_reset is DockableLayout:
 			copy_from(layout_to_reset.clone())
 			changed_dirty.emit()
+
+
+## Removes the space from locked panels that would be empty below their content, since they do not
+## need it for the margins of older versions anymore. [param get_margin] returns the height of it
+## for the name of a panel.
+func remove_old_margins(get_margin: Callable) -> void:
+	if has_small_margins:
+		return
+	has_small_margins = true
+	for panel_name: String in size_locks:
+		var locked_size: Vector2 = size_locks[panel_name]
+		if locked_size != Vector2.ZERO:
+			locked_size.y = maxf(locked_size.y - get_margin.call(panel_name), 1.0)
+			size_locks[panel_name] = locked_size
 
 
 func get_names() -> PackedStringArray:

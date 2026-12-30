@@ -25,10 +25,16 @@ const PANEL_MARGIN := Vector2i(4, 2)
 ## The panels around these already have a margin, see [constant PanelOutline.MARGIN].
 const TOOLBAR_MARGIN := Vector2i(4, 0)
 const TOOLS_MARGIN := Vector2i.ZERO
-const FILE_TABS_MARGIN := Vector2i(4, 4)
+const FILE_TABS_MARGIN := Vector2i(4, 0)
+## The distance between the edges of the row with the files and what is drawn of its tabs,
+## so that they do not cover the line of the row. It is a part of the tabs, which are pressed there.
+const FILE_TAB_INSET := 3
 const STATUS_BAR_MARGIN := Vector2i(8, 0)
 const CHECK_BOX_MARGIN := Vector2i(4, 3)
-const TAB_MARGIN := Vector2i(12, 4)
+## The menus are in a row that is only 24 pixels high.
+const MENU_BAR_MARGIN := Vector2i(4, 2)
+const TAB_MARGIN := Vector2i(8, 1)
+const DIALOG_TAB_MARGIN := Vector2i(12, 4)
 const POPUP_MARGIN := Vector2i(4, 4)
 const SETTINGS_POPUP_MARGIN := Vector2i(14, 12)
 
@@ -69,6 +75,9 @@ stroke-linejoin="round"><path d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 
 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z"/><path d="m2 22 .414-.414"/></g></svg>"""
 ## The gear of res://assets/graphics/misc/settings.svg.
 const SMALL_SIZE := 'width="12" height="12"'
+## The gear is as large as with [constant SMALL_SIZE], but the area that can be pressed is wider.
+const PADDED_SIZE := 'width="16" height="12"'
+const PADDED_VIEW_BOX := 'viewBox="-4 0 32 24"'
 const MENU_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.9"
 stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34
@@ -227,6 +236,9 @@ static func _set_buttons(theme: Theme, accent: Color) -> void:
 		if item != &"hover_pressed":
 			# Used instead of the others in languages that are written from right to left.
 			theme.set_stylebox(item + "_mirrored", &"OptionButton", stylebox)
+		var menu_stylebox := _create(Color.TRANSPARENT, 0, MENU_BAR_MARGIN)
+		theme.set_stylebox(item, &"MenuBar", menu_stylebox)
+		theme.set_stylebox(item + "_mirrored", &"MenuBar", menu_stylebox)
 	theme.set_stylebox(&"focus", &"Button", _create_focus(accent, BUTTON_RADIUS))
 	theme.set_stylebox(&"focus", &"OptionButton", _create_focus(accent))
 
@@ -359,14 +371,20 @@ static func _set_sliders(theme: Theme) -> void:
 
 static func _set_tabs(theme: Theme, primary: Color, accent: Color, strong_text: Color) -> void:
 	var hover := theme.get_color(&"hover", DesignColors.THEME_TYPE)
-	for type: StringName in [&"TabBar", &"TabContainer"]:
-		for item: StringName in [
-			&"tab_unselected", &"tab_disabled", &"tab_hovered", &"tab_selected"
-		]:
+	var items: Array[StringName] = [
+		&"tab_unselected", &"tab_disabled", &"tab_hovered", &"tab_selected"
+	]
+	# The tabs of dialogs are not as low as those of the main window.
+	theme.set_type_variation(&"DialogTabBar", &"TabBar")
+	theme.set_type_variation(&"DialogTabContainer", &"TabContainer")
+	for type: StringName in [&"TabBar", &"TabContainer", &"DialogTabBar", &"DialogTabContainer"]:
+		var margin := DIALOG_TAB_MARGIN if type.begins_with("Dialog") else TAB_MARGIN
+		for item in items:
 			var color := hover if item == &"tab_hovered" else Color.TRANSPARENT
-			var stylebox := _create(color, 0, TAB_MARGIN)
+			var stylebox := _create(color, 0, margin)
 			stylebox.content_margin_bottom += 1  # The space of the underline
 			theme.set_stylebox(item, type, stylebox)
+	for type: StringName in [&"TabBar", &"TabContainer"]:
 		theme.set_stylebox(&"tab_focus", type, _create_focus(accent))
 		theme.set_color(&"font_selected_color", type, strong_text)
 		theme.set_color(&"font_hovered_color", type, strong_text)
@@ -374,9 +392,17 @@ static func _set_tabs(theme: Theme, primary: Color, accent: Color, strong_text: 
 			&"font_unselected_color", type, theme.get_color(&"text_sub", DesignColors.THEME_TYPE)
 		)
 	theme.set_type_variation(&"FileTabBar", &"TabBar")
-	var file_tab := _create(hover, CONTROL_RADIUS, TAB_MARGIN)
-	file_tab.content_margin_bottom += 1
-	theme.set_stylebox(&"tab_selected", &"FileTabBar", file_tab)
+	for item in items:
+		var is_filled := item == &"tab_hovered" or item == &"tab_selected"
+		var file_tab := _create_flat(
+			hover if is_filled else Color.TRANSPARENT,
+			CONTROL_RADIUS,
+			TAB_MARGIN + Vector2i(0, FILE_TAB_INSET)
+		)
+		file_tab.content_margin_bottom += 1
+		file_tab.expand_margin_top = -FILE_TAB_INSET
+		file_tab.expand_margin_bottom = -FILE_TAB_INSET
+		theme.set_stylebox(item, &"FileTabBar", file_tab)
 	theme.set_stylebox(
 		&"tabbar_background", &"TabContainer", _create(primary, PANEL_RADIUS, Vector2i.ZERO)
 	)
@@ -421,6 +447,11 @@ static func _set_icons(theme: Theme, text: Color, accent: Color) -> void:
 		)
 		var small_gear := DPITexture.create_from_string(small_svg)
 		theme.set_icon(&"small_" + icon, &"TabContainer", small_gear)
+		var padded_svg := small_svg.replace(SMALL_SIZE, PADDED_SIZE).replace(
+			'viewBox="0 0 24 24"', PADDED_VIEW_BOX
+		)
+		var padded_gear := DPITexture.create_from_string(padded_svg)
+		theme.set_icon(&"padded_" + icon, &"TabContainer", padded_gear)
 	theme.set_icon(&"close", &"Window", close)
 	theme.set_icon(&"close_pressed", &"Window", close)
 	theme.set_icon(&"minimize", &"Window", DPITexture.create_from_string(MINIMIZE_SVG % line))

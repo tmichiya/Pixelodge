@@ -311,6 +311,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="GodotLicenseTabs" type="TabBar" parent="AboutUI/Credits/GodotLicenses" unique_id=215965842]
+theme_type_variation = &"DialogTabBar"
 layout_mode = 2
 mouse_default_cursor_shape = 2
 
@@ -327,6 +328,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="ThirdPartyLicenseTabs" type="TabBar" parent="AboutUI/Credits/ThirdPartyLicenses" unique_id=565341672]
+theme_type_variation = &"DialogTabBar"
 layout_mode = 2
 mouse_default_cursor_shape = 2
 
