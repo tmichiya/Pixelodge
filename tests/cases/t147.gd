@@ -37,7 +37,7 @@ func _ready():
 	# dialog
 	var d = top.toolbar_dialog; d.open(); await w(5); var texts = range(d.current_list.item_count).map(func(i): return d.current_list.get_item_text(i)); ok("in the list", "左右対称描画" in texts and "編集単位の選択" in texts and "ピクセルパーフェクト" in texts); var mi = Array(d._items[0]).find("pixel_perfect"); ok("icon", d.current_list.get_item_icon(mi) != null)
 	d.current_list.select(mi); d.remove_selected(); d.category_button.select(d.category_button.item_count - 1); d.category_button.item_selected.emit(0); await w(3); ok("available %s" % d.available_list.item_count, d.available_list.item_count == 1 and d.available_list.get_item_metadata(0) == "pixel_perfect"); await shot("to_dialog")
-	d.current_list.deselect_all(); d.current_list.select(0); d.available_list.select(0); d.add_selected(); d._on_confirmed(); d.hide(); await w(5); ok("moved", tb.items[1] == "pixel_perfect" and tb._container.get_child(1) == bt("pixel_perfect"))
+	d.current_list.deselect_all(); d.current_list.select(0); d.available_list.select(0); d.add_selected(); d._on_confirmed(); d.hide(); await w(5); ok("moved", tb.items[1] == "pixel_perfect" and tb._container.get_child(2) == bt("pixel_perfect"))
 	ok("no old conflicts", MainToolbar.find_commands().has("pixel_perfect")); tb.set_items(MainToolbar.DEFAULT_ITEMS); await w(3)
 	# older customized toolbars
 	var C = Global.config_cache; var mig = func(its, added): C.set_value("toolbars", "main", PackedStringArray(its)); C.set_value("toolbars", "main_added_items", PackedStringArray(added)); return Array(tb._load_items())
