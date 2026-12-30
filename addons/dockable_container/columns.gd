@@ -325,6 +325,14 @@ func _add_column(
 	return result
 
 
+## Returns the smallest size of [param content] in a column. Toolbars can get narrower there.
+static func get_smallest_size(content: Control) -> Vector2:
+	var smallest_size := content.get_combined_minimum_size()
+	if content.has_method(&"get_column_width"):
+		smallest_size.x = minf(smallest_size.x, content.get_column_width())
+	return smallest_size
+
+
 ## Returns the area where a column that has no visible panels appears if [param content] is
 ## shown again, or an empty one if the content has no column of its own.
 func get_returning_rect(node: DockableLayoutNode, content: Control) -> Rect2:
@@ -337,7 +345,7 @@ func get_returning_rect(node: DockableLayoutNode, content: Control) -> Rect2:
 			elif column.node == node or _is_inside(node, column.node):
 				returning = column
 				returning.names = [content.name]
-				returning.smallest_width = content.get_combined_minimum_size().x
+				returning.smallest_width = get_smallest_size(content).x
 				columns.append(column)
 		if returning and columns.size() > 1:
 			_fill_widths(columns, _get_rect(row).size.x)

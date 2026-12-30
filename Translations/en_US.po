@@ -714,7 +714,7 @@ msgstr ""
 
 msgid "If it's selected, the animation plays only on the frames that have the same tag.\n"
 "If it's not, the animation will play for all frames, ignoring tags."
-msgstr "On: only play frames of the same tag\nOff: play all frames"
+msgstr "Frames to play\nOn: only play frames of the same tag\nOff: play all frames"
 
 msgid "Blue-Red Mode"
 msgstr ""
@@ -1073,7 +1073,7 @@ msgid "Update keyframe."
 msgstr "Update the keyframe"
 
 msgid "Chained: Makes a chain of multiple bezier curves, similar to Krita's curve tool.\nSingle: Makes a single bezier curve, similar to Aseprite's curve tool."
-msgstr "Chained: several connected curves\nSingle: one curve"
+msgstr "Curve mode\nChained: several connected curves\nSingle: one curve"
 
 msgid "Changes how the pencil draws. Right click to toggle between no effect and the last one"
 msgstr "Pen effect\nRight click: toggle the last one"
@@ -1091,7 +1091,7 @@ msgid "Creates multiple files but every file is stored in different folder that 
 msgstr "One folder per tag"
 
 msgid "Disabled: Tiles below start immediately after above tiles.\n\nEnabled: Tiles below start with a vertical offset depending on tile size"
-msgstr "Off: right after the tiles above\nOn: vertical offset by the tile size"
+msgstr "Y separated\nOff: right after the tiles above\nOn: vertical offset by the tile size"
 
 msgid "Do not draw on areas hidden by the layers above"
 msgstr "Protect areas hidden by layers above"
@@ -1331,16 +1331,16 @@ msgid "When this setting is enabled, the native file dialogs of the operating sy
 msgstr "Use the file dialogs of the system"
 
 msgid "The image always changes together with the palette in indexed mode."
-msgstr "Always linked in indexed mode"
+msgstr "Also change the image\nAlways on in indexed mode"
 
 msgid "Also change the image\nWhen a color of the palette is edited, the same color changes in all layers and frames."
 msgstr "Also change the image\nSame color in all layers and frames"
 
 msgid "The colors are locked. Choosing a new color does not change the palette."
-msgstr "Colors are locked"
+msgstr "Lock the colors\nOn: the colors are protected"
 
 msgid "The colors are unlocked. The color picker changes the selected color of the palette."
-msgstr "Colors can be edited"
+msgstr "Lock the colors\nOff: the selected color can be edited"
 
 msgid "Drag to move the panel. Right-click for more options."
 msgstr "Drag: move\nRight click: menu"

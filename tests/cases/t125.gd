@@ -47,7 +47,7 @@ func _ready():
 	get_window().size = Vector2i(1400, 900); await w(10)
 	Global.tool_button_size = Global.ButtonSize.BIG; await w(5); ok("big", tb.get_child(3).size == Vector2(36, 36)); Global.tool_button_size = Global.ButtonSize.SMALL; await w(5); ok("small", tb.get_child(3).size == Vector2(28, 28))
 	# buttons without borders if they have no text
-	var gto = Global.control.global_tool_options; ok("icon button", gto.horizontal_mirror.theme_type_variation == &"IconButton"); ok("one row", gto.buttons.values().all(func(b): return b.global_position.y == gto.horizontal_mirror.global_position.y))
+	var gto = Global.control.global_tool_options; ok("icon button", gto.pixel_perfect.theme_type_variation == &"IconButton" and gto.horizontal_mirror.theme_type_variation == SplitButton.MAIN_TYPE); ok("one row", gto.buttons.values().all(func(b): return b.global_position.y == gto.horizontal_mirror.global_position.y))
 	# dialogs
 	var tm = Global.top_menu_container
 	var d = ConfirmationDialog.new(); d.dialog_text = "a"; add_child(d); d.popup_centered(Vector2i(300, 120)); await w(5)

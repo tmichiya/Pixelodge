@@ -34,7 +34,7 @@ func _ready():
 	ok("inside", Rect2(Vector2.ZERO, q.size).encloses(ls[1].get_global_rect()) and q.size.y < 40)
 	setk("onion_skinning_toggle", 0); q = await hover(onion); ok("no key %s" % [texts(q)], texts(q) == ["オニオンスキン"])
 	setk("onion_skinning_toggle", KEY_F9); q = await hover(onion); ok("changed %s" % [texts(q)], texts(q) == ["オニオンスキン", "F9"])
-	setk("pixel_perfect", 0); q = await hover(pp); ok("lines %s" % [texts(q)], texts(q).size() == 1 and "\n" in texts(q)[0])
+	setk("pixel_perfect", 0); q = await hover(pp); ok("lines %s" % [texts(q)], texts(q) == ["ピクセルパーフェクト", "線の角の余分な点を除去"])
 	setk("pixel_perfect", KEY_F8); q = await hover(pp); var a = texts(q); ok("lines and key %s" % [a], a.size() == 3 and a[1] == "F8"); await img(q, "pp_key")
 	setk("left_pencil_tool", KEY_P); setk("right_pencil_tool", KEY_F7); q = await hover(pen); ok("tool %s" % [texts(q)], q.find_children("*", "Label", true, false).filter(func(l): return l is KeyBadge).size() == 3); await img(q, "pen_both")
 	for i in Themes.themes.size():

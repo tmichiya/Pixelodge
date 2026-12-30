@@ -9,7 +9,6 @@ const PLAY_ICON := preload("res://assets/graphics/timeline/play.svg")
 const PAUSE_ICON := preload("res://assets/graphics/timeline/pause.svg")
 const NEXT_ICON := preload("res://assets/graphics/timeline/next_frame.svg")
 const PREVIOUS_ICON := preload("res://assets/graphics/timeline/previous_frame.svg")
-const LIST_ICON := preload("res://assets/graphics/misc/value_arrow.svg")
 const FLIP_H_ICON := preload("res://assets/graphics/toolbar/flip_horizontal.svg")
 const FLIP_V_ICON := preload("res://assets/graphics/toolbar/flip_vertical.svg")
 const ROTATE_ICON := preload("res://assets/graphics/toolbar/rotate_right.svg")
@@ -76,18 +75,17 @@ func _process(delta: float) -> void:
 
 func _create_playback_buttons() -> Control:
 	var buttons := HFlowContainer.new()
-	buttons.add_child(_create_button(PREVIOUS_ICON, "Previous frame", _step.bind(-1)))
+	var previous_button := _create_button(PREVIOUS_ICON, "Previous frame", _step.bind(-1))
 	play_button = _create_button(PLAY_ICON, "Play the animation", _toggle_play)
-	buttons.add_child(play_button)
-	buttons.add_child(_create_button(NEXT_ICON, "Next frame", _step.bind(1)))
+	var next_button := _create_button(NEXT_ICON, "Next frame", _step.bind(1))
 	var play_options := MenuButton.new()
-	play_options.icon = LIST_ICON
-	play_options.custom_minimum_size = Vector2(24, 24)
+	play_options.icon = SplitButton.LIST_ICON
 	play_options.tooltip_text = "Options"
 	play_options.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	play_options.get_popup().add_item("Play once from the beginning")
 	play_options.get_popup().id_pressed.connect(func(_id: int): playback.play_once())
-	buttons.add_child(play_options)
+	var playback_buttons: Array[Button] = [previous_button, play_button, next_button]
+	buttons.add_child(SplitButton.new(playback_buttons, play_options))
 	buttons.add_child(frame_rate_slider)
 	speed_slider.value_edited.connect(func(value: float): playback.speed = value)
 	buttons.add_child(speed_slider)
@@ -113,7 +111,7 @@ func _create_playback_buttons() -> Control:
 func _create_view_buttons() -> Control:
 	var buttons := HFlowContainer.new()
 	source_button.flat = false
-	source_button.icon = LIST_ICON
+	source_button.icon = SplitButton.LIST_ICON
 	source_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	source_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	source_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

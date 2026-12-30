@@ -37,16 +37,16 @@ func _ready() -> void:
 	add_child(container)
 	var buttons := HFlowContainer.new()
 	container.add_child(buttons)
-	buttons.add_child(_create_icon_button(PREVIOUS_ICON, "Previous frame", func(): step(-1)))
+	var previous_button := _create_icon_button(PREVIOUS_ICON, "Previous frame", func(): step(-1))
 	play_button = _create_icon_button(PLAY_ICON, "Play the sprite clip", _toggle_play)
-	buttons.add_child(play_button)
-	buttons.add_child(_create_icon_button(NEXT_ICON, "Next frame", func(): step(1)))
-	play_options.text = "▼"
-	play_options.flat = false
+	var next_button := _create_icon_button(NEXT_ICON, "Next frame", func(): step(1))
+	play_options.icon = SplitButton.LIST_ICON
+	play_options.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	play_options.tooltip_text = "Options"
 	play_options.get_popup().add_item("Play once from the beginning")
 	play_options.get_popup().id_pressed.connect(func(_id: int): play(true))
-	buttons.add_child(play_options)
+	var playback_buttons: Array[Button] = [previous_button, play_button, next_button]
+	buttons.add_child(SplitButton.new(playback_buttons, play_options))
 	speed_slider.min_value = 0.1
 	speed_slider.max_value = 2
 	speed_slider.step = 0.01
@@ -66,9 +66,8 @@ func _ready() -> void:
 		func(): _set_onion_property(&"enabled", not _sprites.get_current().onion_skin.enabled)
 	)
 	onion_button.toggle_mode = true
-	buttons.add_child(onion_button)
 	_setup_onion_options()
-	buttons.add_child(onion_options)
+	buttons.add_child(SplitButton.new([onion_button], onion_options))
 	zoom_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	buttons.add_child(zoom_label)
 	frame_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -152,8 +151,8 @@ func _create_icon_button(icon: Texture2D, tooltip: String, action: Callable) -> 
 
 
 func _setup_onion_options() -> void:
-	onion_options.text = "▼"
-	onion_options.flat = false
+	onion_options.icon = SplitButton.LIST_ICON
+	onion_options.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	onion_options.tooltip_text = "Options"
 	var popup := onion_options.get_popup()
 	popup.add_radio_check_item("Show the previous frame", OnionOption.PREVIOUS)

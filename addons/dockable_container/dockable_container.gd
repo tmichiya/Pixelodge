@@ -354,7 +354,7 @@ func _get_dropped_lengths(contents: Array[Control], axis: int) -> Vector2:
 	var smallest_length := 0.0
 	var length := 0.0
 	for content in contents:
-		smallest_length = maxf(smallest_length, content.get_combined_minimum_size()[axis])
+		smallest_length = maxf(smallest_length, Columns.get_smallest_size(content)[axis])
 		var content_length := content.size[axis]
 		if get_floating_window(content) and _get_home_rect(content).has_area():
 			# Windows can be larger than small panels like the tools.
@@ -447,7 +447,7 @@ func _get_home_rect(content: Control) -> Rect2:
 		if rect.has_area():
 			var axis := Vector2.AXIS_X if split.is_horizontal() else Vector2.AXIS_Y
 			var length := rect.size[axis] * (split.percent if is_first else 1.0 - split.percent)
-			var smallest_length := content.get_combined_minimum_size()[axis]
+			var smallest_length := Columns.get_smallest_size(content)[axis]
 			length = clampf(length, minf(smallest_length, rect.size[axis]), rect.size[axis])
 			if is_first == (axis == Vector2.AXIS_X and is_layout_rtl()):
 				rect.position[axis] += rect.size[axis] - length

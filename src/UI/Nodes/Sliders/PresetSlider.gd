@@ -10,8 +10,6 @@ signal edit_started
 ## Emitted when the user has finished changing the value, for example by releasing the mouse.
 signal edit_finished
 
-const LIST_ICON := preload("res://assets/graphics/misc/value_arrow.svg")
-
 ## If [code]true[/code], the button is on the left of the number,
 ## so that the number is aligned to those of the sliders above and below it.
 @export var is_list_first := false:
@@ -34,7 +32,7 @@ func _init() -> void:
 	slider.drag_started.connect(edit_started.emit)
 	slider.drag_ended.connect(func(_has_changed: bool): edit_finished.emit())
 	add_child(slider)
-	list_button.icon = LIST_ICON
+	list_button.icon = SplitButton.LIST_ICON
 	list_button.custom_minimum_size = Vector2(24, 24)
 	list_button.tooltip_text = "Common values"
 	list_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

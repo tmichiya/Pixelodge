@@ -111,6 +111,7 @@ func _ready() -> void:
 	min_cel_size = get_tree().current_scene.theme.default_font_size + CEL_MIN_SIZE_OFFSET
 	cel_size_slider.max_value = max_cel_size
 	cel_size = loaded_cel_size
+	SplitButton.join([add_layer_list.get_parent() as Button], add_layer_list)
 	add_layer_list.get_popup().id_pressed.connect(on_add_layer_list_id_pressed)
 	frame_scroll_bar.value_changed.connect(_frame_scroll_changed)
 	animation_timer.wait_time = 1 / Global.current_project.fps

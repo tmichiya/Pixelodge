@@ -1,9 +1,10 @@
 func bt(a): return Global.control.global_tool_options.buttons[a]
 func _ready():
 	await start(); var top = Global.top_menu_container; var ui = top.main_ui; var tb = top.main_toolbar; var g = Global.control.global_tool_options; await w(8)
-	var O = Array(MainToolbar.TOOL_OPTIONS); var kids = tb._container.get_children(); var idx = kids.find(tb._buttons["tile_vertically"])
+	var O = Array(MainToolbar.TOOL_OPTIONS); var kids = []; for c in tb._container.get_children(): kids.append_array(c.get_parts() if c is SplitButton else [c])
+	var idx = kids.find(tb._buttons["tile_vertically"])
 	ok("order", kids[idx + 1] is VSeparator and kids[3] == bt("mouse_controls") and kids[2] is VSeparator and kids[4] is VSeparator and range(1, 12).all(func(i): return kids[idx + 1 + i] == bt(O[i]))); ok("then space", kids[idx + 13].size_flags_horizontal & Control.SIZE_EXPAND)
-	ok("sizes", O.all(func(a): return bt(a).size.x >= 24 and bt(a).size.y >= 24 and bt(a).is_visible_in_tree())); ok("no panel", ui.find_child("Global Tool Options", true, false) == null and not "Global Tool Options" in ui.layout.get_names())
+	ok("sizes", O.all(func(a): return bt(a).size.x >= (20 if a.ends_with("_options") else 24) and bt(a).size.y >= 24 and bt(a).is_visible_in_tree())); ok("no panel", ui.find_child("Global Tool Options", true, false) == null and not "Global Tool Options" in ui.layout.get_names())
 	print("LABEL ", O.map(func(a): return tr(bt(a).tooltip_text)) if O is Array else Array(O).map(func(a): return tr(bt(a).tooltip_text)))
 	await shot("to_main"); var tools = {"horizontal_mirror": "horizontal_mirror", "vertical_mirror": "vertical_mirror", "diagonal_xy_mirror": "diagonal_xy_mirror", "diagonal_x_minus_y_mirror": "diagonal_x_minus_y_mirror", "pixel_perfect": "pixel_perfect", "alpha_lock": "alpha_locked"}
 	var get_state = func(a): return Tools.hidden_area_lock.enabled if a == "hidden_area_lock" else (Tools.edit_unit.active > 0 if a == "edit_unit" else Tools.get(tools[a]))
@@ -13,7 +14,7 @@ func _ready():
 	for a in all: var ev = InputEventKey.new(); ev.keycode = KEY_F1 + n; ev.physical_keycode = ev.keycode; ev.ctrl_pressed = true; ev.alt_pressed = true; InputMap.action_erase_events(a); InputMap.action_add_event(a, ev); n += 1
 	for mode in ["shown", "removed", "hidden"]:
 		if mode == "removed": tb.set_items(PackedStringArray(["undo", "|", "redo"])); await w(5); ok("taken back", O.all(func(a): return bt(a).get_parent() == g and not bt(a).is_visible_in_tree()))
-		if mode == "hidden": tb.set_items(MainToolbar.DEFAULT_ITEMS); await w(5); ok("returned", O.all(func(a): return bt(a).get_parent() == tb._container)); ui.set_control_hidden(tb, true); await w(5); ok("toolbar hidden", not tb.is_visible_in_tree())
+		if mode == "hidden": tb.set_items(MainToolbar.DEFAULT_ITEMS); await w(5); ok("returned", O.all(func(a): return tb._container.is_ancestor_of(bt(a)))); ui.set_control_hidden(tb, true); await w(5); ok("toolbar hidden", not tb.is_visible_in_tree())
 		for i in all.size():
 			var a = all[i]; var s0 = get_state.call(a); await key("Ctrl+Alt+F%d" % (i + 1)); var s1 = get_state.call(a); await key("Ctrl+Alt+F%d" % (i + 1)); var s2 = get_state.call(a)
 			ok("%s key %s %s%s%s" % [mode, a, s0, s1, s2], s0 != s1 and s2 == s0 and bt(a).button_pressed == s2)

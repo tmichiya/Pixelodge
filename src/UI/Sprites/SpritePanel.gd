@@ -67,11 +67,10 @@ func _ready() -> void:
 	register_button.tooltip_text = "Choose the areas of the canvas that become sprite parts"
 	register_button.toggle_mode = true
 	register_button.toggled.connect(func(toggled: bool): registration.is_active = toggled)
-	buttons.add_child(register_button)
-	register_options.text = "▼"
-	register_options.flat = false
+	register_options.icon = SplitButton.LIST_ICON
+	register_options.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	register_options.tooltip_text = "Options"
-	buttons.add_child(register_options)
+	buttons.add_child(SplitButton.new([register_button], register_options))
 	buttons.add_child(_create_button("+ Layer", "Add layer", func(): _sprites.add_layer()))
 	buttons.add_child(_create_button("+ Group", "Add group", func(): _sprites.add_layer(true)))
 	buttons.add_child(_create_button("+ Frame", "Add frame", func(): _sprites.add_frame()))
