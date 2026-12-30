@@ -12,6 +12,8 @@ const SPACE := ">"  ## Moves the items after it to the right end.
 const DEFAULT_ITEMS: PackedStringArray = [
 	BRUSH_SIZE,
 	SEPARATOR,
+	"mouse_controls",
+	SEPARATOR,
 	"new_file",
 	"open_file",
 	"save_file",
@@ -36,7 +38,6 @@ const DEFAULT_ITEMS: PackedStringArray = [
 	"tile_horizontally",
 	"tile_vertically",
 	SEPARATOR,
-	"mouse_controls",
 	"horizontal_mirror",
 	"vertical_mirror",
 	"diagonal_xy_mirror",
@@ -86,6 +87,8 @@ const TOOL_OPTIONS_NEIGHBOR := "tile_vertically"
 const CONFIG_SECTION := "toolbars"
 const CONFIG_KEY := "main"
 const ADDED_ITEMS_CONFIG_KEY := "main_added_items"
+## Whether the saved items have been compared with the default ones of older versions.
+const MOVED_ITEMS_CONFIG_KEY := "main_has_moved_mouse_controls"
 
 ## The names of the input actions of the commands, [constant TOOL_OPTIONS],
 ## [constant SEPARATOR], [constant SPACE], [constant BRUSH_SIZE] or [constant ZOOM_LEVEL].
@@ -165,6 +168,9 @@ func _load_items() -> PackedStringArray:
 		loaded_items.insert(0, BRUSH_SIZE)
 		if loaded_items.size() > 1 and loaded_items[1] not in [SEPARATOR, SPACE]:
 			loaded_items.insert(1, SEPARATOR)
+	if not Global.config_cache.get_value(CONFIG_SECTION, MOVED_ITEMS_CONFIG_KEY, false):
+		if _is_previous_default(loaded_items):
+			loaded_items = DEFAULT_ITEMS.duplicate()
 	Global.config_cache.set_value(CONFIG_SECTION, CONFIG_KEY, loaded_items)
 	_save_added_items()
 	return loaded_items
@@ -173,6 +179,23 @@ func _load_items() -> PackedStringArray:
 func _save_added_items() -> void:
 	var added_items := NEW_ITEMS + TOOL_OPTIONS + PackedStringArray([BRUSH_SIZE])
 	Global.config_cache.set_value(CONFIG_SECTION, ADDED_ITEMS_CONFIG_KEY, added_items)
+	Global.config_cache.set_value(CONFIG_SECTION, MOVED_ITEMS_CONFIG_KEY, true)
+
+
+## Returns [code]true[/code] if the user has never changed the items, which have been saved
+## when the button of the [MouseControls] was still beside the mirrors.
+func _is_previous_default(saved_items: PackedStringArray) -> bool:
+	var previous := DEFAULT_ITEMS.duplicate()
+	var index := previous.find("mouse_controls")
+	previous.remove_at(index)
+	previous.remove_at(index)  # The separator.
+	index = previous.find("horizontal_mirror")
+	previous.insert(index, "mouse_controls")
+	if saved_items == previous:
+		return true
+	# The version that added the button to saved items also added a separator.
+	previous.insert(index + 1, SEPARATOR)
+	return saved_items == previous
 
 
 ## Adds the tool options that did not exist in older versions between two separators.
