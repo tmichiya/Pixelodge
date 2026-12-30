@@ -5,12 +5,20 @@ signal pressed(mouse_button: int)
 signal double_clicked(mouse_button: int, position: Vector2)
 signal dropped(source_index: int, new_index: int)
 
+## What a swatch is while colors are being dragged: one of their places, or one that they can be
+## dropped on.
+enum DragRole { NONE, SOURCE, PLACE }
+
 const DEFAULT_COLOR := Color(0.0, 0.0, 0.0, 0.0)
 const TRANSPARENT_INDEX_COLOR := Color(0.1, 0.9, 0.2)
 const DROP_WIDTH := 3.0
 ## The size of the corner of selected swatches, relative to that of the swatch.
 const SELECTION_CORNER := 0.4
 const EMPTY_BORDER_ALPHA := 0.3
+## How much of the color of a dragged swatch is covered.
+const SOURCE_COVER := 0.65
+## The size of the color that would come to a dragged swatch, relative to that of the swatch.
+const INCOMING_SIZE := 0.5
 const FLASH_WIDTH := 4.0
 const FLASH_TIME := 0.8
 
@@ -31,8 +39,20 @@ var is_selected := false:
 ## The [enum PaletteArrangement.Mode] of a color that would be dropped here, or -1.
 var drop_mode := -1:
 	set(value):
-		drop_mode = value
-		queue_redraw()
+		if drop_mode != value:
+			drop_mode = value
+			queue_redraw()
+var drag_role := DragRole.NONE:
+	set(value):
+		if drag_role != value:
+			drag_role = value
+			queue_redraw()
+## The [Color] that would come here if the dragged ones were dropped now, or [code]null[/code].
+var incoming_color: Variant = null:
+	set(value):
+		if incoming_color != value:
+			incoming_color = value
+			queue_redraw()
 var empty := true:
 	set(value):
 		empty = value
@@ -111,6 +131,16 @@ func _draw() -> void:
 	if is_transparent_index:
 		# Green frame, like in Edge3
 		draw_rect(Rect2(Vector2.ONE, size), TRANSPARENT_INDEX_COLOR, false, 2)
+	if drag_role == DragRole.SOURCE:
+		draw_rect(
+			Rect2(Vector2.ZERO, size),
+			Color(get_theme_color(&"background", &"Design"), SOURCE_COVER)
+		)
+	elif drag_role == DragRole.PLACE and drop_mode == -1:
+		var place := Rect2(Vector2.ZERO, size) if empty else frame
+		_draw_frame(place, get_theme_color(&"drop", &"Design"))
+	if incoming_color != null:
+		_draw_incoming_color()
 	if drop_mode != -1:
 		_draw_drop_target()
 	if _flash_alpha > 0:
@@ -156,6 +186,20 @@ func _draw_selection() -> void:
 	draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE * 2), color, false, 2)
 	draw_colored_polygon(corner, color)
 	draw_polyline(line, Color.BLACK, 1.0)
+
+
+func _draw_incoming_color() -> void:
+	var rect := Rect2(size * (1 - INCOMING_SIZE) / 2, size * INCOMING_SIZE)
+	if incoming_color.a < 1.0:
+		# The same as behind the swatches with transparent colors.
+		var area := rect.grow(-1)
+		draw_rect(area, Color(0.47, 0.47, 0.47))
+		draw_rect(Rect2(area.position, area.size / 2), Color(0.35, 0.35, 0.35))
+		draw_rect(Rect2(area.get_center(), area.size / 2), Color(0.35, 0.35, 0.35))
+	var frame := SharpFrame.new(
+		get_theme_color(&"drop", &"Design"), 0, Vector2i.ZERO, incoming_color
+	)
+	draw_style_box(frame, rect)
 
 
 ## A frame, with a plus if the color is copied, or a bar on the left if it is inserted.

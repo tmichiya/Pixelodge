@@ -47,10 +47,13 @@ func _notification(what: int) -> void:
 		var data = get_viewport().gui_get_drag_data()
 		if data is Array and data.size() == 2 and data[0] == "Swatch":
 			_dragged_index = data[1].source_index
+			_mark_dragged_swatches()
 			set_process(true)
 	elif what == NOTIFICATION_DRAG_END:
 		show_drop_target(-1, PaletteArrangement.Mode.MOVE)
 		_dragged_index = -1
+		for swatch in swatches:
+			swatch.drag_role = PaletteSwatch.DragRole.NONE
 		set_process(false)
 
 
@@ -69,20 +72,39 @@ func get_dragged_indices(palette_index: int) -> PackedInt32Array:
 	return [palette_index]
 
 
-## Marks the swatches where the dragged colors would end up. -1 as the target removes the marks.
+## Darkens the swatches of the dragged colors, and marks all others as places for them.
+func _mark_dragged_swatches() -> void:
+	var dragged := get_dragged_indices(_dragged_index)
+	for swatch in swatches:
+		var is_source := swatch.index in dragged and not swatch.empty
+		swatch.drag_role = (
+			PaletteSwatch.DragRole.SOURCE if is_source else PaletteSwatch.DragRole.PLACE
+		)
+
+
+## Marks the swatches where the dragged colors would end up, and shows the colors that would
+## exchange places with them. -1 as the target removes the marks.
 func show_drop_target(target: int, mode: PaletteArrangement.Mode) -> void:
 	var new_drop := Vector2i(target, mode)
 	if new_drop == _shown_drop:
 		return
 	_shown_drop = new_drop
 	var targets := PackedInt32Array()
+	var incoming: Dictionary[int, Color] = {}
 	if target != -1 and target != _dragged_index:
+		var dragged := get_dragged_indices(_dragged_index)
 		var arrangement := PaletteArrangement.new(
-			current_palette, get_dragged_indices(_dragged_index), _dragged_index, target, mode
+			current_palette, dragged, _dragged_index, target, mode
 		)
 		targets = arrangement.targets
+		if mode == PaletteArrangement.Mode.MOVE:
+			for index in dragged:
+				var old_index: int = arrangement.slots.get(index, -1)
+				if old_index != -1 and not old_index in dragged:
+					incoming[index] = current_palette.get_color(old_index)
 	for swatch in swatches:
 		swatch.drop_mode = mode if swatch.index in targets else -1
+		swatch.incoming_color = incoming.get(swatch.index)
 
 
 ## The right button does nothing here, see [DockableContainer].
