@@ -20,7 +20,6 @@ class Grip:
 	func _init() -> void:
 		size_flags_horizontal = SIZE_EXPAND_FILL
 		mouse_default_cursor_shape = CURSOR_MOVE
-		tooltip_text = "Drag to move the panel. Right-click for more options."
 
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_THEME_CHANGED:

@@ -18,6 +18,7 @@ const ANIMATION_TAG_TSCN := preload("res://src/UI/Timeline/AnimationTagUI.tscn")
 const CEL_MIN_SIZE_HARD_LIMIT := 22
 const CEL_MIN_SIZE_OFFSET := 15
 const DEFAULT_CEL_SIZE := 32
+const LAYER_COLUMN_WIDTH := 252  ## The smallest width of the column with the layers.
 const OLD_DEFAULT_CEL_SIZE := 40  ## Older versions saved it even if it was not changed.
 
 var is_animation_running := false
@@ -51,7 +52,6 @@ var _playback_clock := PlaybackClock.new()
 
 @onready var animation_timer: Timer = $AnimationTimer
 @onready var tag_spacer: Control = %TagSpacer
-@onready var layer_settings_container: VBoxContainer = %LayerSettingsContainer
 @onready var layer_container: VBoxContainer = %LayerContainer
 @onready var layer_vbox: VBoxContainer = %LayerVBox  ## Contains the layer buttons.
 @onready var frame_hbox: HBoxContainer = %FrameHBox  ## Contains the frame buttons.
@@ -105,7 +105,7 @@ func _ready() -> void:
 			frame_hbox, cel_vbox, $TimelineContainer/MainBodyPanel/MainBodyVBoxContainer as Control
 		)
 	)
-	layer_container.custom_minimum_size.x = layer_settings_container.size.x + 12
+	layer_container.custom_minimum_size.x = LAYER_COLUMN_WIDTH
 	layer_header_container.custom_minimum_size.x = layer_container.custom_minimum_size.x
 	var loaded_cel_size := _load_cel_size()
 	min_cel_size = get_tree().current_scene.theme.default_font_size + CEL_MIN_SIZE_OFFSET
@@ -168,9 +168,6 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_THEME_CHANGED or what == NOTIFICATION_TRANSLATION_CHANGED:
 		await get_tree().process_frame
 		min_cel_size = get_tree().current_scene.theme.default_font_size + CEL_MIN_SIZE_OFFSET
-		if is_instance_valid(layer_settings_container):
-			layer_container.custom_minimum_size.x = layer_settings_container.size.x + 12
-			layer_header_container.custom_minimum_size.x = layer_container.custom_minimum_size.x
 
 
 func clear_highlight() -> void:
@@ -1830,7 +1827,6 @@ func _on_keyframe_timeline_button_pressed() -> void:
 	var keyframe_timeline_enabled := not keyframe_timeline.visible
 	keyframe_timeline.visible = keyframe_timeline_enabled
 	_update_tag_row()
-	_header.move_frame_buttons(not keyframe_timeline_enabled)
 	layer_frame_header_h_split.get_parent().visible = not keyframe_timeline_enabled
 	frame_scroll_container.get_parent().visible = not keyframe_timeline_enabled
 	var texture_button: TextureRect = keyframe_timeline_button.get_child(0)

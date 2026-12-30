@@ -6631,10 +6631,6 @@ msgstr "ドラッグで複製(セルを共有)"
 msgid "Drag Swap"
 msgstr "ドラッグで入れ替え"
 
-#. Tooltip of the thin title above a panel.
-msgid "Drag to move the panel. Right-click for more options."
-msgstr "ドラッグ: 移動\n右クリック: メニュー"
-
 #. Tooltip of the palette and the color picker.
 msgid "The colors are locked. Choosing a new color does not change the palette."
 msgstr "色を固定\nオン: 色を保護中"
@@ -7291,10 +7287,6 @@ msgid "Recent files"
 msgstr "最近のファイル"
 
 #. Found in the splash screen, which opens when the app starts.
-msgid "Files that you open or save will appear here"
-msgstr "開いたり保存したりしたファイルがここに並ぶ"
-
-#. Found in the splash screen, which opens when the app starts.
 msgid "View Pixelorama"
 msgstr "Pixeloramaを見る"
 
@@ -7325,10 +7317,6 @@ msgstr "{year}年{month}月{day}日"
 #. Found in the splash screen, which opens when the app starts.
 msgid "Pixelodge is a fork of Pixelorama, which is published as open source.\nWe would like to thank everyone who has been involved in Pixelorama and its development."
 msgstr "Pixelodgeは、オープンソースで公開されている\nPixeloramaのForkソフトです。\nここに、PixeloramaおよびPixeloramaの開発にかかわった\nすべての方々に、感謝申し上げます。"
-
-#. Found in the menus of the panels and of the layouts.
-msgid "Panel menu"
-msgstr "パネルのメニュー"
 
 #. Found in the menus of the panels and of the layouts.
 msgid "Window lock"
@@ -10341,3 +10329,15 @@ msgstr "インデックスモードで登録できる色数の上限です"
 #. The list beside the button that creates a layer.
 msgid "Choose the type of the layer"
 msgstr "レイヤーの種類を選択"
+
+#. Tooltip of a button above the layers of the timeline.
+msgid "Toggle visibility of all layers"
+msgstr "全レイヤーの表示を切替"
+
+#. Tooltip of a button above the layers of the timeline.
+msgid "Lock/unlock all layers"
+msgstr "全レイヤーのロックを切替"
+
+#. Tooltip of a button above the layers of the timeline.
+msgid "Expand/collapse all layers"
+msgstr "全レイヤーの展開を切替"

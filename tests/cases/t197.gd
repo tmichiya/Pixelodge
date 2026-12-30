@@ -14,10 +14,10 @@ func band(n, win, s := 1.0):
 	var y = int((row.position.y + 2) * s); ok("%s: the band reaches both ends" % n, near(img.get_pixel(ceili(t.position.x * s) + 1, y), color) and near(img.get_pixel(floori(t.end.x * s) - 2, y), color))
 	ok("%s: other color than the layers" % n, not near(color, img.get_pixel(ceili(t.position.x * s) + 1, int((row.end.y + 5) * s))))
 	var offs = []
-	for c in ["GlobalVisibilityButton", "GlobalLockButton", "GlobalExpandButton", "AddFrame", "CopyFrame"]: offs.append(off(img, tl.get_node("%" + c), color, s))
+	for c in ["GlobalVisibilityButton", "GlobalLockButton", "GlobalExpandButton"]: offs.append(off(img, tl.get_node("%" + c), color, s))
 	for c in tl.frame_hbox.get_children():
 		if t.encloses(c.get_global_rect()): offs.append(off(img, c, color, s))
-	ok("%s: centers %s" % [n, offs], offs.size() >= 6 and offs.all(func(o): return absf(o) <= .5 * ceilf(s) + .01))
+	ok("%s: centers %s" % [n, offs], offs.size() >= 4 and offs.all(func(o): return absf(o) <= .5 * ceilf(s) + .01))
 	var f = tl.frame_hbox.get_child(Global.current_project.current_frame)
 	if t.encloses(f.get_global_rect()):
 		var x = int(f.get_global_rect().get_center().x * s); var line = DesignColors.get_color(&"current_line"); var gaps = 0
@@ -31,14 +31,14 @@ func _ready():
 	await start(); ui = Global.top_menu_container.main_ui; var pr = await fresh(Vector2i(16, 16)); tl = Global.animation_timeline
 	get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1500, 900); await w(15)
 	# frames
-	var add = tl.get_node("%AddFrame"); var copy = tl.get_node("%CopyFrame"); var numbers = tl.frame_hbox.get_global_rect()
-	ok("left of the numbers", add.global_position.x < copy.global_position.x and copy.get_global_rect().end.x <= numbers.position.x + 1 and numbers.position.x - copy.get_global_rect().end.x < 14)
+	var add = tl.get_node("%AddFrame"); var copy = tl.get_node("%CopyFrame"); var clone = tl.find_child("CloneLayer", true, false)
+	ok("next to the button that copies layers", add.get_parent() == clone.get_parent() and add.get_index() == clone.get_index() + 2 and copy.get_index() == add.get_index() + 1)
 	add.pressed.emit(); await w(4); ok("adds", pr.frames.size() == 2); copy.pressed.emit(); await w(4); ok("copies", pr.frames.size() == 3)
 	for b in [add, copy]:
 		var action = b.shortcut.events[0].action; var before = pr.frames.size(); await key(InputMap.action_get_events(action)[0].as_text_keycode()); await w(4); ok("shortcut %s %s" % [action, pr.frames.size()], pr.frames.size() == before + 1)
 	# without the band
-	tl._on_keyframe_timeline_button_pressed(); await w(6); ok("next to the other buttons", add.is_visible_in_tree() and copy.is_visible_in_tree() and add.get_parent() == tl.get_node("%FrameButtons") and add.get_index() == 0 and copy.get_index() == 2)
-	add.pressed.emit(); await w(4); ok("adds without the band", pr.frames.size() == 6); tl._on_keyframe_timeline_button_pressed(); await w(6); ok("back in the band", add.get_parent() == copy.get_parent() and copy.get_index() == 1 and copy.global_position.x > tl.get_node("%GlobalExpandButton").global_position.x)
+	tl._on_keyframe_timeline_button_pressed(); await w(6); ok("same place without the band", add.is_visible_in_tree() and copy.is_visible_in_tree() and add.get_parent() == clone.get_parent() and add.get_index() == clone.get_index() + 2)
+	add.pressed.emit(); await w(4); ok("adds without the band", pr.frames.size() == 6); tl._on_keyframe_timeline_button_pressed(); await w(6); ok("with the band again", add.get_index() == clone.get_index() + 2 and copy.is_visible_in_tree())
 	# opacity
 	ok("no opacity in the band", tl.find_child("OpacitySlider", true, false) == null)
 	var d = Global.control.find_child("LayerProperties"); var o = d.opacity_slider; var k = d.opacity_keyframe_button; var l = pr.layers[0]

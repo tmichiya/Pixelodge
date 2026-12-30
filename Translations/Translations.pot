@@ -6619,10 +6619,6 @@ msgstr ""
 msgid "Drag Swap"
 msgstr ""
 
-#. Tooltip of the thin title above a panel.
-msgid "Drag to move the panel. Right-click for more options."
-msgstr ""
-
 #. Tooltip of the palette and the color picker.
 msgid "The colors are locked. Choosing a new color does not change the palette."
 msgstr ""
@@ -7279,10 +7275,6 @@ msgid "Recent files"
 msgstr ""
 
 #. Found in the splash screen, which opens when the app starts.
-msgid "Files that you open or save will appear here"
-msgstr ""
-
-#. Found in the splash screen, which opens when the app starts.
 msgid "View Pixelorama"
 msgstr ""
 
@@ -7312,10 +7304,6 @@ msgstr ""
 
 #. Found in the splash screen, which opens when the app starts.
 msgid "Pixelodge is a fork of Pixelorama, which is published as open source.\nWe would like to thank everyone who has been involved in Pixelorama and its development."
-msgstr ""
-
-#. Found in the menus of the panels and of the layouts.
-msgid "Panel menu"
 msgstr ""
 
 #. Found in the menus of the panels and of the layouts.
@@ -10325,4 +10313,16 @@ msgstr ""
 
 #. The list beside the button that creates a layer.
 msgid "Choose the type of the layer"
+msgstr ""
+
+#. Tooltip of a button above the layers of the timeline.
+msgid "Toggle visibility of all layers"
+msgstr ""
+
+#. Tooltip of a button above the layers of the timeline.
+msgid "Lock/unlock all layers"
+msgstr ""
+
+#. Tooltip of a button above the layers of the timeline.
+msgid "Expand/collapse all layers"
 msgstr ""
