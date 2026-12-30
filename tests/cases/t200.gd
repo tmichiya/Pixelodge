@@ -71,5 +71,5 @@ func indexed():
 func _ready():
 	await start(); pan = Global.top_menu_container.palette_panel; cmd = pan.canvas_commands
 	var ui = Global.top_menu_container.main_ui; var m = PopupMenu.new(); add_child(m); var a: Array[Control] = [pan]; ui._fill_menu(m, a); var tx = range(m.item_count).map(func(i): return tr(m.get_item_text(i))); var at = tx.find("読み込んで置き換え")
-	ok("menu %s" % [tx], tx.slice(at + 1, at + 3) == ["キャンバスの色を追加", "キャンバスの色で置き換え"]); await rgb(); await many(); await indexed(); await big()
+	ok("menu %s" % [tx], tx.slice(at + 1, at + 3) == ["キャンバスの色で新しいパレットを作成", "キャンバスの色で置き換え"]); await rgb(); await many(); await indexed(); await big()
 	var pr = await fresh(Vector2i(8, 8)); fill(layer(0), Rect2i(0, 0, 2, 2), Color.RED); ui._on_menu_id_pressed(m.get_item_id(at + 1)); await idle(); ok("from the menu", cols(Palettes.current_palette) == ["ff0000"] and pr.palettes.size() == 2); m.free(); done()

@@ -45,7 +45,7 @@ func strokes():
 	ok("not by choosing colors", cols().size() == n)
 	await undo(); pan.register_colors_button.button_pressed = false; await w(3); ok("back to the old setting", not pan.apply_to_image_button.disabled and not pan.apply_to_image_button.button_pressed)
 func order():
-	await begin(3, 2, {1: "ffffff", 6: "777777"}); var list = ["404040", "0000ff", "ff8080", "800000", "000080", "00ff00"]
+	await begin(3, 3, {1: "ffffff", 6: "777777"}); var list = ["404040", "0000ff", "ff8080", "800000", "000080", "00ff00"]
 	for i in list.size(): await color(list[i]); await line(i % 6)
 	ok("by hue, grays last %s" % cols(), cols() == {1: "ffffff", 6: "777777", 3: "800000", 4: "ff8080", 5: "00ff00", 9: "000080", 10: "0000ff", 11: "404040"})
 	var S = RegisteredColors.Sort; P.current_palette_select_color(MOUSE_BUTTON_LEFT, 10); pan.palette_grid.selected_indices = PackedInt32Array([9]); await w(2); var h = hist()
