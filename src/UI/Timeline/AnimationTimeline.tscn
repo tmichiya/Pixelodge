@@ -777,28 +777,30 @@ unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("fps_slider")
 
-[node name="TagScroll" type="ScrollContainer" parent="TimelineContainer/TimelineButtons/VBoxContainer" unique_id=383551925]
-unique_name_in_owner = true
+[node name="TagRow" type="MarginContainer" parent="TimelineContainer"]
 visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="TagScroll" type="ScrollContainer" parent="TimelineContainer/TagRow" unique_id=383551925]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
 mouse_filter = 2
 theme = SubResource("20")
 vertical_scroll_mode = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="TimelineContainer/TimelineButtons/VBoxContainer/TagScroll" unique_id=499322457]
+[node name="HBoxContainer" type="HBoxContainer" parent="TimelineContainer/TagRow/TagScroll" unique_id=499322457]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 0
 
-[node name="TagSpacer" type="Control" parent="TimelineContainer/TimelineButtons/VBoxContainer/TagScroll/HBoxContainer" unique_id=1421991326]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="TagContainer" type="Control" parent="TimelineContainer/TimelineButtons/VBoxContainer/TagScroll/HBoxContainer" unique_id=1957699808]
+[node name="TagContainer" type="Control" parent="TimelineContainer/TagRow/TagScroll/HBoxContainer" unique_id=1957699808]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

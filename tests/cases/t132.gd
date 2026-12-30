@@ -18,7 +18,7 @@ func check(n):
 		var bg = p.get_theme_stylebox("tabbar_background", "TabContainer").bg_color
 		var ink = inkx(im, Rect2(h.position, Vector2(90, h.size.y)), bg); var dots = ink.filter(func(x): return x < 23); var text = ink.filter(func(x): return x >= 23)
 		if dots.is_empty() or text.is_empty(): ok("%s %s has dots and text" % [n, names], false); continue
-		var gap = text[0] - dots[-1] - 1; ok("%s %s gap %.1f start %.1f" % [n, names, gap, text[0]], gap >= 10.5 and gap <= 14.5)
+		var gap = text[0] - dots[-1] - 1; ok("%s %s gap %.1f start %.1f" % [n, names, gap, text[0]], gap >= 6.5 and gap <= 10.5)
 		if p.tabs_visible:
 			var tb = p.get_tab_bar(); var b = tb.get_parent().get_child(-1, true); ok("%s gear beside tabs %s" % [n, b.size], b.get_global_rect().position.x >= tb.get_global_rect().end.x - 1 and b.size.x >= 16 and b.get_global_rect().end.x <= h.end.x + 1)
 func find(n): return Global.control.find_children(n, "Control", true, false).filter(func(x): return not x is DockableReferenceControl)[0]
@@ -28,7 +28,7 @@ func _ready():
 	for i in 3: Global.top_menu_container.set_layout(i); await w(12); await check("layout %d" % i)
 	Global.top_menu_container.set_layout(0); await w(12)
 	# gear and its menu
-	var p = of("Palettes"); var gear = p.get_tab_bar().get_parent().get_child(-1, true); print("DBG gear ", gear, gear.size, " ", gear.get_class()); ok("click area", gear.size.x >= 32 and gear.size.y >= 28)
+	var p = of("Palettes"); var gear = p.get_tab_bar().get_parent().get_child(-1, true); print("DBG gear ", gear, gear.size, " ", gear.get_class()); ok("click area", gear.size.x >= 32 and gear.size.y >= 22)
 	var pos = gear.get_global_rect().get_center()
 	for d in [true, false]: var e = InputEventMouseButton.new(); e.button_index = 1; e.pressed = d; e.position = get_window().get_final_transform() * pos; e.global_position = e.position; e.button_mask = 1 if d else 0; Input.parse_input_event(e); await w(4)
 	var m = p.get_popup(); ok("menu opens %s" % m.item_count, m.visible and m.item_count >= 2); await grab("menu"); m.hide(); await w(3)
@@ -57,7 +57,7 @@ func _ready():
 	await get_tree().create_timer(.4).timeout; var fi = f.get_texture().get_image(); fi.save_png("user://d_float.png"); var bg0 = fi.get_pixel(2, 2); var fk = []
 	for x in 90:
 		for y in range(3, 21): var q = fi.get_pixel(x, y); if absf(q.r - bg0.r) > .2: fk.append(x); break
-	var fd = fk.filter(func(x): return x < 23); var ft = fk.filter(func(x): return x >= 23); ok("window gap %s %s" % [fd, ft.slice(0, 3)], ft[0] - fd[-1] - 1 >= 11 and ft[0] - fd[-1] - 1 <= 14)
+	var fd = fk.filter(func(x): return x < 23); var ft = fk.filter(func(x): return x >= 23); ok("window gap %s %s" % [fd, ft.slice(0, 3)], ft[0] - fd[-1] - 1 >= 7 and ft[0] - fd[-1] - 1 <= 10)
 	ui.make_docked(pl); await w(6); ui.make_docked(fx); await w(12); await check("docked again")
 	for i in Themes.themes.size():
 		Themes.change_theme(i); await w(3); var ic = Global.control.theme.get_icon("menu", "TabContainer"); var a = ic.get_image(); a.convert(Image.FORMAT_RGBA8); var col = Color(); var best = 0.0

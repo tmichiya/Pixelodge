@@ -51,7 +51,7 @@ var _tag_playback := TagPlayback.new()
 var _playback_clock := PlaybackClock.new()
 
 @onready var animation_timer: Timer = $AnimationTimer
-@onready var tag_spacer: Control = %TagSpacer
+@onready var tag_row: MarginContainer = $TimelineContainer/TagRow
 @onready var layer_container: VBoxContainer = %LayerContainer
 @onready var layer_vbox: VBoxContainer = %LayerVBox  ## Contains the layer buttons.
 @onready var frame_hbox: HBoxContainer = %FrameHBox  ## Contains the frame buttons.
@@ -327,9 +327,9 @@ func _on_LayerVBox_resized() -> void:
 
 
 func adjust_scroll_container() -> void:
-	tag_spacer.custom_minimum_size.x = (
-		frame_scroll_container.global_position.x - tag_scroll_container.global_position.x
-	)
+	# The tags are above their frames.
+	var margin := frame_scroll_container.global_position.x - tag_row.global_position.x
+	tag_row.add_theme_constant_override(&"margin_left", maxi(roundi(margin), 0))
 	tag_scroll_container.get_child(0).custom_minimum_size.x = frame_hbox.size.x
 	tag_container.custom_minimum_size = frame_hbox.size
 	tag_scroll_container.scroll_horizontal = frame_scroll_bar.value
@@ -1457,9 +1457,9 @@ func _update_tag_row() -> void:
 		func(child: Node): return not child.is_queued_for_deletion()
 	)
 	var is_shown := has_tags and not keyframe_timeline.visible
-	if tag_scroll_container.visible == is_shown:
+	if tag_row.visible == is_shown:
 		return
-	tag_scroll_container.visible = is_shown
+	tag_row.visible = is_shown
 	if is_shown:
 		# The position of the row is only known after the layout is updated.
 		await get_tree().process_frame

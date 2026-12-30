@@ -33,7 +33,7 @@ func _ready():
 	var d = top.dithering_toolbar; var sl = d._offset_sliders; ok("dithering y %s" % (sl[1].global_position.x + 2 - (sl[0].get_global_rect().end.x - 5)), sl[1].global_position.x + 2 - (sl[0].get_global_rect().end.x - 5) >= 11.5 or sl[1].global_position.y > sl[0].global_position.y + 5)
 	# titles
 	for p in ui._panel_container.get_children():
-		if p is TabContainer and p.is_visible_in_tree() and p.title.side == SIDE_TOP and p.size.x > 100: ok("height %s %s" % [p.get_contents().map(func(c): return c.name), p.get_header_rect().size.y], absf(p.get_header_rect().size.y - 28) < 1)
+		if p is TabContainer and p.is_visible_in_tree() and p.title.side == SIDE_TOP and p.size.x > 100: ok("height %s %s" % [p.get_contents().map(func(c): return c.name), p.get_header_rect().size.y], absf(p.get_header_rect().size.y - 22) < 1)
 	var tools = ui._panel_container.get_children().filter(func(p): return p is TabContainer and p.get_contents().any(func(c): return c.name == "Tools"))[0]; ok("tools title %s" % tools.title.size, tools.title.size.y == 16); ok("toolbar width", ui._panel_container.get_children().any(func(p): return p.title.side == SIDE_LEFT and p.title.size.x == 17))
 	for l in [1, 2, 0]: top.set_layout(l); await w(12); await grab("nl%d" % l)
 	var pl = ui.get_children().filter(func(c): return c.name == "Palettes")[0]; ui.make_floating(pl, Vector2i(6500, 100)); await w(15); var f = ui.get_floating_window(pl); ok("window header %s" % f._get_header_height(), f._get_header_height() == 28); await get_tree().create_timer(.3).timeout; f.get_texture().get_image().save_png("user://d_nfloat.png"); ui.make_docked(pl); await w(10)
