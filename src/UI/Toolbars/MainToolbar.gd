@@ -346,6 +346,17 @@ func _join_split_buttons() -> void:
 	_update_split_buttons()
 
 
+## Returns the smallest width if the toolbar is on the left or right side of the window,
+## where the parts of the frames are below each other.
+func get_column_width() -> float:
+	var width := 0.0
+	for child: Control in _container.get_children():
+		var parts: Array = child.get_parts() if child is SplitButton else [child]
+		for part: Control in parts:
+			width = maxf(width, part.get_combined_minimum_size().x)
+	return width + get_theme_stylebox(&"panel").get_minimum_size().x
+
+
 ## A toolbar on the left or right side of the window has to stay narrow.
 func _update_split_buttons() -> void:
 	for split_button in _split_buttons:
