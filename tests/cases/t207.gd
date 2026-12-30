@@ -13,6 +13,8 @@ func _ready():
 	ok("own scale is kept %s" % Global.shrink, Global.shrink == 1.0 and is_equal_approx(Global.auto_content_scale_factor, DisplayScale.get_default()))
 	var t = Global.top_menu_container; t.preferences_dialog.popup(); await w(5); var d = t.preferences_dialog.node; var s = d.find_child("ShrinkSlider", true, false); var b = s.get_parent().get_parent().get_children().filter(func(x): return x is RestoreDefaultButton and x.setting_name == "display_scale_percent")[0]
 	s.value = 130; await w(1); ok("can be restored", not b.disabled); b.pressed.emit(); await w(3); ok("restored %s" % s.value, s.value == roundf(DisplayScale.get_default() * 100) and is_equal_approx(Global.shrink, DisplayScale.get_default()) and b.disabled); t.preferences_dialog.node.hide()
+	Global.dialog_open(false); for i in 300: if Global.control.modulate != Color.WHITE: await w(1)
+	ok("not dark %s" % Global.control.modulate, Global.control.modulate == Color.WHITE)
 	await fresh(Vector2i(16, 16)); var sw = Global.control.find_children("*", "", true, false).filter(func(x): return x is PaletteSwatch and not x.empty and x.is_visible_in_tree() and not x.show_left_highlight and not x.show_right_highlight and x.color.a == 1 and x.color != Color.BLACK)
 	for k in [1.0, 1.1, 1.25, 1.4, 1.5, 2.1]:
 		Global.shrink = k; get_window().size = Vector2i(Vector2(1400, 900) * k); Global.control.set_display_scale(); await w(12); var im = get_window().get_texture().get_image(); var bad = []; var n = 0
