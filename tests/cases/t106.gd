@@ -33,7 +33,7 @@ func near(a, b): return absf(a - b) < 1.6
 func set_up():
 	await start(); t = Global.top_menu_container; ui = t.main_ui; native = FloatingWindow.can_be_native()
 	get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1600, 1000); get_window().position = Vector2i(5200, 60)
-	await w(12); await full_layouts(); await fresh(Vector2i(48, 32)); await relayout()
+	await w(12); await fresh(Vector2i(48, 32)); await relayout()
 func relayout():
 	for i in Global.layouts.size(): if Global.layouts[i].resource_path.get_file().get_basename() == "EDGE3": t._layouts_submenu_id_pressed(i); t._layouts_submenu_id_pressed(Global.layouts.size() + 3)
 	await w(12)
@@ -67,5 +67,5 @@ func rclick(p):
 		var e = InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_RIGHT; e.pressed = b; e.position = p * get_window().content_scale_factor; e.global_position = e.position; Input.parse_input_event(e); await w(3)
 func sub(n): var i = t.ui_elements.find(c(n)); return [t.panels_submenu, i, item(t.panels_submenu, i)]
 func _ready():
-	await set_up(); await drag(title("Palettes"), Vector2(600, 300)); await drag(title("Main toolbar"), Vector2(4, 500)); for x in ["Color Picker", "Reference Images"]: ui.hide_by_user(c(x))
+	await set_up(); ui.show_in_place(c("Layer FX")); await w(6); await drag(title("Palettes"), Vector2(600, 300)); await drag(title("Main toolbar"), Vector2(4, 500)); for x in ["Color Picker", "Reference Images"]: ui.hide_by_user(c(x))
 	await drag(title("Brush size"), Vector2(600, 400)); await w(10); await check("before"); print("DBG w ", ui.layout.windows); ok("both float", isf("Palettes") and isf("Brush size")); await get_tree().create_timer(1.5).timeout; done(); Global.control._quit()
