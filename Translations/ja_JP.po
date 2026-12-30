@@ -2773,11 +2773,11 @@ msgstr "コンテンツを中央揃え"
 
 #. An option found in the right click menu of a cel. If selected, all selected cels get linked together.
 msgid "Link cels to"
-msgstr "セルのリンク先"
+msgstr "セルを共有"
 
 #. An option found in the right click menu of a cel. If selected, all selected cels get unlinked.
 msgid "Unlink cels"
-msgstr "セルのリンクを解除"
+msgstr "セルの共有を解除"
 
 #. An option found in the right click menu of an audio cel. If selected, the audio of the audio layer will start playing from this frame.
 msgid "Play audio here"
@@ -3020,7 +3020,7 @@ msgstr "フレーム: %s, レイヤー: %s"
 
 msgid "Enable/disable automatic linking of new cels when creating new frames\n\n"
 "Linked cels share content across multiple frames"
-msgstr "新規セルの自動リンク\nリンク中のセルは内容を共有"
+msgstr "新規セルを自動で共有\n共有中のセルは、1つを変えると全部変わる"
 
 msgid "Expand/collapse group"
 msgstr "グループを開閉"
@@ -4642,7 +4642,7 @@ msgstr "やり直し: フレームごとのパレット指定を変更"
 
 #. An error message.
 msgid "This palette is used by cels that are linked to frames with another palette."
-msgstr "このパレットを使用するセルが、別のパレットのフレームとリンクしています。"
+msgstr "このパレットを使用するセルが、別のパレットのフレームと共有されています。"
 
 #. An error message.
 msgid "This palette can't be deleted, because some frames use it."
@@ -6389,7 +6389,7 @@ msgstr "変形"
 
 #. The name of an action in the undo history.
 msgid "Unlink Cel"
-msgstr "セル共有を解除"
+msgstr "セルの共有を解除"
 
 #. Found in the Frame menu.
 msgid "Not included in the animation"
