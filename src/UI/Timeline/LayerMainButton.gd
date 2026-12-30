@@ -92,8 +92,9 @@ func _can_drop_data(pos: Vector2, data) -> bool:
 			else:  # Bottom region
 				region = _get_region_rect(0.85, 1.1)
 	# Shift drawn region to the right a bit for hierarchy depth visualization:
-	region.position.x += depth * hierarchy_depth_pixel_shift
-	region.size.x -= depth * hierarchy_depth_pixel_shift
+	var indent := clampf(depth * hierarchy_depth_pixel_shift, 0.0, region.size.x / 2)
+	region.position.x += indent
+	region.size.x -= indent
 	Global.animation_timeline.drag_highlight.global_position = region.position
 	Global.animation_timeline.drag_highlight.size = region.size
 	Global.animation_timeline.drag_highlight.visible = true

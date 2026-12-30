@@ -10341,3 +10341,7 @@ msgstr "全レイヤーのロックを切替"
 #. Tooltip of a button above the layers of the timeline.
 msgid "Expand/collapse all layers"
 msgstr "全レイヤーの展開を切替"
+
+#. Tooltip of a button above the layers of the timeline.
+msgid "Show layer names"
+msgstr "レイヤー名を表示"
