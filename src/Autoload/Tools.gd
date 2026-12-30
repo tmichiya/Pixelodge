@@ -1,6 +1,8 @@
 # gdlint: ignore=max-public-methods
 extends Node
 
+## Emitted when the user has shown, hidden or moved the buttons of the tools.
+signal tool_buttons_customized
 signal tool_changed(tool_name: String, button: int)
 signal picking_color_for_changed
 signal color_changed(color_info: Dictionary, button: int)
@@ -528,6 +530,23 @@ func customize_tools(shown_tools: PackedStringArray) -> void:
 	Global.config_cache.set_value("toolbars", "tools", get_tool_order())
 	Global.config_cache.save(Global.CONFIG_PATH)
 	update_tool_buttons()
+	tool_buttons_customized.emit()
+
+
+## Changes the order of all tools, and which ones are hidden, without choosing other tools.
+## Names that do not exist are ignored, and tools that are not in [param order] come last.
+func set_tool_buttons(order: PackedStringArray, hidden_tools: PackedStringArray) -> void:
+	for t: Tool in tools.values():
+		t.is_hidden = t.name in hidden_tools
+	_sort_tools(order)
+	if tools.values().all(func(t: Tool): return t.is_hidden):
+		tools[_tool_order[0]].is_hidden = false
+		_arrange_tool_buttons()
+	for t: Tool in tools.values():
+		Global.config_cache.set_value("tools", "%s_hidden" % t.name, t.is_hidden)
+	Global.config_cache.set_value("toolbars", "tools", get_tool_order())
+	Global.config_cache.save(Global.CONFIG_PATH)
+	update_tool_buttons()
 
 
 ## Shows or hides the button of a tool. The last one that is shown cannot be hidden.
@@ -538,6 +557,7 @@ func set_tool_shown(tool_name: String, is_shown: bool) -> void:
 	t.set_hidden_status(not is_shown)
 	_arrange_tool_buttons()
 	update_tool_buttons()
+	tool_buttons_customized.emit()
 
 
 func is_last_shown_tool(tool_name: String) -> bool:

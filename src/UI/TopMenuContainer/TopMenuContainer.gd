@@ -1074,6 +1074,7 @@ func _setup_layouts_submenu() -> void:
 	MenuBuilder.add_submenu(view_menu, "Layouts", layouts_submenu)
 
 	var saved_layout: int = Global.config_cache.get_value("window", "layout", 0)
+	Tools.tool_buttons_customized.connect(func(): LayoutTools.store(main_ui.layout))
 	# Wait for pixelorama to fully load up, then change the layout.
 	Global.pixelorama_opened.connect(set_layout.bind(saved_layout))
 
@@ -1737,6 +1738,7 @@ func _layouts_submenu_id_pressed(id: int) -> void:
 		delete_layout_confirmation.popup_centered_clamped()
 	elif id == layout_count + 3:
 		Global.layouts[selected_layout].reset()
+		LayoutTools.reset(Global.layouts[selected_layout])
 		set_layout(selected_layout)
 		main_ui.restore_windows()
 
@@ -1751,6 +1753,7 @@ func set_layout(id: int) -> void:
 	MissingPanels.add_to_layout(layout)
 	docked_toolbars.add_to_layout(layout)
 	main_ui.layout = layout
+	LayoutTools.apply(layout)
 	var layout_name := layout.resource_path.get_basename().get_file()
 	var delete_index := Global.layouts.size() + 2
 	layouts_submenu.set_item_text(delete_index, tr("Delete %s") % layout_name)
@@ -1783,6 +1786,7 @@ func _on_add_layout_confirmation_confirmed() -> void:
 		layout.layout_reset_path = ""
 	else:
 		layout = Global.default_layouts[layout_from_option_button.selected - 1].clone()
+		LayoutTools.reset(layout)
 	layout_commands.add_layout(layout, layout_name_line_edit.text)
 
 
