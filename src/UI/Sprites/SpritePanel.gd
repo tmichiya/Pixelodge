@@ -398,7 +398,7 @@ func _show_part_menu() -> void:
 
 
 func _popup_menu(menu: PopupMenu) -> void:
-	menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
+	PopupPlace.open_at_mouse(menu, self)
 
 
 func _set_layer_properties(property: StringName, value: Variant) -> void:

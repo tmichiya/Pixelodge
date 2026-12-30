@@ -413,9 +413,8 @@ func _setup_list_button(button: Button, menu: PopupMenu) -> void:
 	button.add_child(menu)
 	button.pressed.connect(
 		func() -> void:
-			var rect := button.get_global_rect()
 			menu.reset_size()
-			menu.popup_on_parent(Rect2(rect.position + Vector2(0, rect.size.y), Vector2.ONE))
+			PopupPlace.open_beside(menu, button)
 	)
 	menu.popup_hide.connect(button.set_pressed_no_signal.bind(false))
 
@@ -543,8 +542,8 @@ func edit_color(index: int, click_position: Vector2) -> void:
 
 	# Open color picker popup with its right bottom corner next to swatch
 	var popup := hidden_color_picker.get_popup()
-	var popup_position := click_position - Vector2(popup.size)
-	popup.popup_on_parent(Rect2i(popup_position, Vector2i.ONE))
+	var popup_position := click_position - popup.get_contents_minimum_size()
+	PopupPlace.open(popup, self, Rect2(popup_position, Vector2.ONE))
 
 
 func _on_PaletteGrid_swatch_dropped(

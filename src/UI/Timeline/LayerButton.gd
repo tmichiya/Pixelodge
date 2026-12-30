@@ -338,7 +338,7 @@ func _on_main_button_gui_input(event: InputEvent) -> void:
 			_show_rename_edit()
 
 	elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-		popup_menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
+		PopupPlace.open_at_mouse(popup_menu, self)
 
 
 func _on_layer_name_line_edit_focus_exited() -> void:

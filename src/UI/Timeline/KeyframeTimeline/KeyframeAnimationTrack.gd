@@ -47,7 +47,7 @@ func _gui_input(event: InputEvent) -> void:
 			var rect := Rect2()
 			rect.position = event.global_position
 			rect.size = Vector2(100, 0)
-			popup_menu.popup_on_parent(rect)
+			PopupPlace.open(popup_menu, self, rect)
 
 
 func _draw() -> void:

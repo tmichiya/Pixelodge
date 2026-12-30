@@ -38,7 +38,7 @@ func open(index: int, indices: PackedInt32Array) -> void:
 	_index = index
 	_indices = indices if index in indices else PackedInt32Array([index])
 	reset_size()
-	popup_on_parent(Rect2i(get_parent().get_global_mouse_position(), Vector2i.ONE))
+	PopupPlace.open_at_mouse(self, get_parent())
 
 
 func _on_id_pressed(id: int) -> void:

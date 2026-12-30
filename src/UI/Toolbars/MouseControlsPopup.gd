@@ -90,7 +90,7 @@ func open(button: Control) -> void:
 	refresh()
 	if button.is_visible_in_tree():
 		var pos := button.global_position + Vector2(0, button.size.y + 4)
-		popup_on_parent(Rect2(pos, size))
+		PopupPlace.open(self, button, Rect2(pos, get_contents_minimum_size()))
 	else:
 		popup_centered(size)
 

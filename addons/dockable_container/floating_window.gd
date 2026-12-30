@@ -10,8 +10,8 @@ signal dragged(mouse: Vector2i)
 signal dropped(mouse: Vector2i, is_canceled: bool)
 ## Emitted when the menu of [param contents] should be opened, at a position of the window.
 signal menu_requested(contents: Array[Control], at_position: Vector2)
-## Emitted when the button of the menu is pressed. The menu ends at the position.
-signal menu_button_pressed(contents: Array[Control], at_position: Vector2)
+## Emitted when the button of the menu is pressed. The menu is next to it.
+signal menu_button_pressed(contents: Array[Control], button: Control)
 
 ## The windows of this group have the same scale as the main window.
 const SCALED_WINDOWS_GROUP := &"ScaledWindows"
@@ -164,7 +164,7 @@ func _init(new_contents: Array[Control], data := {}, default_rect := Rect2i()) -
 	_menu_button.pressed.connect(
 		func():
 			var content: Array[Control] = [window_content]
-			menu_button_pressed.emit(content, PanelTitle.get_menu_position(_menu_button))
+			menu_button_pressed.emit(content, _menu_button)
 	)
 	_header.add_child(_menu_button)
 	add_child(_header)

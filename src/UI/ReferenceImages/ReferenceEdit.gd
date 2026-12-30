@@ -107,8 +107,7 @@ func _on_Remove_pressed() -> void:
 			references_container.remove_reference_image(index)
 			references_panel._on_references_changed()
 		else:
-			var popup_position := Global.control.get_global_mouse_position()
-			confirm_remove_dialog.popup_on_parent(Rect2i(popup_position, Vector2i.ONE))
+			PopupPlace.open_at_mouse(confirm_remove_dialog, Global.control)
 			Global.dialog_open(true)
 
 

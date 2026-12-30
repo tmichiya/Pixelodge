@@ -208,8 +208,8 @@ func select_color(cursor: GradientCursor, pos: Vector2) -> void:
 	if pos.x > global_position.x + (size.x / 2.0):
 		pos.x = global_position.x + size.x
 	else:
-		pos.x = global_position.x - $Popup.size.x
-	$Popup.popup_on_parent(Rect2i(pos, Vector2.ONE))
+		pos.x = global_position.x - $Popup.get_contents_minimum_size().x
+	PopupPlace.open($Popup, self, Rect2(pos, Vector2.ONE))
 
 
 func get_sorted_cursors() -> Array:
@@ -369,9 +369,7 @@ func _on_save_to_presets_button_pressed() -> void:
 func _on_preset_list_button_pressed() -> void:
 	_initialize_presets()
 	var popup_panel := preset_list_button.get_child(0) as PopupPanel
-	var popup_position := preset_list_button.get_screen_position()
-	popup_position.y += preset_list_button.size.y + 4
-	popup_panel.popup(Rect2i(popup_position, Vector2i.ONE))
+	PopupPlace.open_beside(popup_panel, preset_list_button)
 
 
 func _create_preset_button(preset: Preset) -> void:

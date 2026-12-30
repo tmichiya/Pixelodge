@@ -285,7 +285,7 @@ func _on_tile_button_toggled(_toggled_on: bool, index: int) -> void:
 
 func _on_tile_button_gui_input(event: InputEvent, index: int) -> void:
 	if event.is_action(&"right_mouse"):
-		tile_button_popup_menu.popup_on_parent(Rect2(get_global_mouse_position(), Vector2.ONE))
+		PopupPlace.open_at_mouse(tile_button_popup_menu, self)
 		tile_index_menu_popped = index
 		tile_button_popup_menu.set_item_disabled(1, tile_index_menu_popped == 0)
 		tile_button_popup_menu.set_item_disabled(
@@ -358,8 +358,7 @@ func _on_autotiling_check_button_toggled(toggled_on: bool) -> void:
 
 
 func _on_option_button_pressed() -> void:
-	var pos := Vector2i(option_button.global_position) - options.size
-	options.popup_on_parent(Rect2i(pos.x - 16, pos.y + 32, options.size.x, options.size.y))
+	PopupPlace.open_beside(options, option_button, true)
 
 
 func _on_tile_size_slider_value_changed(value: float) -> void:
