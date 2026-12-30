@@ -2897,7 +2897,7 @@ msgstr "レイヤーを複製"
 
 #: src/UI/Timeline/AnimationTimeline.tscn
 msgid "Merge current layer with the one below"
-msgstr "下のレイヤーと結合"
+msgstr "下のレイヤーと統合"
 
 #. Found in the layer's section of the timeline. Refers to layer blend modes, for more info refer to: https://en.wikipedia.org/wiki/Blend_modes
 msgid "Blend mode:"
@@ -5477,7 +5477,7 @@ msgstr "フレーム追加時にセルを共有"
 
 #. An item of the menu bar.
 msgid "Merge with the layer below"
-msgstr "下のレイヤーと結合"
+msgstr "下のレイヤーと統合"
 
 #. An item of the menu bar.
 msgid "Flatten visible layers"
@@ -7534,7 +7534,7 @@ msgid "Clone layer"
 msgstr "レイヤーを複製"
 
 msgid "Merge down layer"
-msgstr "下のレイヤーと結合"
+msgstr "下のレイヤーと統合"
 
 msgid "Clone cel"
 msgstr "セルを複製"

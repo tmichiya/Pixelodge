@@ -51,9 +51,9 @@ func _ready() -> void:
 	MenuBuilder.add_labeled_item(self, Options.DUPLICATE, "Duplicate layer", &"clone_layer")
 	MenuBuilder.add_item(self, Options.COPY, "Copy layer", &"copy_layer")
 	MenuBuilder.add_item(self, Options.PASTE, "Paste layer", &"paste_layer")
-	MenuBuilder.add_labeled_item(self, Options.REMOVE, "Delete layer", &"remove_layer")
-	MenuBuilder.add_labeled_item(self, Options.MOVE_UP, "Move layer up", &"move_layer_up")
-	MenuBuilder.add_labeled_item(self, Options.MOVE_DOWN, "Move layer down", &"move_layer_down")
+	MenuBuilder.add_item(self, Options.REMOVE, "Delete layer", &"remove_layer")
+	MenuBuilder.add_item(self, Options.MOVE_UP, "Move layer up", &"move_layer_up")
+	MenuBuilder.add_item(self, Options.MOVE_DOWN, "Move layer down", &"move_layer_down")
 	MenuBuilder.add_item(self, Options.PROPERTIES, "Layer properties...", &"layer_properties")
 	add_separator()
 	MenuBuilder.add_submenu(self, "Blend mode", blend_mode_submenu)
@@ -65,7 +65,7 @@ func _ready() -> void:
 	MenuBuilder.add_check_item(self, Options.LOCKED, "Lock layer")
 	MenuBuilder.add_check_item(self, Options.LINK_NEW_CELS, "Share cels when adding frames")
 	add_separator()
-	MenuBuilder.add_labeled_item(
+	MenuBuilder.add_item(
 		self, Options.MERGE_DOWN, "Merge with the layer below", &"merge_down_layer"
 	)
 	MenuBuilder.add_item(self, Options.FLATTEN_VISIBLE, "Flatten visible layers")
@@ -118,6 +118,7 @@ func _ready() -> void:
 	select_submenu.id_pressed.connect(_on_id_pressed)
 	MenuBuilder.add_submenu(self, "Select layer", select_submenu)
 	about_to_popup.connect(_update_items)
+	popup_hide.connect(_enable_items)
 	id_pressed.connect(_on_id_pressed)
 
 
@@ -152,16 +153,30 @@ func _update_items() -> void:
 	set_item_checked(link_index, layer.new_cels_linked)
 	set_item_disabled(link_index, layer is not PixelLayer)
 	var timeline := Global.animation_timeline
-	var buttons: Dictionary[Options, Button] = {
-		Options.REMOVE: timeline.remove_layer,
-		Options.MOVE_UP: timeline.move_up_layer,
-		Options.MOVE_DOWN: timeline.move_down_layer,
-		Options.MERGE_DOWN: timeline.merge_down_layer,
+	var can_run: Dictionary[Options, bool] = {
+		Options.REMOVE: timeline.can_remove_layers(_get_selected_indices()),
+		Options.MOVE_UP: timeline.can_change_layer_order(true),
+		Options.MOVE_DOWN: timeline.can_change_layer_order(false),
+		Options.MERGE_DOWN: timeline.can_merge_down(project.current_layer),
+		Options.COPY: LayerClipboard.can_copy(layer),
+		Options.PASTE: LayerClipboard.can_paste(project),
 	}
-	for option in buttons:
-		set_item_disabled(get_item_index(option), buttons[option].disabled)
-	set_item_disabled(get_item_index(Options.COPY), not LayerClipboard.can_copy(layer))
-	set_item_disabled(get_item_index(Options.PASTE), not LayerClipboard.can_paste(project))
+	for option in can_run:
+		set_item_disabled(get_item_index(option), not can_run[option])
+
+
+## The shortcuts of disabled items do nothing, and the items are only updated when the menu opens.
+## The commands check on their own if they can run.
+func _enable_items() -> void:
+	for option: Options in [
+		Options.REMOVE,
+		Options.MOVE_UP,
+		Options.MOVE_DOWN,
+		Options.MERGE_DOWN,
+		Options.COPY,
+		Options.PASTE
+	]:
+		set_item_disabled(get_item_index(option), false)
 
 
 func _on_id_pressed(id: int) -> void:
@@ -187,7 +202,7 @@ func _on_id_pressed(id: int) -> void:
 			if LayerClipboard.can_paste(project):
 				LayerClipboard.paste(project)
 		Options.REMOVE:
-			timeline._on_RemoveLayer_pressed()
+			timeline.remove_layers(_get_selected_indices())
 		Options.MOVE_UP:
 			timeline.change_layer_order(true)
 		Options.MOVE_DOWN:
@@ -201,7 +216,7 @@ func _on_id_pressed(id: int) -> void:
 		Options.LINK_NEW_CELS:
 			_get_layer_button().linked_button.pressed.emit()
 		Options.MERGE_DOWN:
-			timeline._on_MergeDownLayer_pressed()
+			timeline.merge_down(project.current_layer)
 		Options.FLATTEN_VISIBLE:
 			timeline.flatten_layers.call_deferred(_get_all_layer_indices(), true)
 		Options.FLATTEN:
@@ -231,6 +246,13 @@ func _get_selected_layers() -> Array[BaseLayer]:
 		if project.layers[cel_index[1]] not in layers:
 			layers.append(project.layers[cel_index[1]])
 	return layers
+
+
+func _get_selected_indices() -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for layer in _get_selected_layers():
+		indices.append(layer.index)
+	return indices
 
 
 func _get_layer_button() -> LayerButton:
