@@ -108,6 +108,16 @@ func draw_mask(mask: DrawMask) -> bool:
 	return true
 
 
+## Draws the shape of [param image], without its colors, once per stroke and without any mirrors.
+## [param position] is where its top left corner is located in the canvas.
+func draw_image_shape(image: Image, position: Vector2i) -> bool:
+	if _tool._is_mask_size_zero or not _can_draw(false):
+		return false
+	var mask := DrawMask.create_from_alpha(image, position)
+	_draw_mask(mask.cropped(get_drawable_area()), false)
+	return true
+
+
 ## Returns [code]true[/code] if [method draw_mask] can be used.
 func can_draw_mask() -> bool:
 	return _can_draw() and _can_mirror(get_drawable_area())
@@ -203,11 +213,13 @@ func get_drawable_area() -> Rect2i:
 	return Rect2i(Vector2i.ZERO, project.size)
 
 
-func _can_draw() -> bool:
+func _can_draw(needs_plain_brush := true) -> bool:
 	var project := _tool._stroke_project
 	if project == null or _tool._stroke_images.is_empty():
 		return false
-	if _tool.is_image_brush() or Tools.is_placing_tiles() or _tool._drawer.pixel_perfect:
+	if needs_plain_brush and _tool.is_image_brush():
+		return false
+	if Tools.is_placing_tiles() or _tool._drawer.pixel_perfect:
 		return false
 	for image in _tool._stroke_images:
 		if _tool._stroke_images[image] is not PixelCel or image is not ImageExtended:
@@ -329,7 +341,7 @@ func _draw_simple_points(points: Array[Vector2i], brush: DrawMask, area: Rect2i)
 				image.blit_rect_mask(brush_color, brush.image, source, local_rect.position)
 
 
-func _draw_mask(mask: DrawMask) -> void:
+func _draw_mask(mask: DrawMask, has_mirrors := true) -> void:
 	var project := _tool._stroke_project
 	if _tool._brush_density < 100:
 		_remove_random_pixels(mask)
@@ -342,29 +354,35 @@ func _draw_mask(mask: DrawMask) -> void:
 		return
 	var op := _tool._drawer.color_op
 	if _tool._is_mask_size_zero:
-		_draw_mask_and_mirrors(mask)
+		_draw_mask_and_mirrors(mask, has_mirrors)
 	elif Tools.dynamics_alpha == Tools.Dynamics.NONE:
 		if _drawn == null:
 			_drawn = DrawMask.new(Rect2i(Vector2i.ZERO, project.size))
 		mask.remove_mask(_drawn)
 		_drawn.add_mask(mask)
-		_draw_mask_and_mirrors(mask)
+		_draw_mask_and_mirrors(mask, has_mirrors)
 	else:
 		var overwritten := _remove_stronger_pixels(mask)
-		_draw_mask_and_mirrors(mask)
+		_draw_mask_and_mirrors(mask, has_mirrors)
 		if not overwritten.is_empty():
 			var old_overwrite: bool = op.overwrite
 			op.overwrite = true
-			_draw_mask_and_mirrors(overwritten)
+			_draw_mask_and_mirrors(overwritten, has_mirrors)
 			op.overwrite = old_overwrite
 
 
 ## Moves the pixels of all tiles to the canvas.
 func _join_tiles(mask: DrawMask) -> DrawMask:
 	var canvas_rect := Rect2i(Vector2i.ZERO, _tool._stroke_project.size)
-	var joined := DrawMask.new(canvas_rect)
 	var positions: Array[Vector2i] = Global.canvas.tile_mode.get_tile_positions()
 	positions.append(Vector2i.ZERO)
+	var area := Rect2i()
+	for position in positions:
+		var part := Rect2i(mask.rect.position - position, mask.rect.size)
+		part = part.intersection(canvas_rect)
+		if part.has_area():
+			area = area.merge(part) if area.has_area() else part
+	var joined := DrawMask.new(area)
 	for position in positions:
 		joined.add_mask(mask, -position)
 	return joined
@@ -372,8 +390,10 @@ func _join_tiles(mask: DrawMask) -> DrawMask:
 
 func _keep_selected(mask: DrawMask) -> void:
 	var project := _tool._stroke_project
-	var position := project.selection_map.get_selection_rect(project).position
-	mask.keep_visible(project.selection_map, position.min(Vector2i.ZERO))
+	var position := Vector2i.ZERO
+	if project.selection_map.is_offset_negative(project):
+		position = project.selection_map.get_selection_rect(project).position.min(position)
+	mask.keep_visible(project.selection_map, position)
 
 
 func _remove_random_pixels(mask: DrawMask) -> void:
@@ -408,10 +428,13 @@ func _remove_stronger_pixels(mask: DrawMask) -> DrawMask:
 	return overwritten
 
 
-func _draw_mask_and_mirrors(mask: DrawMask) -> void:
+func _draw_mask_and_mirrors(mask: DrawMask, has_mirrors := true) -> void:
 	var project := _tool._stroke_project
 	var masks: Array[DrawMask] = [mask]
-	for mirror in get_mirrors(project):
+	var mirrors: Array[Array] = []
+	if has_mirrors:
+		mirrors = get_mirrors(project)
+	for mirror in mirrors:
 		var mirrored := mask.transformed(mirror[0], mirror[1], mirror[2])
 		mirrored = mirrored.cropped(Rect2i(Vector2i.ZERO, project.size))
 		if project.has_selection:

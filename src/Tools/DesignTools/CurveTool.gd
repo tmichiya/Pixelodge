@@ -236,22 +236,11 @@ func _draw_shape() -> void:
 
 ## Returns the area inside of [param points], as rectangles with a width of one pixel.
 func _get_filling(points: Array[Vector2i]) -> Array[Rect2i]:
-	var filling: Array[Rect2i] = []
 	var brush_rect := Rect2i(0, 0, 1, 1) if is_image_brush() else _painter.get_brush().rect
 	for point in points:
 		_fill_inside_rect = _fill_inside_rect.expand(point + brush_rect.position)
 		_fill_inside_rect = _fill_inside_rect.expand(point + brush_rect.end - Vector2i.ONE)
-	var polygon := PackedVector2Array(points)
-	for x in range(_fill_inside_rect.position.x, _fill_inside_rect.end.x):
-		var start := _fill_inside_rect.position.y
-		for y in range(_fill_inside_rect.position.y, _fill_inside_rect.end.y + 1):
-			if y < _fill_inside_rect.end.y:
-				if Geometry2D.is_point_in_polygon(Vector2(x, y), polygon):
-					continue
-			if y > start:
-				filling.append(Rect2i(x, start, 1, y - start))
-			start = y + 1
-	return filling
+	return DrawingAlgos.get_polygon_filling(points, _fill_inside_rect)
 
 
 func _clear() -> void:

@@ -6,6 +6,7 @@ var _last_position := Vector2i(Vector2.INF)
 var _blur_amount := 1.0
 var _kernel := PackedFloat32Array()
 var _sources: Dictionary[Image, BlurSource] = {}
+var _blurred: DrawMask  ## The pixels that have already been blurred during the current stroke.
 
 
 ## The state of an image from before the stroke started.
@@ -93,6 +94,7 @@ func draw_start(pos: Vector2i) -> void:
 	_drawer.reset()
 	_kernel = _create_kernel(_blur_amount)
 	_sources.clear()
+	_blurred = null
 	_prepare_tool()
 	_blur([pos])
 	_last_position = pos
@@ -124,13 +126,33 @@ func cancel_tool() -> void:
 
 
 func _blur(points: Array[Vector2i]) -> void:
+	Global.canvas.sprite_changed_this_frame = true
+	if _can_skip_blurred():
+		var canvas_rect := Rect2i(Vector2i.ZERO, _stroke_project.size)
+		var mask := BrushPainter.create_mask(points, _painter.get_brush(), canvas_rect)
+		if _blurred == null:
+			_blurred = DrawMask.new(canvas_rect)
+		mask.remove_mask(_blurred)
+		_blurred.add_mask(mask)
+		for coord in mask.get_points():
+			_set_pixel_no_cache(coord)
+		return
 	var coords: Dictionary[Vector2i, bool] = {}
 	for point in points:
 		for coord in _draw_tool(point, false):
 			coords[Vector2i(coord)] = true
 	for coord in coords:
 		_set_pixel_no_cache(coord)
-	Global.canvas.sprite_changed_this_frame = true
+
+
+## The result does not depend on what has been drawn during the stroke, so blurring a pixel again
+## changes nothing. The exceptions are options that draw at other pixels, or only at some of them.
+func _can_skip_blurred() -> bool:
+	if _stroke_project == null or _brush_density < 100 or Tools.is_placing_tiles():
+		return false
+	if _stroke_project.has_selection and SelectionNode.flag_tilemode:
+		return false
+	return _stroke_project.tiles.mode == Tiles.MODE.NONE
 
 
 func _drawer_set_pixel(

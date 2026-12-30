@@ -84,8 +84,24 @@ func _get_brush_length() -> float:
 
 
 func _scatter(points: Array[Vector2i], probability: float) -> void:
+	if not (
+		Global.current_project.layers[Global.current_project.current_layer].can_layer_get_drawn()
+	):
+		return
+	var brush_points := _painter.get_brush_points()
+	var last := brush_points.size()
+	# Choose how many pixels are skipped until the next one that gets drawn. This has the same result
+	# as choosing for every pixel if it gets drawn, but most of the pixels are not drawn.
+	var skip_factor := 0.0
+	if probability < 1.0:
+		skip_factor = 1.0 / log(1.0 - maxf(probability, 0.000001))
 	for point in points:
-		for coord in _draw_tool(point, false):
-			if randf() < probability:
-				_set_pixel_no_cache(coord)
+		var i := 0
+		while true:
+			if skip_factor != 0.0:
+				i += int(minf(log(1.0 - randf()) * skip_factor, last))
+			if i >= last:
+				break
+			_set_pixel_no_cache(point + brush_points[i])
+			i += 1
 	Global.canvas.sprite_changed_this_frame = true

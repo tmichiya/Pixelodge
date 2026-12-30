@@ -66,12 +66,18 @@ func apply(m, on):
 			"hidden": Tools.hidden_area_lock.enabled = on
 			"symmetry": p.x_symmetry_point = m[k].x if on else SIZE.x - 1; p.y_symmetry_point = m[k].y if on else SIZE.y - 1
 			"tiles": p.tiles.mode = m[k] if on else Tiles.MODE.NONE
+			"moved": p.selection_map.crop(SIZE.x + (9 if on else 0), SIZE.y + (7 if on else 0)); p.selection_offset = Vector2i(-9, -7) if on else Vector2i.ZERO; p.selection_map.clear(); if on: p.selection_map.select_rect(Rect2i(2, 1, 25, 21)); p.selection_map.select_rect(Rect2i(20, 15, 28, 9)) 
 			"select":
 				p.selection_map.clear()
 				if on: p.selection_map.select_rect(Rect2i(4, 3, 25, 22)); if m[k] == 2: p.selection_map.select_rect(Rect2i(10, 8, 6, 9), false); p.selection_map.select_rect(Rect2i(30, 20, 9, 12)); p.selection_map.select_pixel(Vector2i(1, 1))
 				p.selection_map_changed()
 			_: Tools.set(k, m[k] and on)
 func with(n, m, act, kind = "rgb"): await reset(kind); apply(m, true); await draw(n, act, kind); apply(m, false)
+func image_brush(image): var b = Brushes.Brush.new(); b.type = Brushes.CUSTOM; b.image = image; node._brush = b; node.update_brush()
+func box(n = ""): # the four clicks that make a box, or only the preview from before the last one
+	Tools.active_multi_state_tools += 1; node._drawing = true; node._origin = Vector2i(8, 16); node._control_pts.assign([Vector2i(16, 20), Vector2i(17, 20), Vector2i(27, 15)]); node._current_state = 3; node._last_pixel = Vector2i(27, 8); Global.canvas.current_pixel = Vector2(27, 8)
+	if n: Global.canvas.previews.draw.connect(preview.bind(n), CONNECT_ONE_SHOT); Global.canvas.previews.queue_redraw(); await w(2); node.cancel_tool(); node._clear(); return
+	node._control_pts.append(Vector2i(27, 8)); node._current_state = 4; node._draw_shape()
 func every_size(): # filled shapes with a brush are the same as the brush at every pixel of the shape
 	var area = Rect2i(-20, -20, 80, 80)
 	for tool in ["RectangleTool", "EllipseTool", "PolygonTool"]:
@@ -85,6 +91,15 @@ func every_size(): # filled shapes with a brush are the same as the brush at eve
 				else: got = node._get_shape_mask(Rect2i(4, 3, x, y), area); pixels = node._get_shape_points_filled(Vector2i(4, 3), Vector2i(x, y))
 				var wanted = DrawMask.new(area); wanted.add_brush(painter.get_brush(), pixels); var whole = DrawMask.new(area); whole.add_mask(got); same = same and whole.image.get_data() == wanted.image.get_data()
 			ok("every size of %s with %s" % [tool, b], same)
+func every_polygon(): # the filling of random polygons is the same as testing every pixel
+	var s = 9; var same = true
+	for n in 200:
+		var pts: Array[Vector2i] = []; for i in 1 + n % 9: s = (s * 1103515245 + 12345) & 0x7fffffff; pts.append(Vector2i((s >> 8) % 36 - 4, (s >> 16) % 30 - 4))
+		var area = Rect2i(-2, -1, 31, 24) if n % 3 else Rect2i(-6, -6, 44, 40); var got = DrawMask.new(area); var wanted = DrawMask.new(area); var polygon = PackedVector2Array(pts)
+		for r in DrawingAlgos.get_polygon_filling(pts, area): got.add_rect(r)
+		for x in range(area.position.x, area.end.x): for y in range(area.position.y, area.end.y): if Geometry2D.is_point_in_polygon(Vector2(x, y), polygon): wanted.add_rect(Rect2i(x, y, 1, 1))
+		if got.image.get_data() != wanted.image.get_data(): same = false; print("DBG polygon ", pts)
+	ok("filling of random polygons", same)
 func _ready():
 	await start(); var t0 = Time.get_ticks_msec()
 	if FileAccess.file_exists(FILE): for line in FileAccess.get_file_as_string(FILE).split("\n", false): known[line.strip_edges().get_slice(" ", 0)] = line.strip_edges().get_slice(" ", 1)
@@ -163,6 +178,23 @@ func _ready():
 	for tool in ["RectangleTool", "EllipseTool", "LineTool"]: for fill in [false, true]: await use(tool, {"fill_inside": fill, "radius": 4}); await draw("perfect_%s_%s" % [tool.left(4), fill], shape(Vector2i(5, 4), Vector2i(27, 23)))
 	for r in [2, 9, 30]: for fill in [false, true]: await use("RectangleTool", {"fill_inside": fill, "radius": r}); await reset(); for i in range(1, 25): shape(Vector2i(i, 2), Vector2i(i * 2, 2 + i)).call(); if i == 24: check("perfect_round_%s_%s" % [r, fill], digest(seen()))
 	Tools.pixel_perfect = false
+	# larger stamps, selections that begin outside of the canvas, blurring, and boxes
+	all["moved_selection"] = {"moved": true}; all["mirror_selection"] = {"horizontal_mirror": true, "vertical_mirror": true, "select": 2}; var many = ["plain", "everything", "moved_selection", "mirror_selection", "tiles"]; var big = base.get_region(Rect2i(3, 2, 15, 13))
+	for m in many: for t in [["Pencil", 0, 1.0], ["Pencil", 3, 1.0], ["Eraser", 0, 1.0], ["Eraser", 0, .4], ["Shading", 0, .3]]:
+		await use(t[0], {"strength": t[2], "effect": t[1], "effect_percentage": 30, "effect_rgb_amount": 40, "shading_mode": 0, "mode": 0, "amount": 30}, SEMI); image_brush(big if t[0] != "Eraser" else stamp); await with("image_%s_%s_%s_%s" % [t[0], t[1], t[2], m], all[m], pen()); last = null; node._brush = Brushes.get_default_brush()
+	for t in ["Eraser", "Shading", "Pencil"]: await use(t, {"strength": .4, "effect": 2, "shading_mode": 0, "mode": 0, "amount": 30}); image_brush(big); await draw("image_indexed_" + t, pen(), "indexed"); await use(t, {"strength": 1.0}); image_brush(big); await draw("image_frames_" + t, pen(), "frames"); last = null; node._brush = Brushes.get_default_brush()
+	for m in ["moved_selection", "mirror_selection"]:
+		for b in brushes: await use("Pencil", {"brush_type": b[0], "brush_size": b[1]}, SEMI); await with("pen_%s_%s" % [m, b[1]], all[m], pen())
+	for m in many:
+		for b in [[0, 1], [0, 4], [1, 5]]: await use("Pencil", {"brush_type": b[0], "brush_size": b[1], "fill_inside": true}); await with("inside_%s_%s_%s" % [m, b[0], b[1]], all[m], pen()); await use("Pencil", {"brush_type": b[0], "brush_size": b[1], "fill_inside": true}, SEMI); await with("inside_semi_%s_%s_%s" % [m, b[0], b[1]], all[m], pen())
+		for a in [.6, 2.0]: await use("Blur", {"brush_type": 1, "brush_size": 6, "blur_amount": a}); await with("blur_%s_%s" % [m, a], all[m], pen())
+		for f in [] if m.contains("diagonal") else [[false, 1, 0], [false, 3, 0], [true, 1, 0], [true, 3, 1], [true, 2, 2]]: 
+			if not f[0] and (all[m].has("horizontal_mirror") or all[m].has("vertical_mirror")): continue
+			await use("IsometricBoxTool", {"fill_inside": f[0], "thickness": f[1], "blend_edge_mode": f[2]}); await with("box_%s_%s_%s" % [f[0], f[1], m], all[m], func(): box())
+	for m in ["plain", "both_mirrors", "off_center"]: await use("IsometricBoxTool", {"thickness": 1}); apply(all[m], true); await box("box_preview_" + m); apply(all[m], false)
+	await use("Pencil", {"fill_inside": true, "spacing_mode": true, "spacing": Vector2i(3, 2), "brush_size": 2}); await draw("inside_spacing", pen())
+	for k in ["indexed", "frames"]: await use("Blur", {"brush_size": 6}); await draw("blur_" + k, pen(), k); await use("Pencil", {"fill_inside": true, "brush_size": 3}); await draw("inside_" + k, pen(), k)
+	await use("Blur", {"brush_size": 6}); await draw("blur_small_cel", pen(), "rgb", stamp, Vector2i(9, 7))
 	# the points of the shapes, in all sizes
 	for f in ["get_ellipse_points", "get_ellipse_points_filled"]:
 		var all_points = []
@@ -172,6 +204,6 @@ func _ready():
 		var all_points = []
 		for x in range(1, 30): for y in range(1, 24): for points in [DrawingAlgos.get_rounded_rect_points_filled(Vector2i(3, -2), Vector2i(x, y), r), DrawingAlgos.get_rounded_rect_points(Vector2i(3, -2), Vector2i(x, y), r, 1), DrawingAlgos.get_rounded_rect_points(Vector2i(3, -2), Vector2i(x, y), r, 2)]: points.sort(); all_points.append(points)
 		check("points_rect_%s" % r, digest(var_to_bytes(all_points)))
-	if ResourceLoader.exists("res://src/Classes/DrawMask.gd"): await every_size()
+	if ResourceLoader.exists("res://src/Classes/DrawMask.gd"): await every_size(); every_polygon()
 	if known.keys().any(func(n): return not names.has(n)): ok("all pictures of the file are drawn", false)
 	ok("%s pictures are the same" % names.size(), bad == 0); print("LABEL time ", Time.get_ticks_msec() - t0); done()

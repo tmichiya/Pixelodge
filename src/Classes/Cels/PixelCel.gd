@@ -186,7 +186,16 @@ func get_frame_texture() -> Texture2D:
 
 
 func update_texture(undo := false) -> void:
-	image_texture.set_image(get_image())
+	var cel_image := get_image()
+	var texture := image_texture as ImageTexture
+	if (
+		not cel_image.is_empty()
+		and Vector2i(texture.get_size()) == cel_image.get_size()
+		and texture.get_format() == cel_image.get_format()
+	):
+		texture.update(cel_image)
+	else:
+		texture.set_image(cel_image)
 	super.update_texture(undo)
 
 

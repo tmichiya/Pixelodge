@@ -328,6 +328,44 @@ func get_rounded_rect_points_filled(pos: Vector2i, size: Vector2i, radius: int) 
 	return points
 
 
+## Returns the pixels of [param area] that are inside of a polygon, according to
+## [method Geometry2D.is_point_in_polygon], as rectangles with a width of one pixel.
+func get_polygon_filling(points: Array[Vector2i], area: Rect2i) -> Array[Rect2i]:
+	var filling: Array[Rect2i] = []
+	if points.is_empty():
+		return filling
+	var polygon := PackedVector2Array(points)
+	# Only the pixels next to the lines have to be tested. The ones between two lines are either all
+	# inside or all outside.
+	var tested_rows: Array[Dictionary] = []
+	tested_rows.resize(area.size.x)
+	for i in points.size():
+		for pixel in Geometry2D.bresenham_line(points[i - 1], points[i]):
+			if pixel.x >= area.position.x and pixel.x < area.end.x:
+				for y in range(pixel.y - 1, pixel.y + 2):
+					if y >= area.position.y and y < area.end.y:
+						tested_rows[pixel.x - area.position.x][y] = true
+	for column in area.size.x:
+		var x := area.position.x + column
+		var rows := tested_rows[column].keys()
+		rows.sort()
+		rows.append(area.end.y)
+		var next := area.position.y  # The first pixel that has not been tested yet.
+		var start := next
+		for row: int in rows:
+			if row > next:
+				if not Geometry2D.is_point_in_polygon(Vector2(x, next), polygon):
+					if next > start:
+						filling.append(Rect2i(x, start, 1, next - start))
+					start = row
+			if row == area.end.y or not Geometry2D.is_point_in_polygon(Vector2(x, row), polygon):
+				if row > start:
+					filling.append(Rect2i(x, start, 1, row - start))
+				start = row + 1
+			next = row + 1
+	return filling
+
+
 ## Returns the same area as [method get_rounded_rect_points_filled], as a list of rectangles.
 func get_rounded_rect_filling(pos: Vector2i, size: Vector2i, radius: int) -> Array[Rect2i]:
 	if radius <= 0:

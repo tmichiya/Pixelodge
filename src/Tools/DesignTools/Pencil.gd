@@ -326,17 +326,7 @@ func draw_end(pos: Vector2i) -> void:
 		if _fill_inside:
 			_draw_points.append(pos)
 			if _draw_points.size() > 3:
-				var v := Vector2i()
-				for x in _fill_inside_rect.size.x:
-					v.x = x + _fill_inside_rect.position.x
-					for y in _fill_inside_rect.size.y:
-						v.y = y + _fill_inside_rect.position.y
-						if Geometry2D.is_point_in_polygon(v, _draw_points):
-							if _spacing_mode:
-								# use of get_spacing_position() in Pencil.gd is a rare case
-								# (you would ONLY need _spacing_mode and _spacing in most cases)
-								v = get_spacing_position(v)
-							draw_tool(v)
+				_draw_filling()
 
 	_fill_inside_rect = Rect2i()
 	commit_undo()
@@ -345,6 +335,34 @@ func draw_end(pos: Vector2i) -> void:
 	update_random_image()
 	_spacing_mode = _old_spacing_mode
 	_using_opposite_effect = false
+
+
+func _draw_filling() -> void:
+	if _spacing_mode:
+		var polygon := PackedVector2Array(_draw_points)
+		var v := Vector2i()
+		for x in _fill_inside_rect.size.x:
+			v.x = x + _fill_inside_rect.position.x
+			for y in _fill_inside_rect.size.y:
+				v.y = y + _fill_inside_rect.position.y
+				if Geometry2D.is_point_in_polygon(v, polygon):
+					# use of get_spacing_position() in Pencil.gd is a rare case
+					# (you would ONLY need _spacing_mode and _spacing in most cases)
+					v = get_spacing_position(v)
+					draw_tool(v)
+		return
+	var filling := DrawingAlgos.get_polygon_filling(_draw_points, _fill_inside_rect)
+	if filling.is_empty():
+		return
+	_prepare_tool()
+	if _brush_density == 100 and _painter.can_draw_mask():
+		var area := _painter.get_drawable_area()
+		var first: Array[Vector2i] = [filling[0].position]
+		_painter.draw_mask(_painter.create_shape_mask(first, filling, area, false))
+		return
+	for rect in filling:
+		for y in range(rect.position.y, rect.end.y):
+			draw_tool(Vector2i(rect.position.x, y))
 
 
 func cancel_tool() -> void:

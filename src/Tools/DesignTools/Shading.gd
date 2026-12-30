@@ -291,6 +291,8 @@ func draw_end(pos: Vector2i) -> void:
 
 func _draw_brush_image(image: Image, src_rect: Rect2i, dst: Vector2i, _overwrite := true) -> void:
 	_changed = true
+	if _painter.draw_image_shape(image, dst - src_rect.position):
+		return
 	for xx in image.get_size().x:
 		for yy in image.get_size().y:
 			if image.get_pixel(xx, yy).a > 0:
