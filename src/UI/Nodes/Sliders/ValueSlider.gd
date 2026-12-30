@@ -13,6 +13,8 @@ signal drag_started
 signal drag_ended(value_has_changed: bool)
 
 enum { NORMAL, HELD, SLIDING, TYPING }
+## Where the line is. All of the sliders of a column have the same form.
+enum LineForm { NONE, BESIDE_TEXT, BELOW_TEXT }
 
 const VALUE_ARROW_ICON := preload("uid://ct8wn8m6x4m54")
 const VALUE_ARROW_HOVER_ICON := preload("uid://bq8h66v4ie8xl")
@@ -26,7 +28,7 @@ const MINIMUM_HEIGHT := 26
 const SPACE := 8.0
 const LINE_WIDTH := float(ThemeShapes.SLIDER_LINE_WIDTH)
 const GRABBER_RADIUS := 4.0
-## If there is less space between the name and the value, the line is drawn below them.
+## If a column has less space between the names and the values, the lines are drawn below them.
 const SMALLEST_LINE_LENGTH := 32.0
 ## Smaller sliders only show the value. They can still be dragged.
 const SMALLEST_WIDTH_WITH_LINE := 80.0
@@ -53,7 +55,11 @@ const SMALLEST_WIDTH_WITH_LINE := 80.0
 @export var snap_by_default := false
 ## If show_progress is true it will show the colored progress bar, good for values with a specific
 ## range. False will hide it, which is good for values that can be any number.
-@export var show_progress := true
+@export var show_progress := true:
+	set(v):
+		show_progress = v
+		_queue_column_update()
+		queue_redraw()
 @export var show_arrows := true:
 	set(v):
 		show_arrows = v
@@ -87,6 +93,12 @@ var _is_hovered := false
 ## The width that has been chosen from the outside, without the space that the numbers need.
 var _chosen_minimum_width := 0.0
 var _needed_minimum_width := -1.0
+var _name_width := 0.0
+var _longest_value_width := 0.0
+var _line_form := LineForm.NONE
+var _line_bounds := Vector2.ZERO  ## The start and the end of the line. Chosen by the column.
+var _columns_id := 0  ## See [SliderColumns].
+var _last_x := NAN
 
 
 func _init() -> void:
@@ -105,6 +117,7 @@ func _init() -> void:
 func _ready() -> void:
 	value_changed.connect(_on_value_changed)
 	changed.connect(_update_minimum_width)
+	changed.connect(_update_text_widths)
 	set_process_unhandled_input(allow_global_input_events)
 	_reset_display(true)
 	if not Engine.is_editor_hint():  # Pixelorama specific code
@@ -114,6 +127,8 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	if not Engine.is_editor_hint():
+		_notify_column(what)
 	if what == NOTIFICATION_THEME_CHANGED:
 		_reset_display(true)
 	elif what == NOTIFICATION_TRANSLATION_CHANGED:
@@ -148,8 +163,9 @@ func _draw() -> void:
 	name_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_line.width = clampf(area.size.x - value_width - SPACE, 1.0, name_line.get_line_width() + 1)
 	var y := area.get_center().y
-	var has_line := show_progress and area.size.x >= SMALLEST_WIDTH_WITH_LINE
-	if has_line and _get_line_rect().position.y > y:
+	var line := _get_line_rect()
+	var has_line := show_progress and _line_form != LineForm.NONE
+	if has_line and _line_form == LineForm.BELOW_TEXT:
 		y -= GRABBER_RADIUS - 1
 	_draw_line(
 		name_line, area.position.x, y, name_line.width, get_theme_color(name_color, &"Design")
@@ -163,7 +179,6 @@ func _draw() -> void:
 	)
 	if not has_line:
 		return
-	var line := _get_line_rect()
 	var grabber := Vector2(line.position.x + line.size.x * ratio, line.position.y)
 	line.size.y = LINE_WIDTH
 	_draw_rounded_line(line, get_theme_color(&"border", &"Design"))
@@ -453,6 +468,7 @@ func _reset_display(theme_has_changed := false) -> void:
 			_line_edit.add_theme_stylebox_override(item, line_edit_style_box)
 	_line_edit.text = _format_float_string()
 	_update_minimum_width()
+	_update_text_widths()
 
 
 func _get_text_area() -> Rect2:
@@ -481,9 +497,33 @@ func _get_longest_value_width() -> float:
 	return width
 
 
-## Returns the area of the line, without its thickness.
-func _get_line_rect() -> Rect2:
-	var area := _get_text_area()
+## Tells the column about everything that can change the places of the lines.
+func _notify_column(what: int) -> void:
+	match what:
+		NOTIFICATION_ENTER_TREE:
+			set_notify_transform(true)
+			_columns_id = SliderColumns.add(self)
+		NOTIFICATION_EXIT_TREE:
+			SliderColumns.remove(self, _columns_id)
+			_columns_id = 0
+		NOTIFICATION_RESIZED, NOTIFICATION_VISIBILITY_CHANGED, NOTIFICATION_TRANSLATION_CHANGED:
+			_queue_column_update()
+		NOTIFICATION_LAYOUT_DIRECTION_CHANGED:
+			_queue_column_update()
+		NOTIFICATION_TRANSFORM_CHANGED:
+			if global_position.x != _last_x:  # Not while scrolling.
+				_last_x = global_position.x
+				_queue_column_update()
+
+
+func _queue_column_update() -> void:
+	if _columns_id != 0:
+		SliderColumns.queue_update(_columns_id)
+
+
+func _update_text_widths() -> void:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		return
 	var name_width := 0.0
 	var display_name := tr(prefix).trim_suffix(":").trim_suffix("：")
 	if not display_name.is_empty():
@@ -491,17 +531,49 @@ func _get_line_rect() -> Rect2:
 		var font_size := get_theme_font_size(&"font_size", &"Label")
 		name_width = font.get_string_size(display_name, 0, -1, font_size).x + SPACE
 	var value_width := _get_longest_value_width()
-	var start := area.position.x + name_width + GRABBER_RADIUS
-	var length := area.end.x - value_width - SPACE - GRABBER_RADIUS - start
-	if length >= SMALLEST_LINE_LENGTH:
-		return Rect2(start, (size.y - LINE_WIDTH) / 2, length, 0)
-	start = area.position.x + GRABBER_RADIUS
-	return Rect2(
-		start,
-		size.y - GRABBER_RADIUS - LINE_WIDTH / 2,
-		maxf(area.end.x - GRABBER_RADIUS - start, 1),
-		0
+	if name_width == _name_width and value_width == _longest_value_width:
+		return
+	_name_width = name_width
+	_longest_value_width = value_width
+	_queue_column_update()
+
+
+## Returns the start and the end of the line that fits between the texts of this slider,
+## measured from the side where the text starts.
+func get_own_line_bounds() -> Vector2:
+	var area := _get_text_area()
+	return Vector2(
+		area.position.x + _name_width + GRABBER_RADIUS,
+		area.end.x - _longest_value_width - SPACE - GRABBER_RADIUS
 	)
+
+
+## Like [method get_own_line_bounds], but for a line that is below the texts.
+func get_wide_line_bounds() -> Vector2:
+	var area := _get_text_area()
+	return Vector2(area.position.x + GRABBER_RADIUS, area.end.x - GRABBER_RADIUS)
+
+
+func has_space_for_line() -> bool:
+	return _get_text_area().size.x >= SMALLEST_WIDTH_WITH_LINE
+
+
+## Called by [SliderColumns] with the place that all of the lines of the column have.
+func set_line(form: LineForm, bounds: Vector2) -> void:
+	if form == _line_form and bounds.is_equal_approx(_line_bounds):
+		return
+	_line_form = form
+	_line_bounds = bounds
+	queue_redraw()
+
+
+## Returns the area of the line, without its thickness.
+func _get_line_rect() -> Rect2:
+	SliderColumns.update_if_queued(_columns_id)
+	var y := (size.y - LINE_WIDTH) / 2
+	if _line_form != LineForm.BESIDE_TEXT:
+		y = size.y - GRABBER_RADIUS - LINE_WIDTH / 2
+	return Rect2(_line_bounds.x, y, maxf(_line_bounds.y - _line_bounds.x, 1), 0)
 
 
 ## The grabber follows the mouse if the line is being dragged.

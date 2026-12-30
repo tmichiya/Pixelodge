@@ -77,11 +77,16 @@ func _gui_input(event: InputEvent) -> void:
 	super(event)
 
 
+func get_own_line_bounds() -> Vector2:
+	var area := _get_text_area()
+	return Vector2(area.position.x + NAME_WIDTH, area.end.x - _longest_value_width - SPACE)
+
+
 ## The band without the parts of the handle that can be outside of it.
 func get_band_rect() -> Rect2:
-	var area := _get_text_area()
-	var start := area.position.x + NAME_WIDTH
-	var end := area.end.x - _get_longest_value_width() - SPACE
+	var line := _get_line_rect()
+	var start := line.position.x
+	var end := line.end.x
 	if is_layout_rtl():
 		var old_start := start
 		start = size.x - end
