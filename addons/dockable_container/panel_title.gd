@@ -9,7 +9,6 @@ signal menu_requested(at_position: Vector2)
 signal menu_button_pressed(at_position: Vector2)
 
 const DRAG_TYPE := "dockable_panel"
-const DRAG_TEXT := "Drag to move the panel. Right-click for more options."
 const LOCKED_TEXT := "The window is locked, so it cannot be moved."
 const MARGIN := 4
 const LOCKED_ALPHA := 0.25
@@ -60,7 +59,7 @@ var is_locked := false:
 			return
 		is_locked = value
 		mouse_default_cursor_shape = CURSOR_ARROW if is_locked else CURSOR_MOVE
-		tooltip_text = LOCKED_TEXT if is_locked else DRAG_TEXT
+		tooltip_text = LOCKED_TEXT if is_locked else ""
 		queue_redraw()
 
 var _is_hovered := false
@@ -83,7 +82,6 @@ func _init(new_panel: TabContainer, new_is_beside_tabs := false) -> void:
 		add_child(_menu_button)
 		resized.connect(update_menu_button)
 	mouse_default_cursor_shape = CURSOR_MOVE
-	tooltip_text = DRAG_TEXT
 
 
 func _notification(what: int) -> void:
@@ -198,7 +196,7 @@ func _get_menu_button_width() -> float:
 static func create_menu_button() -> Button:
 	var button := Button.new()
 	button.theme_type_variation = &"IconButton"
-	button.tooltip_text = "Panel menu"
+	button.tooltip_text = "Settings"
 	button.focus_mode = FOCUS_NONE
 	button.draw.connect(
 		func():

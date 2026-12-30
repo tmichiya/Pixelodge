@@ -84,13 +84,12 @@ class WindowGrip:
 		set(value):
 			is_locked = value
 			mouse_default_cursor_shape = CURSOR_ARROW if value else CURSOR_MOVE
-			tooltip_text = PanelTitle.LOCKED_TEXT if value else PanelTitle.DRAG_TEXT
+			tooltip_text = PanelTitle.LOCKED_TEXT if value else ""
 			queue_redraw()
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(PanelTitle.DOTS_LENGTH, GRIP_HEIGHT)
 		mouse_default_cursor_shape = CURSOR_MOVE
-		tooltip_text = PanelTitle.DRAG_TEXT
 
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_THEME_CHANGED:

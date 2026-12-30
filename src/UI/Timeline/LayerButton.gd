@@ -239,7 +239,16 @@ func _update_buttons_all_layers() -> void:
 	Global.animation_timeline.update_global_layer_buttons()
 
 
+func _exit_tree() -> void:
+	if line_edit.visible:
+		_hide_rename_edit()
+
+
 func _input(event: InputEvent) -> void:
+	if line_edit.visible and _is_press_outside(event):
+		# The event is not handled here, so that what is pressed still reacts to it.
+		_save_layer_name(line_edit.text)
+		return
 	if (
 		Input.is_action_just_pressed(&"rename_layer")
 		and layer_index == Global.current_project.current_layer
@@ -293,7 +302,28 @@ func _on_layer_name_line_edit_focus_exited() -> void:
 	_save_layer_name(line_edit.text)
 
 
+## Pressing anything besides the text field confirms the name, even if it does not take the focus.
+func _is_press_outside(event: InputEvent) -> bool:
+	if event is InputEventMouseButton:
+		var buttons := [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]
+		if not event.pressed or not event.button_index in buttons:
+			return false
+	elif not (event is InputEventScreenTouch and event.pressed):
+		return false
+	var local_event := line_edit.make_input_local(event)
+	return not Rect2(Vector2.ZERO, line_edit.size).has_point(local_event.position)
+
+
+## Other windows get the events of the mouse themselves.
+func _on_window_focus_exited() -> void:
+	# The menu of the text field takes the focus too.
+	if line_edit.visible and not line_edit.is_menu_visible():
+		_save_layer_name(line_edit.text)
+
+
 func _show_rename_edit() -> void:
+	if line_edit.visible:
+		return
 	# Temporarily disable gui focus release mechanism when renaming layer.
 	_old_camera_auto_release_gui_focus = Global.camera.auto_release_gui_focus
 	Global.camera.auto_release_gui_focus = false
@@ -303,22 +333,31 @@ func _show_rename_edit() -> void:
 	line_edit.grab_focus()
 	line_edit.select_all()
 	line_edit.caret_column = line_edit.text.length()
+	get_window().focus_exited.connect(_on_window_focus_exited)
 
 
-func _save_layer_name(new_name: String) -> void:
+func _hide_rename_edit() -> void:
 	Global.camera.auto_release_gui_focus = _old_camera_auto_release_gui_focus
+	get_window().focus_exited.disconnect(_on_window_focus_exited)
 	label.visible = true
 	line_edit.visible = false
 	line_edit.editable = false
 
+
+func _save_layer_name(new_name: String) -> void:
+	# Hiding the text field takes its focus away, which calls this again.
+	if not line_edit.visible:
+		return
+	_hide_rename_edit()
 	var project: Project = Global.current_project
+	if layer_index >= project.layers.size() or project.layers[layer_index].name == new_name:
+		return
 	project.undo_redo.create_action("Rename Layer")
-	if layer_index < project.layers.size():
-		var layer: BaseLayer = project.layers[layer_index]
-		project.undo_redo.add_do_property(layer, "name", new_name)
-		project.undo_redo.add_undo_property(layer, "name", layer.name)
-		project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
-		project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
+	var layer := project.layers[layer_index]
+	project.undo_redo.add_do_property(layer, "name", new_name)
+	project.undo_redo.add_undo_property(layer, "name", layer.name)
+	project.undo_redo.add_do_method(Global.undo_or_redo.bind(false))
+	project.undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
 	project.undo_redo.commit_action()
 
 

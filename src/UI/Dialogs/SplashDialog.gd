@@ -61,7 +61,6 @@ func _update_recent_files() -> void:
 		var row := RecentFileButton.new(path)
 		row.pressed.connect(_on_recent_file_pressed.bind(path))
 		recent_files.add_child(row)
-	%NoRecentFiles.visible = paths.is_empty()
 
 
 func _update_layout() -> void:

@@ -291,6 +291,56 @@ size_flags_vertical = 0
 texture = ExtResource("7")
 stretch_mode = 3
 
+[node name="FrameSeparator" type="VSeparator" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons"]
+layout_mode = 2
+
+[node name="AddFrame" type="Button" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons" unique_id=2031975591 groups=["UIButtons"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+tooltip_text = "Add a new frame"
+mouse_default_cursor_shape = 2
+shortcut = SubResource("Shortcut_mvoxm")
+
+[node name="TextureRect" type="TextureRect" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/AddFrame" unique_id=1141240218]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+texture = ExtResource("19")
+
+[node name="CopyFrame" type="Button" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons" unique_id=1046737356 groups=["UIButtons"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+tooltip_text = "Clone Frame"
+mouse_default_cursor_shape = 2
+shortcut = SubResource("Shortcut_5g7t7")
+
+[node name="TextureRect" type="TextureRect" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/CopyFrame" unique_id=70376883]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+texture = ExtResource("27")
+
+[node name="LayerSeparator" type="VSeparator" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons"]
+layout_mode = 2
+
 [node name="NewGroup" type="Button" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons" unique_id=1738204659 groups=["UIButtons"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(24, 24)
@@ -791,7 +841,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(28, 22)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "Toggle layer's visibility"
+tooltip_text = "Toggle visibility of all layers"
 focus_mode = 0
 mouse_default_cursor_shape = 2
 
@@ -814,7 +864,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(28, 22)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "Lock/unlock layer"
+tooltip_text = "Lock/unlock all layers"
 focus_mode = 0
 mouse_default_cursor_shape = 2
 
@@ -837,7 +887,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(28, 22)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "Expand/collapse group"
+tooltip_text = "Expand/collapse all layers"
 focus_mode = 0
 mouse_default_cursor_shape = 2
 
@@ -859,53 +909,6 @@ texture = ExtResource("27_lrc8y")
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-
-[node name="BandFrameButtons" type="HBoxContainer" parent="TimelineContainer/MainBodyPanel/MainBodyVBoxContainer/MarginContainer/LayerFrameHeaderHSplit/LayerHeaderContainer" unique_id=1503377201]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 4
-
-[node name="AddFrame" type="Button" parent="TimelineContainer/MainBodyPanel/MainBodyVBoxContainer/MarginContainer/LayerFrameHeaderHSplit/LayerHeaderContainer/BandFrameButtons" unique_id=2031975591 groups=["UIButtons"]]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-size_flags_horizontal = 0
-tooltip_text = "Add a new frame"
-mouse_default_cursor_shape = 2
-shortcut = SubResource("Shortcut_mvoxm")
-
-[node name="TextureRect" type="TextureRect" parent="TimelineContainer/MainBodyPanel/MainBodyVBoxContainer/MarginContainer/LayerFrameHeaderHSplit/LayerHeaderContainer/BandFrameButtons/AddFrame" unique_id=1141240218]
-layout_mode = 0
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -8.0
-offset_top = -8.0
-offset_right = 8.0
-offset_bottom = 8.0
-texture = ExtResource("19")
-
-[node name="CopyFrame" type="Button" parent="TimelineContainer/MainBodyPanel/MainBodyVBoxContainer/MarginContainer/LayerFrameHeaderHSplit/LayerHeaderContainer/BandFrameButtons" unique_id=1046737356 groups=["UIButtons"]]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-size_flags_horizontal = 0
-tooltip_text = "Clone Frame"
-mouse_default_cursor_shape = 2
-shortcut = SubResource("Shortcut_5g7t7")
-
-[node name="TextureRect" type="TextureRect" parent="TimelineContainer/MainBodyPanel/MainBodyVBoxContainer/MarginContainer/LayerFrameHeaderHSplit/LayerHeaderContainer/BandFrameButtons/CopyFrame" unique_id=70376883]
-layout_mode = 0
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -8.0
-offset_top = -8.0
-offset_right = 8.0
-offset_bottom = 8.0
-texture = ExtResource("27")
 
 [node name="MarginContainer" type="MarginContainer" parent="TimelineContainer/MainBodyPanel/MainBodyVBoxContainer/MarginContainer/LayerFrameHeaderHSplit" unique_id=1195299568]
 layout_mode = 2
@@ -1178,9 +1181,9 @@ color = Color(0, 0.741176, 1, 0.501961)
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/CloneLayer" to="." method="_on_CloneLayer_pressed"]
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/MergeDownLayer" to="." method="_on_MergeDownLayer_pressed"]
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/KeyframeTimelineButton" to="." method="_on_keyframe_timeline_button_pressed"]
-[connection signal="pressed" from="TimelineContainer/MainBodyPanel/MainBodyVBoxContainer/MarginContainer/LayerFrameHeaderHSplit/LayerHeaderContainer/BandFrameButtons/AddFrame" to="." method="add_frame"]
+[connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/AddFrame" to="." method="add_frame"]
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/VBoxContainer/PlaybackRow/AnimationToolsScrollContainer/AnimationTools/MarginContainer/AnimationButtons/FrameButtons/DeleteFrame" to="." method="_on_DeleteFrame_pressed"]
-[connection signal="pressed" from="TimelineContainer/MainBodyPanel/MainBodyVBoxContainer/MarginContainer/LayerFrameHeaderHSplit/LayerHeaderContainer/BandFrameButtons/CopyFrame" to="." method="_on_CopyFrame_pressed"]
+[connection signal="pressed" from="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons/CopyFrame" to="." method="_on_CopyFrame_pressed"]
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/VBoxContainer/PlaybackRow/AnimationToolsScrollContainer/AnimationTools/MarginContainer/AnimationButtons/FrameButtons/MoveFrameLeft" to="." method="_on_MoveLeft_pressed"]
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/VBoxContainer/PlaybackRow/AnimationToolsScrollContainer/AnimationTools/MarginContainer/AnimationButtons/FrameButtons/MoveFrameRight" to="." method="_on_MoveRight_pressed"]
 [connection signal="pressed" from="TimelineContainer/TimelineButtons/VBoxContainer/PlaybackRow/AnimationToolsScrollContainer/AnimationTools/MarginContainer/AnimationButtons/PlaybackButtons/FirstFrame" to="." method="_on_FirstFrame_pressed"]

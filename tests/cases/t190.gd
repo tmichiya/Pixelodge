@@ -25,7 +25,7 @@ func openit(size, shrink, n, pic = true):
 func _ready():
 	await start(); var t = Global.top_menu_container; var U = OS.get_user_data_dir(); var names = []
 	t.recent_projects = []; Global.config_cache.erase_section_key("data", "recent_projects")
-	var d = await openit(Vector2i(1400, 900), 1.0, "empty"); ok("empty text", d.get_node("%NoRecentFiles").visible and rows(d).size() == 0)
+	var d = await openit(Vector2i(1400, 900), 1.0, "empty"); ok("nothing below the heading", rows(d).size() == 0 and d.recent_files.get_parent().get_children().filter(func(c): return c is Label and c.visible).size() == 1)
 	var pr = await fresh(Vector2i(16, 16))
 	for n in ["tree", "house_night", "player_walk", "tileset_snow", "coin", "enemy_slime_idle", "logo", "ui_buttons", "campfire", "title", "moon", "a_very_long_file_name_that_does_not_fit_into_the_list_of_files_at_all"]:
 		var p = U + "/" + n + ".pxo"; OpenSave.save_pxo_file(p, false, pr); names.append(p); OpenSave.save_project_to_recent_list(p)

@@ -1342,11 +1342,11 @@ msgstr "Lock the colors\nOn: the colors are protected"
 msgid "The colors are unlocked. The color picker changes the selected color of the palette."
 msgstr "Lock the colors\nOff: the selected color can be edited"
 
-msgid "Drag to move the panel. Right-click for more options."
-msgstr "Drag: move\nRight click: menu"
-
 msgid "Starts slowly and speeds up towards the end"
 msgstr "Accelerates"
 
 msgid "Starts quickly and slows down towards the end"
 msgstr "Decelerates"
+
+msgid "Toggle visibility of all layers"
+msgstr "Show/hide all layers"
