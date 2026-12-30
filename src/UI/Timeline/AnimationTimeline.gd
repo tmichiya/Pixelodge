@@ -304,11 +304,13 @@ func _load_cel_size() -> int:
 
 
 func _get_minimum_size() -> Vector2:
-	# X targets enough to see layers, 1 frame, vertical scrollbar, and padding
+	# X targets enough to see layers, 1 frame, vertical scrollbar, and padding, and the upper buttons
 	# Y targets enough to see 1 layer
 	if not is_instance_valid(layer_vbox) or not cel_vbox.is_visible_in_tree():
 		return Vector2.ZERO
-	return Vector2(layer_vbox.size.x + cel_size + 26, cel_size + 105)
+	var buttons := $TimelineContainer/TimelineButtons as Control
+	var width := maxf(layer_vbox.size.x + cel_size + 26, buttons.get_combined_minimum_size().x)
+	return Vector2(width, cel_size + 105)
 
 
 func _frame_scroll_changed(_value: float) -> void:
