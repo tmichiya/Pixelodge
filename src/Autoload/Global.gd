@@ -1190,6 +1190,7 @@ func _initialize_keychain() -> void:
 		&"vertical_mirror": Keychain.InputAction.new("", "Global tool options"),
 		&"diagonal_xy_mirror": Keychain.InputAction.new("", "Global tool options"),
 		&"diagonal_x_minus_y_mirror": Keychain.InputAction.new("", "Global tool options"),
+		&"draw_from_center": Keychain.InputAction.new("", "Global tool options"),
 		&"pixel_perfect": Keychain.InputAction.new("", "Global tool options"),
 		&"alpha_lock": Keychain.InputAction.new("", "Global tool options"),
 		&"edit_unit": Keychain.InputAction.new("", "Global tool options"),

@@ -43,6 +43,7 @@ const DEFAULT_ITEMS: PackedStringArray = [
 	"diagonal_xy_mirror",
 	"diagonal_x_minus_y_mirror",
 	"mirror_options",
+	"draw_from_center",
 	"pixel_perfect",
 	"alpha_lock",
 	"hidden_area_lock",
@@ -76,6 +77,7 @@ const TOOL_OPTIONS: PackedStringArray = [
 	"diagonal_xy_mirror",
 	"diagonal_x_minus_y_mirror",
 	"mirror_options",
+	"draw_from_center",
 	"pixel_perfect",
 	"alpha_lock",
 	"hidden_area_lock",
@@ -90,6 +92,17 @@ const SPLIT_BUTTONS: Dictionary[String, Array] = {
 	"edit_unit_options": ["edit_unit"],
 }
 const TOOL_OPTIONS_NEIGHBOR := "tile_vertically"
+## The tool options that are added directly after the last one of others, if any of them is there.
+const NEIGHBORS: Dictionary[String, Array] = {
+	"draw_from_center":
+	[
+		"horizontal_mirror",
+		"vertical_mirror",
+		"diagonal_xy_mirror",
+		"diagonal_x_minus_y_mirror",
+		"mirror_options",
+	],
+}
 const CONFIG_SECTION := "toolbars"
 const CONFIG_KEY := "main"
 const ADDED_ITEMS_CONFIG_KEY := "main_added_items"
@@ -207,11 +220,19 @@ func _is_previous_default(saved_items: PackedStringArray) -> bool:
 	return saved_items == previous
 
 
-## Adds the tool options that did not exist in older versions between two separators.
+## Adds the tool options that did not exist in older versions, next to their [constant NEIGHBORS]
+## or between two separators.
 func _add_tool_options(loaded_items: PackedStringArray, added_items: PackedStringArray) -> void:
 	var new_options := PackedStringArray()
 	for item in TOOL_OPTIONS:
-		if item not in added_items and item not in loaded_items:
+		if item in added_items or item in loaded_items:
+			continue
+		var last_neighbor := -1
+		for neighbor: String in NEIGHBORS.get(item, []):
+			last_neighbor = maxi(last_neighbor, loaded_items.find(neighbor))
+		if last_neighbor > -1:
+			loaded_items.insert(last_neighbor + 1, item)
+		else:
 			new_options.append(item)
 	if new_options.is_empty():
 		return

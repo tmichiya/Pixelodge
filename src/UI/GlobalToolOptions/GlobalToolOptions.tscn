@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/graphics/misc/mouse_controls.svg" id="22_mouse"]
 [ext_resource type="Texture2D" path="res://assets/graphics/misc/edit_unit_1_off.svg" id="21_unit"]
+[ext_resource type="Texture2D" path="res://assets/graphics/misc/draw_from_center_off.svg" id="23_center"]
 [ext_resource type="Texture2D" path="res://assets/graphics/misc/hidden_area_lock_off.svg" id="20_hidden"]
 [ext_resource type="Texture2D" uid="uid://cjrokejjsp5dm" path="res://assets/graphics/misc/horizontal_mirror_off.svg" id="1"]
 [ext_resource type="Texture2D" uid="uid://hiduvaa73fr6" path="res://assets/graphics/misc/vertical_mirror_off.svg" id="2"]
@@ -23,6 +24,12 @@ action = &"edit_unit"
 
 [sub_resource type="Shortcut" id="Shortcut_unit"]
 events = [SubResource("InputEventAction_unit")]
+
+[sub_resource type="InputEventAction" id="InputEventAction_center"]
+action = &"draw_from_center"
+
+[sub_resource type="Shortcut" id="Shortcut_center"]
+events = [SubResource("InputEventAction_center")]
 
 [sub_resource type="InputEventAction" id="InputEventAction_hidden"]
 action = &"hidden_area_lock"
@@ -210,6 +217,26 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("3_faalk")
+stretch_mode = 3
+
+[node name="DrawFromCenter" type="Button" parent="." unique_id=911800031 groups=["UIButtons"]]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 0
+focus_mode = 0
+tooltip_text = "Draw from the center"
+mouse_default_cursor_shape = 2
+toggle_mode = true
+shortcut = SubResource("Shortcut_center")
+
+[node name="TextureRect" type="TextureRect" parent="DrawFromCenter" unique_id=911800032]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("23_center")
 stretch_mode = 3
 
 [node name="PixelPerfect" type="Button" parent="." unique_id=1257770485 groups=["UIButtons"]]
@@ -645,6 +672,7 @@ suffix = "Pixels per sec"
 [connection signal="toggled" from="Vertical" to="." method="_on_Vertical_toggled"]
 [connection signal="toggled" from="DiagonalXY" to="." method="_on_diagonal_xy_toggled"]
 [connection signal="toggled" from="DiagonalXMinusY" to="." method="_on_diagonal_x_minus_y_toggled"]
+[connection signal="toggled" from="DrawFromCenter" to="." method="_on_draw_from_center_toggled"]
 [connection signal="toggled" from="PixelPerfect" to="." method="_on_PixelPerfect_toggled"]
 [connection signal="toggled" from="AlphaLock" to="." method="_on_alpha_lock_toggled"]
 [connection signal="toggled" from="HiddenAreaLock" to="." method="_on_hidden_area_lock_toggled"]
