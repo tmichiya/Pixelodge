@@ -2,7 +2,7 @@ func _ready():
 	await start()
 	var t = Global.top_menu_container
 	var tab = Global.tabs
-	ok("tab bar in window bar", tab.get_parent() == t.window_bar and tab == Global.tabs)
+	ok("tab bar in window bar", tab.get_parent() == t.window_bar.panel and tab == Global.tabs)
 	print("DBG o ", t.main_toolbar.global_position, t.dithering_toolbar.global_position, " ", t.status_bar.get_index(), " ", t.window_bar.get_index(), " ", t.status_bar.global_position, t.window_bar.global_position)
 	ok("order", t.main_toolbar.global_position.y < t.dithering_toolbar.global_position.y and t.status_bar.get_index() > t.window_bar.get_index())
 	ok("tools order", Tools.get_tool_order().slice(0, 5) == PackedStringArray(["Zoom", "Pan", "ColorPicker", "Move", "Pencil"]))

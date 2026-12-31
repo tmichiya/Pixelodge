@@ -8,7 +8,6 @@ extends RefCounted
 
 const SplitHandle := preload("split_handle.gd")
 const SizeLock := preload("size_lock.gd")
-const BottomArea := preload("bottom_area.gd")
 const DropTarget := preload("drop_target.gd")
 
 ## The distance from a border where a panel can be dropped to get a new column.
@@ -43,9 +42,6 @@ var _get_visible_names: Callable
 var _container: DockableContainer
 var _rects: Dictionary[DockableLayoutNode, Rect2] = {}
 var _controls := {}
-## The area of [BottomArea], and the part of the layout above it.
-var _bottom_node: DockableLayoutNode
-var _bottom_height := 0.0
 ## The widths of the columns by the names of their panels, as a part of the whole width.
 var _widths: Dictionary[String, float] = {}
 var _small_names: Dictionary[String, bool] = {}
@@ -76,26 +72,17 @@ func forget(contents: Array[Control]) -> void:
 func clear_rects() -> void:
 	_rects.clear()
 	_controls.clear()
-	_bottom_node = null
-	_bottom_height = 0.0
 
 
-## Stores the place of a panel, a split or the bottom area.
+## Stores the place of a panel or a split.
 func add_rect(control: Object, rect: Rect2) -> void:
 	var node: DockableLayoutNode
 	if control is SplitHandle:
 		node = control.layout_split
-	elif control is BottomArea:
-		node = control.column
-		if control.control.visible:
-			_bottom_node = node
-			_bottom_height = rect.end.y - control.get_content_rect(rect).end.y
 	else:
 		node = control.leaf
-	# The bottom area comes before the panels above it, and is a part of their column.
-	if node not in _rects:
-		_rects[node] = rect
-		_controls[node] = control
+	_rects[node] = rect
+	_controls[node] = control
 
 
 ## Keeps the widths of the columns if one of them has been added, removed, shown or hidden.
@@ -584,9 +571,6 @@ func _get_rect(node: DockableLayoutNode) -> Rect2:
 ## Returns the space for a new column in [param row] after [param contents] have been moved there.
 func _get_rect_without(row: DockableLayoutNode, contents: Array[Control]) -> Rect2:
 	var rect := _get_rect(row)
-	if _bottom_node and _bottom_node != row and _is_inside(row, _bottom_node):
-		# The bottom area will only be below the canvas.
-		rect.size.y += _bottom_height
 	var node: DockableLayoutNode = row
 	while node.parent and not node.parent.is_horizontal():
 		var sibling := node.parent.second if node.parent.first == node else node.parent.first

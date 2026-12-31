@@ -18,7 +18,6 @@ enum MenuId { HIDE, MAKE_FLOATING, MAKE_DOCKED, WINDOW_LOCK = 100001, SIZE_LOCK 
 const SplitHandle := preload("split_handle.gd")
 const DockablePanel := preload("dockable_panel.gd")
 const DragNDropPanel := preload("drag_n_drop_panel.gd")
-const BottomArea := preload("bottom_area.gd")
 const DropTarget := preload("drop_target.gd")
 const PanelTitle := preload("panel_title.gd")
 const SizeLock := preload("size_lock.gd")
@@ -105,7 +104,6 @@ var _current_panel_index := 0
 var _current_split_index := 0
 var _children_names := {}
 var _layout_dirty := false
-var _bottom_area: BottomArea
 var _columns := Columns.new(self, _get_visible_names)
 
 
@@ -841,22 +839,9 @@ func is_control_hidden(child: Control) -> bool:
 	return _layout.is_node_hidden(child)
 
 
-## Places [param control] below the column of panels that contains the first of
-## [param main_names]. The other names are panels that can be beside it in the same column.
-func set_bottom_control(control: Control, main_names: PackedStringArray) -> void:
-	_bottom_area = BottomArea.new(control, main_names)
-	if control is PanelContainer:
-		PanelOutline.attach(control, &"FileTabsPanel")
-	add_child(control, false, Node.INTERNAL_MODE_BACK)
-	queue_sort()
-
-
 ## Returns [code]true[/code] for the children that are not panels.
 func _is_own_control(node: Node) -> bool:
-	return (
-		node in [_panel_container, _drag_n_drop_panel, _split_container, _title_container]
-		or (_bottom_area != null and node == _bottom_area.control)
-	)
+	return node in [_panel_container, _drag_n_drop_panel, _split_container, _title_container]
 
 
 func is_window_locked(content: Control) -> bool:
@@ -1078,8 +1063,6 @@ func _resort() -> void:
 
 	var children_list := []
 	_has_titles = tabs_visible and _count_visible_leaves(_layout.root) > 1
-	if _bottom_area:
-		_bottom_area.update_column(_layout.root, _has_visible_panels)
 	_has_low_titles = false
 	var control = _calculate_all(children_list)
 	if control and control.get_layout_minimum_size().y > size.y:
@@ -1087,8 +1070,6 @@ func _resort() -> void:
 		_has_low_titles = true
 		children_list.clear()
 		_calculate_all(children_list)
-	if _bottom_area and children_list.is_empty():
-		children_list.append(_bottom_area)
 	_columns.clear_rects()
 	_fit_panel_and_split_list_to_rect(children_list.duplicate(), rect)
 	for level in Columns.MAX_ROWS:
@@ -1132,17 +1113,6 @@ func _count_visible_leaves(layout_node: DockableLayoutNode) -> int:
 	return int(_has_visible_panels(layout_node))
 
 
-## Adds the bottom area to the result of [method _calculate_node], if it belongs to the node.
-func _calculate_panel_and_split_list(result: Array, layout_node: DockableLayoutNode):
-	var control = _calculate_node(result, layout_node)
-	if control and _bottom_area and layout_node == _bottom_area.column:
-		_bottom_area.content_minimum_size = control.get_layout_minimum_size()
-		_bottom_area.update_lock(control.size_lock)
-		result.append(_bottom_area)
-		return _bottom_area
-	return control
-
-
 ## Calculate DockablePanel and SplitHandle minimum sizes, skipping empty
 ## branches.
 ##
@@ -1151,7 +1121,7 @@ func _calculate_panel_and_split_list(result: Array, layout_node: DockableLayoutN
 ##
 ## `result` will be filled with the non-empty nodes in this post-order tree
 ## traversal.
-func _calculate_node(result: Array, layout_node: DockableLayoutNode):
+func _calculate_panel_and_split_list(result: Array, layout_node: DockableLayoutNode):
 	if layout_node is DockableLayoutPanel:
 		var nodes: Array[Control] = []
 		for n in layout_node.names:
@@ -1238,9 +1208,6 @@ func _fit_panel_and_split_list_to_rect(panel_and_split_list: Array, rect: Rect2)
 		_split_container.fit_child_in_rect(control, control.get_grab_rect(split_rects["self"]))
 		_fit_panel_and_split_list_to_rect(panel_and_split_list, split_rects["first"])
 		_fit_panel_and_split_list_to_rect(panel_and_split_list, split_rects["second"])
-	elif control is BottomArea:
-		fit_child_in_rect(control.control, control.get_control_rect(rect))
-		_fit_panel_and_split_list_to_rect(panel_and_split_list, control.get_content_rect(rect))
 
 
 ## Get the idx'th DockablePanel, reusing an instanced one if possible

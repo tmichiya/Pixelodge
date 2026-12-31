@@ -3,7 +3,6 @@ extends RefCounted
 ## Makes the toolbars panels of the [DockableContainer], so that they can be moved like the others.
 
 const CANVAS_PANEL := "Main Canvas"
-const BottomArea := preload("res://addons/dockable_container/bottom_area.gd")
 
 ## The toolbars by the names of the old settings that stored if they are shown.
 var toolbars: Dictionary[String, Control] = {}
@@ -53,17 +52,41 @@ func add_to_layout(layout: DockableLayout) -> void:
 		is_first = false
 
 
+## Returns the largest part of the layout around the canvas that has no other panels on its
+## left and right side.
 func _find_canvas_column(layout: DockableLayout) -> DockableLayoutNode:
-	var area := BottomArea.new(null, _canvas_panels)
-	area.update_column(
-		layout.root,
-		func(node: DockableLayoutNode) -> bool:
-			for node_name in node.get_names():
-				if not layout.is_tab_hidden(node_name):
-					return true
-			return false
-	)
-	return area.column
+	var column := _find_canvas_leaf(layout.root)
+	if not column:
+		return layout.root
+	while column != layout.root and column.parent:
+		var parent := column.parent
+		var sibling := parent.second if parent.first == column else parent.first
+		if (
+			parent.is_horizontal()
+			and _has_visible_panels(layout, column)
+			and _has_visible_panels(layout, sibling)
+			and not _has_only_canvas_panels(sibling)
+		):
+			break
+		column = parent
+	return column
+
+
+func _find_canvas_leaf(node: DockableLayoutNode) -> DockableLayoutNode:
+	if node is DockableLayoutPanel:
+		return node if CANVAS_PANEL in node.names else null
+	if node is DockableLayoutSplit:
+		var leaf := _find_canvas_leaf(node.first)
+		return leaf if leaf else _find_canvas_leaf(node.second)
+	return null
+
+
+func _has_visible_panels(layout: DockableLayout, node: DockableLayoutNode) -> bool:
+	return Array(node.get_names()).any(func(n: String): return not layout.is_tab_hidden(n))
+
+
+func _has_only_canvas_panels(node: DockableLayoutNode) -> bool:
+	return Array(node.get_names()).all(func(n: String): return n in _canvas_panels)
 
 
 func is_shown(toolbar: Control) -> bool:

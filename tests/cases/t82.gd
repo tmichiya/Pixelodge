@@ -59,7 +59,7 @@ func _ready():
 	await drag(title("Tools"), mid, false); await key("Escape"); ok("escape cancels", not get_viewport().gui_is_dragging() and not ui._drag_n_drop_panel.visible); await ev(mid, false); await w(8); ok("escape: not floating", not isf("Tools"))
 	# outside of the main window, and over the bars and menus
 	await drag(title("Tools"), Vector2(-300, 300)); ok("outside floats", isf("Tools")); await dock()
-	await drag(title("Tools"), gr(t.window_bar).get_center()); ok("over the bar of the files floats", isf("Tools")); await dock()
+	await drag(title("Tools"), gr(t.window_bar.panel).get_center()); ok("over the bar of the files floats", isf("Tools")); await dock()
 	# onto a tab bar
 	await drag(title("Right Tool Options"), tabpos("Palettes"), true, "drag_tab"); ok("joins the tabs " + str(last), panel_of("Right Tool Options") == panel_of("Palettes") and not last[2] and not isf("Right Tool Options"))
 	# a tab onto a title
