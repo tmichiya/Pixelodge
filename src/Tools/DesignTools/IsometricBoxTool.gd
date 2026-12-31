@@ -370,6 +370,8 @@ func _draw_shape() -> void:
 					_draw_brush_image(
 						mirr_b_y, _flip_rect(src_rect, box_size, false, true), y_dst, false
 					)
+			if Tools.diagonal_xy_mirror or Tools.diagonal_x_minus_y_mirror:
+				_draw_diagonal_mirrors(brush_image.get_region(src_rect), dst)
 	else:
 		_stroke_project = Global.current_project  # Needed for mirroring
 		var box_points := _control_pts.duplicate()
@@ -383,6 +385,31 @@ func _draw_shape() -> void:
 				_draw_pixel(point, images)
 	_clear()
 	commit_undo("Draw Shape")
+
+
+## Draws [param image], which is located at [param dst], in the mirrors that are not only
+## horizontal or vertical.
+func _draw_diagonal_mirrors(image: Image, dst: Vector2i) -> void:
+	var project := Global.current_project
+	var mask := DrawMask.new(Rect2i(dst, image.get_size()))
+	for mirror in BrushPainter.get_mirrors(project):
+		var x_axis: Vector2i = mirror[1]
+		var y_axis: Vector2i = mirror[2]
+		if x_axis.x != 0 and (Tools.horizontal_mirror or Tools.vertical_mirror):
+			continue
+		var mirrored := image.duplicate() as Image
+		DrawMask.transform_image(mirrored, x_axis, y_axis)
+		var position := mask.transformed(mirror[0], x_axis, y_axis).rect.position
+		var visible_rect := Rect2i(position, mirrored.get_size()).intersection(
+			Rect2i(Vector2i.ZERO, project.size)
+		)
+		if not visible_rect.has_area():
+			continue
+		mirrored = mirrored.get_region(Rect2i(visible_rect.position - position, visible_rect.size))
+		mirrored = remove_unselected_parts_of_brush(mirrored, visible_rect.position)
+		_draw_brush_image(
+			mirrored, Rect2i(Vector2i.ZERO, visible_rect.size), visible_rect.position, false
+		)
 
 
 func _draw_pixel(point: Vector2i, images: Dictionary[Image, Variant]) -> void:

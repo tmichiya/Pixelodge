@@ -149,14 +149,19 @@ func transformed(origin: Vector2i, x_axis: Vector2i, y_axis: Vector2i) -> DrawMa
 	var corner_b := origin + last.x * x_axis + last.y * y_axis
 	result.rect = Rect2i(corner_a.min(corner_b), (corner_a - corner_b).abs() + Vector2i.ONE)
 	result.image = image.get_region(_get_whole())
-	if x_axis.x == 0:  # Swap the axes.
-		result.image.rotate_90(CLOCKWISE)
-		result.image.flip_x()
-	if x_axis.x + y_axis.x < 0:
-		result.image.flip_x()
-	if x_axis.y + y_axis.y < 0:
-		result.image.flip_y()
+	transform_image(result.image, x_axis, y_axis)
 	return result
+
+
+## Flips and rotates [param target] like the pixels of [method transformed].
+static func transform_image(target: Image, x_axis: Vector2i, y_axis: Vector2i) -> void:
+	if x_axis.x == 0:  # Swap the axes.
+		target.rotate_90(CLOCKWISE)
+		target.flip_x()
+	if x_axis.x + y_axis.x < 0:
+		target.flip_x()
+	if x_axis.y + y_axis.y < 0:
+		target.flip_y()
 
 
 ## Returns [code]true[/code] if every pixel of [member rect] belongs to the mask.
