@@ -20,7 +20,7 @@ func _ready():
 	for embed in [true, false]:
 		root.gui_embed_subwindows = embed
 		for s in [.9, 1.0, 1.1, 1.4]:
-			Global.shrink = s; Global.control.set_display_scale(); await w(10); var n = "%s %s" % ["inside" if embed else "outside", s]
+			Global.shrink = s; Global.control.set_display_scale(); s = Global.shrink; await w(10); var n = "%s %s" % ["inside" if embed else "outside", s]
 			for c in ["Tools", "Animation Timeline"]:
 				var b = gear(ui.get_node(c)); b.pressed.emit(); await w(3); ok("%s: visible" % n, ui._menu.visible and ui._menu.is_embedded() == embed); beside("%s: gear of %s" % [n, c], ui._menu, b); ui._menu.hide(); await w(2)
 			var sb = tl.get_node("%TimelineSettingsButton"); sb.pressed.emit(); await w(3); beside(n + ": settings", tl.timeline_settings, sb); tl.timeline_settings.hide(); await w(2)
