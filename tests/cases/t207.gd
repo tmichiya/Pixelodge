@@ -17,7 +17,7 @@ func _ready():
 	ok("not dark %s" % Global.control.modulate, Global.control.modulate == Color.WHITE)
 	await fresh(Vector2i(16, 16)); var sw = Global.control.find_children("*", "", true, false).filter(func(x): return x is PaletteSwatch and not x.empty and x.is_visible_in_tree() and not x.show_left_highlight and not x.show_right_highlight and x.color.a == 1 and x.color != Color.BLACK)
 	for k in [1.0, 1.1, 1.25, 1.4, 1.5, 2.1]:
-		Global.shrink = k; get_window().size = Vector2i(Vector2(1400, 900) * k); Global.control.set_display_scale(); await w(12); var im = get_window().get_texture().get_image(); var bad = []; var n = 0
+		Global.shrink = k; Global.control.set_display_scale(); k = Global.shrink; get_window().size = Vector2i(Vector2(1400, 900) * k); await w(12); var im = get_window().get_texture().get_image(); var bad = []; var n = 0
 		for x in sw:
 			var g = x.get_global_rect(); var p = Rect2i(Vector2i((g.position * k).round()), Vector2i.ZERO); p.end = Vector2i((g.end * k).round()) + Vector2i.ONE * roundi(k)
 			if not Rect2i(Vector2i.ZERO, im.get_size()).encloses(p) or roundi(k) > 1: continue

@@ -339,7 +339,7 @@ var shrink := 1.0
 ## Found in Preferences. The scale of the interface in percent.
 var display_scale_percent := 100.0:
 	set(value):
-		shrink = value / 100.0
+		shrink = DisplayScale.get_sharp(value / 100.0)
 	get:
 		return roundf(shrink * 100.0)
 ## The default value of the scale of the interface.
