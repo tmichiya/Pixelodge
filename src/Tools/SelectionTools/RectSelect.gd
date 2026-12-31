@@ -90,10 +90,12 @@ func apply_selection(pos: Vector2i) -> void:
 		operation = 1
 	elif _intersect:
 		operation = 2
-	Global.canvas.selection.select_rect(_rect, operation)
+	var select := Global.canvas.selection.select_rect
+	var selections: Array[Callable] = [select.bind(_rect, operation)]
 	# Handle mirroring
 	for mirror_rect in BrushPainter.get_mirrored_rects(_rect, project):
-		Global.canvas.selection.select_rect(mirror_rect, operation)
+		selections.append(select.bind(mirror_rect, operation))
+	_select_mirrored(selections)
 
 	Global.canvas.selection.commit_undo("Select", undo_data)
 
@@ -101,6 +103,17 @@ func apply_selection(pos: Vector2i) -> void:
 ## Given an origin point and destination point, returns a rect representing
 ## where the shape will be drawn and what is its size
 func _get_result_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
+	var is_centered := Tools.is_drawing_from_center(_expand_from_center)
+	var snaps_to_grid := (
+		Global.snap_to_rectangular_grid_boundary or Global.snap_to_rectangular_grid_center
+	)
+	# Otherwise, the points are the corners of the tiles, which are not a part of the rect.
+	var includes_dest := (
+		Tools.edit_unit.is_active(Tools.edit_unit.get_active(EditUnit.SHAPE_ACTIONS))
+		or (not Tools.is_placing_tiles() and not snaps_to_grid)
+	)
+	if is_centered and includes_dest:
+		return Tools.edit_unit.get_centered_rect(origin, dest, _square)
 	var corners := Tools.edit_unit.expand(origin, dest)
 	origin = corners[0]
 	dest = corners[1]
@@ -113,7 +126,7 @@ func _get_result_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
 	var rect := Rect2i()
 
 	# Center the rect on the mouse
-	if _expand_from_center:
+	if is_centered:
 		var new_size := dest - origin
 		# Make rect 1:1 while centering it on the mouse
 		if _square:
@@ -134,11 +147,7 @@ func _get_result_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
 		rect.position = Vector2i(mini(origin.x, dest.x), mini(origin.y, dest.y))
 		rect.size = (origin - dest).abs()
 
-	var snaps_to_grid := (
-		Global.snap_to_rectangular_grid_boundary or Global.snap_to_rectangular_grid_center
-	)
-	var edit_unit := Tools.edit_unit.get_active(EditUnit.SHAPE_ACTIONS)
-	if Tools.edit_unit.is_active(edit_unit) or (not Tools.is_placing_tiles() and not snaps_to_grid):
+	if includes_dest:
 		rect.size += Vector2i.ONE
 
 	return rect

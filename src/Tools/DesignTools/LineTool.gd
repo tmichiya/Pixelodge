@@ -66,11 +66,11 @@ func draw_move(pos: Vector2i) -> void:
 		var d := _line_angle_constraint(_original_pos, pos)
 		_dest = d.position
 
-		if Input.is_action_pressed("shape_center"):
-			_start = _original_pos - (_dest - _original_pos)
+		var corners: Array[Vector2i]
+		if Tools.is_drawing_from_center():
+			corners = Tools.edit_unit.expand_line_from_center(_original_pos, _dest)
 		else:
-			_start = _original_pos
-		var corners := Tools.edit_unit.expand(_start, _dest, true)
+			corners = Tools.edit_unit.expand(_original_pos, _dest, true)
 		_start = corners[0]
 		_dest = corners[1]
 		cursor_text = d.text
