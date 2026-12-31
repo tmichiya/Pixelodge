@@ -32,7 +32,7 @@ func _ready():
 	pr.selected_cels = [[5, 1]]; pr.change_cel(5, 1); var old = tl.cel_size; var scale = Global.shrink
 	for s in [60, 36]: tl.cel_size = s; await same("size %s" % s, [[0, 2, 0, false], [4, 4, 0, false]]); var t = btn(0, 0).cel_texture; ok("not on the picture", t.position.x >= 4 and btn(0, 0).size.x - t.get_rect().end.x >= 4)
 	for s in [.9, 1.0, 1.1, 1.4]:
-		Global.shrink = s; Global.control.set_display_scale(); await w(8); await same("scale %s" % s, [[0, 2, 0, false], [4, 4, 0, false]])
+		Global.shrink = s; Global.control.set_display_scale(); s = Global.shrink; await w(8); await same("scale %s" % s, [[0, 2, 0, false], [4, 4, 0, false]])
 		pr.selected_cels = [[4, 0]]; pr.change_cel(4, 0); await get_tree().create_timer(.3).timeout; tl.timeline_scroll.ensure_control_visible(tl.layer_vbox.get_child(-1)); await w(3); await get_tree().create_timer(.2).timeout
 		var b = btn(1, 0); var y = b.global_position.y + b.size.y / 2; var gap = b.global_position.x; var im = get_viewport().get_texture().get_image(); var bright = DesignColors.get_color(&"shared_selected"); var x = int(gap * s) + 1; var lines = []
 		for q in range(int(b.global_position.y * s) - 1, int((b.global_position.y + b.size.y) * s) + 1): if im.get_pixel(x, q).is_equal_approx(bright): lines.append(q)

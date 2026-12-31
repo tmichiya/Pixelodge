@@ -21,7 +21,7 @@ func _ready():
 	G.theme_font_name = ""; await w(3)
 	for lang in ["ja"]:
 		for s in [1.0, 1.5]:
-			G.shrink = s; G.control.set_display_scale(); await w(10)
+			G.shrink = s; G.control.set_display_scale(); s = G.shrink; await w(10)
 			var sl = []
 			for v in get_tree().root.find_children("*", "TextureProgressBar", true, false):
 				if v is ValueSlider and v.is_visible_in_tree() and v.get_window() == get_window(): sl.append(v)

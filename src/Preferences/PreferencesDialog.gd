@@ -37,7 +37,7 @@ var preferences: Array[Preference] = [
 		"display_scale_percent",
 		"%ShrinkSlider",
 		"value",
-		roundf(Global.auto_content_scale_factor * 100.0)
+		DisplayScale.get_sharp_percent(Global.auto_content_scale_factor)
 	),
 	Preference.new("theme_font_name", "%FontOptionButton", "selected", InterfaceFont.AUTOMATIC),
 	Preference.new("font_size", "%FontSizeSlider", "value", 13),
@@ -409,6 +409,7 @@ func _ready() -> void:
 	_add_fonts()
 	_update_themes()
 
+	_update_scale_slider()
 	for pref in preferences:
 		if not right_side.has_node(pref.node_path):
 			continue
@@ -660,6 +661,13 @@ func _on_shrink_apply_button_pressed() -> void:
 
 func _on_font_size_apply_button_pressed() -> void:
 	Themes.apply_font_size(Global.control.theme)
+	Global.control.set_display_scale()  # The scales with sharp text depend on the font size.
+	_update_scale_slider()
+
+
+func _update_scale_slider() -> void:
+	%ShrinkSlider.allowed_values = DisplayScale.get_percents()
+	%ShrinkSlider.value = Global.display_scale_percent
 
 
 func _on_language_pressed(index: int) -> void:

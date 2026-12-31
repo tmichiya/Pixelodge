@@ -329,8 +329,10 @@ func _on_node_added(node: Node) -> void:
 	# Dialogs that are loaded later than the theme would keep their white icons.
 	if node.is_in_group(&"UIButtons") and not node.is_node_ready():
 		node.ready.connect(_change_icon_color.bind(node), CONNECT_ONE_SHOT)
-	if node is Window and not node.is_node_ready():
-		node.ready.connect(DialogFrame.attach.bind(node), CONNECT_ONE_SHOT)
+	if node is Window:
+		DisplayScale.update_window(node)
+		if not node.is_node_ready():
+			node.ready.connect(DialogFrame.attach.bind(node), CONNECT_ONE_SHOT)
 	if node is TabBar:
 		TabTitles.attach(node)
 	elif node is PopupPanel:

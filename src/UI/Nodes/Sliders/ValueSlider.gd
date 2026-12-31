@@ -80,6 +80,8 @@ const SMALLEST_WIDTH_WITH_LINE := 80.0
 @export var global_increment_action := ""  ## Global shortcut to increment
 @export var global_decrement_action := ""  ## Global shortcut to decrement
 
+## If this is not empty, only these values can be chosen. They have to be sorted.
+var allowed_values := PackedFloat64Array()
 var text_server := TextServerManager.get_primary_interface()
 var state := NORMAL
 var arrow_is_held := 0  ## Used for arrow button echo behavior. Is 1 for ValueUp, -1 for ValueDown.
@@ -214,18 +216,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		not global_increment_action.is_empty()
 		and event.is_action_pressed(global_increment_action, true)
 	):
-		if snap_by_default:
-			value += step if event.ctrl_pressed else snap_step
-		else:
-			value += snap_step if event.ctrl_pressed else step
+		_change_value(1, event.ctrl_pressed != snap_by_default)
 	elif (
 		not global_decrement_action.is_empty()
 		and event.is_action_pressed(global_decrement_action, true)
 	):
-		if snap_by_default:
-			value -= step if event.ctrl_pressed else snap_step
-		else:
-			value -= snap_step if event.ctrl_pressed else step
+		_change_value(-1, event.ctrl_pressed != snap_by_default)
 
 
 ## Returns [code]true[/code] if this is one of the options of a tool, even if the panel that
@@ -251,19 +247,13 @@ func _gui_input(event: InputEvent) -> void:
 			elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 				drag_started.emit()
 				_start_value = value
-				if snap_by_default:
-					value += step if event.ctrl_pressed else snap_step
-				else:
-					value += snap_step if event.ctrl_pressed else step
+				_change_value(1, event.ctrl_pressed != snap_by_default)
 				drag_ended.emit(not is_equal_approx(_start_value, value))
 				get_viewport().set_input_as_handled()
 			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				drag_started.emit()
 				_start_value = value
-				if snap_by_default:
-					value -= step if event.ctrl_pressed else snap_step
-				else:
-					value -= snap_step if event.ctrl_pressed else step
+				_change_value(-1, event.ctrl_pressed != snap_by_default)
 				drag_ended.emit(not is_equal_approx(_start_value, value))
 				get_viewport().set_input_as_handled()
 	elif state == HELD:
@@ -302,19 +292,37 @@ func _gui_input(event: InputEvent) -> void:
 				# NOTE: changing ratio can only happen between [0,1]. We need to increment value
 				# even when the bounds have reached
 				var new_ratio: float = get_meta("start_ratio") + x_delta / get_meta("drag_length")
-				value = (
+				var new_value: float = (
 					_start_value + (max_value - min_value) * (new_ratio - get_meta("start_ratio"))
 				)
+				value = _get_allowed_value(new_value)
 			else:
 				value = _start_value + x_delta * step
 			# Snap when snap_by_default is true, do the opposite when Control is pressed
-			if snap_by_default:
-				if not event.ctrl_pressed:
-					value = roundf(value / snap_step) * snap_step
-			else:
-				if event.ctrl_pressed:
-					value = roundf(value / snap_step) * snap_step
+			if allowed_values.is_empty() and event.ctrl_pressed != snap_by_default:
+				value = roundf(value / snap_step) * snap_step
 			get_viewport().set_input_as_handled()
+
+
+## Changes the value by one step in [param direction], which is 1 or -1.
+func _change_value(direction: int, uses_snap_step: bool) -> void:
+	if allowed_values.is_empty():
+		value += (snap_step if uses_snap_step else step) * direction
+		return
+	var index := allowed_values.bsearch(value, direction < 0)
+	if direction < 0:
+		index -= 1
+	value = allowed_values[clampi(index, 0, allowed_values.size() - 1)]
+
+
+func _get_allowed_value(new_value: float) -> float:
+	var closest := new_value
+	var distance := INF
+	for allowed_value in allowed_values:
+		if absf(allowed_value - new_value) < distance:
+			distance = absf(allowed_value - new_value)
+			closest = allowed_value
+	return closest
 
 
 ## Only called once on _ready().
@@ -416,7 +424,7 @@ func _confirm_text(confirm := true) -> void:
 		if expression.has_execute_failed() or not (result is int or result is float):
 			_reset_display(true)
 			return
-		value = result
+		value = _get_allowed_value(result)
 	drag_ended.emit(not is_equal_approx(_start_value, value))
 	_reset_display(true)
 
@@ -703,7 +711,7 @@ func _on_value_button_down(direction: int) -> void:
 	_start_value = value
 	drag_started.emit()
 	# Direction is either 1 or -1
-	value += _get_arrow_step() * direction
+	_change_value(direction, _do_arrows_snap())
 	arrow_is_held = direction
 	_timer.wait_time = echo_arrow_time * 8  # 0.6 with the default value
 	_timer.one_shot = true
@@ -716,8 +724,8 @@ func _on_value_button_up() -> void:
 	_timer.stop()
 
 
-func _get_arrow_step() -> float:
-	return snap_step if Input.is_action_pressed("ctrl") != arrows_snap else step
+func _do_arrows_snap() -> bool:
+	return Input.is_action_pressed("ctrl") != arrows_snap
 
 
 ## Echo behavior. If the user keeps pressing the button, the value keeps changing.
@@ -725,7 +733,7 @@ func _on_timer_timeout() -> void:
 	if arrow_is_held == 0:
 		_timer.stop()
 		return
-	value += _get_arrow_step() * arrow_is_held
+	_change_value(arrow_is_held, _do_arrows_snap())
 	if _timer.one_shot:
 		_timer.wait_time = echo_arrow_time
 		_timer.one_shot = false
