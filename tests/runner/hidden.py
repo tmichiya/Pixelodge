@@ -87,6 +87,7 @@ def is_in_front(job) -> bool:
 
 
 def main() -> int:
+    os.environ["PIXELODGE_DISCORD"] = "off"  # The tests are not shown to other people on Discord.
     # The desktop exists for as long as a program uses it. Several launches can share it.
     check(user32.CreateDesktopW(DESKTOP, None, None, 0, GENERIC_ALL, None))
     job = check(kernel32.CreateJobObjectW(None, None))

@@ -57,6 +57,9 @@ var preferences: Array[Preference] = [
 		true
 	),
 	Preference.new(
+		"show_on_discord", "Interface/InterfaceOptions/ShowOnDiscord", "button_pressed", true
+	),
+	Preference.new(
 		"use_native_file_dialogs",
 		"Interface/InterfaceOptions/NativeFileDialogs",
 		"button_pressed",
@@ -375,6 +378,8 @@ func _ready() -> void:
 		get_tree().call_group(&"DesktopOnly", &"free")
 	if not OS.has_feature("mobile"):
 		get_tree().call_group(&"MobileOnly", &"free")
+	if not DiscordPresence.is_supported():
+		get_tree().call_group(&"Discord", &"free")
 	if (
 		not DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE)
 		or OS.get_name() == "Android"
