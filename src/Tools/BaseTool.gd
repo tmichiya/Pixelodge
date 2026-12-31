@@ -33,8 +33,13 @@ func _ready() -> void:
 		color_rect.color = Global.left_tool_color
 	else:
 		color_rect.color = Global.right_tool_color
-	$Label.text = Tools.tools[name].display_name
+	$Label.text = Tools.tools[name].get_text()
 	load_config()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		$Label.text = Tools.tools[name].get_text()
 
 
 func save_config() -> void:

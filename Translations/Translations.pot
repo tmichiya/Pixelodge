@@ -10344,3 +10344,33 @@ msgstr ""
 #. Tooltip of a button above the layers of the timeline.
 msgid "Show layer names"
 msgstr ""
+
+#. The name of a blend mode. The same word has a translation of its own outside of the blend modes.
+msgctxt "Blend mode"
+msgid "Darken"
+msgstr ""
+
+#. The name of a blend mode. The same word has a translation of its own outside of the blend modes.
+msgctxt "Blend mode"
+msgid "Lighten"
+msgstr ""
+
+#. The name of a blend mode. The same word has a translation of its own outside of the blend modes.
+msgctxt "Blend mode"
+msgid "Add"
+msgstr ""
+
+#. The name of a blend mode. The same word has a translation of its own outside of the blend modes.
+msgctxt "Blend mode"
+msgid "Color"
+msgstr ""
+
+#. The name of a tool. The same word has a translation of its own outside of the tools.
+msgctxt "Tool"
+msgid "Color Picker"
+msgstr ""
+
+#. The name of a tool. The same word has a translation of its own outside of the tools.
+msgctxt "Tool"
+msgid "Zoom"
+msgstr ""

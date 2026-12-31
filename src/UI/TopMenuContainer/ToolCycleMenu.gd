@@ -73,6 +73,6 @@ func _update_items() -> void:
 	for i in CYCLE_COUNT:
 		var names := PackedStringArray()
 		for tool_name in get_cycle(i):
-			names.append(tr(Tools.tools[tool_name].display_name))
+			names.append(Tools.tools[tool_name].get_text())
 		set_item_text(get_item_index(i), "%s: %s" % [i + 1, " → ".join(names)])
 		set_item_disabled(get_item_index(i), names.is_empty())

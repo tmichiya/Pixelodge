@@ -70,8 +70,13 @@ static func fill_button(button: OptionButton, layers: Array[BaseLayer]) -> void:
 			button.add_separator(group)
 		for mode_name: String in GROUPS[group]:
 			if can_have_mode(layers, GROUPS[group][mode_name]):
-				button.add_item(mode_name, GROUPS[group][mode_name])
+				button.add_item(get_mode_text(mode_name), GROUPS[group][mode_name])
 	button.select(button.get_item_index(layers[0].blend_mode))
+
+
+## Some of the names mean something else in the rest of the application.
+static func get_mode_text(mode_name: String) -> String:
+	return ContextText.translate(mode_name, ContextText.BLEND_MODE)
 
 
 ## Only groups can be passed through.
@@ -119,5 +124,5 @@ func _update_items() -> void:
 		for mode_name: String in GROUPS[group]:
 			var mode: BaseLayer.BlendModes = GROUPS[group][mode_name]
 			if can_have_mode(layers, mode):
-				add_radio_check_item(mode_name, mode)
+				add_radio_check_item(get_mode_text(mode_name), mode)
 				set_item_checked(item_count - 1, mode == layers[0].blend_mode)

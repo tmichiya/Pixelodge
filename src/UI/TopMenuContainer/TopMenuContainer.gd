@@ -649,7 +649,7 @@ func _setup_tools_submenu() -> void:
 		MenuBuilder.add_labeled_item(
 			tools_submenu,
 			TOOLS.find(tool_name),
-			tool.display_name,
+			tool.get_text(),
 			StringName("left_%s_tool" % tool.shortcut)
 		)
 	tools_submenu.id_pressed.connect(func(id: int): Tools.assign_tool(TOOLS[id], MOUSE_BUTTON_LEFT))
@@ -663,6 +663,7 @@ func _update_tools_submenu() -> void:
 		if tools_submenu.is_item_separator(i):
 			continue
 		var tool: Tools.Tool = Tools.tools[TOOLS[tools_submenu.get_item_id(i)]]
+		tools_submenu.set_item_text(i, tool.get_text())
 		tools_submenu.set_item_disabled(i, not Tools.can_use_tool(tool))
 
 

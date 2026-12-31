@@ -328,6 +328,10 @@ class Tool:
 		cursor_icon = _load_icon("cursors/" + name.to_lower())
 		is_hidden = Global.config_cache.get_value("tools", "%s_hidden" % name, is_hidden)
 
+	## Returns the translated name.
+	func get_text() -> String:
+		return ContextText.translate(display_name, ContextText.TOOL)
+
 	## The icons of extensions can also be png files.
 	func _load_icon(file_name: String) -> Texture2D:
 		var path := "res://assets/graphics/tools/" + file_name
@@ -341,7 +345,7 @@ class Tool:
 
 	## The same content as [ToolTooltip], as a plain text.
 	func generate_hint_tooltip() -> String:
-		var name_line := PackedStringArray([TranslationServer.translate(display_name)])
+		var name_line := PackedStringArray([get_text()])
 		name_line.append_array(ToolHints.get_shortcuts(self))
 		var hint := "  ".join(name_line)
 		for line in ToolHints.get_lines(self):

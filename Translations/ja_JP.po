@@ -99,7 +99,7 @@ msgstr "名前を付けて保存..."
 
 #. Checkbox found in the Save project dialog. If enabled, the final blended images are being stored also in the pxo, for each frame.
 msgid "Include blended images"
-msgstr "ブレンドした画像を含む"
+msgstr "合成した画像を含む"
 
 #. Hint tooltip of the "Include blended images" checkbox found in the Save project dialog.
 msgid "If enabled, the final blended images are also being stored in the pxo, for each frame.\n"
@@ -237,7 +237,7 @@ msgid "Smear options:"
 msgstr "スミアオプション:"
 
 msgid "Tolerance:"
-msgstr "許容範囲:"
+msgstr "許容誤差:"
 
 msgid "Initial angle:"
 msgstr "初期角度:"
@@ -300,10 +300,10 @@ msgid "Mirror Image"
 msgstr "ミラー画像"
 
 msgid "Flip Horizontal"
-msgstr "水平方向に反転"
+msgstr "左右反転"
 
 msgid "Flip Vertical"
-msgstr "垂直方向に反転"
+msgstr "上下反転"
 
 msgid "Preferences"
 msgstr "設定"
@@ -314,7 +314,7 @@ msgstr "プロシージャル"
 
 #. Refers to effects that blur the image.
 msgid "Blur"
-msgstr "ブラー"
+msgstr "ぼかし"
 
 #. A submenu of the Effects menu. Contains effects that have been loaded by the user.
 msgid "Loaded"
@@ -475,11 +475,11 @@ msgstr "スナップ先"
 
 #. Found under the View menu.
 msgid "Snap to Rectangular Grid Boundary"
-msgstr "矩形グリッド境界線にスナップ"
+msgstr "長方形グリッド境界線にスナップ"
 
 #. Found under the View menu.
 msgid "Snap to Rectangular Grid Center"
-msgstr "矩形グリッド中央にスナップ"
+msgstr "長方形グリッド中央にスナップ"
 
 #. Found under the View menu.
 msgid "Snap to Guides"
@@ -487,7 +487,7 @@ msgstr "ガイドにスナップ"
 
 #. Found under the View menu.
 msgid "Snap to Perspective Guides"
-msgstr "視点ガイドにスナップ"
+msgstr "パース定規にスナップ"
 
 msgid "Show Animation Timeline"
 msgstr "アニメーションのタイムラインを表示"
@@ -565,7 +565,7 @@ msgstr "スマートスライス"
 
 #. A value that is a threshold
 msgid "Threshold:"
-msgstr "しきい値："
+msgstr "閾値:"
 
 #. Found in the preview image dialog, which appears when importing an image file. This option appears when the image is being imported as a spritesheet, if "smart slice" is enabled. Hint tooltip of the "Threshold" value slider.
 msgid "Images that have any one side smaller than this value will cross the threshold"
@@ -573,7 +573,7 @@ msgstr "一辺がこの値未満の画像が結合対象"
 
 #. Found in the preview image dialog, which appears when importing an image file. This option appears when the image is being imported as a spritesheet, if "smart slice" is enabled. Merge is an adjective, it refers to the distance where images get merged.
 msgid "Merge distance:"
-msgstr "マージ距離:"
+msgstr "結合距離:"
 
 #. Found in the preview image dialog, which appears when importing an image file. This option appears when the image is being imported as a spritesheet, if "smart slice" is enabled. Hint tooltip of the "Merge distance" value slider.
 msgid "Images which crossed the threshold will get merged into a larger image, if they are within this distance"
@@ -706,11 +706,11 @@ msgstr "選択したレイヤー"
 
 #. A type of layer. A pixel layer is the most common type of layer, which stores image data in pixels.
 msgid "Pixel layer:"
-msgstr "ピクセルレイヤー:"
+msgstr "ラスターレイヤー:"
 
 #. A type of layer. A group layer stores other layers as its children, similar to how a folder holds files.
 msgid "Group layer:"
-msgstr "グループレイヤー:"
+msgstr "レイヤーフォルダー:"
 
 #. A type of layer. A 3D layer contains data of 3D objects that are rasterized automatically by Pixelorama.
 msgid "3D layer:"
@@ -970,7 +970,7 @@ msgid "Restricts the value to be an integer multiple of 100%"
 msgstr "100%の整数倍に固定"
 
 msgid "Tablet pressure sensitivity:"
-msgstr "タブレットの圧力感度:"
+msgstr "タブレットの筆圧感度:"
 
 msgid "None"
 msgstr "無し"
@@ -1192,7 +1192,7 @@ msgid "Flat to Isometric"
 msgstr "フラットからアイソメトリックへ"
 
 msgid "Invert Colors"
-msgstr "色の反転"
+msgstr "階調の反転"
 
 msgid "Modify Red Channel"
 msgstr "赤チャンネルを変更"
@@ -1233,7 +1233,7 @@ msgstr "影の色:"
 
 #. An image effect. https://en.wikipedia.org/wiki/Gaussian_blur
 msgid "Gaussian Blur"
-msgstr "ぼかし"
+msgstr "ガウスぼかし"
 
 #. The type of the Gaussian blur, an image effect.
 msgid "Blur type:"
@@ -1380,7 +1380,7 @@ msgstr "色合い係数:"
 
 #. An image effect that adjusts the colors of the image by using curves.
 msgid "Color Curves"
-msgstr "色曲線"
+msgstr "トーンカーブ"
 
 #. Refers to a color channel, such as the red, green, blue or alpha channels.
 msgid "Channel:"
@@ -1427,7 +1427,7 @@ msgstr "モザイク"
 
 #. An image effect. For more details about what it does, you can refer to GIMP's documentation https://docs.gimp.org/2.8/en/gimp-tool-posterize.html
 msgid "Posterize"
-msgstr "ポスタライズ"
+msgstr "階調化"
 
 #. An image effect that changes the palette index of the pixels, in indexed mode.
 msgid "Shift Color Indices"
@@ -1451,7 +1451,7 @@ msgstr "この機能はインデックスカラーモードでのみ使用でき
 
 #. An option for the posterize image effect. For more details about what it does, you can refer to GIMP's documentation https://docs.gimp.org/2.8/en/gimp-tool-posterize.html
 msgid "Posterize levels:"
-msgstr "ポスタライズレベル:"
+msgstr "階調化の段階数:"
 
 #. An option for the posterize image effect.
 msgid "Dither intensity:"
@@ -1693,10 +1693,10 @@ msgid "Exit without saving"
 msgstr "保存せずに終了"
 
 msgid "Rectangle"
-msgstr "矩形"
+msgstr "長方形"
 
 msgid "Ellipse"
-msgstr "楕円形"
+msgstr "楕円"
 
 msgid "Choose a color for the left tool"
 msgstr "左ツールの色を選択"
@@ -2136,11 +2136,11 @@ msgstr "ダイナミクス"
 
 #. Found in the Dynamics options menu. A stabilizer is a feature that, when enabled, helps artists create smooth lines as they draw.
 msgid "Stabilizer"
-msgstr "スタビライザー"
+msgstr "手ブレ補正"
 
 #. Found in the Dynamics options menu. Pressure refers to tablet pen pressure.
 msgid "Pressure"
-msgstr "圧力"
+msgstr "筆圧"
 
 #. Found in the Dynamics options menu. Velocity refers to mouse or tablet pen velocity, meaning how fast it moves.
 msgid "Velocity"
@@ -2160,7 +2160,7 @@ msgstr "制限値"
 
 #. Found in the Dynamics options menu. Sets the thresholds of the dynamic properties, such as the minimum and maximum values of pressure and velocity.
 msgid "Thresholds"
-msgstr "しきい値"
+msgstr "閾値"
 
 #. Noun, the start of something.
 msgid "Start"
@@ -2249,7 +2249,7 @@ msgstr "ピクセルパーフェクト\n線の角の余分な点を除去"
 
 #. A button found in the global tool options. When enabled, the alpha value of the pixels being drawn is locked, meaning that the user can only draw on non-transparent pixels.
 msgid "Lock alpha"
-msgstr "アルファをロック"
+msgstr "透明ピクセルをロック"
 
 #. Related to the edit unit, which makes tools work with blocks of pixels of a certain size.
 msgid "Follow the second grid"
@@ -2445,7 +2445,7 @@ msgstr "全て選択"
 
 #. A checkbox found in the bucket tool options. When enabled, the bucket tool will treat all visible layers as if they were merged into a single image when determining what area to fill.
 msgid "Fill regions from the merging of all layers"
-msgstr "すべてのレイヤーを統合してリージョンを塗りつぶす"
+msgstr "すべてのレイヤーを参照して塗りつぶし"
 
 msgid "Fill with:"
 msgstr "次で塗りつぶし:"
@@ -2547,19 +2547,19 @@ msgstr "100% ズーム"
 
 #. One of the modes of a selection tool. Found in the tool options, when a selection tool is active.
 msgid "Replace selection"
-msgstr "選択部分を置換"
+msgstr "新規選択"
 
 #. One of the modes of a selection tool. Found in the tool options, when a selection tool is active.
 msgid "Add to selection"
-msgstr "選択に追加"
+msgstr "追加選択"
 
 #. One of the modes of a selection tool. Found in the tool options, when a selection tool is active.
 msgid "Subtract from selection"
-msgstr "選択範囲から減算"
+msgstr "部分解除"
 
 #. One of the modes of a selection tool. Found in the tool options, when a selection tool is active.
 msgid "Intersection of selections"
-msgstr "選択範囲の交差"
+msgstr "選択中を選択"
 
 #. Refers to the style of something, such as the style of a text, meaning whether it's regular, bold, italic, etc.
 msgid "Style:"
@@ -2583,7 +2583,7 @@ msgstr "太字斜体"
 
 #. https://en.wikipedia.org/wiki/Anti-aliasing
 msgid "Antialiasing"
-msgstr "アンチエイリアシング"
+msgstr "アンチエイリアス"
 
 msgid "Grayscale"
 msgstr "グレースケール"
@@ -2851,11 +2851,11 @@ msgstr "描画部分を遮断"
 
 #. Found in the layer menu which appears when right clicking on a layer button in the timeline. When clicked, the selected layers are being flattened into a single layer.
 msgid "Flatten"
-msgstr "フラット化"
+msgstr "選択中のレイヤーを結合"
 
 #. Found in the layer menu which appears when right clicking on a layer button in the timeline. When clicked, the selected visible layers are being flattened into a single layer.
 msgid "Flatten visible"
-msgstr "フラット化表示"
+msgstr "表示レイヤーを結合"
 
 #. Hint tooltip of the create new layer button, found on the left side of the timeline.
 #: src/UI/Timeline/AnimationTimeline.tscn
@@ -2865,12 +2865,12 @@ msgstr "新しいレイヤーを作成"
 #. One of the options of the create new layer button.
 #: src/UI/Timeline/AnimationTimeline.tscn
 msgid "Add Pixel Layer"
-msgstr "ピクセルレイヤーを追加"
+msgstr "ラスターレイヤーを追加"
 
 #. One of the options of the create new layer button.
 #: src/UI/Timeline/AnimationTimeline.tscn
 msgid "Add Group Layer"
-msgstr "グループレイヤーを追加"
+msgstr "レイヤーフォルダーを追加"
 
 #. One of the options of the create new layer button.
 #: src/UI/Timeline/AnimationTimeline.tscn
@@ -2885,7 +2885,7 @@ msgstr "タイルマップレイヤーを追加"
 #. One of the options of the create new layer button.
 #: src/UI/Timeline/AnimationTimeline.tscn
 msgid "Add Audio Layer"
-msgstr "音声レイヤーを追加"
+msgstr "オーディオレイヤーを追加"
 
 #: src/UI/Timeline/AnimationTimeline.tscn
 msgid "Remove current layer"
@@ -2905,15 +2905,15 @@ msgstr "レイヤーを複製"
 
 #: src/UI/Timeline/AnimationTimeline.tscn
 msgid "Merge current layer with the one below"
-msgstr "下のレイヤーと統合"
+msgstr "下のレイヤーと結合"
 
 #. Found in the layer's section of the timeline. Refers to layer blend modes, for more info refer to: https://en.wikipedia.org/wiki/Blend_modes
 msgid "Blend mode:"
-msgstr "ブレンドモード:"
+msgstr "合成モード:"
 
 #. Found in the layer's section of the timeline, as a blend mode option, only available for group layers. If enabled, group blending is disabled and the group simply acts as a way to organize layers instead of affecting blending.
 msgid "Pass through"
-msgstr "パススルー"
+msgstr "通過"
 
 #. Adjective, refers to something usual/regular, such as the normal blend mode.
 msgid "Normal"
@@ -2933,7 +2933,7 @@ msgstr "焼き込みカラー"
 
 #. Found in the layer's section of the timeline, as a blend mode option. For more info refer to: https://en.wikipedia.org/wiki/Blend_modes
 msgid "Linear burn"
-msgstr "焼き込み（リニア）"
+msgstr "焼き込み(リニア)"
 
 #. Found in the layer's section of the timeline, as a blend mode option. For more info refer to: https://en.wikipedia.org/wiki/Blend_modes
 msgid "Screen"
@@ -2965,11 +2965,11 @@ msgstr "反転"
 
 #. Found in the layer's section of the timeline, as a blend mode option. For more info refer to: https://en.wikipedia.org/wiki/Blend_modes
 msgid "Difference"
-msgstr "差分"
+msgstr "差の絶対値"
 
 #. Found in the layer's section of the timeline, as a blend mode option. For more info refer to: https://en.wikipedia.org/wiki/Blend_modes
 msgid "Exclusion"
-msgstr "排他"
+msgstr "除外"
 
 #. Found in the layer's section of the timeline, as a blend mode option. For more info refer to: https://en.wikipedia.org/wiki/Blend_modes
 msgid "Subtract"
@@ -2977,7 +2977,7 @@ msgstr "減算"
 
 #. Found in the layer's section of the timeline, as a blend mode option. For more info refer to: https://en.wikipedia.org/wiki/Blend_modes
 msgid "Divide"
-msgstr "除法"
+msgstr "除算"
 
 #. Found in the layer's section of the timeline, as a category of blend modes. For more info refer to: https://en.wikipedia.org/wiki/Blend_modes
 msgid "Component"
@@ -3031,7 +3031,7 @@ msgid "Enable/disable automatic linking of new cels when creating new frames\n\n
 msgstr "新規セルを自動で共有\n共有中のセルは、1つを変えると全部変わる"
 
 msgid "Expand/collapse group"
-msgstr "グループを開閉"
+msgstr "レイヤーフォルダーを開閉"
 
 #. Refers to the audio file of an audio layer.
 msgid "Audio file:"
@@ -3317,7 +3317,7 @@ msgid "Clear the recently opened file list"
 msgstr "最近開いたファイルリストをクリア"
 
 msgid "Lock aspect ratio"
-msgstr "アスペクト比をロック"
+msgstr "縦横比を固定"
 
 msgid "Portrait"
 msgstr "縦"
@@ -3361,13 +3361,13 @@ msgid "Custom"
 msgstr "カスタム"
 
 msgid "Rectangular Selection"
-msgstr "矩形選択"
+msgstr "長方形選択"
 
 msgid "Elliptical Selection"
 msgstr "楕円選択"
 
 msgid "Polygonal Selection"
-msgstr "多角形選択"
+msgstr "折れ線選択"
 
 msgid "Select By Color"
 msgstr "色選択"
@@ -3388,7 +3388,7 @@ msgid "Zoom"
 msgstr "ズーム"
 
 msgid "Pan"
-msgstr "ハンド"
+msgstr "手のひら"
 
 msgid "Color Picker"
 msgstr "カラーピッカー"
@@ -3400,7 +3400,7 @@ msgid "Eraser"
 msgstr "消しゴム"
 
 msgid "Bucket"
-msgstr "バケツ"
+msgstr "塗りつぶし"
 
 msgid "Shading Tool"
 msgstr "シェーディングツール"
@@ -3409,13 +3409,13 @@ msgid "Line Tool"
 msgstr "直線ツール"
 
 msgid "Curve Tool"
-msgstr "カーブツール"
+msgstr "曲線ツール"
 
 msgid "Rectangle Tool"
-msgstr "矩形ツール"
+msgstr "長方形ツール"
 
 msgid "Ellipse Tool"
-msgstr "楕円形ツール"
+msgstr "楕円ツール"
 
 msgid "Isometric Box Tool"
 msgstr "アイソメトリックボックスツール"
@@ -3890,7 +3890,7 @@ msgstr "インデックスモードではない画像があるため、すべて
 
 #. Used when saving a file of EDGE3.
 msgid "Blend modes that EDGE3 does not have were replaced by the normal one."
-msgstr "EDGE3にないブレンドモードは標準に置き換えました。"
+msgstr "EDGE3にない合成モードは通常に置き換えました。"
 
 #. Used when saving a file of EDGE3.
 msgid "All palettes now have the transparent index of the first one."
@@ -3898,7 +3898,7 @@ msgstr "透明インデックスは、すべてのパレットで最初のパレ
 
 #. Used when saving a file of EDGE3.
 msgid "Layers that are neither pixel layers nor groups were left out."
-msgstr "ピクセルレイヤーとグループ以外のレイヤーを省きました。"
+msgstr "ラスターレイヤーとレイヤーフォルダー以外のレイヤーを省きました。"
 
 #. Used when saving a file of EDGE3.
 msgid "Layer effects were left out."
@@ -4102,7 +4102,7 @@ msgstr "左に90°"
 
 #. Found in the panels for sprite animation.
 msgid "Blend mode"
-msgstr "描画モード"
+msgstr "合成モード"
 
 #. Found in the panels for sprite animation.
 msgid "X:"
@@ -4743,7 +4743,7 @@ msgid "Reference Images"
 msgstr "参照画像"
 
 msgid "Perspective Editor"
-msgstr "透視投影エディター"
+msgstr "パース定規エディター"
 
 #. A UI panel. Contains non-destructive layer effects. https://pixelorama.org/concepts/layer#layer-effects
 msgid "Layer FX"
@@ -4770,13 +4770,13 @@ msgid "Position + Size"
 msgstr "位置 + サイズ"
 
 msgid "Locked Aspect Ratio"
-msgstr "ロックされたアスペクト比"
+msgstr "縦横比を固定"
 
 msgid "Margins:"
 msgstr "マージン:"
 
 msgid "Aspect Ratio:"
-msgstr "アスペクト比:"
+msgstr "縦横比:"
 
 msgid "Top:"
 msgstr "上:"
@@ -5429,7 +5429,7 @@ msgstr "新しいレイヤーを追加"
 
 #. An item of the menu bar.
 msgid "Add new group"
-msgstr "新しいグループを追加"
+msgstr "レイヤーフォルダーを追加"
 
 #. An item of the menu bar.
 msgid "Tilemap layer"
@@ -5485,11 +5485,11 @@ msgstr "フレーム追加時にセルを共有"
 
 #. An item of the menu bar.
 msgid "Merge with the layer below"
-msgstr "下のレイヤーと統合"
+msgstr "下のレイヤーと結合"
 
 #. An item of the menu bar.
 msgid "Flatten visible layers"
-msgstr "表示レイヤーを統合"
+msgstr "表示レイヤーを結合"
 
 #. An item of the menu bar.
 msgid "Flatten image"
@@ -5629,7 +5629,7 @@ msgstr "選択を解除"
 
 #. An item of the menu bar.
 msgid "Reselect"
-msgstr "選択範囲を復元"
+msgstr "再選択"
 
 #. An item of the menu bar.
 msgid "Invert selection"
@@ -5885,7 +5885,7 @@ msgstr "特殊コピー"
 
 #. Found in the edit menu.
 msgid "Copy the merged visible layers"
-msgstr "可視レイヤーの合成結果をコピー"
+msgstr "表示レイヤーの合成結果をコピー"
 
 #. Found in the edit menu.
 msgid "Paste in a new layer"
@@ -6317,7 +6317,7 @@ msgstr "プロパティの変更"
 
 #. The name of an action in the undo history.
 msgid "Flatten layers"
-msgstr "レイヤーの統合"
+msgstr "レイヤーの結合"
 
 #. The name of an action in the undo history.
 msgid "Link Cel"
@@ -6381,7 +6381,7 @@ msgstr "フレームタグの範囲の変更"
 
 #. The name of an action in the undo history.
 msgid "Set Blend Mode"
-msgstr "描画モードの変更"
+msgstr "合成モードの変更"
 
 #. The name of an action in the undo history.
 msgid "Set Tileset"
@@ -6770,11 +6770,11 @@ msgstr "レイヤーマスク:"
 #. A button of the timeline.
 msgid "Create a new group\n"
 "Drop layers here to group them"
-msgstr "新しいグループを作成\nレイヤーのドロップでグループ化"
+msgstr "新しいレイヤーフォルダーを作成\nレイヤーのドロップでフォルダーに格納"
 
 #. An action of the undo history.
 msgid "Group layers"
-msgstr "レイヤーをグループ化"
+msgstr "レイヤーをフォルダーに格納"
 
 #. An option for the font of the interface.
 msgid "Automatic"
@@ -6846,7 +6846,7 @@ msgstr "プロジェクトのブラシ"
 
 #. Found in the dialogs for saving a file.
 msgid "Perspective guides"
-msgstr "パースガイド"
+msgstr "パース定規"
 
 #. Found in the dialogs for saving a file.
 msgid "Tile mode mask"
@@ -6886,7 +6886,7 @@ msgstr "マスク"
 
 #. Found in the dialogs for saving a file.
 msgid "Opacity and blend modes of groups"
-msgstr "グループの不透明度と合成モード"
+msgstr "レイヤーフォルダーの不透明度と合成モード"
 
 #. Found in the dialogs for saving a file.
 msgid "Tilemap layers where tiles overlap"
@@ -7542,7 +7542,7 @@ msgid "Clone layer"
 msgstr "レイヤーを複製"
 
 msgid "Merge down layer"
-msgstr "下のレイヤーと統合"
+msgstr "下のレイヤーと結合"
 
 msgid "Clone cel"
 msgstr "セルを複製"
@@ -7584,7 +7584,7 @@ msgid "Layer lock"
 msgstr "レイヤーのロックを切り替え"
 
 msgid "New group layer"
-msgstr "グループレイヤーを追加"
+msgstr "レイヤーフォルダーを追加"
 
 msgid "Reset colors default"
 msgstr "色を既定値に戻す"
@@ -7599,7 +7599,7 @@ msgid "Draw from center"
 msgstr "中心から描画のオン/オフ"
 
 msgid "Alpha lock"
-msgstr "アルファをロック"
+msgstr "透明ピクセルをロック"
 
 msgid "Diagonal xy mirror"
 msgstr "斜め対称(X=Y)"
@@ -7878,13 +7878,13 @@ msgid "Selection tools"
 msgstr "選択ツール"
 
 msgid "Selection add"
-msgstr "選択に追加"
+msgstr "追加選択"
 
 msgid "Selection subtract"
-msgstr "選択範囲から減算"
+msgstr "部分解除"
 
 msgid "Selection intersect"
-msgstr "選択範囲の交差"
+msgstr "選択中を選択"
 
 msgid "Transformation tools"
 msgstr "変形ツール"
@@ -8388,7 +8388,7 @@ msgid "Tags as separate files"
 msgstr "タグを別のファイルとして保存"
 
 msgid "Erase area outside selection"
-msgstr "選択範囲の外側を消去"
+msgstr "選択範囲外を消去"
 
 msgid "Tilemap layer:"
 msgstr "タイルマップレイヤー:"
@@ -8472,7 +8472,7 @@ msgid "Smart"
 msgstr "スマート"
 
 msgid "Threshold"
-msgstr "しきい値"
+msgstr "閾値"
 
 msgid "Tile Maps/1:1 Presets"
 msgstr "タイルマップ/1:1のプリセット"
@@ -9012,7 +9012,7 @@ msgid "Glow bloom"
 msgstr "グローのブルーム"
 
 msgid "Glow blend mode"
-msgstr "グローの描画モード"
+msgstr "グローの合成モード"
 
 msgid "Additive"
 msgstr "加算"
@@ -9024,7 +9024,7 @@ msgid "Mix"
 msgstr "混合"
 
 msgid "Glow hdr threshold"
-msgstr "グローのHDRしきい値"
+msgstr "グローのHDR閾値"
 
 msgid "Glow hdr scale"
 msgstr "グローのHDR倍率"
@@ -9606,22 +9606,22 @@ msgid "Quick eraser tool"
 msgstr "クイックツール: 消しゴム"
 
 msgid "Left fill tool"
-msgstr "左ツール: バケツ"
+msgstr "左ツール: 塗りつぶし"
 
 msgid "Right fill tool"
-msgstr "右ツール: バケツ"
+msgstr "右ツール: 塗りつぶし"
 
 msgid "Quick fill tool"
-msgstr "クイックツール: バケツ"
+msgstr "クイックツール: 塗りつぶし"
 
 msgid "Left rectangle select tool"
-msgstr "左ツール: 矩形選択"
+msgstr "左ツール: 長方形選択"
 
 msgid "Right rectangle select tool"
-msgstr "右ツール: 矩形選択"
+msgstr "右ツール: 長方形選択"
 
 msgid "Quick rectangle select tool"
-msgstr "クイックツール: 矩形選択"
+msgstr "クイックツール: 長方形選択"
 
 msgid "Left shading tool"
 msgstr "左ツール: シェーディング"
@@ -9633,49 +9633,49 @@ msgid "Quick shading tool"
 msgstr "クイックツール: シェーディング"
 
 msgid "Left colorpicker tool"
-msgstr "左ツール: カラーピッカー"
+msgstr "左ツール: スポイト"
 
 msgid "Right colorpicker tool"
-msgstr "右ツール: カラーピッカー"
+msgstr "右ツール: スポイト"
 
 msgid "Quick colorpicker tool"
-msgstr "クイックツール: カラーピッカー"
+msgstr "クイックツール: スポイト"
 
 msgid "Left zoom tool"
-msgstr "左ツール: ズーム"
+msgstr "左ツール: 虫めがね"
 
 msgid "Right zoom tool"
-msgstr "右ツール: ズーム"
+msgstr "右ツール: 虫めがね"
 
 msgid "Quick zoom tool"
-msgstr "クイックツール: ズーム"
+msgstr "クイックツール: 虫めがね"
 
 msgid "Left pan tool"
-msgstr "左ツール: ハンド"
+msgstr "左ツール: 手のひら"
 
 msgid "Right pan tool"
-msgstr "右ツール: ハンド"
+msgstr "右ツール: 手のひら"
 
 msgid "Quick pan tool"
-msgstr "クイックツール: ハンド"
+msgstr "クイックツール: 手のひら"
 
 msgid "Left rectangle tool"
-msgstr "左ツール: 矩形"
+msgstr "左ツール: 長方形"
 
 msgid "Right rectangle tool"
-msgstr "右ツール: 矩形"
+msgstr "右ツール: 長方形"
 
 msgid "Quick rectangle tool"
-msgstr "クイックツール: 矩形"
+msgstr "クイックツール: 長方形"
 
 msgid "Left ellipse tool"
-msgstr "左ツール: 楕円形"
+msgstr "左ツール: 楕円"
 
 msgid "Right ellipse tool"
-msgstr "右ツール: 楕円形"
+msgstr "右ツール: 楕円"
 
 msgid "Quick ellipse tool"
-msgstr "クイックツール: 楕円形"
+msgstr "クイックツール: 楕円"
 
 msgid "Left move tool"
 msgstr "左ツール: 移動"
@@ -9732,13 +9732,13 @@ msgid "Quick lasso tool"
 msgstr "クイックツール: 投げ縄選択"
 
 msgid "Left polygon select tool"
-msgstr "左ツール: 多角形選択"
+msgstr "左ツール: 折れ線選択"
 
 msgid "Right polygon select tool"
-msgstr "右ツール: 多角形選択"
+msgstr "右ツール: 折れ線選択"
 
 msgid "Quick polygon select tool"
-msgstr "クイックツール: 多角形選択"
+msgstr "クイックツール: 折れ線選択"
 
 msgid "Left paint selection tool"
 msgstr "左ツール: 図形描画で選択"
@@ -9777,13 +9777,13 @@ msgid "Quick blur tool"
 msgstr "クイックツール: ぼかし"
 
 msgid "Left curve tool"
-msgstr "左ツール: カーブ"
+msgstr "左ツール: 曲線"
 
 msgid "Right curve tool"
-msgstr "右ツール: カーブ"
+msgstr "右ツール: 曲線"
 
 msgid "Quick curve tool"
-msgstr "クイックツール: カーブ"
+msgstr "クイックツール: 曲線"
 
 msgid "Left text tool"
 msgstr "左ツール: テキスト"
@@ -9822,22 +9822,22 @@ msgid "Quick gradient tool"
 msgstr "クイックツール: グラデーション"
 
 msgid "Left filled rectangle tool"
-msgstr "左ツール: 塗りつぶし矩形"
+msgstr "左ツール: 塗りつぶし長方形"
 
 msgid "Right filled rectangle tool"
-msgstr "右ツール: 塗りつぶし矩形"
+msgstr "右ツール: 塗りつぶし長方形"
 
 msgid "Quick filled rectangle tool"
-msgstr "クイックツール: 塗りつぶし矩形"
+msgstr "クイックツール: 塗りつぶし長方形"
 
 msgid "Left filled ellipse tool"
-msgstr "左ツール: 塗りつぶし楕円形"
+msgstr "左ツール: 塗りつぶし楕円"
 
 msgid "Right filled ellipse tool"
-msgstr "右ツール: 塗りつぶし楕円形"
+msgstr "右ツール: 塗りつぶし楕円"
 
 msgid "Quick filled ellipse tool"
-msgstr "クイックツール: 塗りつぶし楕円形"
+msgstr "クイックツール: 塗りつぶし楕円"
 
 msgid "Left polygon tool"
 msgstr "左ツール: 多角形"
@@ -10005,7 +10005,7 @@ msgid "Rotate image"
 msgstr "画像を回転"
 
 msgid "Invert colors"
-msgstr "色の反転"
+msgstr "階調の反転"
 
 msgid "Drop shadow"
 msgstr "影を加える"
@@ -10014,7 +10014,7 @@ msgid "Adjust hsv"
 msgstr "HSVを調整"
 
 msgid "Color curves"
-msgstr "色曲線"
+msgstr "トーンカーブ"
 
 msgid "Gradient map"
 msgstr "グラデーションマップ"
@@ -10023,7 +10023,7 @@ msgid "Shift color indices"
 msgstr "色番号をずらす"
 
 msgid "Gaussian blur"
-msgstr "ぼかし"
+msgstr "ガウスぼかし"
 
 msgid "Flat to isometric"
 msgstr "フラットからアイソメトリックへ"
@@ -10359,3 +10359,34 @@ msgstr "全レイヤーの展開を切替"
 #. Tooltip of a button above the layers of the timeline.
 msgid "Show layer names"
 msgstr "レイヤー名を表示"
+
+#. The name of a blend mode. The same word has a translation of its own outside of the blend modes.
+msgctxt "Blend mode"
+msgid "Darken"
+msgstr "比較(暗)"
+
+#. The name of a blend mode. The same word has a translation of its own outside of the blend modes.
+msgctxt "Blend mode"
+msgid "Lighten"
+msgstr "比較(明)"
+
+#. The name of a blend mode. The same word has a translation of its own outside of the blend modes.
+msgctxt "Blend mode"
+msgid "Add"
+msgstr "加算"
+
+#. The name of a blend mode. The same word has a translation of its own outside of the blend modes.
+msgctxt "Blend mode"
+msgid "Color"
+msgstr "カラー"
+
+#. The name of a tool. The same word has a translation of its own outside of the tools.
+msgctxt "Tool"
+msgid "Color Picker"
+msgstr "スポイト"
+
+#. The name of a tool. The same word has a translation of its own outside of the tools.
+msgctxt "Tool"
+msgid "Zoom"
+msgstr "虫めがね"
+

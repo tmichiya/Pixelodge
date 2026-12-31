@@ -65,7 +65,7 @@ func _update_list() -> void:
 		var item := tool_list.create_item(root)
 		item.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
 		item.set_editable(0, true)
-		item.set_text(0, tool.display_name)
+		item.set_text(0, tool.get_text())
 		item.set_icon(0, tool.icon)
 		item.set_metadata(0, tool_name)
 		item.set_checked(0, tool_name in _cycles[cycle_button.selected])
