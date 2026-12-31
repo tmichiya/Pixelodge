@@ -283,6 +283,8 @@ func _ready() -> void:
 	_show_splash_screen()
 	Global.pixelorama_has_loaded = true
 	Global.pixelorama_opened.emit()
+	if DiscordPresence.is_allowed():
+		add_child(DiscordPresence.new())
 	print("Time Pixelodge took to open: %sms" % Time.get_ticks_msec())
 
 

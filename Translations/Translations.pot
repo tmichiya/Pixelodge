@@ -995,6 +995,14 @@ msgstr ""
 msgid "Show notification labels"
 msgstr ""
 
+#. Found in the preferences, under the interface section. When this setting is enabled, the Discord app on the same computer shows that Pixelodge is in use.
+msgid "Show on Discord"
+msgstr ""
+
+#. Found in the preferences, tooltip of the "Show on Discord" option.
+msgid "Discord shows the name, the icon and for how long Pixelodge has been open. Images and file names are not sent."
+msgstr ""
+
 #. Found in the preferences, under the interface section. When this setting is enabled, the native file dialogs of the operating system are being used, instead of Pixelorama's custom ones.
 msgid "Use native file dialogs"
 msgstr ""

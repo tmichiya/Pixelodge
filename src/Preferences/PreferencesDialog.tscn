@@ -327,6 +327,21 @@ mouse_default_cursor_shape = 2
 button_pressed = true
 text = "On"
 
+[node name="ShowOnDiscordLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Interface/InterfaceOptions" unique_id=1730522941 groups=["Discord"]]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Show on Discord"
+
+[node name="ShowOnDiscord" type="CheckBox" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Interface/InterfaceOptions" unique_id=1730522942 groups=["Discord"]]
+custom_maximum_size = Vector2(300, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Discord shows the name, the icon and for how long Pixelodge has been open. Images and file names are not sent."
+mouse_default_cursor_shape = 2
+button_pressed = true
+text = "On"
+
 [node name="NativeFileDialogsLabel" type="Label" parent="MarginContainer/HSplitContainer/VBoxContainer/ScrollContainer/RightSide/Interface/InterfaceOptions" unique_id=1080421200 groups=["NativeFileDialog", "NoSandbox"]]
 custom_maximum_size = Vector2(300, -1)
 layout_mode = 2

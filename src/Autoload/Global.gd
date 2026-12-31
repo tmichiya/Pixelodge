@@ -367,6 +367,12 @@ var screen_orientation := DisplayServer.SCREEN_SENSOR:
 var dim_on_popup := true
 ## Found in Preferences. If [code]true[/code], notification labels appear.
 var show_notification_label := true
+## Found in Preferences. If [code]true[/code], Discord shows that Pixelodge is in use.
+var show_on_discord := true:
+	set(value):
+		show_on_discord = value
+		if is_inside_tree():
+			get_tree().call_group(DiscordPresence.GROUP, &"update")
 ## Found in Preferences. If [code]true[/code], the native file dialogs of the
 ## operating system are being used, instead of Godot's FileDialog node.
 var use_native_file_dialogs := false:

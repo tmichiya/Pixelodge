@@ -16,6 +16,7 @@ bash tests/runner/clean.sh               # 作業用のworktreeを片付ける
 - 作業用のworktree、設定、記録は一時フォルダの `pixelodge-tests` に作る(`PIXELODGE_TEST_DIR` で変えられる)。ふだん使うアプリの設定には触らない。
 - 表示スケールは100%で走らせる(アプリの初期値は画面によって違うため)。
 - ウィンドウは4つまで、Windowsの別のデスクトップに開く(`runner/hidden.py`)。画面には出ず、使用中のアプリからフォーカスも取らない。1つでも前に出たら失敗にする。手で起動して確かめるときも `python tests/runner/hidden.py Godotの実行ファイル --path . …` を使用する。
+- `hidden.py` から起動したアプリは、Discordに接続しない(環境変数 `PIXELODGE_DISCORD=off`)。ほかの方法で計測するときも、これを付ける。
 - `FAIL` か `STOPPED` が出たら失敗。記録は `L0` から `L3` の `mix.log` と `own.log`。
 
 | 場所 | 中身 |
