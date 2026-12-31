@@ -51,13 +51,6 @@ func keeps_length(axis: int, second: SizeLock) -> bool:
 	return own_strength > other_strength
 
 
-## Adds the space of the control below a column of panels.
-func add_bottom(control_size: Vector2, separation: float) -> void:
-	length.y += control_size.y + separation
-	minimum_size.y += control_size.y + separation
-	minimum_size.x = maxf(minimum_size.x, control_size.x)
-
-
 ## Returns what is locked in a split of the layout.
 static func combine(first: SizeLock, second: SizeLock, axis: int, separation: float) -> SizeLock:
 	var result := SizeLock.new()

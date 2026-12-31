@@ -11,17 +11,17 @@ func panel_of(n):
 	for i in range(0, ui._panel_container.get_child_count()):
 		var q = ui._panel_container.get_child(i)
 		if n in q.leaf.names: return q
-func bars(): return t.window_bar
+func bars(): return t.window_bar.panel
 func near(a, b): return absf(a - b) < 1.6
 func column(n: String, edges = true):
 	var b = gr(bars()); var c = gr(panel_of("Main Canvas"))
-	ok(n + ": as wide as the canvas " + str(b) + str(c), near(b.position.x, c.position.x) and near(b.end.x, c.end.x))
+	ok(n + ": as wide as the window " + str(b), near(b.position.x, 0) and near(b.end.x, t.main.size.x))
 	var tl = panel_of("Animation Timeline")
 	if tl: ok(n + ": below the timeline", b.position.y >= gr(tl).end.y - 1 and gr(tl).position.y >= c.end.y - 1)
 	ok(n + ": just above the status bar", near(b.end.y, gr(t.status_bar).position.y))
 	if edges:
-		ok(n + ": tools reach the status bar", near(gr(panel_of("Tools")).end.y, gr(t.status_bar).position.y))
-		ok(n + ": right side reaches the status bar", near(maxf(gr(panel_of("Palettes")).end.y, gr(panel_of("Left Tool Options")).end.y), gr(t.status_bar).position.y))
+		ok(n + ": tools reach the tabs of the files", near(gr(panel_of("Tools")).end.y, b.position.y - 2))
+		ok(n + ": right side reaches the tabs of the files", near(maxf(gr(panel_of("Palettes")).end.y, gr(panel_of("Left Tool Options")).end.y), b.position.y - 2))
 	for bar in [t.dithering_toolbar, t.brush_size_toolbar]:
 		var all = true
 		for x in bar._container.get_children(): all = all and gr(bar).grow(1).encloses(gr(x))
@@ -30,7 +30,7 @@ func column(n: String, edges = true):
 	for q in ui._panel_container.get_children():
 		if q.visible and gr(q).position.x > b.position.x - 1 and gr(q).end.x < b.end.x + 1: above.append(gr(q).end.y)
 	ok(n + ": 2 pixels above the tabs of the files " + str(b.position.y - above.max()), is_equal_approx(b.position.y - above.max(), 2))
-	var sp = t.status_bar.get_child(0); ok(n + ": 2 pixels above the status bar", is_equal_approx(gr(sp).position.y - gr(ui).end.y, 2) and near(b.end.y, gr(ui).end.y))
+	var sp = t.status_bar.get_child(0); ok(n + ": 2 pixels above the status bar", is_equal_approx(gr(sp).position.y - b.end.y, 2) and is_equal_approx(b.position.y, gr(ui).end.y + 2))
 	ok(n + ": status bar is full width", near(gr(sp).size.x, t.main.size.x) and near(gr(sp).end.y, t.main.size.y))
 func _ready():
 	await start(); await full_layouts(); t = Global.top_menu_container; ui = t.main_ui
@@ -55,14 +55,14 @@ func _ready():
 	ui.set_control_hidden(tl, true); await w(8); await column("hidden timeline"); ui.set_control_hidden(tl, false); await w(8)
 	var mc = ui.find_child("Main Canvas", false)
 	ui.make_floating(mc, Vector2i(6000, 1300)); await w(8)
-	ok("floating canvas: bars below timeline", near(gr(bars()).size.x, gr(panel_of("Animation Timeline")).size.x)); ui.make_docked(mc); await w(8); await column("docked canvas")
+	ok("floating canvas: bars as wide as the window", near(gr(bars()).size.x, t.main.size.x)); ui.make_docked(mc); await w(8); await column("docked canvas")
 	var tools = ui.find_child("Tools", false); ui.set_control_hidden(tools, true); await w(8); ok("hidden tools: starts at the left " + str(gr(bars())), gr(bars()).position.x < 12); ui.set_control_hidden(tools, false); await w(8)
 	# view menu
 	var h = gr(bars()).size.y
 	t._toggle_zen_mode(); await w(8); ok("zen: canvas fills " + str(gr(panel_of("Main Canvas"))), not bars().is_visible_in_tree() and near(gr(panel_of("Main Canvas")).end.y, gr(ui).end.y)); t._toggle_zen_mode(); await w(8); await column("after zen")
-	var view = t.view_menu; var full = gr(ui).end.y; await p(view, "Status bar"); ok("hidden status bar: no space", near(gr(ui).end.y, t.main.size.y)); await p(view, "Status bar"); await w(4); ok("status bar is back", near(gr(ui).end.y, full))
+	var view = t.view_menu; var full = gr(ui).end.y; await p(view, "Status bar"); ok("hidden status bar: no space", near(gr(bars()).end.y, t.main.size.y)); await p(view, "Status bar"); await w(4); ok("status bar is back", near(gr(ui).end.y, full))
 	for c in view.item_count: if view.get_item_id(c) == t.Bars.WINDOW: view.id_pressed.emit(view.get_item_id(c))
-	await w(8); ok("hidden tabs: no space", not bars().visible and near(gr(panel_of("Brush size")).end.y, gr(ui).end.y)); t._toggle_bar(t.Bars.WINDOW); await w(8); await column("tabs are back")
+	await w(8); ok("hidden tabs: no space", not bars().is_visible_in_tree() and near(gr(ui).end.y, gr(t.status_bar).position.y) and near(gr(panel_of("Brush size")).end.y, gr(ui).end.y)); t._toggle_bar(t.Bars.WINDOW); await w(8); await column("tabs are back")
 	for i in 25: var q = Project.new([], "a long file name %s" % i, Vector2i(4, 4)); q.layers.append(PixelLayer.new(q)); q.frames.append(q.new_empty_frame()); Global.projects.append(q)
 	await w(10); await column("many files"); await shot("bars_files")
 	t.set_layout(ids["Tallscreen"]); await w(12); await column("Tallscreen", false)

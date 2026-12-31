@@ -17,7 +17,7 @@ func share(r: Rect2, inset: float, c: Color):
 func boxes():
 	var d = {}
 	for q in ui._panel_container.get_children(): d[q.get_tab_title(0)] = q.get_full_rect()
-	var t = Global.top_menu_container; d["files"] = t.window_bar.get_global_rect(); d["status"] = t.status_bar.get_child(0).get_global_rect()
+	var t = Global.top_menu_container; d["files"] = t.window_bar.panel.get_global_rect(); d["status"] = t.status_bar.get_child(0).get_global_rect()
 	return d
 func lines(n):
 	await snap(); var c = DesignColors.get_color(&"line"); var b = boxes(); var bad = []

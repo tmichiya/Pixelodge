@@ -73,7 +73,7 @@ func _ready():
 		elif op == 9 and k % 4 == 0: t.set_layout(t.selected_layout); ui.restore_windows()
 		await w(4); var need = Vector2.ZERO; sum_ok = true
 		for h in ui._split_container.get_children(): need = need.max(h.get_layout_minimum_size())
-		sum_ok = need.x <= area().size.x and need.y + gr(t.window_bar).size.y <= area().size.y; if not sum_ok: tight += 1
+		sum_ok = need.x <= area().size.x and need.y <= area().size.y; if not sum_ok: tight += 1
 		var bad = fails; await check("step %s" % k); if fails != bad: print("DBG log ", log.slice(-4)); await shot("dk_fuzz")
 	print("DBG steps ", k, " tight ", tight); await relayout(); sum_ok = true; await check("reset"); ok("all windows closed", ui._get_floating_windows().all(func(x): return not x.visible)); done()
 var tight = 0

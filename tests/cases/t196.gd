@@ -7,7 +7,7 @@ func locks(): return ui.layout.size_locks.duplicate(true)
 func lock(names, on = true): ui.set_size_locked(names.map(n), on); await w(5)
 # points between the panels that are further away from all of them than half of the usual space
 func holes():
-	var a = Rect2i(ui.get_global_rect()); var rects = ui._get_panels().map(func(p): return p.get_full_rect()) + [top.window_bar.get_global_rect()]; rects = rects.map(func(x): return x.grow(1.1)); var count = 0
+	var a = Rect2i(ui.get_global_rect()); var rects = ui._get_panels().map(func(p): return p.get_full_rect()) + [top.window_bar.panel.get_global_rect()]; rects = rects.map(func(x): return x.grow(1.1)); var count = 0
 	for y in range(a.position.y + 1, a.end.y - 1, 2): for x in range(a.position.x + 1, a.end.x - 1, 3): count += int(not rects.any(func(q): return q.has_point(Vector2(x + .5, y + .5))))
 	return count
 func filled(text):

@@ -113,7 +113,8 @@ var main_toolbar := MainToolbar.new()
 var dithering_toolbar := DitheringToolbar.new()
 var brush_size_toolbar := BrushSizeToolbar.new()
 var docked_toolbars: DockedToolbars
-var window_bar := PanelContainer.new()  ## Contains the tabs of the open files.
+## Contains the tabs of the open files.
+var window_bar := WindowRow.new("WindowBar", &"FileTabsPanel")
 var status_bar := StatusBar.new()
 var file_commands := FileCommands.new()
 var toolbar_dialog := ToolbarDialog.new(main_toolbar)
@@ -907,7 +908,7 @@ func _setup_toolbars_submenu() -> void:
 	MenuBuilder.add_submenu(view_menu, "Toolbars", toolbars_submenu)
 
 
-## The status bar is below the panels, and the bar of the open files is below the canvas.
+## The bar of the open files and the status bar are below the panels.
 ## The other bars are panels.
 func _setup_bars() -> void:
 	for toolbar: Control in docked_toolbars.toolbars.values():
@@ -917,9 +918,8 @@ func _setup_bars() -> void:
 	main_ui.menu_opening.connect(_on_panel_menu_opening)
 	main_ui.menu_item_pressed.connect(window_menu_id_pressed)
 	docked_toolbars.setup(CANVAS_PANELS)
-	main_ui.set_bottom_control(window_bar, CANVAS_PANELS)
-	window_bar.name = "WindowBar"
-	Global.tabs.reparent(window_bar)
+	Global.tabs.reparent(window_bar.panel)
+	get_parent().add_child(window_bar)
 	get_parent().add_child(status_bar)
 	main_toolbar.items_changed.connect(_update_bars)
 	_update_bars()
