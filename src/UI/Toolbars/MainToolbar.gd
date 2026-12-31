@@ -107,6 +107,7 @@ var _option_buttons: Array[Button] = []  ## The buttons of [GlobalToolOptions].
 var _split_buttons: Array[SplitButton] = []
 var _zoom_button: MenuButton
 var _brush_size_field: BrushSizeField
+var _shown_state := []
 
 
 ## An item of one of the menus.
@@ -156,7 +157,7 @@ func _ready() -> void:
 	resized.connect(_update_split_buttons)
 	items = _load_items()
 	# The menus of extensions are only available after they have been loaded.
-	Global.pixelorama_opened.connect(refresh)
+	Global.pixelorama_opened.connect(_refresh_if_changed)
 	refresh()
 
 
@@ -278,8 +279,32 @@ func set_items(new_items: PackedStringArray) -> void:
 	refresh()
 
 
+## Creates the buttons again if the commands are different from the last time.
+func _refresh_if_changed() -> void:
+	if _shown_state != _get_commands_state():
+		refresh()
+		return
+	for action in _buttons:
+		_update_text(_buttons[action], _commands[action])
+	items_changed.emit()
+	_update_states()
+
+
+## Returns everything of the commands that the buttons depend on, except for their texts.
+func _get_commands_state() -> Array:
+	var state := [items]
+	var commands := find_commands()
+	for action in commands:
+		var command := commands[action]
+		var icon := command.get_icon()
+		state.append([action, command.menu, command.id, icon])
+		state.append([command.is_checkable(), icon.get_size() if icon else Vector2.ZERO])
+	return state
+
+
 ## Creates the buttons.
 func refresh() -> void:
+	_shown_state = _get_commands_state()
 	var tool_options: GlobalToolOptions = Global.control.global_tool_options
 	for button in _option_buttons:
 		tool_options.take_back(button)
@@ -394,7 +419,7 @@ func _add_button(command: Command) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.toggle_mode = command.is_checkable()
-	button.tooltip_text = command.get_text()
+	_update_text(button, command)
 	KeyBadge.set_action(button, command.action)
 	var icon := command.get_icon()
 	if is_instance_valid(icon):
@@ -407,11 +432,16 @@ func _add_button(command: Command) -> void:
 		button.add_child(texture_rect)
 		button.theme_type_variation = &"IconButton"
 		button.add_to_group(&"UIButtons")
-	else:
-		button.text = command.get_text()
 	button.pressed.connect(command.run)
 	_buttons[command.action] = button
 	_container.add_child(button)
+
+
+## Buttons without an icon show the name of the command.
+func _update_text(button: Button, command: Command) -> void:
+	button.tooltip_text = command.get_text()
+	if not is_instance_valid(command.get_icon()):
+		button.text = command.get_text()
 
 
 ## Shows the same state as the menus, which can change at any time.

@@ -99,6 +99,8 @@ var _line_form := LineForm.NONE
 var _line_bounds := Vector2.ZERO  ## The start and the end of the line. Chosen by the column.
 var _columns_id := 0  ## See [SliderColumns].
 var _last_x := NAN
+## What the display depended on when the theme was applied the last time.
+var _applied_theme := []
 
 
 func _init() -> void:
@@ -130,7 +132,11 @@ func _notification(what: int) -> void:
 	if not Engine.is_editor_hint():
 		_notify_column(what)
 	if what == NOTIFICATION_THEME_CHANGED:
-		_reset_display(true)
+		# While the application starts, this often happens without a different theme.
+		if state == TYPING or _applied_theme.is_empty() or _applied_theme != _get_theme_state():
+			_reset_display(true)
+		else:
+			queue_redraw()
 	elif what == NOTIFICATION_TRANSLATION_CHANGED:
 		_reset_display(false)
 		if is_layout_rtl():
@@ -480,6 +486,30 @@ func _reset_display(theme_has_changed := false) -> void:
 	_line_edit.text = _format_float_string()
 	_update_minimum_width()
 	_update_text_widths()
+	if theme_has_changed:
+		_applied_theme = _get_theme_state()
+
+
+## Returns everything that [method _reset_display] uses.
+func _get_theme_state() -> Array:
+	var theme_state := [
+		is_inside_tree(),
+		custom_minimum_size.x,
+		[min_value, max_value, value, step, snap_step],
+		[tr(prefix), tr(suffix), show_arrows, hide_unneeded_decimals, localize_numeral_system],
+		get_theme_font(&"font", &"ValueSlider"),
+		get_theme_font_size(&"font_size", &"ValueSlider"),
+		get_theme_font(&"font", &"Label"),
+		get_theme_font_size(&"font_size", &"Label"),
+		get_theme_stylebox(&"normal", &"LineEdit"),
+	]
+	for icon_name: StringName in [
+		&"texture_under", &"texture_progress", &"arrow_normal", &"arrow_pressed"
+	]:
+		var has_icon := has_theme_icon(icon_name, &"ValueSlider")
+		var icon := get_theme_icon(icon_name, &"ValueSlider") if has_icon else null
+		theme_state.append([icon, icon.get_size() if icon else Vector2.ZERO])
+	return theme_state
 
 
 func _get_text_area() -> Rect2:
