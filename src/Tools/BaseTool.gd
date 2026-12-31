@@ -265,6 +265,16 @@ func mirror_array(array: Array[Vector2i], callable := func(_array): pass) -> Arr
 		if callable.is_valid():
 			callable.call(v_array)
 		new_array += v_array
+	for mirror in BrushPainter.get_diagonal_mirrors(project):
+		var origin: Vector2i = mirror[0]
+		var x_axis: Vector2i = mirror[1]
+		var y_axis: Vector2i = mirror[2]
+		var diagonal_array: Array[Vector2i] = []
+		for point in array:
+			diagonal_array.append(origin + point.x * x_axis + point.y * y_axis)
+		if callable.is_valid():
+			callable.call(diagonal_array)
+		new_array += diagonal_array
 
 	return new_array
 

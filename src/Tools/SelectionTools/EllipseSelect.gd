@@ -101,38 +101,26 @@ func apply_selection(_position: Vector2i) -> void:
 			operation = 2
 		Global.canvas.selection.select_rect(_rect, operation)
 		# Handle mirroring
-		var mirror_positions := Tools.get_mirrored_positions(_rect.position, project, 1)
-		var mirror_ends := Tools.get_mirrored_positions(_rect.end, project, 1)
-		for i in mirror_positions.size():
-			var mirror_rect := Rect2i()
-			mirror_rect.position = mirror_positions[i]
-			mirror_rect.end = mirror_ends[i]
-			Global.canvas.selection.select_rect(mirror_rect.abs(), operation)
+		for mirror_rect in BrushPainter.get_mirrored_rects(_rect, project):
+			Global.canvas.selection.select_rect(mirror_rect, operation)
 
 		Global.canvas.selection.commit_undo("Select", undo_data)
 	else:
-		set_ellipse(project.selection_map, _rect.position)
+		var points := DrawingAlgos.get_ellipse_points_filled(_rect.position, _rect.size)
+		select_points(points, project.selection_map)
 		# Handle mirroring
-		var mirror_positions := Tools.get_mirrored_positions(_rect.position, project, 1)
-		var mirror_ends := Tools.get_mirrored_positions(_rect.end, project, 1)
-		for i in mirror_positions.size():
-			var mirror_rect := Rect2i()
-			mirror_rect.position = mirror_positions[i]
-			mirror_rect.end = mirror_ends[i]
-			set_ellipse(project.selection_map, mirror_rect.abs().position)
+		mirror_array(points, select_points.bind(project.selection_map))
 
 		Global.canvas.selection.commit_undo("Select", undo_data)
 
 
-func set_ellipse(selection_map: SelectionMap, pos: Vector2i) -> void:
+func select_points(points: Array[Vector2i], selection_map: SelectionMap) -> void:
 	var bitmap_size := selection_map.get_size()
 	var previous_selection_map := SelectionMap.new()  # Used for intersect
 	previous_selection_map.copy_from(selection_map)
 	if _intersect:
 		selection_map.clear()
-	var points := DrawingAlgos.get_ellipse_points_filled(Vector2.ZERO, _rect.size)
-	for p in points:
-		var fill_p := pos + Vector2i(p)
+	for fill_p in points:
 		if fill_p.x < 0 or fill_p.y < 0 or fill_p.x >= bitmap_size.x or fill_p.y >= bitmap_size.y:
 			continue
 		if _intersect:

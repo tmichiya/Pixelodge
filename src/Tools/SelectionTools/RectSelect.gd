@@ -70,12 +70,7 @@ func draw_preview() -> void:
 	canvas.draw_set_transform(canvas.position, canvas.rotation, canvas.scale)
 	canvas.draw_rect(_rect, Color.BLACK, false)
 	# Handle mirroring
-	var mirror_positions := Tools.get_mirrored_positions(_rect.position, project, 1)
-	var mirror_ends := Tools.get_mirrored_positions(_rect.end, project, 1)
-	for i in mirror_positions.size():
-		var mirror_rect := Rect2i()
-		mirror_rect.position = mirror_positions[i]
-		mirror_rect.end = mirror_ends[i]
+	for mirror_rect in BrushPainter.get_mirrored_rects(_rect, project):
 		canvas.draw_rect(mirror_rect, Color.BLACK, false)
 
 	canvas.draw_set_transform(canvas.position, canvas.rotation, canvas.scale)
@@ -97,13 +92,8 @@ func apply_selection(pos: Vector2i) -> void:
 		operation = 2
 	Global.canvas.selection.select_rect(_rect, operation)
 	# Handle mirroring
-	var mirror_positions := Tools.get_mirrored_positions(_rect.position, project, 1)
-	var mirror_ends := Tools.get_mirrored_positions(_rect.end, project, 1)
-	for i in mirror_positions.size():
-		var mirror_rect := Rect2i()
-		mirror_rect.position = mirror_positions[i]
-		mirror_rect.end = mirror_ends[i]
-		Global.canvas.selection.select_rect(mirror_rect.abs(), operation)
+	for mirror_rect in BrushPainter.get_mirrored_rects(_rect, project):
+		Global.canvas.selection.select_rect(mirror_rect, operation)
 
 	Global.canvas.selection.commit_undo("Select", undo_data)
 
