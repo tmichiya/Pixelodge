@@ -56,7 +56,7 @@ func _ready():
 	# floating
 	ui.make_floating(tl); await w(15); tw = ui.get_floating_window(tl); tw.position = Vector2i(5000, 100); tw.size = Vector2i(900, 340); await w(15)
 	ok("everything", tl.fps_slider.visible and not tl.playback_scroll_container.get_h_scroll_bar().visible); fits("wide"); await band("wide", tw)
-	tw.size = Vector2i(720, 340); await w(15); ok("first without the frame rate", not tl.fps_slider.visible and not tl.playback_scroll_container.get_h_scroll_bar().visible); fits("middle")
+	tw.size = Vector2i(620, 340); await w(15); ok("first without the frame rate", not tl.fps_slider.visible and not tl.playback_scroll_container.get_h_scroll_bar().visible); fits("middle")
 	tw.size = Vector2i(440, 340); await w(15); ok("then fewer buttons", not tl.fps_slider.visible and tl.playback_scroll_container.get_h_scroll_bar().visible); fits("narrow")
 	tw.size = Vector2i(100, 340); await w(15); fits("narrowest"); await band("narrowest", tw)
 	var s = tl.get_node("%SettingsFrameRate"); tl.timeline_settings.popup(Rect2i(5000, 100, 10, 10)); await w(5); ok("frame rate in the settings", s.is_visible_in_tree() and s.slider.value == pr.fps); s.slider.value = 24; await w(3); ok("changes %s" % pr.fps, pr.fps == 24 and tl.fps_slider.slider.value == 24); tl.timeline_settings.hide(); await w(3)
