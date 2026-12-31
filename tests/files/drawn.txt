@@ -274,12 +274,12 @@ pixel_perfect_mirror 1e33e80e
 stamp_plain 62f71ff7
 stamp_horizontal_mirror 48f1c370
 stamp_vertical_mirror 965cf0d8
-stamp_diagonal_xy_mirror 62f71ff7
-stamp_diagonal_x_minus_y_mirror 62f71ff7
+stamp_diagonal_xy_mirror e6baa2fb
+stamp_diagonal_x_minus_y_mirror d34f6b4b
 stamp_both_mirrors 3260d5e4
-stamp_diagonals 62f71ff7
-stamp_mirror_and_diagonal 48f1c370
-stamp_all_mirrors 3260d5e4
+stamp_diagonals bb8efb00
+stamp_mirror_and_diagonal 113d94e3
+stamp_all_mirrors 585e1e14
 stamp_alpha_lock d9656573
 stamp_dithering 33d68758
 stamp_dithering_mixed 85b5eb2b

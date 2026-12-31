@@ -219,14 +219,19 @@ static func get_diagonal_mirrors(project: Project) -> Array[Array]:
 static func get_mirrored_rects(rect: Rect2i, project: Project) -> Array[Rect2i]:
 	var rects: Array[Rect2i] = []
 	for mirror in get_mirrors(project):
-		var x_axis: Vector2i = mirror[1]
-		var y_axis: Vector2i = mirror[2]
-		# The end of a pixel is the start of its mirrored copy if the axis is flipped.
-		var origin: Vector2i = mirror[0] - (x_axis + y_axis).min(Vector2i.ZERO)
-		var start := origin + rect.position.x * x_axis + rect.position.y * y_axis
-		var end := origin + rect.end.x * x_axis + rect.end.y * y_axis
-		rects.append(Rect2i(start, end - start).abs())
+		rects.append(mirror_rect(rect, mirror))
 	return rects
+
+
+## Returns the copy of [param rect] in one of the mirrors of [method get_mirrors].
+static func mirror_rect(rect: Rect2i, mirror: Array) -> Rect2i:
+	var x_axis: Vector2i = mirror[1]
+	var y_axis: Vector2i = mirror[2]
+	# The end of a pixel is the start of its mirrored copy if the axis is flipped.
+	var origin: Vector2i = mirror[0] - (x_axis + y_axis).min(Vector2i.ZERO)
+	var start := origin + rect.position.x * x_axis + rect.position.y * y_axis
+	var end := origin + rect.end.x * x_axis + rect.end.y * y_axis
+	return Rect2i(start, end - start).abs()
 
 
 ## Returns the area outside of which nothing can be drawn.
