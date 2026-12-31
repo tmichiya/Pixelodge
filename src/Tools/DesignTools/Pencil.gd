@@ -361,8 +361,8 @@ func _draw_filling() -> void:
 		_painter.draw_mask(_painter.create_shape_mask(first, filling, area, false))
 		return
 	for rect in filling:
-		for y in range(rect.position.y, rect.end.y):
-			draw_tool(Vector2i(rect.position.x, y))
+		for x in range(rect.position.x, rect.end.x):
+			draw_tool(Vector2i(x, rect.position.y))
 
 
 func cancel_tool() -> void:
