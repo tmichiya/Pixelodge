@@ -24,6 +24,8 @@ class Result:
 	var width := 0
 	var height := 0
 	var transparent_index := -1
+	## See [member Palette.added_rows].
+	var added_rows := 0
 	## The new index of every possible old index. -1 clears the pixel.
 	var index_map := PackedInt32Array()
 	var _is_transparent_index_moved := false
@@ -54,6 +56,14 @@ class Result:
 		var last_index: int = colors.keys().max() if not colors.is_empty() else 0
 		@warning_ignore("integer_division")
 		height = maxi(height, last_index / width + 1)
+
+	## Also counts the rows that are added, and removes them again when they are empty.
+	func fit_added_rows() -> void:
+		var last_index: int = colors.keys().max() if not colors.is_empty() else 0
+		@warning_ignore("integer_division")
+		var new_height := maxi(height - added_rows, last_index / width + 1)
+		added_rows += new_height - height
+		height = new_height
 
 
 ## Returns the indices of [param palette] that are used by any cel of [param project],

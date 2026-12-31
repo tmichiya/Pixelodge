@@ -35,6 +35,11 @@ var tiles: Tiles
 var can_undo := true
 ## The cel images that [ColorRegistration] has already seen, by their instance ID.
 var known_images: Dictionary[int, bool] = {}
+## The images of the cels after the last change, by their instance ID.
+var current_images: Dictionary[int, bool] = {}
+## If [code]true[/code], [ColorRegistration] looks for all of the registered colors after the next
+## change, and not only for the ones that it has removed from an image.
+var checks_all_registered_colors := true
 ## The colors that the user did not want to have in the palette, as numbers of the image data.
 var ignored_colors: Dictionary[int, bool] = {}
 var color_mode: int = Image.FORMAT_RGBA8:
@@ -240,6 +245,8 @@ func _on_undo_redo_version_changed() -> void:
 	content_version += 1
 	if undo_redo.is_committing_action():
 		Palettes.registration.on_action_committed(self)
+	else:
+		checks_all_registered_colors = true
 	if is_instance_valid(file):
 		file.sprites.was_edited_last = false
 

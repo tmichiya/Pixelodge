@@ -8,6 +8,7 @@ func cols():
 func regs(): var p = P.current_palette; var k = p.colors.keys(); k.sort(); return k.filter(func(i): return p.colors[i].registered_order > 0)
 func hist(): return Global.current_project.undo_redo.get_history_count()
 func color(x): Tools.assign_color(c(x), MOUSE_BUTTON_LEFT); await w(2)
+func tool(x): Tools.assign_tool(x, MOUSE_BUTTON_LEFT); await w(2); Tools.get_tool(1).tool_node.set_brush_size(1)
 func line(y): await stroke(1, Vector2i(1, y), Vector2i(3, y)); await w(3)
 func dlg(): return R.dialog if is_instance_valid(R.dialog) and R.dialog.visible else null
 func idle():
@@ -28,7 +29,7 @@ func palette(width, height, given):
 func begin(width, height, given, on = true, indexed = false):
 	var pr = await fresh(Vector2i(8, 6), indexed); await palette(width, height, given); pan.lock_grid.button_pressed = true
 	if on: pan.register_colors_button.button_pressed = true; await idle()
-	said.clear(); Tools.assign_tool("Pencil", MOUSE_BUTTON_LEFT); await w(2); return pr
+	said.clear(); await tool("Eraser"); await tool("Pencil"); return pr
 func strokes():
 	P.editor.is_applied_to_image = false; pan._update_apply_to_image_button()
 	var pr = await begin(4, 2, {0: "ff0000", 6: "00ff00"}, false); ok("off at first", not R.is_enabled() and not pan.register_colors_button.button_pressed)
@@ -38,9 +39,9 @@ func strokes():
 	var h = hist(); await color("0000ff"); await line(2); ok("row without other colors %s" % cols(), cols() == {0: "ff0000", 6: "00ff00", 8: "0000ff"} and P.current_palette.height == 3); ok("not selected", P.left_selected_color == -1); ok("said %s" % [said], said == [1]); ok("notice", pan.notice.visible and pan.notice.label.text == tr("A new color has been registered")); await shot("rg_notice")
 	await line(2); ok("only once", cols().size() == 3); await undo(); ok("nothing more to undo there", cols().size() == 3)
 	await undo(); ok("one step back %s" % cols(), cols().size() == 2 and at(2, 2).a == 0 and P.current_palette.height == 2); await redo(); ok("one step forward", cols().size() == 3 and at(2, 2) == Color.BLUE and regs() == [8])
-	await color("0000ff80"); await line(3); ok("semi-transparent", "0000ff80" in cols().values()); await color("ff000080"); await line(2); ok("not the mixed color %s" % cols(), cols().size() == 5 and "ff000080" in cols().values())
+	await color("0000ff80"); await line(3); ok("semi-transparent", "0000ff80" in cols().values()); await color("ff000080"); await line(2); ok("not the mixed color, and not the one below %s" % cols(), cols().size() == 4 and "ff000080" in cols().values())
 	await color("445566"); await line(1); ok("used again, although it was not wanted", "445566" in cols().values())
-	var n = cols().size(); Tools.assign_tool("Eraser", MOUSE_BUTTON_LEFT); await color("123456"); await line(1); ok("not by the eraser", cols().size() == n and at(2, 1).a == 0); ok("erased colors stay", "445566" in cols().values())
+	var n = cols().size(); Tools.assign_tool("Eraser", MOUSE_BUTTON_LEFT); await color("123456"); await line(1); ok("not by the eraser", cols().size() == n - 1 and at(2, 1).a == 0); ok("erased colors go away", not "445566" in cols().values())
 	Tools.assign_tool("Bucket", MOUSE_BUTTON_LEFT); await w(2); await color("abcdef"); await stroke(1, Vector2i(6, 5), Vector2i(6, 5)); await w(3); ok("bucket", "abcdef" in cols().values())
 	n = cols().size(); for i in 5: Tools.assign_color(Color.from_hsv(i / 5.0, .5, .5), MOUSE_BUTTON_LEFT); await w(1)
 	ok("not by choosing colors", cols().size() == n)
@@ -55,7 +56,7 @@ func order():
 	R.set_sort(S.LIGHTNESS); await w(3); var l = [3, 4, 5, 9, 10, 11].map(func(i): return c(cols()[i]).ok_hsl_l); var m = l.duplicate(); m.sort(); ok("dark first", l == m)
 	R.set_sort(S.SATURATION); await w(3); ok("dull first %s" % cols(), cols()[3] == "404040" and cols()[1] == "ffffff" and cols()[6] == "777777")
 	R.set_sort(S.HUE); await w(3); P.editor.edit_color(3, c("0000f0")); P.editor.finish_editing(); await w(3); ok("a changed color belongs to the user", not 3 in regs() and at(2, 3).to_html(false) == "0000f0")
-	await color("00ffff"); await line(0); ok("and stays %s" % cols(), cols()[3] == "0000f0" and regs() == [9, 10, 11, 12, 13, 14]); P.editor.arrange([9], 9, 12, PaletteArrangement.Mode.MOVE); await w(3); ok("moved ones too %s" % [regs()], not 9 in regs() and not 12 in regs() and 10 in regs()); ok("both rows %s" % cols(), cols().size() == 9)
+	await color("00ffff"); await line(0); ok("and stays %s" % cols(), cols()[3] == "0000f0" and not "404040" in cols().values() and regs() == [9, 10, 11, 12, 13]); P.editor.arrange([9], 9, 12, PaletteArrangement.Mode.MOVE); await w(3); ok("moved ones too %s" % [regs()], not 9 in regs() and not 12 in regs() and 10 in regs()); ok("both rows %s" % cols(), cols().size() == 8)
 func other():
 	var pr = await begin(4, 2, {0: "ff0000"}); await color("ff0000"); await line(1); ok("known", cols().size() == 1); var im = dots({Vector2i(1, 1): c("112233"), Vector2i(2, 1): c("445566"), Vector2i(3, 1): Color.RED})
 	var h = hist(); var layer = PixelLayer.new(pr); var cl = layer.new_cel_from_image(im); var u = pr.undo_redo; u.create_action("Add Layer"); u.add_do_method(pr.add_layers.bind([layer], [1], [[cl]])); u.add_undo_method(pr.remove_layers.bind([1])); u.add_do_method(Global.undo_or_redo.bind(false)); u.add_undo_method(Global.undo_or_redo.bind(true)); u.commit_action(); await w(6)
@@ -64,8 +65,8 @@ func other():
 	var before = {}; pr.serialize_cel_undo_data([cel()] as Array[BaseCel], before); var q = Image.create_empty(8, 6, false, Image.FORMAT_RGBA8)
 	for i in 20: q.set_pixel(i % 8, i / 8, Color.from_rgba8(i * 10, 7, 99))
 	paint(q); var after = {}; pr.serialize_cel_undo_data([cel()] as Array[BaseCel], after); u.create_action("Draw"); pr.deserialize_cel_undo_data(after, before); u.add_do_method(Global.undo_or_redo.bind(false)); u.add_undo_method(Global.undo_or_redo.bind(true)); u.commit_action(); await w(5)
-	ok("asks from 17 colors on: %s" % (dlg().dialog_text if dlg() else ""), dlg() != null and "20" in dlg().dialog_text); var n = cols().size(); await answer(true); ok("20 more", cols().size() == n + 20); await undo(); ok("one step", cols().size() == n)
-	await redo(); ok("redone", cols().size() == n + 20); await undo()
+	ok("asks from 17 colors on: %s" % (dlg().dialog_text if dlg() else ""), dlg() != null and "20" in dlg().dialog_text); var n = cols().size(); await answer(true); ok("20 more, without the 2 old ones", cols().size() == n + 18); await undo(); ok("one step", cols().size() == n)
+	await redo(); ok("redone", cols().size() == n + 18); await undo()
 	paint(q); await w(2); pr.layers[1].visible = false; pr.known_images.clear(); R.add_missing_colors(); await idle(); ok("hidden layers too", dlg() != null and "20" in dlg().dialog_text); await answer(true); ok("added", cols().size() == n + 20); R.add_missing_colors(); await idle(); ok("none left", dlg() == null and pan.notice.label.text == tr("There are no unregistered colors")); await undo(); ok("one step back", cols().size() == n)
 	pan.register_colors_button.button_pressed = false; await w(2); R.add_missing_colors(); await idle(); ok("also while it is off", dlg() != null and not R.is_enabled()); await answer(false); ok("not added", cols().size() == n)
 	pan.register_colors_button.button_pressed = true; await idle(); await answer(false); await palette(4, 1, {0: "ff0000"}); await idle(); ok("asks for another palette", dlg() != null); await answer(true); ok("its own colors", cols().size() >= 21); await undo(); await w(3); await undo(); await idle(); ok("not when undoing", dlg() == null)

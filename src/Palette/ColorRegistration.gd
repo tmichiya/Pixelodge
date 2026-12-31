@@ -6,6 +6,7 @@ extends Node
 ## images. The colors are registered in an action of their own in the undo history, which is always
 ## undone and redone together with the one before it, see [method is_companion].
 ## [RegisteredColors] decides where the colors go.
+## The registered colors that no image uses any more are removed in the same way.
 
 signal enabled_changed
 signal colors_registered(colors: PackedColorArray)
@@ -65,6 +66,14 @@ class Pixels:
 		for color in excluded:
 			counts.erase(color)
 		return counts
+
+	## Returns the color of every pixel, see [method PaletteColorTools.get_pixel_data].
+	func get_colors() -> PackedInt32Array:
+		if size.x == 0 or size.y == 0:
+			return PackedInt32Array()
+		return PaletteColorTools.get_pixel_data(
+			Image.create_from_data(size.x, size.y, has_mipmaps, format, data)
+		)
 
 
 class ImageChange:
@@ -129,6 +138,7 @@ func set_enabled(value: bool) -> void:
 	if value:
 		for asset in file.assets:
 			_remember_images(asset)
+			asset.checks_all_registered_colors = true
 	enabled_changed.emit()
 	if value:
 		add_missing_colors(false)
@@ -360,18 +370,33 @@ func on_action_committed(project: Project) -> void:
 	for change in changes:
 		changed_images[change.image] = true
 	var had_images := not project.known_images.is_empty()
+	var old_images := project.current_images
+	project.current_images = {}
 	for cel in project.get_all_pixel_cels():
 		var image := cel.get_image()
+		project.current_images[image.get_instance_id()] = true
 		if project.known_images.has(image.get_instance_id()):
 			continue
 		project.known_images[image.get_instance_id()] = true
 		if had_images and not changed_images.has(image):
 			changed_images[image] = true
 			changes.append(ImageChange.new(image, null, Pixels.new(image)))
+	var has_lost_images := not project.current_images.has_all(old_images.keys())
+	if has_lost_images:
+		project.checks_all_registered_colors = true
+	if colors is PackedColorArray or not changes.is_empty() or has_lost_images:
+		_update_palette.call_deferred(project, colors, changes, has_lost_images)
+
+
+func _update_palette(
+	project: Project, colors: Variant, changes: Array[ImageChange], has_lost_images: bool
+) -> void:
 	if colors is PackedColorArray:
-		_register_stroke.call_deferred(project, colors, not changes.is_empty())
+		await _register_stroke(project, colors, not changes.is_empty())
 	elif not changes.is_empty() and not project.is_indexed():
-		_register_changes.call_deferred(project, changes)
+		await _register_changes(project, changes)
+	if not changes.is_empty() or has_lost_images:
+		await _remove_unused_colors(project, changes)
 
 
 func _register_stroke(project: Project, colors: PackedColorArray, has_changed: bool) -> void:
@@ -473,6 +498,61 @@ func _ask_about_changes(project: Project, counts: Dictionary[int, int]) -> void:
 
 
 #endregion
+#region Removing colors
+
+
+## Removes the registered colors that no image uses any more. If something else happens
+## during the search, all of them are checked after the next change instead.
+func _remove_unused_colors(project: Project, changes: Array[ImageChange]) -> void:
+	if not is_enabled(project) or not is_instance_valid(project.undo_redo):
+		return
+	var palette := _get_palette(project)
+	if not is_instance_valid(palette):
+		return
+	var checks_all := project.checks_all_registered_colors
+	project.checks_all_registered_colors = true
+	if not _can_remove_colors(project):
+		return
+	var version := project.undo_redo.get_version()
+	var unused := await UnusedColors.new(project, palette, changes, checks_all).find(get_tree())
+	if not is_instance_valid(project.undo_redo) or not is_enabled(project):
+		return
+	if project.undo_redo.get_version() != version or not _can_remove_colors(project):
+		return
+	if not unused.is_empty():
+		Palettes.editor.finish_editing()
+	if project.undo_redo.get_version() != version or palette != _get_palette(project):
+		return
+	project.checks_all_registered_colors = false
+	if unused.is_empty():
+		return
+	var old_contents := PaletteEditor.create_result(palette)
+	var contents := PaletteEditor.create_result(palette)
+	for index in unused:
+		contents.colors.erase(index)
+	var moves := RegisteredColors.arrange(
+		contents,
+		[],
+		project.file.registered_colors_sort,
+		Palettes.editor.can_change_indices(project, palette),
+		RegisteredColors.MAX_INDEXED_COLORS if project.is_indexed() else 1 << 30
+	)
+	project.undo_redo.create_action(COMPANION_ACTION)
+	_add_contents_to_action(project, palette, contents, moves, old_contents, true)
+	project.undo_redo.commit_action()
+
+
+## While something is drawn or moved, the images do not have all of their colors.
+func _can_remove_colors(project: Project) -> bool:
+	return (
+		project.can_undo
+		and not project.undo_redo.has_redo()
+		and _contents_before_stroke == null
+		and not Global.canvas.selection.transformation_handles.is_transforming()
+	)
+
+
+#endregion
 #region Changes of the palette
 
 
@@ -547,18 +627,23 @@ func _apply_contents(
 	contents: PaletteColorTools.Result,
 	moves: Dictionary[int, int]
 ) -> void:
+	# Another color can take the place of one that is removed, but it does not get selected.
+	var all_moves := moves.duplicate()
+	for index in palette.colors:
+		var new_color: Palette.PaletteColor = contents.colors.get(moves.get(index, index))
+		if new_color == null or new_color.color != palette.colors[index].color:
+			all_moves[index] = -1
 	if project.is_indexed():
 		_apply_to_indexed_images(project, palette, contents, moves)
 	else:
-		palette.replace_contents(
-			contents.colors, contents.width, contents.height, contents.transparent_index
-		)
+		PaletteEditor.replace_contents(palette, contents)
 	if palette != Palettes.current_palette:
 		return
-	Palettes.left_selected_color = _get_moved_index(Palettes.left_selected_color, moves)
-	Palettes.right_selected_color = _get_moved_index(Palettes.right_selected_color, moves)
-	Palettes.editor.last_index = moves.get(Palettes.editor.last_index, Palettes.editor.last_index)
-	swatches_moved.emit(moves)
+	Palettes.left_selected_color = _get_moved_index(Palettes.left_selected_color, all_moves)
+	Palettes.right_selected_color = _get_moved_index(Palettes.right_selected_color, all_moves)
+	var last_index := Palettes.editor.last_index
+	Palettes.editor.last_index = all_moves.get(last_index, last_index)
+	swatches_moved.emit(all_moves)
 
 
 func _get_moved_index(index: int, moves: Dictionary[int, int]) -> int:
@@ -606,9 +691,7 @@ func _apply_to_indexed_images(
 ## Changes the palette without drawing the images in indexed mode again.
 func _replace_contents(palette: Palette, contents: PaletteColorTools.Result) -> void:
 	ImageExtended.is_palette_rearranged = true
-	palette.replace_contents(
-		contents.colors, contents.width, contents.height, contents.transparent_index
-	)
+	PaletteEditor.replace_contents(palette, contents)
 	ImageExtended.is_palette_rearranged = false
 
 
@@ -748,12 +831,15 @@ func _remember_images(project: Project) -> void:
 	project.known_images.clear()
 	for cel in project.get_all_pixel_cels():
 		project.known_images[cel.get_image().get_instance_id()] = true
+	project.current_images = project.known_images.duplicate()
 
 
 func _on_project_switched() -> void:
 	var project := Global.current_project
 	if is_enabled(project) and project.known_images.is_empty():
 		_remember_images(project)
+	if is_instance_valid(project):  # The other image assets of the file may have changed.
+		project.checks_all_registered_colors = true
 	enabled_changed.emit()
 
 
@@ -763,6 +849,7 @@ func _on_palette_selected(_palette_name: String) -> void:
 	var palette := Palettes.current_palette
 	if not is_instance_valid(project) or not is_instance_valid(palette):
 		return
+	project.checks_all_registered_colors = true
 	var project_id := project.get_instance_id()
 	var is_other_palette := (
 		project_id == _last_project_id and palette.get_instance_id() != _last_palette_id

@@ -240,6 +240,7 @@ func replace_colors(new_palette: Palette) -> void:
 	result.colors = new_palette.get_color_data()
 	result.width = new_palette.width
 	result.height = new_palette.height
+	result.added_rows = 0
 	if Global.current_project.is_indexed():
 		for index in PaletteColorTools.find_used_indices(Global.current_project, palette):
 			if not result.colors.has(index):
@@ -273,6 +274,7 @@ static func create_result(palette: Palette) -> PaletteColorTools.Result:
 	result.width = palette.width
 	result.height = palette.height
 	result.transparent_index = palette.transparent_index
+	result.added_rows = palette.added_rows
 	result.index_map = PackedInt32Array(range(256))
 	return result
 
@@ -316,8 +318,8 @@ func apply(
 			new_selection[button] = result.index_map[index]
 	new_selection.merge(selection, true)
 	undo_redo.create_action(action_name)
-	undo_redo.add_do_method(_replace_contents.bind(palette, result))
-	undo_redo.add_undo_method(_replace_contents.bind(palette, old_contents))
+	undo_redo.add_do_method(replace_contents.bind(palette, result))
+	undo_redo.add_undo_method(replace_contents.bind(palette, old_contents))
 	if changes_indices:
 		undo_redo.add_do_method(
 			PaletteColorTools.remap_images.bind(project, palette, result.index_map)
@@ -377,7 +379,8 @@ func can_change_indices(project: Project, palette: Palette, shows_error := false
 	return true
 
 
-func _replace_contents(palette: Palette, contents: PaletteColorTools.Result) -> void:
+static func replace_contents(palette: Palette, contents: PaletteColorTools.Result) -> void:
+	palette.added_rows = contents.added_rows
 	palette.replace_contents(
 		contents.colors, contents.width, contents.height, contents.transparent_index
 	)
