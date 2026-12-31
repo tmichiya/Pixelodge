@@ -90,7 +90,7 @@ static func arrange(
 		if entries[i].index != -1 and entries[i].index != index:
 			moves[entries[i].index] = index
 			contents.move_index(entries[i].index, index)
-	contents.fit_height()
+	contents.fit_added_rows()
 	return moves
 
 
@@ -127,4 +127,4 @@ static func _add_without_moving(
 			if index >= max_count:
 				return
 		contents.colors[index] = Palette.PaletteColor.new(entry.color, index, entry.order)
-	contents.fit_height()
+	contents.fit_added_rows()

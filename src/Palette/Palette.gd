@@ -28,6 +28,9 @@ var colors: Dictionary[int, PaletteColor] = {}
 var colors_max := 0
 ## The index of the color that is shown as transparent in indexed mode. -1 means there is none.
 var transparent_index := -1
+## How many of the last rows have been added for the colors of [ColorRegistration].
+## They disappear again when they are empty.
+var added_rows := 0
 
 
 class PaletteColor:
@@ -72,6 +75,8 @@ func _init(
 func edit(new_name: String, new_width: int, new_height: int, new_comment: String) -> void:
 	var old_width := width
 	var old_height := height
+	if new_width != old_width or new_height != old_height:
+		added_rows = 0  # The user has chosen this size.
 	width = new_width
 	height = new_height
 	name = new_name
@@ -95,6 +100,7 @@ func duplicate() -> Palette:
 	var new_palette := Palette.new(name, width, height, comment)
 	new_palette.set_color_data(colors)
 	new_palette.transparent_index = transparent_index
+	new_palette.added_rows = added_rows
 	return new_palette
 
 
@@ -124,6 +130,7 @@ func set_color_data(new_colors: Dictionary[int, PaletteColor]):
 
 ## Makes all of the colors the ones of the user, for a copy that is used somewhere else.
 func forget_registered_colors() -> void:
+	added_rows = 0
 	for index in colors:
 		colors[index].registered_order = 0
 
@@ -142,6 +149,8 @@ func serialize() -> String:
 		serialize_data.colors.push_back(colors[color].serialize())
 	if transparent_index >= 0:
 		serialize_data["transparent_index"] = transparent_index
+	if added_rows > 0:
+		serialize_data["added_rows"] = added_rows
 
 	return JSON.stringify(serialize_data, " ")
 
@@ -180,6 +189,7 @@ func deserialize_from_dictionary(data: Dictionary) -> void:
 	height = maxi(_to_int(data.get("height"), height), 1)
 	colors_max = width * height
 	transparent_index = _to_int(data.get("transparent_index"), -1)
+	added_rows = clampi(_to_int(data.get("added_rows"), 0), 0, height - 1)
 
 
 ## Files that were changed by other programs can have something else in place of a number.

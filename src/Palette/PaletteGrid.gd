@@ -152,7 +152,8 @@ func _show_selected_swatches() -> void:
 func _on_swatches_moved(moves: Dictionary[int, int]) -> void:
 	var new_indices := PackedInt32Array()
 	for index in selected_indices:
-		new_indices.append(moves.get(index, index))
+		if moves.get(index, index) != -1:
+			new_indices.append(moves.get(index, index))
 	selected_indices = new_indices
 	resize_grid()
 	_show_selected_swatches()
