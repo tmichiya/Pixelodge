@@ -59,7 +59,7 @@ func _ready():
 	ui.make_docked(tl); await w(12)
 	# tooltips
 	for q in [["GlobalVisibilityButton", "全レイヤーの表示を切替"], ["GlobalLockButton", "全レイヤーのロックを切替"], ["GlobalExpandButton", "全レイヤーの展開を切替"]]: ok(q[1], tr(tl.get_node("%" + q[0]).tooltip_text) == q[1])
-	ok("rows are the same", tr(row(0).visibility_button.tooltip_text) == "レイヤーの表示を切替" and tr(row(0).lock_button.tooltip_text) == "レイヤーのロックを切替" and tr(row(0).expand_button.tooltip_text) == "グループを開閉")
+	ok("rows are the same", tr(row(0).visibility_button.tooltip_text) == "レイヤーの表示を切替" and tr(row(0).lock_button.tooltip_text) == "レイヤーのロックを切替" and tr(row(0).expand_button.tooltip_text) == "レイヤーフォルダーを開閉")
 	var Title = load("res://addons/dockable_container/panel_title.gd"); var titles = get_tree().root.find_children("*", "Control", true, false).filter(func(q): return q.get_script() == Title)
 	ok("no tooltip %s" % titles.size(), titles.size() > 3 and titles.all(func(q): return q.tooltip_text == "" and q.mouse_default_cursor_shape == Control.CURSOR_MOVE))
 	var gears = titles.filter(func(q): return q._menu_button != null).map(func(q): return q._menu_button.tooltip_text); ok("gears %s" % [gears], gears.size() > 2 and gears.all(func(q): return tr(q) == "設定"))

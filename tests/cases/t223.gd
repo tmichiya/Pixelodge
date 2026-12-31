@@ -15,7 +15,7 @@ func _ready():
 	await start(); await full_layouts(); tl = Global.animation_timeline; const MERGE = 4; const REMOVE = 5
 	for n in ["RemoveLayer", "MoveUpLayer", "MoveDownLayer", "MergeDownLayer"]: ok("no button " + n, tl.find_child(n, true, false) == null)
 	await layers(5); var m = await menu(2); var ids = range(m.item_count).map(func(i): return m.get_item_id(i))
-	ok("order %s" % [ids], ids == [0, 1, MERGE, 2, 3, 6, REMOVE] and m.is_item_separator(5) and tr(m.get_item_text(2)) == "下のレイヤーと統合" and tr(m.get_item_text(6)) == "レイヤーを削除"); await shot("t223_menu"); m.hide(); await w(2)
+	ok("order %s" % [ids], ids == [0, 1, MERGE, 2, 3, 6, REMOVE] and m.is_item_separator(5) and tr(m.get_item_text(2)) == "下のレイヤーと結合" and tr(m.get_item_text(6)) == "レイヤーを削除"); await shot("t223_menu"); m.hide(); await w(2)
 	# only the layer below the pointer, and the current one stays
 	await pick([4]); await choose(1, REMOVE); ok("another layer is deleted %s" % [names()], names() == ["0", "2", "3", "4"] and pr.current_layer == 3)
 	await undo(); ok("undo %s" % [names()], names() == ["0", "1", "2", "3", "4"] and pr.current_layer == 4); await redo(); ok("redo", names() == ["0", "2", "3", "4"] and pr.current_layer == 3); await undo()

@@ -62,7 +62,7 @@ func _init() -> void:
 	rotation_button.item_selected.connect(func(index: int): set_property(&"rotation", index))
 	add_child(rotation_button)
 	for text in BLEND_MODES:
-		blend_mode_button.add_item(text, BLEND_MODES[text])
+		blend_mode_button.add_item(BlendModeMenu.get_mode_text(text), BLEND_MODES[text])
 	blend_mode_button.tooltip_text = "Blend mode"
 	blend_mode_button.item_selected.connect(
 		func(index: int): set_property(&"blend_mode", blend_mode_button.get_item_id(index))
@@ -75,6 +75,13 @@ func _init() -> void:
 		func(value: float): set_property(&"opacity", value / 100.0)
 	)
 	add_child(opacity_slider)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		for i in blend_mode_button.item_count:
+			var mode_name: String = BLEND_MODES.keys()[i]
+			blend_mode_button.set_item_text(i, BlendModeMenu.get_mode_text(mode_name))
 
 
 func set_sprites(sprites: SpriteClips) -> void:

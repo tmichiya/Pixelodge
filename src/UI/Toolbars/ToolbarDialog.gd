@@ -228,7 +228,7 @@ func _get_text(item: String) -> String:
 	if item == MainToolbar.SPACE:
 		return "Align the rest to the right"
 	if _get_toolbar() == Toolbar.TOOLS:
-		return Tools.tools[item].display_name
+		return Tools.tools[item].get_text()
 	if item in MainToolbar.TOOL_OPTIONS:
 		return Global.control.global_tool_options.get_item_text(item)
 	# Commands of extensions that are not enabled do not exist.

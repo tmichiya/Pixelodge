@@ -7,7 +7,7 @@ extends ButtonTooltip
 func _init(tool: Tools.Tool, icon: Texture2D, background: Color) -> void:
 	super(background)
 	var lines := ToolHints.get_lines(tool)
-	_add_header(tr(tool.display_name), icon, ToolHints.get_shortcuts(tool), lines.is_empty())
+	_add_header(tool.get_text(), icon, ToolHints.get_shortcuts(tool), lines.is_empty())
 	if not lines.is_empty():
 		_add_body(lines)
 

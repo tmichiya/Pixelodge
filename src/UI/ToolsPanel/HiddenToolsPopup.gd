@@ -68,7 +68,7 @@ func _fill() -> void:
 func _create_row(tool: Tools.Tool) -> Button:
 	var row := Button.new()
 	row.name = tool.name
-	row.accessibility_name = tr(tool.display_name)
+	row.accessibility_name = tool.get_text()
 	row.theme_type_variation = &"IconButton"
 	row.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
 	row.disabled = not Tools.can_use_tool(tool)
@@ -92,7 +92,7 @@ func _create_row(tool: Tools.Tool) -> Button:
 	icon.modulate = Global.modulate_icon_color
 	content.add_child(icon)
 	var label := Label.new()
-	label.text = tool.display_name
+	label.text = tool.get_text()
 	label.theme_type_variation = &"ContentLabel"
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(label)

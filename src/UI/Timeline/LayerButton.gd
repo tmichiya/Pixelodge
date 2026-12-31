@@ -569,6 +569,15 @@ func _update_popup_menu() -> void:
 	popup_menu.set_item_disabled(
 		popup_menu.get_item_index(MenuOptions.MERGE_DOWN), not timeline.can_merge_down(layer_index)
 	)
+	# The whole image is flattened if a single layer that is not a group is selected.
+	var layers := _get_layer_indices()
+	var is_whole_image := (
+		layers.size() == 1 and Global.current_project.layers[layers[0]] is not GroupLayer
+	)
+	popup_menu.set_item_text(
+		popup_menu.get_item_index(MenuOptions.FLATTEN),
+		"Flatten image" if is_whole_image else "Flatten"
+	)
 	popup_menu.set_item_disabled(
 		popup_menu.get_item_index(MenuOptions.REMOVE),
 		not timeline.can_remove_layers(_get_layer_indices())
