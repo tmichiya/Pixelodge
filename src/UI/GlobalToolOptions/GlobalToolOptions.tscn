@@ -659,5 +659,5 @@ suffix = "Pixels per sec"
 [connection signal="updated" from="Dynamics/DynamicsPanel/VBoxContainer/ThresholdContainer/ThresholdVelocity" to="Dynamics/DynamicsPanel" method="_on_threshold_velocity_updated"]
 [connection signal="value_changed" from="Dynamics/DynamicsPanel/VBoxContainer/ThresholdContainer/ThresholdVelocity/MaxVelocitySlider" to="Dynamics/DynamicsPanel" method="_on_max_velocity_slider_value_changed"]
 
-[editable path="DynamicsPanel/VBoxContainer/ThresholdContainer/ThresholdPressure"]
-[editable path="DynamicsPanel/VBoxContainer/ThresholdContainer/ThresholdVelocity"]
+[editable path="Dynamics/DynamicsPanel/VBoxContainer/ThresholdContainer/ThresholdPressure"]
+[editable path="Dynamics/DynamicsPanel/VBoxContainer/ThresholdContainer/ThresholdVelocity"]
