@@ -96,8 +96,7 @@ func _set_bit_rect(p: Vector2i, project: Project, prev_selection_map: SelectionM
 	var tilemap := project.get_current_cel() as CelTileMap
 	var pixel_coords := p * tilemap.get_tile_size()
 	if _intersect:
-		select_tilemap_cell(
-			tilemap, pixel_coords, project.selection_map, prev_selection_map.is_pixel_selected(p)
-		)
+		var was_selected := prev_selection_map.is_pixel_selected(pixel_coords + tilemap.offset)
+		select_tilemap_cell(tilemap, pixel_coords, project.selection_map, was_selected)
 	else:
 		select_tilemap_cell(tilemap, pixel_coords, project.selection_map, !_subtract)

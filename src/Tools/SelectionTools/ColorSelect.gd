@@ -55,9 +55,8 @@ func apply_selection(pos: Vector2i) -> void:
 				var p := cell_coords * tilemap_cel.get_tile_size()
 				if cell.index == tile_index:
 					if _intersect:
-						select_tilemap_cell(
-							cel, p, project.selection_map, prev_selection_map.is_pixel_selected(p)
-						)
+						var was_selected := prev_selection_map.is_pixel_selected(p + cel.offset)
+						select_tilemap_cell(cel, p, project.selection_map, was_selected)
 					else:
 						select_tilemap_cell(cel, p, project.selection_map, not _subtract)
 	else:
