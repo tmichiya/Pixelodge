@@ -205,6 +205,30 @@ static func get_mirrors(project: Project) -> Array[Array]:
 	return mirrors
 
 
+## Returns the functions of [method get_mirrors] that are not only horizontal or vertical.
+static func get_diagonal_mirrors(project: Project) -> Array[Array]:
+	if not Tools.diagonal_xy_mirror and not Tools.diagonal_x_minus_y_mirror:
+		return []
+	var mirrors := get_mirrors(project)
+	if Tools.horizontal_mirror or Tools.vertical_mirror:
+		mirrors = mirrors.filter(func(mirror: Array) -> bool: return mirror[1].x == 0)
+	return mirrors
+
+
+## Returns the copies of [param rect] in all mirrors.
+static func get_mirrored_rects(rect: Rect2i, project: Project) -> Array[Rect2i]:
+	var rects: Array[Rect2i] = []
+	for mirror in get_mirrors(project):
+		var x_axis: Vector2i = mirror[1]
+		var y_axis: Vector2i = mirror[2]
+		# The end of a pixel is the start of its mirrored copy if the axis is flipped.
+		var origin: Vector2i = mirror[0] - (x_axis + y_axis).min(Vector2i.ZERO)
+		var start := origin + rect.position.x * x_axis + rect.position.y * y_axis
+		var end := origin + rect.end.x * x_axis + rect.end.y * y_axis
+		rects.append(Rect2i(start, end - start).abs())
+	return rects
+
+
 ## Returns the area outside of which nothing can be drawn.
 func get_drawable_area() -> Rect2i:
 	var project := _tool._stroke_project
