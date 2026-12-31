@@ -91,13 +91,20 @@ func every_size(): # filled shapes with a brush are the same as the brush at eve
 				else: got = node._get_shape_mask(Rect2i(4, 3, x, y), area); pixels = node._get_shape_points_filled(Vector2i(4, 3), Vector2i(x, y))
 				var wanted = DrawMask.new(area); wanted.add_brush(painter.get_brush(), pixels); var whole = DrawMask.new(area); whole.add_mask(got); same = same and whole.image.get_data() == wanted.image.get_data()
 			ok("every size of %s with %s" % [tool, b], same)
+func is_inside(q, points): # Geometry2D.is_point_in_polygon is wrong for a few pixels if the line that it tests meets a corner
+	var odd = false
+	for i in points.size():
+		var a = points[i - 1]; var b = points[i]; var c = (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x)
+		if c == 0 and q.x >= mini(a.x, b.x) and q.x <= maxi(a.x, b.x) and q.y >= mini(a.y, b.y) and q.y <= maxi(a.y, b.y): return true
+		if (a.y > q.y) != (b.y > q.y) and (c > 0) == (b.y > a.y): odd = not odd
+	return odd
 func every_polygon(): # the filling of random polygons is the same as testing every pixel
 	var s = 9; var same = true
 	for n in 200:
 		var pts: Array[Vector2i] = []; for i in 1 + n % 9: s = (s * 1103515245 + 12345) & 0x7fffffff; pts.append(Vector2i((s >> 8) % 36 - 4, (s >> 16) % 30 - 4))
-		var area = Rect2i(-2, -1, 31, 24) if n % 3 else Rect2i(-6, -6, 44, 40); var got = DrawMask.new(area); var wanted = DrawMask.new(area); var polygon = PackedVector2Array(pts)
+		var area = Rect2i(-2, -1, 31, 24) if n % 3 else Rect2i(-6, -6, 44, 40); var got = DrawMask.new(area); var wanted = DrawMask.new(area)
 		for r in DrawingAlgos.get_polygon_filling(pts, area): got.add_rect(r)
-		for x in range(area.position.x, area.end.x): for y in range(area.position.y, area.end.y): if Geometry2D.is_point_in_polygon(Vector2(x, y), polygon): wanted.add_rect(Rect2i(x, y, 1, 1))
+		for x in range(area.position.x, area.end.x): for y in range(area.position.y, area.end.y): if pts.size() > 2 and is_inside(Vector2i(x, y), pts): wanted.add_rect(Rect2i(x, y, 1, 1))
 		if got.image.get_data() != wanted.image.get_data(): same = false; print("DBG polygon ", pts)
 	ok("filling of random polygons", same)
 func _ready():

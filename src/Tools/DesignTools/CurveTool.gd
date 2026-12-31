@@ -227,14 +227,14 @@ func _draw_shape() -> void:
 			_set_pixel(point)
 		if _fill_inside:
 			for area in _get_filling(points):
-				for y in range(area.position.y, area.end.y):
-					for coord in _draw_tool(Vector2i(area.position.x, y)):
+				for x in range(area.position.x, area.end.x):
+					for coord in _draw_tool(Vector2i(x, area.position.y)):
 						_set_pixel(coord)
 	_clear()
 	commit_undo("Draw Shape")
 
 
-## Returns the area inside of [param points], as rectangles with a width of one pixel.
+## Returns the area inside of [param points], as rectangles with a height of one pixel.
 func _get_filling(points: Array[Vector2i]) -> Array[Rect2i]:
 	var brush_rect := Rect2i(0, 0, 1, 1) if is_image_brush() else _painter.get_brush().rect
 	for point in points:

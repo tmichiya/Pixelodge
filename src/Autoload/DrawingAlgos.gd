@@ -328,41 +328,60 @@ func get_rounded_rect_points_filled(pos: Vector2i, size: Vector2i, radius: int) 
 	return points
 
 
-## Returns the pixels of [param area] that are inside of a polygon, according to
-## [method Geometry2D.is_point_in_polygon], as rectangles with a width of one pixel.
+## Returns the pixels of [param area] that are inside of a polygon or exactly on its lines, as
+## rectangles with a height of one pixel that do not overlap. Where the polygon crosses itself,
+## the areas that are surrounded an even number of times are outside.
 func get_polygon_filling(points: Array[Vector2i], area: Rect2i) -> Array[Rect2i]:
 	var filling: Array[Rect2i] = []
-	if points.is_empty():
+	if points.size() < 3 or not area.has_area():
 		return filling
-	var polygon := PackedVector2Array(points)
-	# Only the pixels next to the lines have to be tested. The ones between two lines are either all
-	# inside or all outside.
-	var tested_rows: Array[Dictionary] = []
-	tested_rows.resize(area.size.x)
+	var top := area.position.y
+	var bottom := area.end.y
+	# Where the lines cross the middle of every row, and the pixels that are on the lines anyway.
+	var crossings: Array[PackedFloat64Array] = []
+	var spans: Array[Array] = []
+	for row in area.size.y:
+		crossings.append(PackedFloat64Array())
+		spans.append([])
 	for i in points.size():
-		for pixel in Geometry2D.bresenham_line(points[i - 1], points[i]):
-			if pixel.x >= area.position.x and pixel.x < area.end.x:
-				for y in range(pixel.y - 1, pixel.y + 2):
-					if y >= area.position.y and y < area.end.y:
-						tested_rows[pixel.x - area.position.x][y] = true
-	for column in area.size.x:
-		var x := area.position.x + column
-		var rows := tested_rows[column].keys()
-		rows.sort()
-		rows.append(area.end.y)
-		var next := area.position.y  # The first pixel that has not been tested yet.
-		var start := next
-		for row: int in rows:
-			if row > next:
-				if not Geometry2D.is_point_in_polygon(Vector2(x, next), polygon):
-					if next > start:
-						filling.append(Rect2i(x, start, 1, next - start))
-					start = row
-			if row == area.end.y or not Geometry2D.is_point_in_polygon(Vector2(x, row), polygon):
-				if row > start:
-					filling.append(Rect2i(x, start, 1, row - start))
-				start = row + 1
-			next = row + 1
+		var start := points[i - 1]
+		var end := points[i]
+		if end.y >= top and end.y < bottom:
+			# Horizontal lines contain their ends.
+			var other := start.x if start.y == end.y else end.x
+			spans[end.y - top].append(Vector2i(mini(other, end.x), maxi(other, end.x)))
+		if start.y == end.y:
+			continue
+		if start.y > end.y:
+			var first := end
+			end = start
+			start = first
+		var width := end.x - start.x
+		var height := float(end.y - start.y)
+		# The last row belongs to the next line, so that corners are not counted twice.
+		for y in range(maxi(start.y, top), mini(end.y, bottom)):
+			crossings[y - top].append(start.x + (y - start.y) * width / height)
+	for row in area.size.y:
+		var row_spans := spans[row]
+		var row_crossings := crossings[row]
+		row_crossings.sort()
+		for i in range(0, row_crossings.size(), 2):
+			row_spans.append(Vector2i(ceili(row_crossings[i]), floori(row_crossings[i + 1])))
+		row_spans.sort()
+		var next := area.position.x  # The first pixel that is not a part of the filling yet.
+		var rect := Rect2i(next, top + row, 0, 1)
+		for span: Vector2i in row_spans:
+			var span_end := mini(span.y + 1, area.end.x)
+			if span_end <= next:
+				continue
+			if span.x > next:
+				if rect.has_area():
+					filling.append(rect)
+				rect.position.x = span.x
+			rect.size.x = span_end - rect.position.x
+			next = span_end
+		if rect.has_area():
+			filling.append(rect)
 	return filling
 
 
