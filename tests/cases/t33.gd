@@ -31,5 +31,5 @@ func _ready():
 	ok("double click %s" % count(), count() == 21 and not n._drawing); await undo(); await get_tree().create_timer(.3).timeout
 	await click(n, 2, 2); await click(n, 9, 2); var p2 = await fresh(Vector2i(16,16)); ok("project switch", not n._drawing and Tools.active_multi_state_tools == 0 and pr.can_undo and p2.can_undo)
 	await click(n, 2, 2); await click(n, 9, 2); await key("U"); ok("tool switch", Tools.active_multi_state_tools == 0 and count() == 0)
-	var t = Global.top_menu_container; await p(t.edit_menu, "Polygon Tool"); ok("menu", Tools.get_tool(1).tool_node.get_script().resource_path.ends_with("PolygonTool.gd")); await shot("polytool")
+	var t = Global.top_menu_container; await p(t.edit_menu, Tools.tools["PolygonTool"].get_text()); ok("menu", Tools.get_tool(1).tool_node.get_script().resource_path.ends_with("PolygonTool.gd")); await shot("polytool")
 	done()
