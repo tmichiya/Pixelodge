@@ -165,23 +165,13 @@ func _get_shape_mask(rect: Rect2i, area: Rect2i) -> DrawMask:
 ## Given an origin point and destination point, returns a rect representing
 ## where the shape will be drawn and what is its size
 func _get_result_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
+	if _is_drawn_from_center():
+		return _get_centered_rect(origin, dest)
 	var corners := Tools.edit_unit.expand(origin, dest)
 	origin = corners[0]
 	dest = corners[1]
 	var rect := Rect2i()
-
-	# Center the rect on the mouse
-	if Input.is_action_pressed(&"shape_center"):
-		var new_size := dest - origin
-		# Make rect 1:1 while centering it on the mouse
-		if Input.is_action_pressed(&"shape_perfect"):
-			var square_size := maxi(absi(new_size.x), absi(new_size.y))
-			new_size = Vector2i(square_size, square_size)
-
-		origin -= new_size
-		dest = origin + 2 * new_size
-
-	# Make rect 1:1 while not trying to center it
+	# Make rect 1:1
 	if Input.is_action_pressed(&"shape_perfect"):
 		var square_size := mini(absi(origin.x - dest.x), absi(origin.y - dest.y))
 		rect.position.x = origin.x if origin.x < dest.x else origin.x - square_size
@@ -195,6 +185,24 @@ func _get_result_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
 	rect.size += Vector2i.ONE
 
 	return rect
+
+
+## The key changes to the other way of drawing while it is held.
+func _is_drawn_from_center() -> bool:
+	return Tools.draw_from_center != Input.is_action_pressed(&"shape_center")
+
+
+## Returns a rect that reaches from [param dest] equally far to the other side of [param origin].
+## With an edit unit, the center is the whole block that contains the origin.
+func _get_centered_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
+	var center := Tools.edit_unit.expand(origin, origin)
+	var corners := Tools.edit_unit.expand(origin, dest)
+	var center_size := center[1] - center[0] + Vector2i.ONE
+	var shape_size := (corners[1] - corners[0]).abs() * 2 + Vector2i.ONE * 2 - center_size
+	if Input.is_action_pressed(&"shape_perfect"):
+		var square_size := maxi(shape_size.x, shape_size.y)
+		shape_size = Vector2i(square_size, square_size)
+	return Rect2i(center[0] - (shape_size - center_size) / 2, shape_size)
 
 
 func _get_points(pos: Vector2i, shape_size: Vector2i) -> Array[Vector2i]:

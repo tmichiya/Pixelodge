@@ -7583,6 +7583,9 @@ msgstr ""
 msgid "Vertical mirror"
 msgstr ""
 
+msgid "Draw from center"
+msgstr ""
+
 msgid "Alpha lock"
 msgstr ""
 

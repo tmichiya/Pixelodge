@@ -13,6 +13,7 @@ enum Options {
 	PIXEL_PERFECT,
 	ALPHA_LOCK,
 	HIDDEN_AREA_LOCK,
+	DRAW_FROM_CENTER,
 }
 
 ## The options that are also buttons of [GlobalToolOptions], which handles their shortcuts.
@@ -26,6 +27,11 @@ const BUTTON_OPTIONS: Dictionary[Options, Dictionary] = {
 	{
 		"text": "Vertical mirroring",
 		"action": &"vertical_mirror",
+	},
+	Options.DRAW_FROM_CENTER:
+	{
+		"text": "Draw from the center",
+		"action": &"draw_from_center",
 	},
 	Options.PIXEL_PERFECT:
 	{

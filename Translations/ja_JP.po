@@ -7595,6 +7595,9 @@ msgstr "左右対称"
 msgid "Vertical mirror"
 msgstr "上下対称"
 
+msgid "Draw from center"
+msgstr "中心から描画のオン/オフ"
+
 msgid "Alpha lock"
 msgstr "アルファをロック"
 

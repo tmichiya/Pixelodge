@@ -35,6 +35,8 @@ var horizontal_mirror := false
 var vertical_mirror := false
 var diagonal_xy_mirror := false
 var diagonal_x_minus_y_mirror := false
+## Makes the first point of rectangles and ellipses their center.
+var draw_from_center := false
 var pixel_perfect := false
 var alpha_locked := false
 var hidden_area_lock := HiddenAreaLock.new()
@@ -414,6 +416,7 @@ func _ready() -> void:
 	diagonal_x_minus_y_mirror = Global.config_cache.get_value(
 		"tools", "diagonal_x_minus_y_mirror", false
 	)
+	draw_from_center = Global.config_cache.get_value("tools", "draw_from_center", false)
 	pixel_perfect = Global.config_cache.get_value("tools", "pixel_perfect", false)
 	alpha_locked = Global.config_cache.get_value("tools", "alpha_locked", false)
 	mouse_controls.load_config()
