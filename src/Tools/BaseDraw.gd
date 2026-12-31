@@ -302,6 +302,7 @@ func _update_brush_image() -> void:
 
 
 func update_mirror_brush() -> void:
+	_mirror_brushes.clear()
 	_mirror_brushes.x = _brush_image.duplicate()
 	_mirror_brushes.x.flip_x()
 	_mirror_brushes.y = _brush_image.duplicate()
@@ -789,6 +790,29 @@ func draw_tool_brush(brush_position: Vector2i) -> void:
 			var y_dst := Vector2i(dst.x, mirror_y)
 			var mirror_brush_y := remove_unselected_parts_of_brush(_mirror_brushes.y, y_dst)
 			_draw_brush_image(mirror_brush_y, _flip_rect(src_rect, brush_size, false, true), y_dst)
+		for mirror in BrushPainter.get_diagonal_mirrors(project):
+			_draw_brush_in_mirror(mirror, dst_rect, dst_rect.position - src_rect.position)
+
+
+## Draws the part of the brush that is inside of [param drawn_rect] in one of the mirrors of
+## [method BrushPainter.get_mirrors]. [param position] is where the whole brush is located.
+func _draw_brush_in_mirror(mirror: Array, drawn_rect: Rect2i, position: Vector2i) -> void:
+	var key := [mirror[1], mirror[2]]
+	if not _mirror_brushes.has(key):
+		var mirrored := _brush_image.duplicate() as Image
+		DrawMask.transform_image(mirrored, mirror[1], mirror[2])
+		_mirror_brushes[key] = mirrored
+	var brush: Image = _mirror_brushes[key]
+	var whole := BrushPainter.mirror_rect(Rect2i(position, _brush_image.get_size()), mirror)
+	var part := BrushPainter.mirror_rect(drawn_rect, mirror).intersection(
+		Rect2i(Vector2i.ZERO, Global.current_project.size)
+	)
+	if not part.has_area():
+		return
+	if part != whole:
+		brush = brush.get_region(Rect2i(part.position - whole.position, part.size))
+	brush = remove_unselected_parts_of_brush(brush, part.position)
+	_draw_brush_image(brush, Rect2i(Vector2i.ZERO, part.size), part.position)
 
 
 func remove_unselected_parts_of_brush(brush: Image, dst: Vector2i) -> Image:
