@@ -7727,6 +7727,9 @@ msgstr "ウィンドウに合わせる"
 msgid "Toggle animation preview panel"
 msgstr "アニメーションプレビューの表示切り替え"
 
+msgid "Toggle tool options panels"
+msgstr "ツールオプションの表示切り替え"
+
 msgid "Scroll unit up"
 msgstr "編集単位1で上へスクロール"
 

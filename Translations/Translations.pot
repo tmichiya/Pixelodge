@@ -7715,6 +7715,9 @@ msgstr ""
 msgid "Toggle animation preview panel"
 msgstr ""
 
+msgid "Toggle tool options panels"
+msgstr ""
+
 msgid "Scroll unit up"
 msgstr ""
 
