@@ -210,6 +210,33 @@ func apply_selection(_position: Vector2i) -> void:
 				_intersect = true
 
 
+## Calls [param selections], which select an area and its mirrored copies. When intersecting,
+## the previous selection is kept where it is inside of any of the areas.
+func _select_mirrored(selections: Array[Callable]) -> void:
+	if not _intersect or selections.size() == 1:
+		for selection in selections:
+			selection.call()
+		return
+	var project := Global.current_project
+	var selection_map := project.selection_map
+	var previous_offset := project.selection_offset
+	var previous := SelectionMap.new()
+	previous.copy_from(selection_map)
+	var result := SelectionMap.new()
+	result.copy_from(selection_map)
+	result.clear()
+	for selection in selections:
+		project.selection_offset = previous_offset
+		selection_map.copy_from(previous)
+		selection.call()
+		if not selection_map.is_invisible():
+			result.blend_rect(
+				selection_map, Rect2i(Vector2i.ZERO, selection_map.get_size()), Vector2i.ZERO
+			)
+	project.selection_offset = previous_offset
+	selection_map.copy_from(result)
+
+
 func select_tilemap_cell(
 	cel: CelTileMap, cell_position: Vector2i, selection: SelectionMap, select: bool
 ) -> void:

@@ -69,9 +69,6 @@ func _ready():
 			Tools.edit_unit.active = 0
 	# it can be changed during a drag
 	await use("RectangleTool"); clear(); node.draw_start(from); node.draw_move(from + Vector2i(5, 5)); node.draw_preview(); var a = shown(); b.button_pressed = false; node.draw_preview(); ok("during a drag", area(a) == Rect2i(25, 23, 11, 11) and area(shown()) == Rect2i(30, 28, 6, 6)); b.button_pressed = true; node.cancel_tool()
-	# other tools only use the key
-	await use("LineTool", {"thickness": 1}); clear(); node.draw_start(from); node.draw_move(from + Vector2i(8, 0)); node.draw_end(from + Vector2i(8, 0)); ok("lines stay", area(points_of(pixels())) == Rect2i(30, 28, 9, 1))
-	Tools.assign_tool("RectSelect", 1); await w(2); var s = Tools.get_tool(1).tool_node; s.draw_start(from); s.draw_move(from + Vector2i(6, 4)); s.draw_end(from + Vector2i(6, 4)); await w(2); ok("selections stay %s" % project.selection_map.get_used_rect(), project.selection_map.get_used_rect() == Rect2i(from, Vector2i(7, 5))); project.selection_map.clear(); project.selection_map_changed()
 	# saved toolbars
 	var added = MainToolbar.NEW_ITEMS + MainToolbar.TOOL_OPTIONS + PackedStringArray(["brush_size"]); added.remove_at(added.find("draw_from_center")); var old_default = MainToolbar.DEFAULT_ITEMS.duplicate(); old_default.remove_at(old_default.find("draw_from_center"))
 	var load_saved = func(items): Global.config_cache.set_value("toolbars", "main", PackedStringArray(items)); Global.config_cache.set_value("toolbars", "main_added_items", added); return Array(bar._load_items())

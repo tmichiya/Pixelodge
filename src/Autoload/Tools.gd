@@ -35,7 +35,8 @@ var horizontal_mirror := false
 var vertical_mirror := false
 var diagonal_xy_mirror := false
 var diagonal_x_minus_y_mirror := false
-## Makes the first point of rectangles and ellipses their center.
+## Makes the first point of lines, rectangles, ellipses and of selections with these shapes
+## their center.
 var draw_from_center := false
 var pixel_perfect := false
 var alpha_locked := false
@@ -1118,6 +1119,11 @@ func _cancel_with_opposite_button(event: InputEvent, button: int) -> bool:
 func _cancel_edge3_pen() -> void:
 	if edge3_pen.is_busy():
 		cancel_active_tool()
+
+
+## The key changes to the other way of drawing while [param is_key_held] is [code]true[/code].
+func is_drawing_from_center(is_key_held := Input.is_action_pressed(&"shape_center")) -> bool:
+	return draw_from_center != is_key_held
 
 
 ## Returns [code]true[/code] if [member alpha_locked] is [code]true[/code]

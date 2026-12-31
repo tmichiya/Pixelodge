@@ -99,17 +99,24 @@ func apply_selection(_position: Vector2i) -> void:
 			operation = 1
 		elif _intersect:
 			operation = 2
-		Global.canvas.selection.select_rect(_rect, operation)
+		var select := Global.canvas.selection.select_rect
+		var selections: Array[Callable] = [select.bind(_rect, operation)]
 		# Handle mirroring
 		for mirror_rect in BrushPainter.get_mirrored_rects(_rect, project):
-			Global.canvas.selection.select_rect(mirror_rect, operation)
+			selections.append(select.bind(mirror_rect, operation))
+		_select_mirrored(selections)
 
 		Global.canvas.selection.commit_undo("Select", undo_data)
 	else:
 		var points := DrawingAlgos.get_ellipse_points_filled(_rect.position, _rect.size)
-		select_points(points, project.selection_map)
+		var selections: Array[Callable] = [select_points.bind(points, project.selection_map)]
 		# Handle mirroring
-		mirror_array(points, select_points.bind(project.selection_map))
+		mirror_array(
+			points,
+			func(mirrored_points: Array[Vector2i]):
+				selections.append(select_points.bind(mirrored_points, project.selection_map))
+		)
+		_select_mirrored(selections)
 
 		Global.canvas.selection.commit_undo("Select", undo_data)
 
@@ -133,6 +140,9 @@ func select_points(points: Array[Vector2i], selection_map: SelectionMap) -> void
 # Given an origin point and destination point, returns a rect representing
 # where the shape will be drawn and what is its size
 func _get_result_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
+	var is_centered := Tools.is_drawing_from_center(_expand_from_center)
+	if is_centered and not Tools.is_placing_tiles():
+		return Tools.edit_unit.get_centered_rect(origin, dest, _square)
 	var corners := Tools.edit_unit.expand(origin, dest)
 	origin = corners[0]
 	dest = corners[1]
@@ -144,7 +154,7 @@ func _get_result_rect(origin: Vector2i, dest: Vector2i) -> Rect2i:
 		dest = Tools.snap_to_rectangular_grid_boundary(dest, grid_size, offset)
 	var rect := Rect2i()
 	# Center the rect on the mouse
-	if _expand_from_center:
+	if is_centered:
 		var new_size := dest - origin
 		# Make rect 1:1 while centering it on the mouse
 		if _square:

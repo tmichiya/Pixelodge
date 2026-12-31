@@ -116,6 +116,30 @@ func expand(origin: Vector2i, dest: Vector2i, is_line := false) -> Array[Vector2
 	return [origin, dest]
 
 
+## Returns the area that reaches from [param dest] equally far to the other side of
+## [param origin]. Its center is the whole block that contains [param origin].
+func get_centered_rect(origin: Vector2i, dest: Vector2i, is_square: bool) -> Rect2i:
+	var center := expand(origin, origin)
+	var corners := expand(origin, dest)
+	var center_size := center[1] - center[0] + Vector2i.ONE
+	var size := (corners[1] - corners[0]).abs() * 2 + Vector2i.ONE * 2 - center_size
+	if is_square:
+		var square_size := maxi(size.x, size.y)
+		size = Vector2i(square_size, square_size)
+	return Rect2i(center[0] - (size - center_size) / 2, size)
+
+
+## Returns the ends of a line that reaches from [param dest] equally far to the other side of
+## [param origin]. Its center is the middle of the block that contains [param origin].
+func expand_line_from_center(origin: Vector2i, dest: Vector2i) -> Array[Vector2i]:
+	var center := expand(origin, origin)
+	var corners := expand(origin, dest, true)
+	for axis in 2:
+		if corners[0][axis] != corners[1][axis]:
+			corners[0][axis] = center[0][axis] + center[1][axis] - corners[1][axis]
+	return corners
+
+
 ## Snaps [param pos] so that its distance from [param start] is a multiple of the unit.
 func snap_distance(start: Vector2i, pos: Vector2i) -> Vector2i:
 	var number := get_active(MOVE_ACTIONS)
