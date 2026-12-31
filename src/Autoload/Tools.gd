@@ -770,11 +770,13 @@ func calculate_mirror_vertical(pos: Vector2i, project: Project, offset := 0) -> 
 
 func calculate_mirror_diagonal(pos: Vector2i, project: Project, flipped := false) -> Vector2i:
 	var symmetry_point := project.x_minus_y_symmetry_point if flipped else project.xy_symmetry_point
-	var symmetry_line := X_MINUS_Y_LINE if flipped else XY_LINE
-	var offset := Vector2(0.5, 0.5)
-	var local_pos := Vector2(pos) + offset - symmetry_point
-	var reflected := local_pos.reflect(symmetry_line)
-	return (reflected + symmetry_point - offset).round()
+	# Every pixel has to be rounded in the same direction, so avoid the errors of Vector2.reflect().
+	if flipped:
+		var distance := floori(symmetry_point.x - symmetry_point.y + 0.5)
+		var distance_y := floori(symmetry_point.y - symmetry_point.x + 0.5)
+		return Vector2i(pos.y + distance, pos.x + distance_y)
+	var sum := floori(symmetry_point.x + symmetry_point.y - 0.5)
+	return Vector2i(sum - pos.y, sum - pos.x)
 
 
 func is_placing_tiles() -> bool:

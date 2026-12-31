@@ -577,8 +577,12 @@ func _is_preview_outdated(key: Array) -> bool:
 			project.size,
 			Tools.horizontal_mirror,
 			Tools.vertical_mirror,
+			Tools.diagonal_xy_mirror,
+			Tools.diagonal_x_minus_y_mirror,
 			project.x_symmetry_point,
 			project.y_symmetry_point,
+			project.xy_symmetry_point,
+			project.x_minus_y_symmetry_point,
 		]
 	)
 	if key == _preview_key and Global.canvas.previews_sprite.texture == _preview_texture:
@@ -607,15 +611,12 @@ func _get_preview_area() -> Rect2i:
 func _show_preview(mask: DrawMask) -> void:
 	var project := Global.current_project
 	var canvas_rect := Rect2i(Vector2i.ZERO, project.size)
-	var mirror_x := Tools.calculate_mirror_horizontal(Vector2i.ZERO, project)
-	var mirror_y := Tools.calculate_mirror_vertical(Vector2i.ZERO, project)
+	if Tools.diagonal_xy_mirror or Tools.diagonal_x_minus_y_mirror:
+		# Pixels outside of the canvas are not drawn in the mirrors.
+		mask = mask.cropped(canvas_rect)
 	var masks: Array[DrawMask] = [mask]
-	if Tools.horizontal_mirror:
-		masks.append(mask.transformed(mirror_x, Vector2i.LEFT, Vector2i.DOWN))
-	if Tools.vertical_mirror:
-		masks.append(mask.transformed(mirror_y, Vector2i.RIGHT, Vector2i.UP))
-		if Tools.horizontal_mirror:
-			masks.append(mask.transformed(mirror_x + mirror_y, Vector2i.LEFT, Vector2i.UP))
+	for mirror in BrushPainter.get_mirrors(project):
+		masks.append(mask.transformed(mirror[0], mirror[1], mirror[2]))
 	var area := Rect2i()
 	for i in masks.size():
 		masks[i] = masks[i].cropped(canvas_rect).shrunk()
