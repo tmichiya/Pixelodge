@@ -54,6 +54,7 @@ const DEFAULT_ITEMS: PackedStringArray = [
 	SPACE,
 	"toggle_color_panels",
 	"toggle_layer_panel",
+	"toggle_layer_properties_panel",
 	"toggle_navigator_panel",
 	"toggle_sprite_panel",
 	"toggle_animation_preview_panel",
@@ -64,11 +65,16 @@ const NEW_ITEMS: PackedStringArray = [
 	SPACE,
 	"toggle_color_panels",
 	"toggle_layer_panel",
+	"toggle_layer_properties_panel",
 	"toggle_navigator_panel",
 	"toggle_sprite_panel",
 	"toggle_animation_preview_panel",
 	"toggle_tool_options_panels",
 ]
+## The new items that are added directly after another one, if it is there, and not at the end.
+const PANEL_NEIGHBORS: Dictionary[String, String] = {
+	"toggle_layer_properties_panel": "toggle_layer_panel",
+}
 ## The items whose buttons belong to [GlobalToolOptions]. If they are new, they are added
 ## after [constant TOOL_OPTIONS_NEIGHBOR].
 const TOOL_OPTIONS: PackedStringArray = [
@@ -195,7 +201,8 @@ func _load_items() -> PackedStringArray:
 	)
 	for item in NEW_ITEMS:
 		if item not in added_items and item not in loaded_items:
-			loaded_items.append(item)
+			var neighbor := loaded_items.find(PANEL_NEIGHBORS.get(item, ""))
+			loaded_items.insert(neighbor + 1 if neighbor > -1 else loaded_items.size(), item)
 	_add_tool_options(loaded_items, added_items)
 	if BRUSH_SIZE not in added_items and BRUSH_SIZE not in loaded_items:
 		loaded_items.insert(0, BRUSH_SIZE)

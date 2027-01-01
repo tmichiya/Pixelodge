@@ -152,6 +152,8 @@ func _init(new_contents: Array[Control], data := {}, default_rect := Rect2i()) -
 		add_to_group(SCALED_WINDOWS_GROUP)
 	else:
 		always_on_top = true
+	# The same color as behind the docked panels. A [Panel] has the one between them.
+	_background.theme_type_variation = &"FilledPanel"
 	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_background)
 	_header.add_theme_constant_override(&"separation", 0)
