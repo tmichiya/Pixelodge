@@ -86,6 +86,7 @@ func restore():
 		layout.reset(); LayoutTools.reset(layout)
 	top.populate_layouts_submenu(); top.set_layout(snap.lay); ui.restore_windows()
 	for i in 2: Tools.assign_tool(snap.tools[i], i + 1, true); Tools.assign_color(snap.colors[i], i + 1)
+	TileSetPanel.placing_tiles = false; TileSetPanel.tile_editing_mode = TileSetPanel.TileEditingMode.AUTO
 	Global.dialog_open(false); Global.can_draw = true; get_viewport().gui_release_focus(); await frames(6)
 	print("STATE projects ", Global.projects.size(), " tabs ", Global.tabs.tab_count, " tab ", Global.tabs.current_tab, " index ", Global.current_project_index, " same ", Global.current_project == Global.projects[-1], " cel ", Global.current_project.current_frame, ",", Global.current_project.current_layer, " win ", get_window().size, " auto ", Global.autosave_interval if "autosave_interval" in Global else "")
 func _ready():

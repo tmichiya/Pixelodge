@@ -76,7 +76,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Ignore in onion skinning:"
 
-[node name="OnionIgnoreButton" type="CheckButton" parent="." unique_id=61331848 groups=["VisualLayers"]]
+[node name="OnionIgnoreButton" type="CheckBox" parent="." unique_id=61331848 groups=["VisualLayers"]]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "On"
@@ -86,7 +86,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Use cel image for effects:"
 
-[node name="UseCelImageButton" type="CheckButton" parent="." unique_id=150818687 groups=["VisualLayers"]]
+[node name="UseCelImageButton" type="CheckBox" parent="." unique_id=150818687 groups=["VisualLayers"]]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "On"
@@ -134,7 +134,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 0
 text = "Place-only mode:"
 
-[node name="PlaceOnlyModeCheckButton" type="CheckButton" parent="." unique_id=778050964 groups=["TilemapLayers"]]
+[node name="PlaceOnlyModeCheckButton" type="CheckBox" parent="." unique_id=778050964 groups=["TilemapLayers"]]
 layout_mode = 2
 tooltip_text = "Enabling place-only mode is a permanent action. Once activated, you will only be able to place tiles, and you won't be able to modify existing tiles anymore on this layer."
 mouse_default_cursor_shape = 2

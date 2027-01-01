@@ -50,7 +50,7 @@ func _ready():
 	await drag(Vector2i(4, 2)); Global.canvas.selection.transform_content_cancel(); await w(2); ok("canceled leaves nothing", look() == b and steps() == s); var t = await move_tool(); await drag(Vector2i(4, 2), false); t.cancel_tool(); await w(2); await confirm(); ok("canceled while dragging", look() == b)
 	await build(); await pick([[0, 1]], [0, 1]); await selected(Rect2i(0, 0, 9, 20)); await drag(Vector2i(4, 2)); await undo(); ok("undo while it is active", look() == b and not Global.canvas.selection.transformation_handles.is_transforming()); await redo(); await confirm(); await undo(); ok("nothing is lost", look() == b)
 	# tiles
-	await build(true); await pick([[0, 1]], [0, 1]); await selected(Rect2i(0, 0, 9, 20)); b = look(); s = steps(); await drag(Vector2i(4, 4)); await confirm(); var moved = look(); ok("tiles", moved != b and steps() == s + 1); await undo(); ok("tiles undone", look() == b); await redo(); ok("tiles redone", look() == moved)
+	await build(true); await pick([[0, 1]], [0, 1]); await selected(Rect2i(0, 0, 9, 20)); b = look(); s = steps(); await drag(Vector2i(4, 4)); await confirm(); var moved = look(); ok("tiles %s %s %s" % [moved != b, steps() - s, Tools.is_placing_tiles()], moved != b and steps() == s + 1); await undo(); ok("tiles undone", look() == b); await redo(); ok("tiles redone", look() == moved)
 	# locked layers stay, with and without a selection
 	for r in [null, Rect2i(0, 0, 24, 20)]:
 		await build(); pr.layers[0].locked = true; await pick([[0, 0], [0, 1], [0, 2]], [0, 1]); if r: await selected(r)

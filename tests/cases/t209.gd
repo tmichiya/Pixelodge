@@ -32,7 +32,7 @@ func _ready():
 	for x in [["Bucket", false], ["RectSelect", false], ["LineTool", true], ["Text", true], ["Pan", false], ["IsometricBoxTool", true], ["PaintSelect", null], ["Pencil", true]]:
 		Tools.assign_tool(x[0], L); await w(3); var s = BrushSizeField.find_source(L); var e = s != null if x[1] == null else x[1]; ok("%s editable %s" % [x[0], f.editable], f.editable == e and (s == null or (s.value == f.value and s.suffix == f.suffix)))
 	Tools.assign_tool("Bucket", L); await w(3); await shot("fs_gray"); Tools.assign_tool("Pencil", L); await w(2)
-	var C = Global.config_cache; var saved = tb.items; C.set_value("toolbars", "main", PackedStringArray(["undo", "redo"])); C.set_value("toolbars", "main_added_items", MainToolbar.TOOL_OPTIONS + MainToolbar.NEW_ITEMS.slice(0, 6))
+	var C = Global.config_cache; var saved = tb.items; C.set_value("toolbars", "main", PackedStringArray(["undo", "redo"])); C.set_value("toolbars", "main_added_items", MainToolbar.TOOL_OPTIONS + MainToolbar.NEW_ITEMS.slice(0, 7))
 	ok("old toolbars", tb._load_items() == PackedStringArray(["brush_size", "|", "undo", "redo", "toggle_tool_options_panels"])); C.set_value("toolbars", "main", PackedStringArray(["undo"])); ok("only once", tb._load_items() == PackedStringArray(["undo"])); tb.set_items(PackedStringArray(["undo"])); await w(3); ok("removed", tb._brush_size_field == null)
 	var d = top.toolbar_dialog; d.open(); await w(3); ok("can be added", range(d.available_list.item_count).any(func(i): return d.available_list.get_item_metadata(i) == "brush_size")); d.hide(); tb.set_items(saved); await w(3); ok("back", tb._brush_size_field.is_visible_in_tree())
 	# the timeline
