@@ -199,7 +199,6 @@ func draw_layers(force_recreate := false) -> void:
 		# Draw current frame layers
 		for i in project.layers.size():
 			_update_texture_array_layer(project, project.layers[i])
-		layer_metadata_texture.set_image(layer_metadata_image)
 	else:  # Update the TextureArray
 		if layer_texture_array.get_layers() > 0:
 			# Groups are blended after the loop, so it only happens once for all of their children.
@@ -236,11 +235,25 @@ func draw_layers(force_recreate := false) -> void:
 					_update_texture_array_layer(project, layer)
 			for group in groups_to_update:
 				_update_texture_array_layer(project, group)
-			layer_metadata_texture.update(layer_metadata_image)
+	if layer_texture_array.get_layers() > 0:
+		_update_metadata_texture(project)
 
 	mandatory_update_layers = []
 	update_all_layers = false
 	_is_drawing = false
+
+
+## The opacity of folders is found out every time, because it does not belong to a single layer.
+func _update_metadata_texture(project: Project) -> void:
+	var frame := project.frames[project.current_frame]
+	var sections := FolderOpacity.get_sections(
+		project.get_ordered_layers(), project.layers, frame, false
+	)
+	var metadata := FolderOpacity.add_to_metadata(layer_metadata_image, sections)
+	if Vector2i(layer_metadata_texture.get_size()) == metadata.get_size():
+		layer_metadata_texture.update(metadata)
+	else:
+		layer_metadata_texture.set_image(metadata)
 
 
 func _update_texture_array_layer(project: Project, layer: BaseLayer) -> void:

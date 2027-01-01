@@ -60,6 +60,13 @@ func blend_children(frame: Frame, animate_params := true, apply_effects := true)
 		DrawingAlgos.set_layer_metadata_image(
 			layer, frame.cels[layer.index], metadata_image, i, true, animate_params, true
 		)
+	var layers: Array[BaseLayer] = []
+	for input in inputs:
+		layers.append(input.layer)
+	metadata_image = FolderOpacity.add_to_metadata(
+		metadata_image,
+		FolderOpacity.get_sections(layers, get_children(true), frame, animate_params)
+	)
 	var changed_rect := _get_changed_rect(inputs, metadata_image.get_data())
 	if changed_rect.has_area():
 		_blend_inputs(inputs, metadata_image, changed_rect, image)
@@ -86,7 +93,11 @@ func _blend_children_headless(image: Image, frame: Frame) -> void:
 				layer.blend_children(frame), Rect2i(Vector2i.ZERO, project.size), Vector2i.ZERO
 			)
 		else:
+			var behind: Image = image.duplicate()
 			layer._blend_children_headless(image, frame)
+			var cel_opacity := frame.cels[layer.index].get_final_opacity(layer)
+			if cel_opacity < 1.0:
+				FolderOpacity.fade_image(behind, image, cel_opacity)
 
 
 ## Adds the images of the children to [param inputs]. If a child group is set to pass through mode,

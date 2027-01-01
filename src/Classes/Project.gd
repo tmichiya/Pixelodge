@@ -1122,6 +1122,14 @@ func order_layers(frame_index := current_frame) -> void:
 	ordered_layers.sort_custom(_z_index_sort.bind(frame_index))
 
 
+## Returns the layers in the order in which they are blended.
+func get_ordered_layers() -> Array[BaseLayer]:
+	var result: Array[BaseLayer] = []
+	for layer_index in ordered_layers:
+		result.append(layers[layer_index])
+	return result
+
+
 ## Used as a [Callable] for [method Array.sort_custom] to sort layers
 ## while taking each cel's z-index into account.
 func _z_index_sort(a: int, b: int, frame_index: int) -> bool:

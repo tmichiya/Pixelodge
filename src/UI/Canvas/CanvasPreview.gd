@@ -84,6 +84,10 @@ func _draw_layers() -> void:
 		Canvas.get_canvas_cel_image(cel, layer, cel_image)
 		textures.append(cel_image)
 		DrawingAlgos.set_layer_metadata_image(layer, cel, metadata_image, textures.size() - 1)
+	metadata_image = FolderOpacity.add_to_metadata(
+		metadata_image,
+		FolderOpacity.get_sections(project.get_ordered_layers(), project.layers, current_frame)
+	)
 	var texture_array := Texture2DArray.new()
 	texture_array.create_from_images(textures)
 	material.set_shader_parameter("layers", texture_array)

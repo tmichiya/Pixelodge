@@ -51,13 +51,17 @@ func factor(fr, s, i):
 		for k in f.size():
 			var a = m[k].a * opa(fr, s[i + 1]); f[k] = a if s[i + 1].mask_mode == BaseLayer.MaskModes.SHOW else 1 - a
 	return f
+func fade(old, new, o): # a folder that passes through is faded as a whole
+	for k in old.size():
+		var a = lerpf(old[k].a, new[k].a, o); var c = (old[k] * (old[k].a * (1 - o)) + new[k] * (new[k].a * o)) / a if a > 0 else Color(0, 0, 0, 0); c.a = a; new[k] = c
+	return new
 func comp(fr, pr, parent, acc):
 	var s = sibs(pr, parent)
 	for i in s.size():
 		var l = s[i]
 		if not l.visible or ismask(s, i): continue
 		if l is GroupLayer and l.blend_mode == BaseLayer.BlendModes.PASS_THROUGH and not involved(s, i):
-			acc = comp(fr, pr, l, acc); continue
+			acc = fade(acc, comp(fr, pr, l, acc.duplicate()), opa(fr, l)); continue
 		var img = pix(fr, l); var f = factor(fr, s, i); var o = opa(fr, l); var b = base(s, i)
 		var bi; var bf
 		if b >= 0:
