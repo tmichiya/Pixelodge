@@ -20,8 +20,14 @@ var preview_images: Dictionary[PixelCel, ImageExtended] = {}:
 	set(value):
 		if value.is_empty() and preview_images.is_empty():
 			return
+		var cels := preview_images.keys() + value.keys()
 		preview_images = value
-		update_all_layers = true
+		# Updating layers that did not change is slow in big files.
+		var project := Global.current_project
+		for cel: BaseCel in cels:
+			var layer := project.frames[project.current_frame].cels.find(cel)
+			if layer != -1:
+				mandatory_update_layers.append(layer)
 		queue_redraw()
 ## If [code]true[/code], a dialog uses the canvas to show its result, and only the view can change.
 var is_locked := false:
@@ -325,7 +331,7 @@ func _upload_layer(layer: BaseLayer, ordered_index: int) -> void:
 		content = [cel.offset, image.get_size(), image.get_format(), image.get_data()]
 		if content == _uploaded_contents[ordered_index]:
 			return
-		image = project.crop_image_to_project_size(image, cel.offset)
+		image = _get_project_sized_image(project, image, cel.offset)
 	else:
 		image = Image.new()
 		get_canvas_cel_image(cel, layer, image)

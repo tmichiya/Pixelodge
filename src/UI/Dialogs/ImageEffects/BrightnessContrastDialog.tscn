@@ -6,7 +6,7 @@
 
 [node name="BrightnessContrastDialog" unique_id=954387416 instance=ExtResource("1_5wfra")]
 title = "Adjust Brightness/Contrast"
-size = Vector2i(578, 455)
+size = Vector2i(380, 455)
 script = ExtResource("2_msv0o")
 
 [node name="HSplitContainer" parent="." index="2" unique_id=318277213]

@@ -5,5 +5,5 @@
 
 [node name="RGBDialog" instance=ExtResource("1")]
 title = "Adjust RGB"
-size = Vector2i(578, 257)
+size = Vector2i(380, 190)
 script = ExtResource("2")

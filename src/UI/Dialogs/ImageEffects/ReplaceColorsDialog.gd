@@ -1,11 +1,9 @@
-extends ImageEffect
+extends CanvasImageEffect
 ## Replaces one or more colors of the image with other colors.
 ##
-## The result is shown directly on the canvas, and the colors can be picked from it. Nothing of the
-## project changes until the dialog is confirmed. See [member Canvas.preview_images].
+## The colors can be picked from the canvas.
 
 const PICKER_ICON := preload("res://assets/graphics/tools/colorpicker.svg")
-const SCREEN_MARGIN := 8.0  ## The smallest distance to the edges of the canvas and the window.
 
 ## If [code]false[/code], only one color can be replaced at a time.
 @export var has_multiple_pairs := false
@@ -13,11 +11,8 @@ const SCREEN_MARGIN := 8.0  ## The smallest distance to the edges of the canvas 
 var _pairs: Array[ColorPair] = []
 var _pair_container := VBoxContainer.new()
 var _swap_check_box := CheckBox.new()
-var _preview_check_box := CheckBox.new()
 var _active_picker: Button  ## The eyedropper that gets the next color, or [code]null[/code].
-var _blockers: Array[CanvasDialogInput] = []
 var _sources: Dictionary[PixelCel, Source] = {}
-var _is_refresh_queued := false
 
 
 class ColorPair:
@@ -143,15 +138,9 @@ class Source:
 		return selected
 
 
-func _init() -> void:
-	exclusive = false  # The canvas has to get the input of the mouse.
-	dims_application = false
-
-
 func _ready() -> void:
 	super()
 	%ShowAnimate.visible = false
-	aspect_ratio_container.visible = false
 	# An eyedropper is turned off first.
 	window_input.connect(_on_window_input)
 	var container: VBoxContainer = $HSplitContainer/VBoxContainer
@@ -170,11 +159,6 @@ func _ready() -> void:
 	_swap_check_box.tooltip_text = "The new colors are also replaced with the original ones"
 	_swap_check_box.toggled.connect(func(_pressed: bool): update_preview())
 	container.add_child(_swap_check_box)
-	_preview_check_box.text = "Preview"
-	_preview_check_box.tooltip_text = "Shows the result on the canvas"
-	_preview_check_box.button_pressed = true
-	_preview_check_box.toggled.connect(func(_pressed: bool): update_preview())
-	container.add_child(_preview_check_box)
 
 
 func _about_to_popup() -> void:
@@ -184,10 +168,12 @@ func _about_to_popup() -> void:
 		_pairs.clear()
 	if _pairs.is_empty():
 		_add_assigned_colors()
-	_preview_check_box.set_pressed_no_signal(true)
-	has_been_confirmed = false
-	Global.transform_content_confirmed.emit()
-	prepare_animator(Global.current_project)
+	super()
+
+
+func _visibility_changed() -> void:
+	super()
+	_set_active_picker(_pairs[0].target_picker if visible else null)
 
 
 func commit_action(cel: Image, project := Global.current_project) -> void:
@@ -229,113 +215,29 @@ static func replace_colors(
 	image.convert(image_format)
 
 
-## The canvas shows the preview, instead of the dialog.
-func set_and_update_preview_image(_frame_idx: int) -> void:
-	update_preview()
-
-
-## Updates the preview once, even if several options change at the same time.
-func update_preview() -> void:
-	if _is_refresh_queued or not visible:
-		return
-	_is_refresh_queued = true
-	_refresh_preview.call_deferred()
-
-
-func _refresh_preview() -> void:
-	_is_refresh_queued = false
-	if not visible:
-		return
-	var images: Dictionary[PixelCel, ImageExtended] = {}
-	if not _preview_check_box.button_pressed:
-		Global.canvas.preview_images = images
-		return
-	var project := Global.current_project
+func _get_preview_image(cel: PixelCel) -> Image:
+	if not _sources.has(cel):
+		var project := Global.current_project
+		var selection: Image
+		if selection_checkbox.button_pressed and project.has_selection:
+			selection = project.selection_map.return_cropped_copy(project, project.size)
+		var image := project.crop_image_to_project_size(cel.get_image(), cel.offset)
+		_sources[cel] = Source.new(image, selection)
 	var new_colors := _get_new_colors()
-	var selection: Image
-	if selection_checkbox.button_pressed and project.has_selection:
-		selection = project.selection_map.return_cropped_copy(project, project.size)
-	for cel in _get_shown_cels():
-		if not _sources.has(cel):
-			var cel_image := project.crop_image_to_project_size(cel.get_image(), cel.offset)
-			_sources[cel] = Source.new(cel_image, selection)
-		var source := _sources[cel]
-		source.forget_other_colors(new_colors)
-		var result := ImageExtended.new()
-		result.frame_palette = cel.frame_palette
-		result.copy_from_custom(source.get_result(new_colors), cel.get_image().is_indexed)
-		images[cel] = result
-	Global.canvas.preview_images = images
+	_sources[cel].forget_other_colors(new_colors)
+	return _sources[cel].get_result(new_colors)
 
 
-## Returns the cels of the current frame that will change, from the top to the bottom.
-## Uses the same conditions as [method ImageEffect._confirmed].
-func _get_shown_cels() -> Array[PixelCel]:
-	var project := Global.current_project
-	var cels: Array[PixelCel] = []
-	var layers := project.get_ordered_layers()
-	layers.reverse()
-	for layer in layers:
-		if affect == SELECTED_CELS:
-			if [project.current_frame, layer.index] not in project.selected_cels:
-				continue
-		var cel := project.frames[project.current_frame].cels[layer.index]
-		if not cel is PixelCel or not layer.can_layer_get_drawn():
-			continue
-		if cel is CelTileMap and cel.place_only_mode:
-			continue
-		cels.append(cel)
-	return cels
-
-
-## Something else than the colors has changed.
 func _forget_sources() -> void:
 	_sources.clear()
-	update_preview()
-
-
-func _on_SelectionCheckBox_toggled(_button_pressed: bool) -> void:
-	_forget_sources()
-
-
-func _visibility_changed() -> void:
 	super()
-	var canvas := Global.canvas
-	canvas.is_locked = visible
-	if visible:
-		if not Global.cel_switched.is_connected(_forget_sources):
-			Global.cel_switched.connect(_forget_sources)
-			Global.project_about_to_switch.connect(hide)
-		_block_windows()
-		_set_active_picker(_pairs[0].target_picker)
-		_forget_sources()
-		_move_beside_picture.call_deferred()
-		return
-	if Global.cel_switched.is_connected(_forget_sources):
-		Global.cel_switched.disconnect(_forget_sources)
-		Global.project_about_to_switch.disconnect(hide)
-	for blocker in _blockers:
-		if is_instance_valid(blocker):
-			blocker.queue_free()
-	_blockers.clear()
-	_set_active_picker(null)
-	_sources.clear()
-	canvas.preview_images = {}
 
 
-## Only the view of the canvas can be changed in the other windows while the dialog is open.
-func _block_windows() -> void:
-	var windows: Array[Node] = [get_tree().root]
-	windows.append_array(get_tree().root.find_children("*", "Window", true, false))
-	for window: Window in windows:
-		if window == self or is_ancestor_of(window) or window is Popup or not window.visible:
-			continue
-		var blocker := CanvasDialogInput.new()
-		blocker.canvas_clicked.connect(_on_canvas_clicked)
-		blocker.escape_pressed.connect(_on_escape_pressed)
-		blocker.enter_pressed.connect(func(): get_ok_button().pressed.emit())
-		window.add_child(blocker)
-		_blockers.append(blocker)
+func _on_escape_pressed() -> void:
+	if is_instance_valid(_active_picker):
+		_set_active_picker(null)
+	else:
+		super()
 
 
 func _on_canvas_clicked(point: Vector2i) -> void:
@@ -382,55 +284,6 @@ func _on_window_input(event: InputEvent) -> void:
 		if is_instance_valid(_active_picker):
 			_set_active_picker(null)
 			set_input_as_handled()
-
-
-func _on_escape_pressed() -> void:
-	if is_instance_valid(_active_picker):
-		_set_active_picker(null)
-	else:
-		get_cancel_button().pressed.emit()
-
-
-## Moves the dialog to where it covers as little of the picture as possible.
-func _move_beside_picture() -> void:
-	if not visible:
-		return
-	var window := Global.main_viewport.get_window()
-	var window_rect := Rect2(Vector2.ZERO, window.get_visible_rect().size)
-	var canvas_rect := Global.main_viewport.get_global_rect()
-	var dialog_size := Vector2(size)
-	var title_height := 0.0
-	if is_embedded():
-		title_height = get_theme_constant(&"title_height")
-	else:
-		dialog_size /= window.get_final_transform().get_scale()
-	dialog_size.y += title_height
-	var picture := _get_picture_rect().intersection(canvas_rect)
-	var best_place := Rect2()
-	var best_overlap := INF
-	for area: Rect2 in [canvas_rect, window_rect]:
-		area = area.grow(-SCREEN_MARGIN)
-		var free := (area.size - dialog_size).max(Vector2.ZERO)
-		# The right side comes first, because it is the closest one to the colors and layers.
-		for side: Vector2 in [Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(0, 1)]:
-			var place := Rect2(area.position + free * side, dialog_size)
-			var overlap := place.intersection(picture).get_area()
-			if overlap < best_overlap:
-				best_overlap = overlap
-				best_place = place
-	var start := best_place.position + Vector2(0, title_height)
-	position = Vector2i(PopupPlace.get_popup_point(self, window, start).round())
-
-
-## Returns where the picture is displayed, in the coordinates of the main window.
-func _get_picture_rect() -> Rect2:
-	var container := Global.main_viewport
-	var viewport := container.get_child(0) as SubViewport
-	var to_window := container.get_global_transform().scaled_local(
-		container.size / Vector2(viewport.size)
-	)
-	to_window *= viewport.get_final_transform() * viewport.canvas_transform
-	return to_window * Rect2(Vector2.ZERO, Global.current_project.size)
 
 
 func _get_new_colors() -> Dictionary[int, int]:

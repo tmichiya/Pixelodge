@@ -45,6 +45,16 @@ func handle_texture_blit_shader(
 	params: Dictionary,
 	size: Vector2i,
 ) -> void:
+	var drawable_image := blit_texture(ImageTexture.create_from_image(img), shader, params, size)
+	drawable_image.convert(img.get_format())
+	img.copy_from(drawable_image)
+
+
+## Returns [param texture] after [param shader] has been applied, which has to be a shader with the
+## mode [constant Shader.MODE_TEXTURE_BLIT].
+static func blit_texture(
+	texture: Texture2D, shader: Shader, params: Dictionary, size: Vector2i
+) -> Image:
 	var drawable_texture := DrawableTexture2D.new()
 	drawable_texture.setup(size.x, size.y, DrawableTexture2D.DRAWABLE_FORMAT_RGBA8)
 	var material := ShaderMaterial.new()
@@ -53,12 +63,8 @@ func handle_texture_blit_shader(
 	for key in params:
 		material.set_shader_parameter(key, params[key])
 
-	drawable_texture.blit_rect(
-		Rect2i(0, 0, size.x, size.y), ImageTexture.create_from_image(img), Color.WHITE, 0, material
-	)
-	var drawable_image := drawable_texture.get_image()
-	drawable_image.convert(img.get_format())
-	img.copy_from(drawable_image)
+	drawable_texture.blit_rect(Rect2i(Vector2i.ZERO, size), texture, Color.WHITE, 0, material)
+	return drawable_texture.get_image()
 
 
 func handle_canvas_item_shader(
