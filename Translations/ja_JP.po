@@ -7022,11 +7022,11 @@ msgstr "追加の繰り返し回数"
 
 #. Used when loading or exporting palettes.
 msgid "Load and add"
-msgstr "読み込んで追加"
+msgstr "外部パレットを追加"
 
 #. Used when loading or exporting palettes.
 msgid "Load and replace"
-msgstr "読み込んで置き換え"
+msgstr "現在のパレットを外部パレットに置き換え"
 
 #. Used when loading or exporting palettes.
 msgid "Export to file"
