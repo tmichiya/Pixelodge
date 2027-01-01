@@ -10,6 +10,8 @@ uniform sampler2DArray layers : filter_nearest;
 // the mask modes. 0 means it's not a mask, ~0.4 only shows the layer below where the mask has been
 // drawn, and ~0.8 hides the layer below where the mask has been drawn.
 // If the third row is ~0.2, the layer has already been blended by its group and has to be skipped.
+// If there are pass through groups with an opacity, there are two more rows for each level of them:
+// the opacity, and where the layers of a group start (0.25), end (0.5), or both (0.75).
 uniform sampler2D metadata : filter_nearest;
 // If it is not negative, this layer is displayed as it is on top of the blended layers,
 // even if it is hidden or behind other layers. Only used while drawing on the canvas.
@@ -21,6 +23,8 @@ uniform int highlighted_layer = -1;
 uniform vec4 highlight_color = vec4(0.0);
 // If it is not negative, this layer is not displayed. Only used while drawing on the canvas.
 uniform int hidden_layer = -1;
+
+const int MAX_GROUP_LEVELS = 16;
 
 // Conversion functions from
 // https://gist.github.com/unitycoder/aaf94ddfe040ec2da93b58d3c65ab9d9
@@ -235,8 +239,30 @@ float get_mask_alpha(int index, int layer_count, vec2 uv) {
 }
 
 
+// Returns where the layers of pass through groups start (1), end (2), or both (3).
+int get_group_marks(int index, int level) {
+	return int(round(texelFetch(metadata, ivec2(index, 5 + level * 2), 0).r * 4.0));
+}
+
+
+// Mixes the blended layers of a pass through group with everything that is behind the group.
+vec4 fade_group(vec4 behind, vec4 color, float opacity) {
+	float alpha = mix(behind.a, color.a, opacity);
+	if (alpha <= 0.0) {
+		return vec4(0.0);
+	}
+	return vec4(mix(behind.rgb * behind.a, color.rgb * color.a, opacity) / alpha, alpha);
+}
+
+
 void fragment() {
 	ivec2 metadata_size = textureSize(metadata, 0);
+	int group_levels = (metadata_size.y - 4) / 2;
+	// What is behind the group of each level.
+	vec4 behind_groups[MAX_GROUP_LEVELS];
+	for (int level = 0; level < group_levels; level++) {
+		behind_groups[level] = vec4(0.0);
+	}
 	float first_opacity = texelFetch(metadata, ivec2(0, 1), 0).r;
 	vec4 result_color = texture(layers, vec3(UV, 0.0));
 	result_color.a = border_trim(result_color, UV);
@@ -247,6 +273,17 @@ void fragment() {
 	}
 	for(int i = 1; i < metadata_size.x; i++) // Loops through every layer
 	{
+		for (int level = group_levels - 1; level >= 0; level--) {
+			if (get_group_marks(i - 1, level) >= 2) {
+				float group_opacity = texelFetch(metadata, ivec2(i - 1, 4 + level * 2), 0).r;
+				result_color = fade_group(behind_groups[level], result_color, group_opacity);
+			}
+		}
+		for (int level = 0; level < group_levels; level++) {
+			if (get_group_marks(i, level) % 2 == 1) {
+				behind_groups[level] = result_color;
+			}
+		}
 		if (is_mask(i) || i == hidden_layer) {
 			continue;
 		}
@@ -271,6 +308,14 @@ void fragment() {
 		layer_color.a = border_trim(layer_color, uv);
 		layer_color.a *= get_mask_alpha(i, metadata_size.x, UV);
 		result_color = blend(current_blend_mode, layer_color, result_color, current_opacity);
+	}
+	for (int level = group_levels - 1; level >= 0; level--) {
+		if (get_group_marks(metadata_size.x - 1, level) >= 2) {
+			float group_opacity = texelFetch(
+				metadata, ivec2(metadata_size.x - 1, 4 + level * 2), 0
+			).r;
+			result_color = fade_group(behind_groups[level], result_color, group_opacity);
+		}
 	}
 	if (direct_layer >= 0 && direct_layer < metadata_size.x) {
 		vec4 direct_color = texture(layers, vec3(UV, float(direct_layer)));

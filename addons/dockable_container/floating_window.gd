@@ -33,6 +33,9 @@ const EmptyArea := preload("empty_area.gd")
 var contents: Array[Control] = []
 ## The panel that is shown.
 var window_content: Control
+## The name that the window is saved with. The name of the node is a different one
+## if it has been created before the previous window of the same panel was freed.
+var data_name := &""
 var prevent_data_erasure := false
 ## The panels that show the image, which use the right button to draw.
 var main_names := PackedStringArray()
@@ -138,6 +141,7 @@ func _init(new_contents: Array[Control], data := {}, default_rect := Rect2i()) -
 	window_content = contents[0]
 	title = window_content.name
 	name = window_content.name
+	data_name = window_content.name
 	unresizable = false
 	min_size = SMALLEST_SIZE
 	if can_be_native():
@@ -255,7 +259,7 @@ func save_data() -> void:
 		return
 	_save_timer.stop()
 	if _is_initialized:
-		data_changed.emit(name, serialize())
+		data_changed.emit(data_name, serialize())
 
 
 func _queue_save() -> void:
@@ -403,11 +407,12 @@ func take_content(content: Control) -> void:
 		destroy()
 		return
 	if not prevent_data_erasure:
-		data_changed.emit(name, {})
+		data_changed.emit(data_name, {})
 	remove_child(content)
 	contents.erase(content)
 	_hidden_contents.erase(content)
 	name = contents[0].name
+	data_name = contents[0].name
 	_update_contents()
 	if not prevent_data_erasure:
 		save_data()
@@ -480,5 +485,5 @@ func destroy() -> void:
 	_is_initialized = false
 	size_changed.disconnect(window_size_changed)
 	if not prevent_data_erasure:
-		data_changed.emit(name, {})
+		data_changed.emit(data_name, {})
 	queue_free()

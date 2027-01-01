@@ -30,7 +30,7 @@ func _draw() -> void:
 			for cel in project.frames[change].cels:
 				var layer := project.layers[layer_i]
 				if layer.is_visible_in_hierarchy() and not layer.ignore_onion:
-					color.a = opacity / i
+					color.a = opacity / i * FolderOpacity.get_total(layer, project.frames[change])
 					draw_texture(cel.get_frame_texture(), cel.offset, color)
 				layer_i += 1
 	draw_set_transform(position, rotation, scale)

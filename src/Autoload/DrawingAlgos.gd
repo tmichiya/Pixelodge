@@ -65,6 +65,10 @@ func blend_layers(
 	# the second are the opacities, the third are the clipping mask booleans and the
 	# fourth are the mask modes.
 	var metadata_image := Image.create(project.layers.size(), 4, false, Image.FORMAT_R8)
+	var folder_sections := FolderOpacity.get_sections(
+		project.get_ordered_layers(), project.layers, frame
+	)
+	var images_behind_folders: Array[Image] = []  # Only used without a rendering device.
 	for i in project.layers.size():
 		var ordered_index := project.ordered_layers[i]
 		var layer := project.layers[ordered_index]
@@ -85,8 +89,15 @@ func blend_layers(
 				include = false
 		var cel := frame.cels[ordered_index]
 		if DisplayServer.get_name() == "headless":
+			for section in folder_sections:
+				if section.start == i:
+					images_behind_folders.append(image.duplicate())
 			if include:
 				blend_layers_headless(image, project, layer, cel, origin)
+			for s in range(folder_sections.size() - 1, -1, -1):
+				if folder_sections[s].end == i:
+					var behind: Image = images_behind_folders.pop_back()
+					FolderOpacity.fade_image(behind, image, folder_sections[s].opacity)
 		else:
 			var is_blended := (
 				layer.is_blended_by_ancestor()
@@ -112,6 +123,7 @@ func blend_layers(
 	if DisplayServer.get_name() != "headless":
 		var texture_array := Texture2DArray.new()
 		texture_array.create_from_images(textures)
+		metadata_image = FolderOpacity.add_to_metadata(metadata_image, folder_sections)
 		var params := {
 			"layers": texture_array,
 			"metadata": ImageTexture.create_from_image(metadata_image),
@@ -211,6 +223,12 @@ func flatten_layers(
 			metadata_image.set_pixel(i, 2, Color.BLACK)
 	for layer in shown_layers:
 		_set_visible_silently(layer, false)
+	var layers: Array[BaseLayer] = []
+	for i in indices:
+		layers.append(project.layers[i])
+	metadata_image = FolderOpacity.add_to_metadata(
+		metadata_image, FolderOpacity.get_sections(layers, layers, frame)
+	)
 	var texture_array := Texture2DArray.new()
 	texture_array.create_from_images(textures)
 	var params := {

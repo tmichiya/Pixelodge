@@ -129,6 +129,10 @@ func blend_layers(
 			gen.generate_image(cel_image, shader, effect_params, project.size)
 		textures.append(cel_image)
 		DrawingAlgos.set_layer_metadata_image(layer, cel, metadata_image, ordered_index, include)
+	metadata_image = FolderOpacity.add_to_metadata(
+		metadata_image,
+		FolderOpacity.get_sections(project.get_ordered_layers(), project.layers, frame)
+	)
 	var texture_array := Texture2DArray.new()
 	texture_array.create_from_images(textures)
 	var params := {

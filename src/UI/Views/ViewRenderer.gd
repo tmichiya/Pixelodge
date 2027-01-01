@@ -84,6 +84,10 @@ func _update_layers() -> void:
 		DrawingAlgos.set_layer_metadata_image(
 			layer, cel, metadata_image, i, not layer.is_blended_by_ancestor()
 		)
+	metadata_image = FolderOpacity.add_to_metadata(
+		metadata_image,
+		FolderOpacity.get_sections(project.get_ordered_layers(), project.layers, frame)
+	)
 	project.ordered_layers = previous_ordered_layers
 	for cel in changed_cels:
 		cel.frame_palette = null
