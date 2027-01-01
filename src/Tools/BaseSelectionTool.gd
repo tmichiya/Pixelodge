@@ -117,7 +117,7 @@ func draw_start(mouse_pos: Vector2i) -> void:
 		and (!_add and !_subtract and !_intersect or quick_copy)
 		and !_ongoing_selection
 	):
-		if not project.layers[project.current_layer].can_layer_get_drawn():
+		if not project.layers[project.current_layer].can_layer_be_moved():
 			return
 		# Move current selection
 		_move = true

@@ -205,6 +205,10 @@ func accepts_child(_layer: BaseLayer) -> bool:
 	return true
 
 
+func can_layer_be_moved() -> bool:
+	return can_layer_be_modified()
+
+
 func is_blender() -> bool:
 	# The alpha of the entire group is needed for masks, so its children have to be blended first.
 	return blend_mode != BlendModes.PASS_THROUGH or is_part_of_mask()

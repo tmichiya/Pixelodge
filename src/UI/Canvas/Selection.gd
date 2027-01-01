@@ -125,7 +125,7 @@ func transform_content_confirm(
 		original_selection_rect.size, transformation_handles.preview_transform
 	)
 	bounds.position -= bounds.position
-	for cel in get_selected_draw_cels():
+	for cel in get_transformed_cels(is_pasting):
 		var cel_image := cel.get_image()
 		var src := Image.new()
 		src.copy_from(preview_image)
@@ -175,7 +175,7 @@ func transform_content_cancel(project := Global.current_project) -> void:
 		return
 	project.selection_offset = transformation_handles.pre_transform_selection_offset
 	project.selection_map_changed()
-	for cel in get_selected_draw_cels():
+	for cel in get_transformed_cels(is_pasting):
 		var cel_image := cel.get_image()
 		if !is_pasting and cel.transformed_content:
 			cel_image.blit_rect_mask(
@@ -185,8 +185,7 @@ func transform_content_cancel(project := Global.current_project) -> void:
 				project.selection_map.get_selection_rect(project).position - cel.offset
 			)
 			cel.transformed_content = null
-	for cel_index in project.selected_cels:
-		canvas.update_texture(cel_index[1])
+	update_selected_textures()
 	is_pasting = false
 	transformation_handles.only_transforms_selection = false
 	queue_redraw()
@@ -205,7 +204,7 @@ func commit_undo(action: String, undo_data_tmp: Dictionary) -> void:
 				(cel as CelTileMap).re_index_all_cells(true)
 	else:
 		project.update_tilemaps(undo_data_tmp, TileSetPanel.TileEditingMode.AUTO)
-	var redo_data := get_undo_data(undo_data_tmp["undo_image"])
+	var redo_data := get_undo_data(undo_data_tmp["undo_image"], undo_data_tmp["pastes"])
 	project.undo_redo.create_action(action)
 	project.deserialize_cel_undo_data(redo_data, undo_data_tmp)
 	project.undo_redo.add_do_property(project, "selection_offset", redo_data["outline_offset"])
@@ -223,15 +222,16 @@ func commit_undo(action: String, undo_data_tmp: Dictionary) -> void:
 	undo_data.clear()
 
 
-func get_undo_data(undo_image: bool) -> Dictionary:
+func get_undo_data(undo_image: bool, pastes := false) -> Dictionary:
 	var data := {}
 	var project := Global.current_project
 	data[project.selection_map] = project.selection_map.data
 	data["outline_offset"] = project.selection_offset
 	data["undo_image"] = undo_image
+	data["pastes"] = pastes
 
 	if undo_image:
-		project.serialize_cel_undo_data(get_selected_draw_cels(), data)
+		project.serialize_cel_undo_data(get_transformed_cels(pastes), data)
 	return data
 
 
@@ -254,6 +254,27 @@ func get_selected_draw_cels() -> Array[BaseCel]:
 		if project.layers[cel_index[1]].can_layer_get_drawn():
 			cels.append(cel)
 	return cels
+
+
+## Returns the cels that are changed by a transformation of the selected area.
+## If [param pastes] is [code]false[/code], the layers inside of selected folders are included.
+func get_transformed_cels(pastes: bool) -> Array[BaseCel]:
+	if pastes or Tools.is_placing_tiles():
+		return get_selected_draw_cels()
+	return Global.current_project.get_movable_cels(true)
+
+
+## Updates the textures of the selected layers, and the ones that are inside of selected folders.
+func update_selected_textures() -> void:
+	var project := Global.current_project
+	var layer_indices: Dictionary[int, bool] = {}
+	for cel_index in project.selected_cels:
+		layer_indices[cel_index[1]] = true
+		if project.layers[cel_index[1]] is GroupLayer:
+			for child in project.layers[cel_index[1]].get_children(true):
+				layer_indices[child.index] = true
+	for layer_index in layer_indices:
+		canvas.update_texture(layer_index)
 
 
 func _get_selected_draw_images() -> Dictionary[Image, BaseCel]:
@@ -432,7 +453,7 @@ func paste(in_place := false, keeps_indices := false) -> bool:
 
 	if transformation_handles.is_transforming():
 		transform_content_confirm()
-	undo_data = get_undo_data(true)
+	undo_data = get_undo_data(true, true)
 	clear_selection()
 	var project := Global.current_project
 
@@ -532,7 +553,7 @@ func paste_from_clipboard() -> void:
 		return
 	if transformation_handles.is_transforming():
 		transform_content_confirm()
-	undo_data = get_undo_data(true)
+	undo_data = get_undo_data(true, true)
 	clear_selection()
 	var project := Global.current_project
 	clipboard_image.convert(project.get_image_format())

@@ -533,6 +533,11 @@ func can_layer_get_drawn() -> bool:
 	return false
 
 
+## Tells if the pixels of the layer, or the ones of its children, can be moved.
+func can_layer_be_moved() -> bool:
+	return can_layer_get_drawn()
+
+
 ## Tells if the layer allows child layers ([code]true[/code]) or not ([code]true[/code])
 func accepts_child(_layer: BaseLayer) -> bool:
 	return false
