@@ -201,7 +201,7 @@ layout_mode = 2
 
 [node name="PopupMenu" type="PopupMenu" parent="." unique_id=767376756]
 disable_3d = true
-item_count = 7
+item_count = 8
 item_0/text = "Properties"
 item_0/id = 0
 item_1/text = "Layer mask"
@@ -214,8 +214,10 @@ item_4/text = "Flatten visible"
 item_4/id = 3
 item_5/id = 6
 item_5/separator = true
-item_6/text = "Delete layer"
-item_6/id = 5
+item_6/text = "Duplicate layer"
+item_6/id = 7
+item_7/text = "Delete layer"
+item_7/id = 5
 
 [connection signal="pressed" from="HBoxContainer/VisibilityButton" to="." method="_on_visibility_button_pressed"]
 [connection signal="pressed" from="HBoxContainer/LockButton" to="." method="_on_lock_button_pressed"]

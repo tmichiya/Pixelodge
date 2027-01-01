@@ -1075,12 +1075,19 @@ func add_layer(layer: BaseLayer, project: Project) -> void:
 	project.undo_redo.commit_action()
 
 
-## Duplicates all of the selected layers. The copies are placed above the highest one of them.
+## Duplicates all of the selected layers.
 func _on_CloneLayer_pressed() -> void:
 	var project := Global.current_project
 	var selected := PackedInt32Array([project.current_layer])
 	for cel_index in project.selected_cels:
 		selected.append(cel_index[1])
+	duplicate_layers(selected)
+
+
+## Duplicates layers, together with the ones inside of them.
+## The copies are placed above the highest one of them.
+func duplicate_layers(selected: PackedInt32Array) -> void:
+	var project := Global.current_project
 	var indices := project.get_indices_with_children(selected)
 	var top_layer := project.layers[indices[-1]]
 	LayerDuplicator.duplicate_layers(project, indices, top_layer.index + 1, true, top_layer.parent)

@@ -1,7 +1,7 @@
 class_name LayerButton
 extends HBoxContainer
 
-enum MenuOptions { PROPERTIES, MASK, FLATTEN, FLATTEN_VISIBLE, MERGE_DOWN, REMOVE }
+enum MenuOptions { PROPERTIES, MASK, FLATTEN, FLATTEN_VISIBLE, MERGE_DOWN, REMOVE, DUPLICATE = 7 }
 
 const CLIPPING_MASK_ICON := preload("res://assets/graphics/layers/clipping_mask.svg")
 const MASK_SHOW_ICON := preload("res://assets/graphics/layers/mask_show.svg")
@@ -597,6 +597,8 @@ func _on_popup_menu_id_pressed(id: int) -> void:
 		Global.animation_timeline.flatten_layers.call_deferred(indices, true)
 	elif id == MenuOptions.MERGE_DOWN:
 		Global.animation_timeline.merge_down.call_deferred(layer_index)
+	elif id == MenuOptions.DUPLICATE:
+		Global.animation_timeline.duplicate_layers.call_deferred(_get_layer_indices())
 	elif id == MenuOptions.REMOVE:
 		Global.animation_timeline.remove_layers.call_deferred(_get_layer_indices())
 
