@@ -7598,6 +7598,18 @@ msgstr "上下対称"
 msgid "Draw from center"
 msgstr "中心から描画のオン/オフ"
 
+#. The name of a shortcut.
+msgid "Straight line mode"
+msgstr "直線モードのオン/オフ"
+
+#. An option of the tools. Lines look like stairs, and all of their steps are equally long.
+msgid "Only straight lines with even steps"
+msgstr "直線モード"
+
+#. An option of the tools. Lines look like stairs, and all of their steps are equally long.
+msgid "Straight line mode\nOnly lines with steps of equal length can be drawn"
+msgstr "直線モード\n段の長さがそろった直線だけを描画"
+
 msgid "Alpha lock"
 msgstr "透明ピクセルをロック"
 

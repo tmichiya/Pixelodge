@@ -14,6 +14,7 @@ enum Options {
 	ALPHA_LOCK,
 	HIDDEN_AREA_LOCK,
 	DRAW_FROM_CENTER,
+	STRAIGHT_LINE_MODE,
 }
 
 ## The options that are also buttons of [GlobalToolOptions], which handles their shortcuts.
@@ -32,6 +33,11 @@ const BUTTON_OPTIONS: Dictionary[Options, Dictionary] = {
 	{
 		"text": "Draw from the center",
 		"action": &"draw_from_center",
+	},
+	Options.STRAIGHT_LINE_MODE:
+	{
+		"text": "Only straight lines with even steps",
+		"action": &"straight_line_mode",
 	},
 	Options.PIXEL_PERFECT:
 	{

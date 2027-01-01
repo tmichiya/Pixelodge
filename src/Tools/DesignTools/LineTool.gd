@@ -9,6 +9,7 @@ var _displace_origin := false
 
 
 func _init() -> void:
+	_supports_even_lines = true
 	_drawer.color_op = Drawer.ColorOp.new()
 	update_indicator()
 
@@ -54,6 +55,7 @@ func draw_start(pos: Vector2i) -> void:
 	_offset = pos
 	_dest = pos
 	_drawing = true
+	_is_line_even = false
 
 
 func draw_move(pos: Vector2i) -> void:
@@ -63,6 +65,17 @@ func draw_move(pos: Vector2i) -> void:
 	if _drawing:
 		if _displace_origin:
 			_original_pos += pos - _offset
+		_offset = pos
+		_is_line_even = Tools.straight_line_mode
+		if _is_line_even:
+			var step := 22.5 if Input.is_action_pressed("shape_perfect") else 0.0
+			var ends := EvenLine.find_ends(
+				_original_pos, pos, step, Tools.edit_unit, Tools.is_drawing_from_center()
+			)
+			_start = ends[0]
+			_dest = ends[1]
+			cursor_text = _get_angle_text(EvenLine.get_angle(_start, _dest))
+			return
 		var d := _line_angle_constraint(_original_pos, pos)
 		_dest = d.position
 
@@ -74,7 +87,6 @@ func draw_move(pos: Vector2i) -> void:
 		_start = corners[0]
 		_dest = corners[1]
 		cursor_text = d.text
-		_offset = pos
 
 
 func draw_end(pos: Vector2i) -> void:
@@ -104,13 +116,13 @@ func _reset_tool() -> void:
 func draw_preview() -> void:
 	if not _drawing:
 		return
-	if _is_preview_outdated([_start, _dest]):
-		var points := Geometry2D.bresenham_line(_start, _dest)
+	if _is_preview_outdated([_start, _dest, _is_line_even]):
+		var points := _get_line_points(_start, _dest)
 		_show_preview(_painter.create_shape_mask(points, [], _get_preview_area()))
 
 
 func _draw_shape() -> void:
-	var points := Geometry2D.bresenham_line(_start, _dest)
+	var points := _get_line_points(_start, _dest)
 	prepare_undo()
 	_prepare_tool()
 	if not _painter.draw_points(points):

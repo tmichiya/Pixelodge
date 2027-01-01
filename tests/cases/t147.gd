@@ -6,7 +6,7 @@ func _ready():
 	ok("order", kids[idx + 1] is VSeparator and kids[3] == bt("mouse_controls") and kids[2] is VSeparator and kids[4] is VSeparator and range(1, 13).all(func(i): return kids[idx + 1 + i] == bt(O[i]))); ok("then space", kids[idx + 14].size_flags_horizontal & Control.SIZE_EXPAND)
 	ok("sizes", O.all(func(a): return bt(a).size.x >= (20 if a.ends_with("_options") else 24) and bt(a).size.y >= 24 and bt(a).is_visible_in_tree())); ok("no panel", ui.find_child("Global Tool Options", true, false) == null and not "Global Tool Options" in ui.layout.get_names())
 	print("LABEL ", O.map(func(a): return tr(bt(a).tooltip_text)) if O is Array else Array(O).map(func(a): return tr(bt(a).tooltip_text)))
-	await shot("to_main"); var tools = {"horizontal_mirror": "horizontal_mirror", "vertical_mirror": "vertical_mirror", "diagonal_xy_mirror": "diagonal_xy_mirror", "diagonal_x_minus_y_mirror": "diagonal_x_minus_y_mirror", "draw_from_center": "draw_from_center", "pixel_perfect": "pixel_perfect", "alpha_lock": "alpha_locked"}
+	await shot("to_main"); var tools = {"horizontal_mirror": "horizontal_mirror", "vertical_mirror": "vertical_mirror", "diagonal_xy_mirror": "diagonal_xy_mirror", "diagonal_x_minus_y_mirror": "diagonal_x_minus_y_mirror", "draw_from_center": "draw_from_center", "straight_line_mode": "straight_line_mode", "straight_line_mode", "pixel_perfect": "pixel_perfect", "alpha_lock": "alpha_locked"}
 	var get_state = func(a): return Tools.hidden_area_lock.enabled if a == "hidden_area_lock" else (Tools.edit_unit.active > 0 if a == "edit_unit" else Tools.get(tools[a]))
 	var all = tools.keys() + ["hidden_area_lock", "edit_unit"]
 	# shortcuts: with the button, without it, and with the toolbar hidden

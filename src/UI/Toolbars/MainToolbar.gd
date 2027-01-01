@@ -44,6 +44,7 @@ const DEFAULT_ITEMS: PackedStringArray = [
 	"diagonal_x_minus_y_mirror",
 	"mirror_options",
 	"draw_from_center",
+	"straight_line_mode",
 	"pixel_perfect",
 	"alpha_lock",
 	"hidden_area_lock",
@@ -78,6 +79,7 @@ const TOOL_OPTIONS: PackedStringArray = [
 	"diagonal_x_minus_y_mirror",
 	"mirror_options",
 	"draw_from_center",
+	"straight_line_mode",
 	"pixel_perfect",
 	"alpha_lock",
 	"hidden_area_lock",
@@ -101,6 +103,15 @@ const NEIGHBORS: Dictionary[String, Array] = {
 		"diagonal_xy_mirror",
 		"diagonal_x_minus_y_mirror",
 		"mirror_options",
+	],
+	"straight_line_mode":
+	[
+		"horizontal_mirror",
+		"vertical_mirror",
+		"diagonal_xy_mirror",
+		"diagonal_x_minus_y_mirror",
+		"mirror_options",
+		"draw_from_center",
 	],
 }
 const CONFIG_SECTION := "toolbars"

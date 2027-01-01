@@ -38,6 +38,8 @@ var diagonal_x_minus_y_mirror := false
 ## Makes the first point of lines, rectangles, ellipses and of selections with these shapes
 ## their center.
 var draw_from_center := false
+## Lines can only have steps that are equally long. See [EvenLine].
+var straight_line_mode := false
 var pixel_perfect := false
 var alpha_locked := false
 var hidden_area_lock := HiddenAreaLock.new()
@@ -422,6 +424,7 @@ func _ready() -> void:
 		"tools", "diagonal_x_minus_y_mirror", false
 	)
 	draw_from_center = Global.config_cache.get_value("tools", "draw_from_center", false)
+	straight_line_mode = Global.config_cache.get_value("tools", "straight_line_mode", false)
 	pixel_perfect = Global.config_cache.get_value("tools", "pixel_perfect", false)
 	alpha_locked = Global.config_cache.get_value("tools", "alpha_locked", false)
 	mouse_controls.load_config()

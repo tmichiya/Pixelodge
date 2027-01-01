@@ -29,6 +29,9 @@ var _mirror_brushes := {}
 var _draw_line := false
 var _line_start := Vector2i.ZERO
 var _line_end := Vector2i.ZERO
+## Whether [member Tools.straight_line_mode] has an effect on the lines of this tool.
+var _supports_even_lines := false
+var _is_line_even := false  ## Whether the ends of the current line are from [EvenLine].
 
 var _indicator := BitMap.new()
 var _polylines := []
@@ -534,6 +537,8 @@ func draw_fill_gap(start: Vector2i, end: Vector2i) -> void:
 	var project := Global.current_project
 	_prepare_tool()
 	var pixel_coords := Geometry2D.bresenham_line(start, end)
+	if _draw_line:
+		pixel_coords = _get_line_points(start, end)
 	pixel_coords.pop_front()
 	if project.get_current_cel() is Cel3D:
 		var layer := project.layers[project.current_layer] as Layer3D
@@ -1157,12 +1162,28 @@ func _create_line_indicator(indicator: BitMap, start: Vector2i, end: Vector2i) -
 	start += offset
 	end += offset
 
-	mask.add_brush(_painter.get_brush(), Geometry2D.bresenham_line(start, end))
+	mask.add_brush(_painter.get_brush(), _get_line_points(start, end))
 	return _create_image_indicator(mask.image)
+
+
+## Returns the pixels of the line that the tool is drawing. The preview has to use them as well.
+func _get_line_points(start: Vector2i, end: Vector2i) -> Array[Vector2i]:
+	if _is_line_even:
+		return EvenLine.get_points(start, end)
+	return Geometry2D.bresenham_line(start, end)
 
 
 func _line_angle_constraint(start: Vector2, end: Vector2) -> Dictionary:
 	var result := {}
+	_is_line_even = _supports_even_lines and Tools.straight_line_mode
+	if _is_line_even:
+		var step := 0.0
+		if Input.is_action_pressed("draw_snap_angle"):
+			step = 22.5 if Tools.pixel_perfect else 15.0
+		var ends := EvenLine.find_ends(start, end, step)
+		result.text = _get_angle_text(EvenLine.get_angle(ends[0], ends[1]))
+		result.position = ends[1]
+		return result
 	var angle := rad_to_deg(start.angle_to_point(end))
 	var distance := start.distance_to(end)
 	if Input.is_action_pressed("draw_snap_angle"):
@@ -1182,9 +1203,13 @@ func _line_angle_constraint(start: Vector2, end: Vector2) -> Dictionary:
 			end = start + Vector2.RIGHT.rotated(deg_to_rad(angle)) * distance
 	angle *= -1
 	angle += 360 if angle < 0 else 0
-	result.text = str(snappedf(angle, 0.01)) + "°"
+	result.text = _get_angle_text(angle)
 	result.position = Vector2i(end.round())
 	return result
+
+
+func _get_angle_text(angle: float) -> String:
+	return str(snappedf(angle, 0.01)) + "°"
 
 
 func _get_undo_data() -> Dictionary:

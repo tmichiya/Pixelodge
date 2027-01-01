@@ -31,6 +31,7 @@ var _using_opposite_effect := false
 
 
 func _init() -> void:
+	_supports_even_lines = true
 	_drawer.color_op = PenEffectOp.new()
 
 
