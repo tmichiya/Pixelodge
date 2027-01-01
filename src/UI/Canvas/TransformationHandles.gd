@@ -119,7 +119,7 @@ func _input(event: InputEvent) -> void:
 	if not Tools.selection_tool_has_selection():
 		return
 	var project := Global.current_project
-	if not project.layers[project.current_layer].can_layer_get_drawn():
+	if not project.layers[project.current_layer].can_layer_be_moved():
 		return
 	if event is InputEventKey:
 		_move_with_arrow_keys(event)
@@ -203,7 +203,7 @@ func _move_with_arrow_keys(event: InputEvent) -> void:
 		return
 	if not Global.current_project.has_selection:
 		return
-	if !Global.current_project.layers[Global.current_project.current_layer].can_layer_get_drawn():
+	if !Global.current_project.layers[Global.current_project.current_layer].can_layer_be_moved():
 		return
 	if _is_action_direction_pressed(event) and !arrow_key_move:
 		arrow_key_move = true
@@ -348,7 +348,7 @@ func _set_default_cursor() -> void:
 	if Global.cross_cursor:
 		cursor = Input.CURSOR_CROSS
 	var layer: BaseLayer = project.layers[project.current_layer]
-	if not layer.can_layer_get_drawn():
+	if not layer.can_layer_be_moved():
 		cursor = Input.CURSOR_FORBIDDEN
 
 	if DisplayServer.cursor_get_shape() != cursor:
@@ -681,9 +681,12 @@ func begin_transform(
 			project.selection_map, selection_rect
 		)
 	var blended_image := project.new_empty_image()
-	DrawingAlgos.blend_layers(
-		blended_image, project.frames[project.current_frame], Vector2i.ZERO, project, true
-	)
+	var frame := project.frames[project.current_frame]
+	if project.has_selected_folder() and not Tools.is_placing_tiles():
+		var layers := _get_layers_to_preview(project)
+		DrawingAlgos.blend_layers(blended_image, frame, Vector2i.ZERO, project, true, false, layers)
+	else:
+		DrawingAlgos.blend_layers(blended_image, frame, Vector2i.ZERO, project, true)
 	pre_transformed_image = Image.create(
 		selection_rect.size.x, selection_rect.size.y, false, project.get_image_format()
 	)
@@ -701,7 +704,7 @@ func begin_transform(
 		pre_transformed_image.get_format()
 	)
 	# Set cel.transformed_content.
-	for cel in selection_node.get_selected_draw_cels():
+	for cel in selection_node.get_transformed_cels(selection_node.is_pasting):
 		var cel_image := cel.get_image()
 		var cel_image_cropped := project.crop_image_to_project_size(cel_image, cel.offset)
 		cel.transformed_content = SelectionNode.get_selected_image(cel_image_cropped)
@@ -709,8 +712,37 @@ func begin_transform(
 			var src_rect := Rect2i(Vector2i.ZERO, project.selection_map.get_size())
 			var dst := selection_rect.position - cel.offset
 			cel_image.blit_rect_mask(clear_image, cel.transformed_content, src_rect, dst)
+	selection_node.update_selected_textures()
+
+
+## Returns the layers that show everything that is moved on the current frame exactly once.
+func _get_layers_to_preview(project: Project) -> Array[BaseLayer]:
+	var selected: Array[BaseLayer] = []
 	for cel_index in project.selected_cels:
-		canvas.update_texture(cel_index[1])
+		var layer := project.layers[cel_index[1]]
+		if cel_index[0] == project.current_frame and layer.can_layer_be_moved():
+			selected.append(layer)
+	var layers: Array[BaseLayer] = []
+	for layer in selected:
+		if not layer.get_ancestors().any(func(ancestor): return ancestor in selected):
+			_add_layers_to_preview(layer, layers)
+	return layers
+
+
+func _add_layers_to_preview(layer: BaseLayer, layers: Array[BaseLayer]) -> void:
+	if layer is GroupLayer:
+		# Folders are shown with their own blend mode and effects, if all of their layers are moved.
+		if not layer.is_blender() or layer.get_children(true).any(_stays_in_place):
+			for child in layer.get_children(false):
+				_add_layers_to_preview(child, layers)
+			return
+	elif _stays_in_place(layer):
+		return
+	layers.append(layer)
+
+
+func _stays_in_place(layer: BaseLayer) -> bool:
+	return layer is not GroupLayer and (layer is not PixelLayer or layer.is_locked_in_hierarchy())
 
 
 func reset_transform() -> void:
@@ -721,7 +753,7 @@ func reset_transform() -> void:
 	pre_transformed_image = Image.new()
 	transformed_image = Image.new()
 	pre_transform_tilemap_cells.clear()
-	for cel in selection_node.get_selected_draw_cels():
+	for cel in selection_node.get_transformed_cels(selection_node.is_pasting):
 		cel.transformed_content = null
 	queue_redraw()
 

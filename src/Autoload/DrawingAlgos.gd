@@ -55,6 +55,7 @@ func blend_layers(
 	project := Global.current_project,
 	only_selected_cels := false,
 	only_selected_layers := false,
+	selected_layers: Variant = null,
 ) -> void:
 	var frame_index := project.frames.find(frame)
 	var previous_ordered_layers: Array[int] = project.ordered_layers
@@ -70,7 +71,9 @@ func blend_layers(
 		var include := true if layer.is_visible_in_hierarchy() else false
 		if only_selected_cels and include:
 			var test_array := [frame_index, i]
-			if not test_array in project.selected_cels:
+			if selected_layers != null:
+				include = layer in selected_layers
+			elif not test_array in project.selected_cels:
 				include = false
 		if only_selected_layers and include:
 			var layer_is_selected := false

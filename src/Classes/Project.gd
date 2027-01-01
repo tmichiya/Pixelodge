@@ -1083,6 +1083,36 @@ func find_same_tileset_tilemap_cels(cels: Array[BaseCel]) -> Array[BaseCel]:
 	return tilemap_cels
 
 
+func has_selected_folder() -> bool:
+	return selected_cels.any(func(cel_index): return layers[cel_index[1]] is GroupLayer)
+
+
+## Returns the selected cels that can be moved. If a folder is selected, these are the cels of
+## all of the layers inside of it, even the hidden ones, except for the ones that are locked.
+## Linked cels share their content. If [param one_per_link] is [code]true[/code],
+## only the first one of them is returned.
+func get_movable_cels(one_per_link := false) -> Array[BaseCel]:
+	var cels: Array[BaseCel] = []
+	var link_sets := []
+	for cel_index in selected_cels:
+		var layer := layers[cel_index[1]]
+		if not layer.can_layer_be_moved():
+			continue
+		var moved_layers: Array[BaseLayer] = [layer]
+		if layer is GroupLayer:
+			moved_layers = layer.get_children(true)
+		for moved_layer in moved_layers:
+			var cel := frames[cel_index[0]].cels[moved_layer.index]
+			if cel is not PixelCel or moved_layer.is_locked_in_hierarchy() or cel in cels:
+				continue
+			if one_per_link and cel.link_set != null:
+				if link_sets.any(func(link_set): return is_same(link_set, cel.link_set)):
+					continue
+				link_sets.append(cel.link_set)
+			cels.append(cel)
+	return cels
+
+
 ## Re-order layers to take each cel's z-index into account. If all z-indexes are 0,
 ## then the order of drawing is the same as the order of the layers itself.
 func order_layers(frame_index := current_frame) -> void:

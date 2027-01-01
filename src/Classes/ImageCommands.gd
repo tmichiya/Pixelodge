@@ -245,16 +245,19 @@ static func shift(offset: Vector2i, cyclic: bool) -> void:
 static func move(offset: Vector2i) -> void:
 	var project := Global.current_project
 	if project.has_selection:
-		if not project.layers[project.current_layer].can_layer_get_drawn():
+		if not project.layers[project.current_layer].can_layer_be_moved():
 			return
 		var handles := Global.canvas.selection.transformation_handles
 		handles.begin_transform()
 		handles.move_transform(offset)
 		return
-	var cels := _get_movable_cels()
+	var cels := project.get_movable_cels(true)
 	if cels.is_empty():
 		return
 	project.undo_redo.create_action("Move Cels")
+	# Another layer may be selected when this is undone.
+	project.undo_redo.add_do_property(Global.canvas, "update_all_layers", true)
+	project.undo_redo.add_undo_property(Global.canvas, "update_all_layers", true)
 	for cel in cels:
 		project.undo_redo.add_do_method(cel.change_offset.bind(cel.offset + offset))
 		project.undo_redo.add_undo_method(cel.change_offset.bind(cel.offset))
@@ -266,6 +269,8 @@ static func move(offset: Vector2i) -> void:
 static func move_to_center() -> void:
 	var project := Global.current_project
 	if project.has_selection:
+		if not project.layers[project.current_layer].can_layer_get_drawn():
+			return
 		var handles := Global.canvas.selection.transformation_handles
 		var size := Vector2(handles.transformed_selection_map.get_size())
 		var target := ((Vector2(project.size) - size) / 2.0).floor()
@@ -277,19 +282,6 @@ static func move_to_center() -> void:
 			indices.append(cel_index)
 	if not indices.is_empty():
 		DrawingAlgos.center_cels(indices)
-
-
-## Linked cels always have the same offset, so only one of them is returned.
-static func _get_movable_cels() -> Array[BaseCel]:
-	var cels: Array[BaseCel] = []
-	var link_sets := []
-	for cel in Global.canvas.selection.get_selected_draw_cels():
-		if cel.link_set != null:
-			if link_sets.any(func(link_set): return is_same(link_set, cel.link_set)):
-				continue
-			link_sets.append(cel.link_set)
-		cels.append(cel)
-	return cels
 
 
 static func _shift_image(image: Image, offset: Vector2i, cyclic: bool, mask: Image) -> void:

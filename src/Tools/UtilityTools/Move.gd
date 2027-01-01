@@ -9,6 +9,9 @@ var _start_pos := Vector2i(Vector2.INF)
 var _offset: Vector2i
 var _snap_to_grid := false  ## Holding Ctrl while moving.
 var _undo_data := {}
+var _moves_folder := false
+## The cels inside of the selected folders, which are moved together until the button is released.
+var _folder_cels: Array[BaseCel] = []
 var _auto_select_button := CheckBox.new()
 
 @onready var selection_node := Global.canvas.selection
@@ -46,10 +49,13 @@ func draw_start(pos: Vector2i) -> void:
 	if auto_select_layer and not project.has_selection:
 		Tools.change_layer_automatically(pos)
 	super(pos)
-	if not _can_layer_be_moved(project.layers[project.current_layer]):
+	if not project.layers[project.current_layer].can_layer_be_moved():
 		return
 	_start_pos = pos
 	_offset = pos
+	_moves_folder = project.has_selected_folder()
+	if _moves_folder:
+		_folder_cels = project.get_movable_cels()
 	_undo_data = _get_undo_data()
 	if Tools.is_placing_tiles():
 		# Clear selection if it it present.
@@ -60,9 +66,8 @@ func draw_start(pos: Vector2i) -> void:
 		if project.has_selection:
 			selection_node.transformation_handles.store_drag_state()
 			selection_node.transformation_handles.begin_transform()
-	if not project.has_selection:
-		for cel in _get_selected_draw_cels():
-			cel.prev_offset = cel.offset
+	for cel in _get_offset_cels():
+		cel.prev_offset = cel.offset
 	Global.canvas.sprite_changed_this_frame = true
 	Global.canvas.measurements.update_measurement(Global.MeasurementMode.MOVE)
 
@@ -70,14 +75,14 @@ func draw_start(pos: Vector2i) -> void:
 func draw_move(pos: Vector2i) -> void:
 	super(pos)
 	var project := Global.current_project
-	if not _can_layer_be_moved(project.layers[project.current_layer]):
+	if not project.layers[project.current_layer].can_layer_be_moved():
 		return
 	pos = _snap_position(pos)
 
 	if project.has_selection and not Tools.is_placing_tiles():
 		selection_node.transformation_handles.move_transform(pos - _offset)
 	else:
-		for cel in _get_selected_draw_cels():
+		for cel in _get_offset_cels():
 			cel.change_offset(cel.offset + pos - _offset)
 		Global.canvas.move_preview_location = pos - _start_pos
 	_offset = pos
@@ -87,11 +92,15 @@ func draw_move(pos: Vector2i) -> void:
 
 func draw_end(pos: Vector2i) -> void:
 	var project := Global.current_project
-	if not _can_layer_be_moved(project.layers[project.current_layer]):
+	if not project.layers[project.current_layer].can_layer_be_moved():
 		super.draw_end(pos)
 		return
 	if _start_pos != Vector2i(Vector2.INF):
-		_commit_undo("Draw")
+		if _moves_folder and project.has_selection and not Tools.is_placing_tiles():
+			# Everything is undone at once, when the transformation of the selection is confirmed.
+			_undo_data.clear()
+		else:
+			_commit_undo("Draw")
 
 	_reset_tool()
 	super(pos)
@@ -103,7 +112,7 @@ func cancel_tool() -> void:
 		if Global.current_project.has_selection and not Tools.is_placing_tiles():
 			selection_node.transformation_handles.revert_drag()
 		else:
-			for cel in _get_selected_draw_cels():
+			for cel in _get_offset_cels():
 				cel.change_offset(cel.prev_offset)
 		_undo_data.clear()
 	_reset_tool()
@@ -113,31 +122,19 @@ func _reset_tool() -> void:
 	Global.canvas.move_preview_location = Vector2i.ZERO
 	_start_pos = Vector2.INF
 	_snap_to_grid = false
+	_moves_folder = false
+	_folder_cels = []
 	Global.canvas.sprite_changed_this_frame = true
 	Global.canvas.measurements.update_measurement(Global.MeasurementMode.NONE)
 
 
 func _get_affected_cels() -> Array[BaseCel]:
-	var cels: Array[BaseCel]
-	var project := Global.current_project
-	for cel_index in project.selected_cels:
-		var frame := project.frames[cel_index[0]]
-		var cel := frame.cels[cel_index[1]]
-		var layer := project.layers[cel_index[1]]
-		if not _can_layer_be_moved(layer):
-			continue
-		if cel is PixelCel:
-			if not cels.has(cel):
-				cels.append(cel)
-		elif cel is GroupCel:
-			for child in layer.get_children(true):
-				var child_cel := frame.cels[child.index]
-				if not _can_layer_be_moved(child):
-					continue
-				if child_cel is PixelCel:
-					if not cels.has(child_cel):
-						cels.append(child_cel)
-	return cels
+	return _folder_cels if _moves_folder else Global.current_project.get_movable_cels()
+
+
+## Returns the cels whose offset is changed if there is no selection.
+func _get_offset_cels() -> Array[BaseCel]:
+	return _folder_cels if _moves_folder else _get_selected_draw_cels()
 
 
 func _move_image(image: Image, pixel_diff: Vector2i) -> void:
@@ -145,14 +142,6 @@ func _move_image(image: Image, pixel_diff: Vector2i) -> void:
 	image_copy.copy_from(image)
 	image.fill(Color(0, 0, 0, 0))
 	image.blit_rect(image_copy, Rect2i(Vector2i.ZERO, image.get_size()), pixel_diff)
-
-
-func _can_layer_be_moved(layer: BaseLayer) -> bool:
-	if layer.can_layer_get_drawn():
-		return true
-	if layer is GroupLayer and layer.can_layer_be_modified():
-		return true
-	return false
 
 
 func _snap_position(pos: Vector2) -> Vector2:
@@ -200,7 +189,7 @@ func _commit_undo(action: String) -> void:
 	Global.current_project.undo_redo.add_undo_property(
 		Global.canvas, "mandatory_update_layers", layers_to_update
 	)
-	for cel in _get_selected_draw_cels():
+	for cel in _get_offset_cels():
 		project.undo_redo.add_do_method(cel.change_offset.bind(cel.offset))
 		if cel is CelTileMap:
 			project.undo_redo.add_do_method(cel.re_order_tilemap)
@@ -217,7 +206,7 @@ func _get_undo_data() -> Dictionary:
 	var data := {}
 	var project := Global.current_project
 	var cels: Array[BaseCel] = []
-	if Global.animation_timeline.animation_timer.is_stopped():
+	if _moves_folder or Global.animation_timeline.animation_timer.is_stopped():
 		for cel in _get_affected_cels():
 			cels.append(cel)
 	else:

@@ -1169,12 +1169,23 @@ func show_relevant_tools(layer_type: Global.LayerTypes) -> void:
 
 	# Assign new tools if the layer type has changed
 	_curr_layer_type = layer_type
-	var new_tool_name: String = _left_tools_per_layer_type.get(layer_type, fallback_available_tool)
-	assign_tool(new_tool_name, MOUSE_BUTTON_LEFT)
-
-	new_tool_name = _right_tools_per_layer_type.get(layer_type, fallback_available_tool)
-	assign_tool(new_tool_name, MOUSE_BUTTON_RIGHT)
+	var tools_per_layer_type: Dictionary[MouseButton, Dictionary] = {
+		MOUSE_BUTTON_LEFT: _left_tools_per_layer_type,
+		MOUSE_BUTTON_RIGHT: _right_tools_per_layer_type,
+	}
+	for button in tools_per_layer_type:
+		if layer_type == Global.LayerTypes.GROUP and _can_move_folders(_slots[button].tool_node):
+			continue
+		assign_tool(tools_per_layer_type[button].get(layer_type, fallback_available_tool), button)
 	update_tool_buttons()
+
+
+## These tools are kept when a folder gets selected, because they move the layers inside of it.
+func _can_move_folders(tool_node: Node) -> bool:
+	return (
+		is_instance_valid(tool_node)
+		and (tool_node.name == "Move" or tool_node is BaseSelectionTool)
+	)
 
 
 ## Returns [code]true[/code] if the tool can be used on layers of this type, even if it is hidden.
