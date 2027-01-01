@@ -73,6 +73,9 @@ var pivot := Vector2.ZERO:
 			var image_size := transformed_selection_map.get_size() as Vector2
 			handles[0].pos = pivot / image_size
 
+## The contents and the indices of the cels from when the transformation began, if
+## [method change_content] has changed them since then.
+var _original_contents: Dictionary[BaseCel, Array] = {}
 ## The state from before a drag started. Used to restore it, if the drag gets canceled.
 var _pre_drag_state := {}
 
@@ -335,7 +338,7 @@ func _on_preview_transform_changed() -> void:
 					pre_transform_tilemap_cells, horizontal_size, vertical_size
 				)
 				transformed_image.crop(bounds.size.x, bounds.size.y)
-				tilemap.apply_resizing_to_image(transformed_image, selected_cells, bounds, false)
+				tilemap.apply_resizing_to_image(transformed_image, selected_cells)
 		else:
 			bounds.position -= bounds.position
 			bake_transform_to_image(transformed_image, bounds)
@@ -634,6 +637,7 @@ func set_selection(selection_map: SelectionMap, selection_rect: Rect2i) -> void:
 		preview_transform = Transform2D.IDENTITY
 	original_selection_transform = preview_transform
 	pre_transform_tilemap_cells.clear()
+	_original_contents.clear()
 	queue_redraw()
 
 
@@ -712,7 +716,156 @@ func begin_transform(
 			var src_rect := Rect2i(Vector2i.ZERO, project.selection_map.get_size())
 			var dst := selection_rect.position - cel.offset
 			cel_image.blit_rect_mask(clear_image, cel.transformed_content, src_rect, dst)
+		cel.transformed_indices = _take_indices(cel, selection_rect, clear_cel_content)
 	selection_node.update_selected_textures()
+
+
+## Returns the indices of [member BaseCel.transformed_content], which otherwise could change if
+## the palette has the same color more than once.
+func _take_indices(cel: PixelCel, rect: Rect2i, clears_cel: bool) -> Image:
+	var image := cel.get_image()
+	if not image.is_indexed or cel is CelTileMap:
+		return null
+	var source := image.indices_image
+	var empty := Image.create_empty(rect.size.x, rect.size.y, false, source.get_format())
+	var indices := empty.duplicate() as Image
+	var source_rect := Rect2i(Vector2i.ZERO, source.get_size())
+	indices.blit_rect(source, source_rect, cel.offset - rect.position)
+	if clears_cel:
+		var empty_rect := Rect2i(Vector2i.ZERO, rect.size)
+		source.blit_rect_mask(
+			empty, cel.transformed_content, empty_rect, rect.position - cel.offset
+		)
+	return indices
+
+
+## Returns the size of the transformed selection.
+func get_shown_size() -> Vector2i:
+	var size := transformed_selection_map.get_size()
+	return Vector2i(DrawingAlgos.get_transformed_bounds(size, preview_transform).size)
+
+
+## Returns [code]false[/code] if the cells of the selected tiles cannot be changed in the same way
+## as the pixels by [method change_content].
+func can_change_content(quarter_turns: int, scales: bool) -> bool:
+	if only_transforms_selection or selection_node.is_pasting or not Tools.is_placing_tiles():
+		return true
+	var tilemap := Global.current_project.get_current_cel() as CelTileMap
+	if scales or tilemap.get_tile_shape() != TileSet.TILE_SHAPE_SQUARE:
+		return false
+	return quarter_turns == 0 or tilemap.get_tile_size().x == tilemap.get_tile_size().y
+
+
+## Changes the content that is being transformed, and its selection, around their center, without
+## confirming the transformation. [param change] is called with each of the images.
+## If [param change_colors] is set, it changes the pixels instead of [param change], and it can
+## create new colors. [param change_cells] returns the new cells of the selected tiles.
+func change_content(
+	change: Callable, change_colors := Callable(), change_cells := Callable()
+) -> void:
+	if not is_transforming():
+		return
+	var cels: Array[BaseCel] = []
+	if not only_transforms_selection and not selection_node.is_pasting:
+		cels = selection_node.get_transformed_cels(false)
+	if _original_contents.is_empty():
+		for cel in cels:
+			_original_contents[cel] = [cel.transformed_content, cel.transformed_indices]
+	var shown_position := Vector2i(get_transform_top_left())
+	_apply_preview_transform(cels)
+	var old_size := transformed_selection_map.get_size()
+	var has_content := not pre_transformed_image.is_empty()
+	var new_image := Image.new()
+	if has_content:
+		new_image.copy_from(pre_transformed_image)
+		_change_image(new_image, old_size, change_colors if change_colors.is_valid() else change)
+	for cel in cels:
+		if not is_instance_valid(cel.transformed_content):
+			continue
+		var content := cel.transformed_content.duplicate() as Image
+		_change_image(content, old_size, change_colors if change_colors.is_valid() else change)
+		cel.transformed_content = content
+		if change_colors.is_valid():
+			cel.transformed_indices = null
+		elif is_instance_valid(cel.transformed_indices):
+			var indices := cel.transformed_indices.duplicate() as Image
+			_change_image(indices, old_size, change)
+			cel.transformed_indices = indices
+	if change_cells.is_valid() and not pre_transform_tilemap_cells.is_empty():
+		pre_transform_tilemap_cells = change_cells.call(pre_transform_tilemap_cells)
+	var new_map := SelectionMap.new()
+	new_map.copy_from(transformed_selection_map)
+	change.call(new_map)
+	@warning_ignore("integer_division")
+	var distance := (old_size - new_map.get_size()) / 2
+	if Tools.is_placing_tiles():
+		var tilemap := Global.current_project.get_current_cel() as CelTileMap
+		distance = distance / tilemap.get_tile_size() * tilemap.get_tile_size()
+	transformed_selection_map = new_map
+	if has_content:
+		pre_transformed_image = new_image
+	preview_transform = Transform2D(0.0, shown_position + distance)
+	# The next drag has to begin from here, and canceling the current one returns here.
+	active_handle = null
+	store_drag_state()
+	queue_redraw()
+
+
+## The images can be smaller than the selection, if a part of it was outside of the canvas.
+func _change_image(image: Image, size: Vector2i, change: Callable) -> void:
+	if image.get_size() != size:
+		image.crop(size.x, size.y)
+	change.call(image)
+
+
+## Makes the content and the selection look like they are shown now, without needing
+## [member preview_transform] for more than their position.
+func _apply_preview_transform(cels: Array[BaseCel]) -> void:
+	if is_only_moved():
+		return
+	var old_size := transformed_selection_map.get_size()
+	var bounds := Rect2i(Vector2i.ZERO, get_shown_size().max(Vector2i.ONE))
+	if Tools.is_placing_tiles() and not pre_transform_tilemap_cells.is_empty():
+		var tilemap := Global.current_project.get_current_cel() as CelTileMap
+		var new_cell_count := bounds.size / tilemap.get_tile_size()
+		pre_transform_tilemap_cells = tilemap.resize_selection(
+			pre_transform_tilemap_cells, new_cell_count.x, new_cell_count.y
+		)
+		for cel in cels:
+			if cel is CelTileMap and is_instance_valid(cel.transformed_content):
+				var content := cel.transformed_content.duplicate() as Image
+				content.crop(bounds.size.x, bounds.size.y)
+				(cel as CelTileMap).apply_resizing_to_image(content, pre_transform_tilemap_cells)
+				cel.transformed_content = content
+	else:
+		for cel in cels:
+			cel.transformed_indices = null
+			if is_instance_valid(cel.transformed_content):
+				var content := cel.transformed_content.duplicate() as Image
+				_change_image(content, old_size, bake_transform_to_image.bind(bounds))
+				cel.transformed_content = content
+	if not pre_transformed_image.is_empty():
+		pre_transformed_image = transformed_image.duplicate() as Image
+	var new_map := SelectionMap.new()
+	new_map.copy_from(transformed_selection_map)
+	bake_transform_to_image(new_map, bounds)
+	transformed_selection_map = new_map
+
+
+## Returns [code]true[/code] if the content is neither scaled, rotated nor skewed.
+func is_only_moved() -> bool:
+	return (
+		preview_transform.x.is_equal_approx(Vector2.RIGHT)
+		and preview_transform.y.is_equal_approx(Vector2.DOWN)
+	)
+
+
+## Undoes what [method change_content] has done to the contents of the cels.
+func restore_contents() -> void:
+	for cel in _original_contents:
+		cel.transformed_content = _original_contents[cel][0]
+		cel.transformed_indices = _original_contents[cel][1]
+	_original_contents.clear()
 
 
 ## Returns the layers that show everything that is moved on the current frame exactly once.
@@ -755,6 +908,8 @@ func reset_transform() -> void:
 	pre_transform_tilemap_cells.clear()
 	for cel in selection_node.get_transformed_cels(selection_node.is_pasting):
 		cel.transformed_content = null
+		cel.transformed_indices = null
+	_original_contents.clear()
 	queue_redraw()
 
 
