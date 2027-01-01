@@ -40,7 +40,7 @@ func get_final_opacity(layer: BaseLayer, animated := true) -> float:
 	if animated:
 		layer_opacity = layer.get_opacity(frame_index)
 	else:
-		layer_opacity = layer.opacity
+		layer_opacity = layer.get_shown_opacity(frame_index)
 	return layer_opacity * opacity
 
 

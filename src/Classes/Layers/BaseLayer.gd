@@ -67,6 +67,9 @@ var blend_mode := BlendModes.NORMAL  ## Blend mode of the current layer.
 var mask_mode := MaskModes.NONE
 var clipping_mask := false  ## If [code]true[/code], the layer acts as a clipping mask.
 var opacity := 1.0  ## The opacity of the layer, affects all frames that belong to that layer.
+## If [code]true[/code], [member opacity] has been changed in the properties of the layer, but it
+## is not in a keyframe yet. The current layer does not need it. It is forgotten with the next cel.
+var has_unsaved_opacity := false
 var cel_link_sets: Array[Dictionary] = []  ## Each Dictionary represents a cel's "link set"
 var effects: Array[LayerEffect]  ## An array for non-destructive effects of the layer.
 var effects_enabled := true  ## If [code]true[/code], the effects are being applied.
@@ -307,6 +310,15 @@ func get_opacity(frame_index := -1) -> float:
 	if frame_index == -1 or animated_params["opacity"].is_empty():
 		return opacity
 	return get_animated_property(frame_index, "opacity")
+
+
+## Returns the opacity that the canvas and the properties show. Only the current layer and the ones
+## that have just been changed use [member opacity], which can be different from the keyframes.
+## For all others, it can still be the one of another frame.
+func get_shown_opacity(frame_index: int) -> float:
+	if index == project.current_layer or has_unsaved_opacity:
+		return opacity
+	return get_opacity(frame_index)
 
 
 ## Returns [code]false[/code] if [method display_effects] does not change the image of the cels.

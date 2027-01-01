@@ -18,8 +18,6 @@ var _shown_frame := -1
 var _dialog_layers: Array[BaseLayer] = []
 ## The name of the last change, its layers, and the version of the undo history after it.
 var _last_change := []
-## If [code]true[/code], [member BaseLayer.opacity] of all layers is the one of the current frame.
-var _has_frame_opacity := false
 
 @onready var name_line_edit: LineEdit = $NameLineEdit
 @onready var opacity_slider: ValueSlider = $OpacityContainer/OpacitySlider
@@ -76,7 +74,6 @@ func set_layers(new_project: Project, new_layers: Array[BaseLayer]) -> void:
 	finish_editing()
 	project = new_project
 	layers = new_layers
-	_has_frame_opacity = false
 	refresh()
 
 
@@ -88,15 +85,11 @@ func finish_editing() -> void:
 			text_field.release_focus()
 
 
-## Gives [member BaseLayer.opacity] of the layers the value of the current frame.
-## Only the current layer always has it.
-func use_frame_opacity() -> void:
-	if _has_frame_opacity:
-		return
+## Gives [member BaseLayer.opacity] of the layers the value that is shown, before it is used.
+func _use_shown_opacity() -> void:
 	for layer in layers:
-		if layer.index != project.current_layer:
-			layer.opacity = layer.get_opacity(project.current_frame)
-	_has_frame_opacity = true
+		layer.opacity = layer.get_shown_opacity(project.current_frame)
+		layer.has_unsaved_opacity = true
 
 
 ## Updates what is shown, if it has changed.
@@ -109,7 +102,6 @@ func refresh() -> void:
 	if project.current_frame != _shown_frame:
 		_finish_typing()
 		_shown_frame = project.current_frame
-		_has_frame_opacity = false
 	var state := _get_state()
 	if state == _shown_state:
 		return
@@ -147,7 +139,7 @@ func _get_state() -> Array:
 		layer.name,
 		layer.user_data,
 		layer.ui_color,
-		_get_shown_opacity(),
+		layer.get_shown_opacity(project.current_frame),
 		layer.get_opacity(project.current_frame),
 		layer.animated_params["opacity"].keys(),
 		layer.blend_mode,
@@ -173,18 +165,10 @@ func _get_state() -> Array:
 	return state
 
 
-## The opacity of layers that are not the current one can still be the one of another frame.
-func _get_shown_opacity() -> float:
-	var layer := layers[0]
-	if _has_frame_opacity or layer.index == project.current_layer:
-		return layer.opacity
-	return layer.get_opacity(project.current_frame)
-
-
 ## The keyframe button has a dot if the opacity is different from the one of the current frame.
 func _show_opacity() -> void:
 	var layer := layers[0]
-	var opacity := _get_shown_opacity()
+	var opacity := layer.get_shown_opacity(project.current_frame)
 	_show_value(opacity_slider, opacity * 100.0)
 	ShaderLoader.get_proper_keyframe_texture(
 		opacity_keyframe_button, layer, "opacity", project.current_frame
@@ -295,7 +279,7 @@ func _change_while_editing(action_name: String, property: StringName, value: Var
 func _on_opacity_slider_value_changed(value: float) -> void:
 	if layers.is_empty():
 		return
-	use_frame_opacity()
+	_use_shown_opacity()
 	var new_opacity := value / 100.0
 	if Global.layer_opacity_undoable:
 		var action_name := "Change Layer Opacity"
@@ -315,7 +299,7 @@ func _on_opacity_slider_value_changed(value: float) -> void:
 func _on_opacity_keyframe_button_pressed() -> void:
 	if layers.is_empty():
 		return
-	use_frame_opacity()
+	_use_shown_opacity()
 	for layer in layers:
 		layer.add_keyframe_undo_redo("opacity", project.current_frame, project, layer.opacity)
 

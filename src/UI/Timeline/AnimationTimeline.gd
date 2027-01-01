@@ -1392,8 +1392,10 @@ func _cel_switched() -> void:
 		_on_animation_tags_changed()
 		update_motion_ui()
 	_toggle_frame_buttons()
-	_update_layer_opacity()
 	var project := Global.current_project
+	for l in project.layers:
+		l.has_unsaved_opacity = false
+	_update_layer_opacity()
 	frame_scroll_container.ensure_control_visible(frame_hbox.get_child(project.current_frame))
 	var layer_button_index := project.layers.size() - project.current_layer - 1
 	timeline_scroll.ensure_control_visible(layer_vbox.get_child(layer_button_index))

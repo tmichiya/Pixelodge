@@ -19,6 +19,7 @@ func _on_visibility_changed() -> void:
 		for layer_index in layer_indices:
 			var layer := project.layers[layer_index]
 			layer.opacity = layer.get_opacity(project.current_frame)
+			layer.has_unsaved_opacity = false
 		_update_layers()
 	else:
 		editor.finish_editing()

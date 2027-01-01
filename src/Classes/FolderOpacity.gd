@@ -116,9 +116,10 @@ static func _get_opacities(
 	for folder in folders:
 		if folder is not GroupLayer or folder.is_blender():
 			continue
-		var opacity := folder.opacity
-		if animated or folder.index != folder.project.current_layer:
-			opacity = folder.get_opacity(folder.project.frames.find(frame))
+		var frame_index := folder.project.frames.find(frame)
+		var opacity := folder.get_opacity(frame_index)
+		if not animated:
+			opacity = folder.get_shown_opacity(frame_index)
 		opacity *= frame.cels[folder.index].opacity
 		if opacity < 1.0:
 			opacities[folder] = opacity

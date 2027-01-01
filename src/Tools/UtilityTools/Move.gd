@@ -96,7 +96,7 @@ func draw_end(pos: Vector2i) -> void:
 		super.draw_end(pos)
 		return
 	if _start_pos != Vector2i(Vector2.INF):
-		if _moves_folder and project.has_selection and not Tools.is_placing_tiles():
+		if project.has_selection and not Tools.is_placing_tiles():
 			# Everything is undone at once, when the transformation of the selection is confirmed.
 			_undo_data.clear()
 		else:
@@ -132,9 +132,16 @@ func _get_affected_cels() -> Array[BaseCel]:
 	return _folder_cels if _moves_folder else Global.current_project.get_movable_cels()
 
 
-## Returns the cels whose offset is changed if there is no selection.
+## Returns the cels whose offset is changed if there is no selection. Locked layers stay.
 func _get_offset_cels() -> Array[BaseCel]:
-	return _folder_cels if _moves_folder else _get_selected_draw_cels()
+	if _moves_folder:
+		return _folder_cels
+	var project := Global.current_project
+	return _get_selected_draw_cels().filter(
+		func(cel: BaseCel) -> bool:
+			var layer_index := cel.get_frame(project).cels.find(cel)
+			return not project.layers[layer_index].is_locked_in_hierarchy()
+	)
 
 
 func _move_image(image: Image, pixel_diff: Vector2i) -> void:

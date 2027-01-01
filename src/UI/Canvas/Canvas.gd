@@ -244,8 +244,12 @@ func draw_layers(force_recreate := false) -> void:
 
 
 ## The opacity of folders is found out every time, because it does not belong to a single layer.
+## So is the one of all layers if there are keyframes, which can change without the layer.
 func _update_metadata_texture(project: Project) -> void:
 	var frame := project.frames[project.current_frame]
+	if project.layers.any(func(layer): return not layer.animated_params["opacity"].is_empty()):
+		for layer in project.layers:
+			_update_layer_metadata(project, layer)
 	var sections := FolderOpacity.get_sections(
 		project.get_ordered_layers(), project.layers, frame, false
 	)
@@ -258,9 +262,14 @@ func _update_metadata_texture(project: Project) -> void:
 
 func _update_texture_array_layer(project: Project, layer: BaseLayer) -> void:
 	var ordered_index := project.ordered_layers.find(layer.index)
-	var cel := project.frames[project.current_frame].cels[layer.index]
 	# Layers inside of groups are only used if they are displayed directly, or highlighted.
 	_upload_layer(layer, ordered_index)
+	_update_layer_metadata(project, layer)
+
+
+func _update_layer_metadata(project: Project, layer: BaseLayer) -> void:
+	var ordered_index := project.ordered_layers.find(layer.index)
+	var cel := project.frames[project.current_frame].cels[layer.index]
 	DrawingAlgos.set_layer_metadata_image(
 		layer, cel, layer_metadata_image, ordered_index, not layer.is_blended_by_ancestor(), false
 	)
