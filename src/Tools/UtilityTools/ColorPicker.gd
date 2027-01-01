@@ -2,6 +2,9 @@ extends BaseTool
 
 enum { TOP_COLOR, CURRENT_LAYER }
 
+## Whether the options of the right tool have been compared with the default ones of older versions.
+const NEW_DEFAULT_CONFIG_KEY := "right_picker_uses_left_color"
+
 var _prev_mode := 0
 var _color_slot := 0
 var _mode := 0
@@ -9,9 +12,24 @@ var _mode := 0
 var _previous_color := []
 
 
-func _ready() -> void:
-	_color_slot = 0 if tool_slot.button == MOUSE_BUTTON_LEFT else 1
-	super._ready()
+func load_config() -> void:
+	if tool_slot.button == MOUSE_BUTTON_RIGHT:
+		_replace_old_default()
+	super.load_config()
+
+
+## The right tool used to change the right color by default, which is not the one that the left tool
+## draws with. Changes it once, so that the right color can still be chosen afterwards.
+func _replace_old_default() -> void:
+	if Global.config_cache.get_value("tools", NEW_DEFAULT_CONFIG_KEY, false):
+		return
+	Global.config_cache.set_value("tools", NEW_DEFAULT_CONFIG_KEY, true)
+	var config: Dictionary = Global.config_cache.get_value(tool_slot.kname, kname, {})
+	if config.get("color_slot", 0) != 0:
+		config = config.duplicate()
+		config["color_slot"] = 0
+		Global.config_cache.set_value(tool_slot.kname, kname, config)
+	Global.config_cache.save(Global.CONFIG_PATH)
 
 
 func _input(event: InputEvent) -> void:
