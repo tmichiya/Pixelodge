@@ -25,7 +25,7 @@ func _ready():
 	# buttons that change their icon
 	var tl = Global.animation_timeline; Global.current_project.layers[0].visible = false; await w(3); ok("invisible icon", "layer_invisible.svg" in tl.layer_vbox.get_child(0).visibility_button.get_child(0).texture.resource_path); Global.current_project.layers[0].visible = true
 	tl.add_frame(); tl.add_frame(); await w(3); tl.play_forward.button_pressed = true; await w(5); ok("pause", "pause.svg" in tl.play_forward.get_child(0).texture.resource_path); tl.play_forward.button_pressed = false; await w(5); ok("play", "play.svg" in tl.play_forward.get_child(0).texture.resource_path)
-	for a in ["horizontal_mirror", "vertical_mirror", "diagonal_xy_mirror", "diagonal_x_minus_y_mirror", "draw_from_center", "pixel_perfect", "alpha_lock", "hidden_area_lock"]:
+	for a in ["horizontal_mirror", "vertical_mirror", "diagonal_xy_mirror", "diagonal_x_minus_y_mirror", "draw_from_center", "straight_line_mode", "pixel_perfect", "alpha_lock", "hidden_area_lock"]:
 		var b = Global.control.global_tool_options.get(a); b.button_pressed = not b.button_pressed; await w(2); var p1 = b.get_node("TextureRect").texture.resource_path; b.button_pressed = not b.button_pressed; await w(2); ok("toggle " + a, p1 != b.get_node("TextureRect").texture.resource_path and p1.ends_with(".svg"))
 	var eu = Global.control.global_tool_options.edit_unit; var e0 = eu.get_node("TextureRect").texture.resource_path; eu.pressed.emit(); await w(2); var e1 = eu.get_node("TextureRect").texture.resource_path; eu.pressed.emit(); await w(2); ok("toggle edit_unit %s %s" % [e0, e1], e0 != e1 and e1.ends_with("_on.svg") and eu.get_node("TextureRect").texture.resource_path == e0)
 	Themes.change_theme(2); await w(10)

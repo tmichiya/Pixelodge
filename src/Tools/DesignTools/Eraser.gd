@@ -32,6 +32,7 @@ class EraseOp:
 
 
 func _init() -> void:
+	_supports_even_lines = true
 	_drawer.color_op = EraseOp.new()
 	_is_eraser = true
 	_clear_image = Image.create(1, 1, false, Image.FORMAT_RGBA8)

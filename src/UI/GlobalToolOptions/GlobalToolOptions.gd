@@ -14,6 +14,7 @@ var _last_edit_unit := 1  ## The unit that the button turns on.
 @onready var diagonal_x_minus_y_mirror: Button = $DiagonalXMinusY
 @onready var mirror_options: MenuButton = $MirrorOptions
 @onready var draw_from_center: Button = $DrawFromCenter
+@onready var straight_line_mode: Button = $StraightLineMode
 @onready var pixel_perfect: Button = $PixelPerfect
 @onready var alpha_lock: Button = $AlphaLock
 @onready var hidden_area_lock: Button = $HiddenAreaLock
@@ -30,6 +31,7 @@ var _last_edit_unit := 1  ## The unit that the button turns on.
 	"diagonal_x_minus_y_mirror": diagonal_x_minus_y_mirror,
 	"mirror_options": mirror_options,
 	"draw_from_center": draw_from_center,
+	"straight_line_mode": straight_line_mode,
 	"pixel_perfect": pixel_perfect,
 	"alpha_lock": alpha_lock,
 	"hidden_area_lock": hidden_area_lock,
@@ -50,6 +52,7 @@ func _ready() -> void:
 	diagonal_xy_mirror.button_pressed = Tools.diagonal_xy_mirror
 	diagonal_x_minus_y_mirror.button_pressed = Tools.diagonal_x_minus_y_mirror
 	draw_from_center.button_pressed = Tools.draw_from_center
+	straight_line_mode.button_pressed = Tools.straight_line_mode
 	pixel_perfect.button_pressed = Tools.pixel_perfect
 	alpha_lock.button_pressed = Tools.alpha_locked
 	hidden_area_lock.button_pressed = Tools.hidden_area_lock.enabled
@@ -62,6 +65,7 @@ func reset_options() -> void:
 	horizontal_mirror.button_pressed = false
 	vertical_mirror.button_pressed = false
 	draw_from_center.button_pressed = false
+	straight_line_mode.button_pressed = false
 	pixel_perfect.button_pressed = false
 	alpha_lock.button_pressed = false
 	hidden_area_lock.button_pressed = false
@@ -173,6 +177,16 @@ func _on_draw_from_center_toggled(toggled_on: bool) -> void:
 	var file_name := "draw_from_center_on.svg"
 	if not toggled_on:
 		file_name = "draw_from_center_off.svg"
+	Global.change_button_texturerect(texture_button, file_name)
+
+
+func _on_straight_line_mode_toggled(toggled_on: bool) -> void:
+	Tools.straight_line_mode = toggled_on
+	Global.config_cache.set_value("tools", "straight_line_mode", toggled_on)
+	var texture_button: TextureRect = straight_line_mode.get_node("TextureRect")
+	var file_name := "straight_line_mode_on.svg"
+	if not toggled_on:
+		file_name = "straight_line_mode_off.svg"
 	Global.change_button_texturerect(texture_button, file_name)
 
 

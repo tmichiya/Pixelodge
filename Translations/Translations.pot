@@ -7586,6 +7586,18 @@ msgstr ""
 msgid "Draw from center"
 msgstr ""
 
+#. The name of a shortcut.
+msgid "Straight line mode"
+msgstr ""
+
+#. An option of the tools. Lines look like stairs, and all of their steps are equally long.
+msgid "Only straight lines with even steps"
+msgstr ""
+
+#. An option of the tools. Lines look like stairs, and all of their steps are equally long.
+msgid "Straight line mode\nOnly lines with steps of equal length can be drawn"
+msgstr ""
+
 msgid "Alpha lock"
 msgstr ""
 

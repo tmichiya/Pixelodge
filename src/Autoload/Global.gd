@@ -2,8 +2,7 @@ extends Node
 
 ## The Global autoload of Pixelorama.
 ##
-## This Autoload contains signals, enums, constants, variables and
-## references to many UI elements used within Pixelorama.
+## Contains signals, enums, constants, variables and references to many UI elements of Pixelorama.
 
 #region signals
 @warning_ignore("unused_signal")
@@ -1191,6 +1190,7 @@ func _initialize_keychain() -> void:
 		&"diagonal_xy_mirror": Keychain.InputAction.new("", "Global tool options"),
 		&"diagonal_x_minus_y_mirror": Keychain.InputAction.new("", "Global tool options"),
 		&"draw_from_center": Keychain.InputAction.new("", "Global tool options"),
+		&"straight_line_mode": Keychain.InputAction.new("", "Global tool options"),
 		&"pixel_perfect": Keychain.InputAction.new("", "Global tool options"),
 		&"alpha_lock": Keychain.InputAction.new("", "Global tool options"),
 		&"edit_unit": Keychain.InputAction.new("", "Global tool options"),

@@ -3757,6 +3757,10 @@ draw_from_center={
 "deadzone": 0.2,
 "events": []
 }
+straight_line_mode={
+"deadzone": 0.2,
+"events": []
+}
 undo_history={
 "deadzone": 0.2,
 "events": []
