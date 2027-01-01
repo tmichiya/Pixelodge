@@ -6,7 +6,7 @@ func _ready():
 	Tools.assign_color(R, MOUSE_BUTTON_LEFT); Tools.assign_color(B, MOUSE_BUTTON_RIGHT)
 	await key("Ctrl+H"); await w(10); var d = t.replace_color_dialog.node
 	ok("key", d != null and d.visible); ok("one pair", d._pairs.size() == 1 and d._pairs[0].target_button.color == R)
-	ok("preview", d.preview_image.get_pixel(0,0) == B); await shot("replace"); d.confirmed.emit(); d.hide(); await w()
+	ok("preview", Global.canvas.preview_images.values()[0].get_pixel(0,0) == B); await shot("replace"); d.confirmed.emit(); d.hide(); await w()
 	ok("replaced", at(0,0) == B and at(5,3) == B and at(1,0) == B and at(3,3).a == 0); await undo(); ok("undo", at(0,0) == R)
 	d.popup_centered(); d._swap_check_box.button_pressed = true; d.confirmed.emit(); d.hide(); await w(); ok("swap", at(0,0) == B and at(1,0) == R); await undo()
 	d._swap_check_box.button_pressed = false

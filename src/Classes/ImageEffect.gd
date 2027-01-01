@@ -5,6 +5,8 @@ extends ConfirmationDialog
 
 enum { SELECTED_CELS, FRAME, ALL_FRAMES, ALL_PROJECTS }
 
+## If [code]false[/code], the rest of the application is not darkened while the dialog is open.
+var dims_application := true
 var affect: int = SELECTED_CELS
 var selected_cels := Image.create(1, 1, false, Image.FORMAT_RGBA8)
 var current_frame := Image.create(1, 1, false, Image.FORMAT_RGBA8)

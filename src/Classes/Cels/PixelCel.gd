@@ -9,6 +9,8 @@ var image: ImageExtended:
 ## The palette of the cel's frame, or [code]null[/code] if the cel uses the selected palette.
 ## Linked cels share their image, but they can have different palettes.
 var frame_palette: Palette
+## Shown instead of [member image] while the canvas is drawn. See [member Canvas.preview_images].
+var preview_image: ImageExtended
 
 
 func _init(_image := ImageExtended.new(), _opacity := 1.0) -> void:
@@ -168,6 +170,8 @@ func copy_content() -> Variant:
 
 
 func get_image() -> ImageExtended:
+	if is_instance_valid(preview_image):
+		return preview_image
 	if image.frame_palette != frame_palette:
 		# A linked cel from a frame with another palette was the last one to be shown.
 		image.set_frame_palette(frame_palette)

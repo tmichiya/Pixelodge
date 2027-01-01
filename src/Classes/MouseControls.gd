@@ -279,7 +279,7 @@ func _get_steps(amount: float) -> int:
 
 
 func _run_steps(action: WheelAction, steps: int) -> void:
-	if steps == 0:
+	if steps == 0 or Global.canvas.is_locked:
 		return
 	if action in [WheelAction.BRUSH_SIZE, WheelAction.OPACITY]:
 		Tools.revert_quick_tools()  # One of the keys may also be the one of a quick tool.

@@ -14,6 +14,21 @@ var move_preview_location := Vector2i.ZERO
 var layer_texture_array := Texture2DArray.new()
 var layer_metadata_image := Image.new()
 var layer_metadata_texture := ImageTexture.new()
+## Images with the size of the project, that are shown instead of the ones of the cels. The cels
+## keep their own images, so a preview can neither be saved, exported nor picked from.
+var preview_images: Dictionary[PixelCel, ImageExtended] = {}:
+	set(value):
+		if value.is_empty() and preview_images.is_empty():
+			return
+		preview_images = value
+		update_all_layers = true
+		queue_redraw()
+## If [code]true[/code], a dialog uses the canvas to show its result, and only the view can change.
+var is_locked := false:
+	set(value):
+		is_locked = value
+		for node: CanvasItem in [indicators, previews, previews_sprite]:
+			node.visible = not is_locked
 
 ## What is in every layer of [member layer_texture_array], so that only changes are uploaded.
 var _uploaded_contents: Array[Array] = []
@@ -178,6 +193,18 @@ func update_selected_cels_textures(project := Global.current_project) -> void:
 
 
 func draw_layers(force_recreate := false) -> void:
+	var offsets: Dictionary[PixelCel, Vector2i] = {}
+	for cel in preview_images:
+		offsets[cel] = cel.offset
+		cel.offset = Vector2i.ZERO
+		cel.preview_image = preview_images[cel]
+	_draw_layer_images(force_recreate)
+	for cel in offsets:
+		cel.offset = offsets[cel]
+		cel.preview_image = null
+
+
+func _draw_layer_images(force_recreate: bool) -> void:
 	var project := Global.current_project
 	var recreate_texture_array := (
 		layer_texture_array.get_layers() != project.layers.size()
@@ -348,7 +375,7 @@ func _on_project_switched() -> void:
 
 
 func _on_multi_tap(fingers: int, event_pos: Vector2):
-	if not get_viewport_rect().has_point(event_pos):
+	if is_locked or not get_viewport_rect().has_point(event_pos):
 		return
 	if fingers == 2 and Global.undo_with_tap:
 		Global.current_project.file.undo()
