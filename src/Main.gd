@@ -289,13 +289,14 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"layer_visibility"):
+	var is_shortcut := event is not InputEventKey or not Global.is_writing_text()
+	if is_shortcut and event.is_action_pressed(&"layer_visibility"):
 		for selected_cel in Global.current_project.selected_cels:
 			var layer := Global.current_project.layers[selected_cel[1]]
 			layer.visible = not layer.visible
 		Global.canvas.update_all_layers = true
 		Global.canvas.queue_redraw()
-	if event.is_action_pressed(&"layer_lock"):
+	if is_shortcut and event.is_action_pressed(&"layer_lock"):
 		for selected_cel in Global.current_project.selected_cels:
 			var layer := Global.current_project.layers[selected_cel[1]]
 			layer.locked = not layer.locked

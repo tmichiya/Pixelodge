@@ -52,7 +52,7 @@ func _ready():
 	pr.frames[0].cels[back.index].z_index = 2; pr.order_layers(); q = await canvas(); ok("z-index %s" % q.get_pixel(12, 9), absf(q.get_pixel(12, 9).r8 - 200) < 3 and q.get_pixel(12, 9).a8 == 255); pr.frames[0].cels[back.index].z_index = 0; pr.order_layers()
 	# the slider, and the opacity of the cel
 	pr.selected_cels = [[0, 4]]; pr.change_cel(0, 4); await w(2); var properties = get_tree().root.find_children("*", "LayerProperties", true, false); var dialog = properties[0] if properties else Global.control.find_child("LayerProperties", true, false)
-	dialog.layer_indices = PackedInt32Array([4]); for v in [80, 20]: dialog._on_opacity_slider_value_changed(v); await w(2); same("slider %s" % v, draw_with(Global.canvas.material), export_img()); ok("the value of the slider", is_equal_approx(folder.opacity, v / 100.0))
+	dialog.layer_indices = PackedInt32Array([4]); for v in [80, 20]: dialog.editor._on_opacity_slider_value_changed(v); await w(2); same("slider %s" % v, draw_with(Global.canvas.material), export_img()); ok("the value of the slider", is_equal_approx(folder.opacity, v / 100.0))
 	folder.opacity = 1; pr.frames[0].cels[4].opacity = .5; same("the opacity of the cel", await canvas(), faded.export); same("export, the opacity of the cel", export_img(), faded.export); pr.frames[0].cels[4].opacity = 1
 	# keyframes, also while another layer is selected
 	var want = {}; for o in [.25, .75]: folder.opacity = o; want[o] = export_img()

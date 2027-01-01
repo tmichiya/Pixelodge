@@ -5,7 +5,7 @@ extends PopupMenu
 
 signal panels_toggled
 
-enum Toggle { COLORS, LAYERS, NAVIGATOR, SPRITES, ANIMATION_PREVIEW, TOOL_OPTIONS }
+enum Toggle {COLORS, LAYERS, NAVIGATOR, SPRITES, ANIMATION_PREVIEW, TOOL_OPTIONS, LAYER_PROPERTIES}
 
 ## The names of the panels of each item. All of them are shown and hidden together.
 const PANEL_NAMES := {
@@ -15,6 +15,7 @@ const PANEL_NAMES := {
 	Toggle.SPRITES: ["Sprite Clips"],
 	Toggle.ANIMATION_PREVIEW: ["Animation Preview"],
 	Toggle.TOOL_OPTIONS: ["Left Tool Options", "Right Tool Options"],
+	Toggle.LAYER_PROPERTIES: ["Layer Properties"],
 }
 
 var _container: DockableContainer
@@ -40,6 +41,12 @@ func _init(container: DockableContainer) -> void:
 		"Layers",
 		&"toggle_layer_panel",
 		preload("res://assets/graphics/toolbar/panel_layers.svg")
+	)
+	_add_toggle(
+		Toggle.LAYER_PROPERTIES,
+		"Layer Properties",
+		&"toggle_layer_properties_panel",
+		preload("res://assets/graphics/toolbar/panel_layer_properties.svg")
 	)
 	_add_toggle(
 		Toggle.NAVIGATOR,

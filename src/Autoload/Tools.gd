@@ -454,6 +454,8 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	edit_unit.handle_input(event)
+	if event is InputEventKey and Global.is_writing_text():
+		return
 	if event.is_action_pressed("swap_tools"):
 		swap_tools()
 	if event.is_action_released("swap_tools") and Global.reset_swap_on_shortcut_release:

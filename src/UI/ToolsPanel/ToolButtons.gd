@@ -31,9 +31,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not Global.can_draw:
 		return
-	if get_viewport().gui_get_focus_owner() is LineEdit:
-		return
-	if get_tree().current_scene.is_writing_text:
+	if Global.is_writing_text():
 		return
 	# Alt alone is a quick tool, but the pencil has its own operation for Ctrl + Alt.
 	if event is InputEventKey and event.pressed and event.keycode == KEY_CTRL:

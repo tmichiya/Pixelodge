@@ -1068,10 +1068,8 @@ func update_grids(grids_data: Dictionary) -> void:
 ## Returns [code]true[/code] if the keyboard is being used to write text,
 ## in which case shortcuts without modifiers should be ignored.
 func is_writing_text() -> bool:
-	if control.is_writing_text:
-		return true
 	var focus_owner := get_viewport().gui_get_focus_owner()
-	return focus_owner is LineEdit or focus_owner is TextEdit
+	return control.is_writing_text or focus_owner is LineEdit or focus_owner is TextEdit
 
 
 func _initialize_keychain() -> void:
@@ -1132,6 +1130,7 @@ func _initialize_keychain() -> void:
 		&"reset_view_transform": Keychain.InputAction.new("", "View menu", true),
 		&"toggle_color_panels": Keychain.InputAction.new("", "View menu", true),
 		&"toggle_layer_panel": Keychain.InputAction.new("", "View menu", true),
+		&"toggle_layer_properties_panel": Keychain.InputAction.new("", "View menu", true),
 		&"toggle_navigator_panel": Keychain.InputAction.new("", "View menu", true),
 		&"toggle_sprite_panel": Keychain.InputAction.new("", "View menu", true),
 		&"toggle_animation_preview_panel": Keychain.InputAction.new("", "View menu", true),

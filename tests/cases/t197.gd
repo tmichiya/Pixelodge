@@ -41,7 +41,7 @@ func _ready():
 	add.pressed.emit(); await w(4); ok("adds without the band", pr.frames.size() == 6); tl._on_keyframe_timeline_button_pressed(); await w(6); ok("with the band again", add.get_index() == clone.get_index() + 2 and copy.is_visible_in_tree())
 	# opacity
 	ok("no opacity in the band", tl.find_child("OpacitySlider", true, false) == null)
-	var d = Global.control.find_child("LayerProperties"); var o = d.opacity_slider; var k = d.opacity_keyframe_button; var l = pr.layers[0]
+	var d = Global.control.find_child("LayerProperties"); var o = d.editor.opacity_slider; var k = d.editor.opacity_keyframe_button; var l = pr.layers[0]
 	pr.selected_cels.clear(); pr.change_cel(0, 0); await w(3); var version = pr.undo_redo.get_version()
 	d.layer_indices = PackedInt32Array([0]); d.popup_centered(); await w(4); ok("opens without a change", pr.undo_redo.get_version() == version and o.value == 100)
 	ok("button at the right", k.is_visible_in_tree() and k.size.x == 16 and k.get_global_rect().position.x >= o.get_global_rect().end.x and absf(k.get_global_rect().get_center().y - o.get_global_rect().get_center().y) <= 1)

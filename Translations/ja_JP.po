@@ -7208,6 +7208,14 @@ msgstr "ナビゲーターの表示切り替え"
 msgid "Toggle sprite panel"
 msgstr "スプライトの表示切り替え"
 
+#. Panel with the properties of the selected layers.
+msgid "Layer Properties"
+msgstr "レイヤープロパティ"
+
+#. Panel buttons
+msgid "Toggle layer properties panel"
+msgstr "レイヤープロパティの表示切り替え"
+
 #. Found in the animation preview panel.
 msgid "Animation Preview"
 msgstr "アニメーションプレビュー"
