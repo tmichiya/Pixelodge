@@ -86,7 +86,12 @@ func _about_to_popup() -> void:
 	for i in _sliders.size():
 		_sliders[i].value = DEFAULT_VALUES[i]
 	super()
-	_update_histogram()
+
+
+func _forget_sources() -> void:
+	super()
+	if visible:
+		_update_histogram()
 
 
 func _get_params() -> Dictionary:
@@ -104,7 +109,10 @@ func _get_params() -> Dictionary:
 
 
 func _update_histogram() -> void:
-	var image := selected_cels if affect == SELECTED_CELS else current_frame
+	var project := Global.current_project
+	var image := Image.create_empty(project.size.x, project.size.y, false, Image.FORMAT_RGBA8)
+	var frame := project.frames[project.current_frame]
+	DrawingAlgos.blend_layers(image, frame, Vector2i.ZERO, project, affect == SELECTED_CELS)
 	_histogram.count_pixels(image, _channel_button.selected as Channel)
 
 

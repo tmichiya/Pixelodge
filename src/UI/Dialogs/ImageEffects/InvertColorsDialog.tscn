@@ -5,7 +5,7 @@
 
 [node name="InvertColorsDialog" unique_id=459728526 instance=ExtResource("2")]
 title = "Invert Colors"
-size = Vector2i(640, 257)
+size = Vector2i(440, 140)
 script = ExtResource("1")
 
 [node name="HSplitContainer" parent="." index="2" unique_id=318277213]

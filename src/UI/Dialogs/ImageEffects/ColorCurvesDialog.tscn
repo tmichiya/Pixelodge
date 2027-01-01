@@ -10,7 +10,7 @@ point_count = 2
 
 [node name="ColorCurvesDialog" unique_id=279970028 instance=ExtResource("1_4g7xo")]
 title = "Color Curves"
-size = Vector2i(578, 277)
+size = Vector2i(400, 330)
 script = ExtResource("2_xkivc")
 
 [node name="HSplitContainer" parent="." index="2" unique_id=318277213]

@@ -1,4 +1,4 @@
-extends ImageEffect
+extends ShaderEffectDialog
 
 enum Animate {
 	RED_SHIFT,
@@ -13,18 +13,12 @@ enum Animate {
 	TINT_EFFECT_FACTOR
 }
 
-var shader_inc := load("res://src/Shaders/Effects/BrightnessContrast.gdshaderinc")
-var shader: Shader
-
 @onready var overflow_check_box: CheckBox = $HSplitContainer/VBoxContainer/OverflowCheckBox
 
 
 func _ready() -> void:
-	shader = ShaderLoader.generate_texture_blit_shader(shader_inc)
+	shader_inc = load("res://src/Shaders/Effects/BrightnessContrast.gdshaderinc")
 	super()
-	var sm := ShaderMaterial.new()
-	sm.shader = ShaderLoader.generate_canvas_item_shader(shader_inc)
-	preview.set_material(sm)
 	animate_panel.add_float_property("Red shift", $HSplitContainer/VBoxContainer/RedShift)
 	animate_panel.add_float_property("Green shift", $HSplitContainer/VBoxContainer/GreenShift)
 	animate_panel.add_float_property("Blue shift", $HSplitContainer/VBoxContainer/BlueShift)
@@ -41,7 +35,7 @@ func _ready() -> void:
 	)
 
 
-func commit_action(cel: Image, project := Global.current_project) -> void:
+func _get_params() -> Dictionary:
 	var red_shift := animate_panel.get_animated_value(commit_idx, Animate.RED_SHIFT) / 255.0
 	var green_shift := animate_panel.get_animated_value(commit_idx, Animate.GREEN_SHIFT) / 255.0
 	var blue_shift := animate_panel.get_animated_value(commit_idx, Animate.BLUE_SHIFT) / 255.0
@@ -55,11 +49,7 @@ func commit_action(cel: Image, project := Global.current_project) -> void:
 	var tint_effect_factor := (
 		animate_panel.get_animated_value(commit_idx, Animate.TINT_EFFECT_FACTOR) / 100.0
 	)
-	var selection_tex: ImageTexture
-	if selection_checkbox.button_pressed and project.has_selection:
-		var selection := project.selection_map.return_cropped_copy(project, project.size)
-		selection_tex = ImageTexture.create_from_image(selection)
-	var params := {
+	return {
 		"red_shift": red_shift,
 		"green_shift": green_shift,
 		"blue_shift": blue_shift,
@@ -71,16 +61,8 @@ func commit_action(cel: Image, project := Global.current_project) -> void:
 		"green_value": green,
 		"tint_color": tint_color,
 		"tint_effect_factor": tint_effect_factor,
-		"wrap_overflowing": overflow_check_box.button_pressed,
-		"selection": selection_tex
+		"wrap_overflowing": overflow_check_box.button_pressed
 	}
-
-	if !has_been_confirmed:
-		for param in params:
-			preview.material.set_shader_parameter(param, params[param])
-	else:
-		var gen := ShaderImageEffect.new()
-		gen.generate_image(cel, shader, params, project.size)
 
 
 func _on_red_shift_value_changed(_value: float) -> void:

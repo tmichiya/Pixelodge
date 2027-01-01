@@ -1,9 +1,6 @@
-extends ImageEffect
+extends ShaderEffectDialog
 
 enum Animate { HUE, SATURATION, VALUE }
-
-var shader_inc := load("res://src/Shaders/Effects/HSV.gdshaderinc")
-var shader: Shader
 
 @onready var hue_slider: ValueSlider = $HSplitContainer/VBoxContainer/HueSlider
 @onready var sat_slider: ValueSlider = $HSplitContainer/VBoxContainer/SaturationSlider
@@ -12,11 +9,8 @@ var shader: Shader
 
 
 func _ready() -> void:
-	shader = ShaderLoader.generate_texture_blit_shader(shader_inc)
+	shader_inc = load("res://src/Shaders/Effects/HSV.gdshaderinc")
 	super()
-	var sm := ShaderMaterial.new()
-	sm.shader = ShaderLoader.generate_canvas_item_shader(shader_inc)
-	preview.set_material(sm)
 	# Set as in enum.
 	animate_panel.add_float_property("Hue", hue_slider)
 	animate_panel.add_float_property("Saturation", sat_slider)
@@ -28,28 +22,16 @@ func _about_to_popup() -> void:
 	super._about_to_popup()
 
 
-func commit_action(cel: Image, project := Global.current_project) -> void:
+func _get_params() -> Dictionary:
 	var hue = animate_panel.get_animated_value(commit_idx, Animate.HUE)
 	var sat = animate_panel.get_animated_value(commit_idx, Animate.SATURATION)
 	var val = animate_panel.get_animated_value(commit_idx, Animate.VALUE)
-	var selection_tex: ImageTexture
-	if selection_checkbox.button_pressed and project.has_selection:
-		var selection := project.selection_map.return_cropped_copy(project, project.size)
-		selection_tex = ImageTexture.create_from_image(selection)
-
-	var params := {
+	return {
 		"hue": hue,
 		"saturation": sat,
 		"value": val,
-		"selection": selection_tex,
 		"wrap_overflowing": overflow_check_box.button_pressed
 	}
-	if !has_been_confirmed:
-		for param in params:
-			preview.material.set_shader_parameter(param, params[param])
-	else:
-		var gen := ShaderImageEffect.new()
-		gen.generate_image(cel, shader, params, project.size)
 
 
 func _reset() -> void:
