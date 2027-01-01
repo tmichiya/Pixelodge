@@ -83,11 +83,13 @@ func _ready():
 		f.dropped.emit(k.call(home.get_center()), true); await w(6); ok("canceled", isf(n)); f.dropped.emit(k.call(home.get_center()), false); await w(10); ok("docks %s %s %s" % [n, gr(c(n)), old], not isf(n) and gr(c(n)).position.distance_to(old.position) < 2 and not ui._drag_n_drop_panel.visible)
 	# moving a window with the button pressed is noticed
 	ui.make_floating(c("Tools")); await w(8); var f = ui.get_floating_window(c("Tools")); var got = [0, 0]; f.dragged.connect(func(_m): got[0] += 1); f.dropped.connect(func(_m, _c): got[1] += 1)
-	for i in 50: # a window that moves while the real mouse button is pressed is dragged, so try again until nobody presses it
-		var real = false; await w(5); got[0] = 0; got[1] = 0; f.position += Vector2i(20 if i % 2 == 0 else -20, 0)
-		for n in 5: real = real or DisplayServer.mouse_get_button_state() != 0; await w(1)
-		if not real and DisplayServer.mouse_get_button_state() == 0: break
-	ok("moved by the program", got == [0, 0])
+	# the window reads the real mouse, and somebody can be using it: pressed all the time, the window has to be dragged
+	var real = []
+	for i in 50:
+		await w(5); got[0] = 0; got[1] = 0; real = [DisplayServer.mouse_get_button_state() & 1]; f.position += Vector2i(20 if i % 2 == 0 else -20, 0)
+		for n in 5: await w(1); real.append(DisplayServer.mouse_get_button_state() & 1)
+		if not 1 in real: break
+	ok("moved by the program %s %s" % [got, real], got == [0, 0] if not 1 in real else not 0 in real and got[0] > 0)
 	if not native:
 		var g = Vector2(f.position) + Vector2(40, -12); await ev(g, null, 0); await ev(g, true); await ev(g + Vector2(60, 30)); await ev(g + Vector2(90, 60)); await ev(g + Vector2(90, 60), false); await w(5); ok("title drag noticed " + str(got), got[0] > 0 and got[1] == 1)
 	await dock()
