@@ -119,10 +119,11 @@ func transform_content_confirm(
 	if not transformation_handles.is_transforming():
 		return
 	var preview_image := transformation_handles.pre_transformed_image
-	var original_selection_rect = project.selection_map.get_selection_rect(project)
+	var original_size := transformation_handles.transformed_selection_map.get_size()
+	var is_only_moved := transformation_handles.is_only_moved()
 	transformation_handles.bake_transform_to_selection(project.selection_map, true)
 	var bounds := DrawingAlgos.get_transformed_bounds(
-		original_selection_rect.size, transformation_handles.preview_transform
+		original_size, transformation_handles.preview_transform
 	)
 	bounds.position -= bounds.position
 	for cel in get_transformed_cels(is_pasting):
@@ -134,7 +135,12 @@ func transform_content_confirm(
 				continue
 			src.copy_from(cel.transformed_content)
 			cel.transformed_content = null
+		var content_indices := cel.transformed_indices if is_only_moved else null
+		cel.transformed_indices = null
+		var old_indices := cel_image.indices_image.duplicate() as Image
+		var old_offset := cel.offset
 		var transformation_origin := transformation_handles.get_transform_top_left(src.get_size())
+		var selected_cells: Array[Array] = []
 		if Tools.is_placing_tiles() and not is_pasting:
 			if cel is not CelTileMap:
 				continue
@@ -143,11 +149,11 @@ func transform_content_confirm(
 			var horizontal_size := bounds.size.x / tilemap.get_tile_size().x
 			@warning_ignore("integer_division")
 			var vertical_size := bounds.size.y / tilemap.get_tile_size().y
-			var selected_cells := tilemap.resize_selection(
+			selected_cells = tilemap.resize_selection(
 				transformation_handles.pre_transform_tilemap_cells, horizontal_size, vertical_size
 			)
 			src.crop(bounds.size.x, bounds.size.y)
-			tilemap.apply_resizing_to_image(src, selected_cells, bounds, true)
+			tilemap.apply_resizing_to_image(src, selected_cells)
 		else:
 			transformation_handles.bake_transform_to_image(src, bounds)
 
@@ -156,10 +162,21 @@ func transform_content_confirm(
 			if cel.get_tile_shape() != TileSet.TILE_SHAPE_SQUARE:
 				continue
 			cel_image.blit_rect(src, bounds, transformation_origin - Vector2(cel.offset))
+			(cel as CelTileMap).replace_cells(selected_cells, transformation_origin)
 		else:
 			cel_image.blit_rect_mask(src, src, bounds, transformation_origin - Vector2(cel.offset))
 		cel.shrink_to_content()
 		cel_image.convert_rgb_to_indexed()
+		if is_instance_valid(content_indices):
+			var rect := Rect2i(Vector2i.ZERO, old_indices.get_size())
+			var size := cel_image.get_size()
+			var indices := Image.create_empty(size.x, size.y, false, old_indices.get_format())
+			indices.blit_rect(old_indices, rect, old_offset - cel.offset)
+			var content_position := Vector2i(transformation_origin) - cel.offset
+			content_indices.crop(src.get_width(), src.get_height())
+			rect = Rect2i(Vector2i.ZERO, src.get_size())
+			indices.blit_rect_mask(content_indices, src, rect, content_position)
+			cel_image.indices_image.copy_from(indices)
 	commit_undo("Move Selection", undo_data)
 
 	is_pasting = false
@@ -173,6 +190,7 @@ func transform_content_confirm(
 func transform_content_cancel(project := Global.current_project) -> void:
 	if not transformation_handles.is_transforming():
 		return
+	transformation_handles.restore_contents()
 	project.selection_offset = transformation_handles.pre_transform_selection_offset
 	project.selection_map_changed()
 	for cel in get_transformed_cels(is_pasting):
@@ -184,7 +202,15 @@ func transform_content_cancel(project := Global.current_project) -> void:
 				Rect2i(Vector2i.ZERO, Global.current_project.selection_map.get_size()),
 				project.selection_map.get_selection_rect(project).position - cel.offset
 			)
+			if is_instance_valid(cel.transformed_indices):
+				cel_image.indices_image.blit_rect_mask(
+					cel.transformed_indices,
+					cel.transformed_content,
+					Rect2i(Vector2i.ZERO, cel.transformed_indices.get_size()),
+					project.selection_map.get_selection_rect(project).position - cel.offset
+				)
 			cel.transformed_content = null
+			cel.transformed_indices = null
 	update_selected_textures()
 	is_pasting = false
 	transformation_handles.only_transforms_selection = false

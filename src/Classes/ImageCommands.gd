@@ -2,6 +2,8 @@ class_name ImageCommands
 ## Commands of the image menu that change the pixels directly, without a dialog.
 ##
 ## If there is a selection, only the selected pixels of the selected cels change.
+## When they are flipped, rotated or scaled, they can still be moved afterwards, until they are
+## confirmed in the same way as any other transformation of the selection.
 ## In the indexed color mode the indices are moved along with the pixels, so they stay the same
 ## even if the palette has the same color more than once.
 
@@ -60,8 +62,10 @@ class Pixels:
 ## Rotates the selected pixels by 90 degrees, or the entire canvas if there is no selection.
 static func rotate_90(direction: ClockDirection) -> void:
 	var project := Global.current_project
-	Global.transform_content_confirmed.emit(project)
 	var rotate := func(image: Image) -> void: image.rotate_90(direction)
+	if _change_floating(rotate, Callable(), _rotate_cells.bind(direction), 1):
+		return
+	Global.transform_content_confirmed.emit(project)
 	if project.has_selection:
 		_transform_selection("Rotate Image", rotate)
 		return
@@ -95,12 +99,14 @@ static func rotate_canvas(quarter_turns: int) -> void:
 
 static func flip(horizontally: bool) -> void:
 	var project := Global.current_project
-	Global.transform_content_confirmed.emit(project)
 	var flip_image := func(image: Image) -> void:
 		if horizontally:
 			image.flip_x()
 		else:
 			image.flip_y()
+	if _change_floating(flip_image, Callable(), _flip_cells.bind(horizontally)):
+		return
+	Global.transform_content_confirmed.emit(project)
 	if project.has_selection:
 		_transform_selection("Flip Image", flip_image)
 		return
@@ -120,7 +126,9 @@ static func scale(factor: float) -> void:
 ## Returns the size of the selection, or of the canvas if there is no selection.
 static func get_scalable_size() -> Vector2i:
 	var project := Global.current_project
-	Global.transform_content_confirmed.emit(project)
+	var handles := Global.canvas.selection.transformation_handles
+	if project.has_selection and handles.is_transforming():
+		return handles.get_shown_size()
 	if project.has_selection:
 		var selection := project.selection_map.return_cropped_copy(project, project.size)
 		return selection.get_used_rect().size
@@ -131,17 +139,19 @@ static func get_scalable_size() -> Vector2i:
 ## [param interpolation] is from [enum Image.Interpolation] or [enum DrawingAlgos.Interpolation].
 static func scale_to(new_size: Vector2i, interpolation := 0) -> void:
 	var project := Global.current_project
-	Global.transform_content_confirmed.emit(project)
 	if not project.has_selection:
+		Global.transform_content_confirmed.emit(project)
 		DrawingAlgos.scale_project(new_size.x, new_size.y, interpolation)
 		return
 	var resize_nearest := func(image: Image) -> void:
 		image.resize(new_size.x, new_size.y, Image.INTERPOLATE_NEAREST)
-	if interpolation == Image.INTERPOLATE_NEAREST:
-		_transform_selection("Scale Image", resize_nearest)
-		return
 	var resize := func(image: Image) -> void:
 		image.copy_from(DrawingAlgos.resize_image(image, new_size.x, new_size.y, interpolation))
+	if interpolation == Image.INTERPOLATE_NEAREST:
+		resize = Callable()
+	if _change_floating(resize_nearest, resize, Callable(), 0, true):
+		return
+	Global.transform_content_confirmed.emit(project)
 	_transform_selection("Scale Image", resize_nearest, resize)
 
 
@@ -334,6 +344,69 @@ static func _transform_canvas(
 		transform.call(selection)
 		redo_data[project.selection_map] = selection.data
 	DrawingAlgos.general_do_and_undo_scale(new_size.x, new_size.y, redo_data, undo_data)
+
+
+## Changes the selected pixels and the selection without confirming them, so that they can still be
+## moved. The pixels begin to float, if they do not do it already.
+## Returns [code]false[/code] if there is no selection, or if this is not possible with its tiles.
+## See [method TransformationHandles.change_content] for the parameters.
+static func _change_floating(
+	transform: Callable,
+	transform_colors := Callable(),
+	transform_cells := Callable(),
+	quarter_turns := 0,
+	scales := false
+) -> bool:
+	var project := Global.current_project
+	if not project.has_selection:
+		return false
+	var selection_node := Global.canvas.selection
+	var handles := selection_node.transformation_handles
+	if not handles.can_change_content(quarter_turns, scales):
+		return false
+	if not handles.is_transforming():
+		var selection := project.selection_map.return_cropped_copy(project, project.size)
+		if selection.is_invisible() or selection_node.get_transformed_cels(false).is_empty():
+			return true
+		handles.begin_transform(null, project, true)
+	handles.change_content(transform, transform_colors, transform_cells)
+	return true
+
+
+## Flips an array of columns of serialized [CelTileMap.Cell]s.
+static func _flip_cells(cells: Array[Array], horizontally: bool) -> Array[Array]:
+	var result: Array[Array] = []
+	for column in cells:
+		var new_column := []
+		for cell: Dictionary in column:
+			var new_cell := cell.duplicate()
+			if cell.index != 0:
+				var key := "flip_h" if horizontally else "flip_v"
+				new_cell[key] = not cell[key]
+			new_column.append(new_cell)
+		if not horizontally:
+			new_column.reverse()
+		result.append(new_column)
+	if horizontally:
+		result.reverse()
+	return result
+
+
+## Rotates an array of columns of serialized [CelTileMap.Cell]s. A rotation is the same as
+## transposing first and then flipping.
+static func _rotate_cells(cells: Array[Array], direction: ClockDirection) -> Array[Array]:
+	var transposed: Array[Array] = []
+	for y in cells[0].size():
+		var new_column := []
+		for column in cells:
+			var new_cell: Dictionary = column[y].duplicate()
+			if new_cell.index != 0:
+				new_cell.flip_h = column[y].flip_v
+				new_cell.flip_v = column[y].flip_h
+				new_cell.transpose = not column[y].transpose
+			new_column.append(new_cell)
+		transposed.append(new_column)
+	return _flip_cells(transposed, direction == CLOCKWISE)
 
 
 ## Changes the selected pixels with [param transform] and moves them back around the same center.

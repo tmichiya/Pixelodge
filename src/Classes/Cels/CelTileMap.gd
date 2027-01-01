@@ -689,12 +689,7 @@ func _resize_rows(
 ## Applies the [param selected_cells] data to [param target_image] data.
 ## The target image needs to be resized first.
 ## This method is used when resizing a selection and draw tiles mode is enabled.
-func apply_resizing_to_image(
-	target_image: Image,
-	selected_cells: Array[Array],
-	selection_rect: Rect2i,
-	transform_confirmed: bool
-) -> void:
+func apply_resizing_to_image(target_image: Image, selected_cells: Array[Array]) -> void:
 	for x in selected_cells.size():
 		for y in selected_cells[x].size():
 			var coords := Vector2i(x, y) * get_tile_size()
@@ -716,9 +711,15 @@ func apply_resizing_to_image(
 				)
 				if target_image is ImageExtended:
 					target_image.convert_rgb_to_indexed()
-			if transform_confirmed:
-				var cell_coords := Vector2i(x, y) + (selection_rect.position / get_tile_size())
-				get_cell_at(cell_coords).deserialize(cell_data.serialize())
+
+
+## Replaces the cells that begin at [param canvas_position] with an array of columns of serialized
+## [CelTileMap.Cell]s, as returned by [method resize_selection]. Does not change the image.
+func replace_cells(new_cells: Array[Array], canvas_position: Vector2i) -> void:
+	for x in new_cells.size():
+		for y in new_cells[x].size():
+			var position := canvas_position - offset + Vector2i(x, y) * get_tile_size()
+			get_cell_at(get_cell_position(position)).deserialize(new_cells[x][y])
 
 
 ## Appends data to a [Dictionary] to be used for undo/redo.
