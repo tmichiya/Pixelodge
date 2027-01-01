@@ -338,6 +338,9 @@ size_flags_vertical = 0
 texture = ExtResource("29_grpic")
 stretch_mode = 3
 
+[node name="GroupSeparator" type="VSeparator" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons"]
+layout_mode = 2
+
 [node name="KeyframeTimelineButton" type="Button" parent="TimelineContainer/TimelineButtons/LayerTools/MarginContainer/LayerSettingsContainer/LayerButtons" unique_id=1561368505 groups=["UIButtons"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(24, 24)
