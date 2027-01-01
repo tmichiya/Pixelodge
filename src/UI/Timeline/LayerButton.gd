@@ -294,6 +294,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if (
 		Input.is_action_just_pressed(&"rename_layer")
+		and not Global.is_writing_text()
 		and layer_index == Global.current_project.current_layer
 		and line_edit.visible == false
 	):

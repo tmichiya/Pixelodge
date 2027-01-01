@@ -12,6 +12,7 @@ static func add_to_layout(layout: DockableLayout) -> void:
 	_add_missing_panel(layout, "Sprite Clips", "Animation Timeline")
 	_add_missing_panel(layout, "Sprite Frame", "Canvas Preview")
 	_add_missing_panel(layout, "Animation Preview", "Canvas Preview", Vector2i(400, 440))
+	_add_missing_panel(layout, "Layer Properties", "Canvas Preview", Vector2i(360, 340))
 	for panel_name in REMOVED_PANELS:  # The container removes them from the tabs.
 		layout.hidden_tabs.erase(panel_name)
 		if layout.windows.has(panel_name):

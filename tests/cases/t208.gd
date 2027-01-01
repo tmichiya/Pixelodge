@@ -7,7 +7,7 @@ func _ready():
 	for i in 5: pr.layers[i].index = i
 	pr.frames.append(pr.new_empty_frame()); pr.order_layers(); Global.projects.append(pr); pr.change_project(); Global.tabs.current_tab = Global.projects.find(pr); await w(5)
 	var tl = Global.animation_timeline; var btn = func(i): return tl.layer_vbox.get_children().filter(func(b): return b.layer_index == i)[0]
-	var props = Global.control.find_child("LayerProperties"); var ob: OptionButton = props.blend_modes_button; var ur = pr.undo_redo; var N = B.NORMAL
+	var props = Global.control.find_child("LayerProperties"); var ob: OptionButton = props.editor.blend_modes_button; var ur = pr.undo_redo; var N = B.NORMAL
 	var pick = func(id): ob.select(ob.get_item_index(id)); ob.item_selected.emit(ob.get_item_index(id))
 	var select = func(a): pr.selected_cels.assign(a.map(func(i): return [0, i])); pr.change_cel(0, a[0]); await w(2)
 	var open = func(i): btn.call(i).popup_menu.id_pressed.emit(0); await w(3)
@@ -20,7 +20,7 @@ func _ready():
 		if m == B.PASS_THROUGH: continue
 		pick.call(m); await w(1)
 		if modes() != [0, m, 0, 0, 0]: bad.append(m)
-		BlendModeMenu.fill_button(ob, props._get_layers()); if ob.get_selected_id() != m: bad.append(-m)
+		BlendModeMenu.fill_button(ob, props.editor.layers); if ob.get_selected_id() != m: bad.append(-m)
 	ok("all modes %s" % [bad], bad.is_empty() and ur.get_current_action_name() == "Set Blend Mode"); pick.call(N); await w(1)
 	# the picture
 	props.hide(); await w(2); pr.frames[0].cels[0].image.fill(Color(.5, .5, .5)); pr.frames[0].cels[1].image.fill(Color(.5, .5, .5)); for i in 2: pr.frames[0].cels[i].update_texture()

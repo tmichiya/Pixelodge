@@ -11,7 +11,8 @@ func near(a: Vector2, b: Vector2): return (a - b).abs() < Vector2(1.1, 1.1)
 func inside(): return ui._get_panels().all(func(p): return Rect2(ui.get_global_rect()).grow(1).encloses(p.get_full_rect()))
 func overlaps(): var l = ui._get_panels(); for i in l.size(): for j in i: if l[i].get_full_rect().grow(-1).intersects(l[j].get_full_rect().grow(-1)): return true
 func _ready():
-	await start(); await full_layouts(); top = Global.top_menu_container; ui = top.main_ui; add_child(menu); ui.make_docked(n("Animation Preview")); ui.set_control_hidden(n("Animation Preview"), true); await fresh(); get_window().mode = Window.MODE_WINDOWED; await size(1600, 1000)
+	await start(); await full_layouts(); top = Global.top_menu_container; ui = top.main_ui; add_child(menu); for p in ["Animation Preview", "Layer Properties"]: ui.make_docked(n(p)); ui.set_control_hidden(n(p), true)
+	await fresh(); get_window().mode = Window.MODE_WINDOWED; await size(1600, 1000)
 	# a gear on every panel, also on the toolbars
 	for p in ui._get_panels():
 		var b = p.title._menu_button

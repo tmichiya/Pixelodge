@@ -4059,6 +4059,10 @@ toggle_layer_panel={
 "deadzone": 0.2,
 "events": []
 }
+toggle_layer_properties_panel={
+"deadzone": 0.2,
+"events": []
+}
 toggle_navigator_panel={
 "deadzone": 0.2,
 "events": []

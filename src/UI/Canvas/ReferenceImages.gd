@@ -45,6 +45,8 @@ func update_index(new_index: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and Global.is_writing_text():
+		return
 	var local_mouse_pos := get_local_mouse_position()
 
 	# Check if that event was for the quick menu (opened by the shortcut)

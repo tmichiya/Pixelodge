@@ -75,5 +75,5 @@ func _ready(): # panels of extensions
 	api.panel.remove_node_from_tab(x); await w(8); await check("removed"); ok("removed", not "MyExt" in ui.layout.get_names() and not x in t.ui_elements)
 	x = Label.new(); x.name = "MyExt2"; api.panel.add_node_as_tab(x); await w(8); ui.make_floating(x); await w(8); api.panel.remove_node_from_tab(x); await w(8); await check("removed window"); ok("no window left", fws().is_empty()); ok("removed from its window", not "MyExt2" in ui.layout.get_names()); done()
 # the hidden window of the animation preview always exists
-func fws(): return ui._get_floating_windows().filter(func(f): return f.visible or not f.contents.any(func(c): return c.name == "Animation Preview"))
-func dws(l): return l.windows.keys().filter(func(k): return k != "Animation Preview")
+func fws(): return ui._get_floating_windows().filter(func(f): return f.visible or not f.contents.any(func(c): return c.name in ["Animation Preview", "Layer Properties"]))
+func dws(l): return l.windows.keys().filter(func(k): return k not in ["Animation Preview", "Layer Properties"])

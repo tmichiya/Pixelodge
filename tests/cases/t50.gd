@@ -28,5 +28,5 @@ func _ready():
 	f.position = root.position + Vector2i(60, 60); await get_tree().create_timer(.6).timeout; print("DBG quit with a window at ", f.position)
 	done()
 # the hidden window of the animation preview always exists
-func fws(): return ui._get_floating_windows().filter(func(f): return f.visible or not f.contents.any(func(c): return c.name == "Animation Preview"))
-func dws(l): return l.windows.keys().filter(func(k): return k != "Animation Preview")
+func fws(): return ui._get_floating_windows().filter(func(f): return f.visible or not f.contents.any(func(c): return c.name in ["Animation Preview", "Layer Properties"]))
+func dws(l): return l.windows.keys().filter(func(k): return k not in ["Animation Preview", "Layer Properties"])
