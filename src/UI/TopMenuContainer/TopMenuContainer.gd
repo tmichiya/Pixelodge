@@ -255,7 +255,7 @@ class Dialog:
 			instantiate_scene()
 		node.popup_centered_clamped(dialog_size)
 		var is_file_dialog := node is FileDialog
-		Global.dialog_open(true, is_file_dialog)
+		Global.dialog_open(node.get(&"dims_application") != false, is_file_dialog)
 
 	func instantiate_scene() -> void:
 		var scene := load(scene_path)

@@ -5,6 +5,6 @@
 
 [node name="ReplaceColorsDialog" instance=ExtResource("1")]
 title = "Replace multiple colors"
-size = Vector2i(578, 340)
+size = Vector2i(380, 320)
 script = ExtResource("2")
 has_multiple_pairs = true

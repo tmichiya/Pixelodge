@@ -10386,3 +10386,12 @@ msgstr ""
 msgctxt "Tool"
 msgid "Zoom"
 msgstr ""
+
+msgid "Pick the color to replace from the canvas"
+msgstr ""
+
+msgid "Pick the new color from the canvas"
+msgstr ""
+
+msgid "Shows the result on the canvas"
+msgstr ""

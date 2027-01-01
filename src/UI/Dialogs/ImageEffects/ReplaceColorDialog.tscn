@@ -5,5 +5,5 @@
 
 [node name="ReplaceColorDialog" instance=ExtResource("1")]
 title = "Replace color"
-size = Vector2i(578, 257)
+size = Vector2i(380, 176)
 script = ExtResource("2")

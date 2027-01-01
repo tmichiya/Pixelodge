@@ -10410,3 +10410,11 @@ msgctxt "Tool"
 msgid "Zoom"
 msgstr "虫めがね"
 
+msgid "Pick the color to replace from the canvas"
+msgstr "置き換える前の色をキャンバスから取得"
+
+msgid "Pick the new color from the canvas"
+msgstr "新しい色をキャンバスから取得"
+
+msgid "Shows the result on the canvas"
+msgstr "結果をキャンバスに表示"
