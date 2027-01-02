@@ -152,20 +152,24 @@ func draw_move(pos: Vector2i) -> void:
 	pos = snap_position(pos)
 	super(pos)
 	if _drawing:
-		_find_area(pos)
-		if _displace_origin:
-			_click_pos += Vector2(pos - _offset)
-		_offset = pos
+		_drag_to(pos)
 		if _has_area:
 			apply_gradient(pos)
 			Global.canvas.sprite_changed_this_frame = true
+
+
+func _drag_to(pos: Vector2i) -> void:
+	_find_area(pos)
+	if _displace_origin:
+		_click_pos += Vector2(pos - _offset)
+	_offset = pos
 
 
 func draw_end(pos: Vector2i) -> void:
 	pos = snap_position(pos)
 	super(pos)
 	if _drawing:
-		_find_area(pos)
+		_drag_to(pos)
 	if _has_area:
 		apply_gradient(pos)
 		commit_undo()
@@ -203,11 +207,11 @@ func _reset_tool() -> void:
 
 func apply_gradient(pos: Vector2) -> void:
 	var project := Global.current_project
-	var angle := rad_to_deg(-pos.angle_to_point(_click_pos))
-	var pivot := _click_pos / Vector2(project.size)
 	var radius := pos - _click_pos
+	var direction := radius
 	if Input.is_action_pressed(&"shape_perfect"):
-		angle = snappedf(angle, 22.5)
+		var angle := snappedf(direction.angle(), deg_to_rad(22.5))
+		direction = Vector2.from_angle(angle) * direction.length()
 		var square_size := maxi(absi(radius.x), absi(radius.y))
 		radius = Vector2i(square_size, square_size)
 	radius /= Vector2(project.size)
@@ -220,9 +224,6 @@ func apply_gradient(pos: Vector2) -> void:
 		"selection": _selection_tex,
 		"shape": _shape,
 		"repeat": _repeat,
-		"size": pos.distance_to(_click_pos) / project.size.x,
-		"angle": angle,
-		"pivot": pivot,
 		"center": _click_pos / Vector2(project.size),
 		"radius": radius,
 		"dither_texture": _selected_dither_matrix.texture,
@@ -230,6 +231,7 @@ func apply_gradient(pos: Vector2) -> void:
 		"color_mask": _click_color,
 		"tolerance": _tolerance
 	}
+	params.merge(_get_linear_params(direction))
 	_restore_image_data()
 	var cels := _get_selected_draw_cels(false)
 	for cel: PixelCel in cels:
@@ -237,6 +239,40 @@ func apply_gradient(pos: Vector2) -> void:
 		var gen := ShaderImageEffect.new()
 		gen.generate_image(image, gradient_shader, params, project.size)
 		_blit_to_cel(cel, image)
+
+
+## Returns the parameters of the shader that place the whole gradient between the center of the
+## pixel where the drag has started, and the center of the pixel that is [param direction] away.
+func _get_linear_params(direction: Vector2) -> Dictionary:
+	var image_size := Vector2(Global.current_project.size)
+	if direction.is_zero_approx():
+		direction = Vector2.RIGHT
+	# Keeps both ends on their side of the border when the gradient repeats or gets cut off there,
+	# despite the limited precision of the shader.
+	var precision := image_size[image_size.max_axis_index()] * 4e-7 / direction.length()
+	var margin := clampf(precision, 1e-5, 1e-3)
+	if _repeat == Repeat.NONE:
+		margin = -margin
+	var start := margin
+	if _repeat == Repeat.MIRROR:
+		# The shader mirrors only the positions after the start correctly, so the gradient begins
+		# an even number of repetitions before the first pixel.
+		var first := Vector2(
+			0.0 if direction.x > 0.0 else image_size.x, 0.0 if direction.y > 0.0 else image_size.y
+		)
+		var distance := (_click_pos - first).dot(direction) / direction.length_squared()
+		start += 2.0 * ceilf(maxf(distance, 0.0) / 2.0)
+	# How much the position in the gradient changes from one side of the image to the other.
+	var slope := direction * image_size / direction.length_squared() * (1.0 - 2.0 * margin)
+	var angle := Vector2(slope.x, -slope.y).angle()
+	var size := 1.0 / (slope.length() * (absf(cos(angle)) + absf(sin(angle))))
+	return {
+		"pivot": (_click_pos + Vector2(0.5, 0.5)) / image_size,
+		"angle": rad_to_deg(angle),
+		"size": size,
+		# The shader has the middle of the gradient at the pivot.
+		"position": (0.5 - start) * size,
+	}
 
 
 func commit_undo() -> void:
