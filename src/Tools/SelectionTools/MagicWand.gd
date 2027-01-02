@@ -21,7 +21,8 @@ func apply_selection(pos: Vector2i) -> void:
 	_flood_fill(pos, cel_image, project, previous_selection_map)
 	# Handle mirroring
 	for mirror_pos in Tools.get_mirrored_positions(pos):
-		_flood_fill(mirror_pos, cel_image, project, previous_selection_map)
+		if Rect2i(Vector2i.ZERO, project.size).has_point(mirror_pos):
+			_flood_fill(mirror_pos, cel_image, project, previous_selection_map)
 
 	Global.canvas.selection.commit_undo("Select", undo_data)
 

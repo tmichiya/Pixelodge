@@ -27,10 +27,11 @@ func _input(event: InputEvent) -> void:
 
 func draw_start(pos: Vector2i) -> void:
 	if !$DoubleClickTimer.is_stopped():
+		_is_drag_ignored = true
 		return
 	pos = snap_position(pos)
 	super.draw_start(pos)
-	if !_move and !_draw_points:
+	if !_move and !_draw_points and not _is_drag_ignored:
 		# NOTE: We need the quick tools to be disabled, while we are adding control points
 		Tools.active_multi_state_tools += 1
 		_ongoing_selection = true
@@ -39,14 +40,14 @@ func draw_start(pos: Vector2i) -> void:
 
 
 func draw_move(pos: Vector2i) -> void:
-	if transformation_handles.arrow_key_move:
+	if _should_ignore_drag():
 		return
 	pos = snap_position(pos)
 	super.draw_move(pos)
 
 
 func draw_end(pos: Vector2i) -> void:
-	if transformation_handles.arrow_key_move:
+	if _end_ignored_drag():
 		return
 	pos = snap_position(pos)
 	if !_move and _draw_points:

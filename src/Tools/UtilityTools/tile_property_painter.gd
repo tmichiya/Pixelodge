@@ -180,3 +180,4 @@ func commit_undo(action := "Set tile terrain bits") -> void:
 	undo_redo.add_do_method(Global.undo_or_redo.bind(false))
 	undo_redo.add_undo_method(Global.undo_or_redo.bind(true))
 	undo_redo.commit_action()
+	_undo_data = {}

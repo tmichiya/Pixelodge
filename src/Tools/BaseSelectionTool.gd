@@ -97,11 +97,12 @@ func set_spinbox_values() -> void:
 
 
 func draw_start(mouse_pos: Vector2i) -> void:
+	if transformation_handles.arrow_key_move:
+		_is_drag_ignored = true
+		return
 	var pos: Vector2i = snap_position(mouse_pos)
 	super(pos)
 	_transformation_status_changed = false
-	if transformation_handles.arrow_key_move:
-		return
 	var project := Global.current_project
 	_intersect = Input.is_action_pressed("selection_intersect", true)
 	_add = Input.is_action_pressed("selection_add", true)
@@ -116,9 +117,8 @@ func draw_start(mouse_pos: Vector2i) -> void:
 		selection_node.preview_selection_map.is_pixel_selected(mouse_pos)
 		and (!_add and !_subtract and !_intersect or quick_copy)
 		and !_ongoing_selection
+		and project.layers[project.current_layer].can_layer_be_moved()
 	):
-		if not project.layers[project.current_layer].can_layer_be_moved():
-			return
 		# Move current selection
 		_move = true
 		# The key that starts the duplication should not change the edit unit by accident.
@@ -136,10 +136,10 @@ func draw_start(mouse_pos: Vector2i) -> void:
 
 
 func draw_move(pos: Vector2i) -> void:
+	if _should_ignore_drag():
+		return
 	pos = snap_position(pos)
 	super(pos)
-	if transformation_handles.arrow_key_move:
-		return
 	if _transformation_status_changed:
 		return
 	if not _move:
@@ -177,10 +177,10 @@ func draw_move(pos: Vector2i) -> void:
 
 
 func draw_end(pos: Vector2i) -> void:
+	if _end_ignored_drag():
+		return
 	pos = snap_position(pos)
 	super(pos)
-	if transformation_handles.arrow_key_move:
-		return
 	if not _move:
 		apply_selection(pos)
 
@@ -194,6 +194,20 @@ func cancel_tool() -> void:
 		transformation_handles.revert_drag()
 	_move = false
 	cursor_text = ""
+
+
+## The arrow keys and the mouse can not move the selection at the same time.
+func _should_ignore_drag() -> bool:
+	return _is_drag_ignored or transformation_handles.arrow_key_move
+
+
+## Returns [code]true[/code] if the drag ends without doing anything.
+func _end_ignored_drag() -> bool:
+	if not _should_ignore_drag():
+		return false
+	_move = false  # Keeps what has been moved already.
+	cancel_tool()
+	return true
 
 
 func apply_selection(_position: Vector2i) -> void:

@@ -270,24 +270,26 @@ func draw_start(pos: Vector2i) -> void:
 	_drawer.reset()
 
 	_draw_line = Input.is_action_pressed("draw_create_line")
+	# The stroke may start outside of the objects of a 3D layer, and enter them later.
+	_line_start = pos
+	_line_end = pos
+	_last_position = pos
+	if _fill_inside and not _draw_line:
+		_draw_points.append(pos)
+		_fill_inside_rect = Rect2i(pos, Vector2i.ZERO)
+	if _draw_line:
+		_spacing_mode = false  # spacing mode is disabled during line mode
+		update_line_polylines(_line_start, _line_end)
 	var project := Global.current_project
 	var draw_pos := pos
 	if project.get_current_cel() is Cel3D:
 		var layer := project.layers[project.current_layer] as Layer3D
 		draw_pos = draw_on_3d_object(pos, layer)
 		if draw_pos == Vector2i(Vector2.INF):
+			cursor_text = ""
 			return
-	if _draw_line:
-		_spacing_mode = false  # spacing mode is disabled during line mode
-		_line_start = pos
-		_line_end = pos
-		update_line_polylines(_line_start, _line_end)
-	else:
-		if _fill_inside:
-			_draw_points.append(pos)
-			_fill_inside_rect = Rect2i(pos, Vector2i.ZERO)
+	if not _draw_line:
 		draw_tool(draw_pos)
-		_last_position = pos
 		Global.canvas.sprite_changed_this_frame = true
 	cursor_text = ""
 
@@ -304,8 +306,6 @@ func draw_move(pos_i: Vector2i) -> void:
 		cursor_text = d.text
 		update_line_polylines(_line_start, _line_end)
 	else:
-		if _last_position == Vector2i(Vector2.INF):
-			return
 		draw_fill_gap(_last_position, pos)
 		_last_position = pos
 		cursor_text = ""
@@ -320,7 +320,7 @@ func draw_end(pos: Vector2i) -> void:
 
 	if _draw_line:
 		_spacing_mode = false  # spacing mode is disabled during line mode
-		draw_tool(_line_start)
+		_draw_line_start()
 		draw_fill_gap(_line_start, _line_end)
 		_draw_line = false
 	else:
@@ -336,6 +336,17 @@ func draw_end(pos: Vector2i) -> void:
 	update_random_image()
 	_spacing_mode = _old_spacing_mode
 	_using_opposite_effect = false
+
+
+func _draw_line_start() -> void:
+	var project := Global.current_project
+	var draw_pos := _line_start
+	if project.get_current_cel() is Cel3D:
+		var layer := project.layers[project.current_layer] as Layer3D
+		draw_pos = draw_on_3d_object(_line_start, layer, false)
+		if draw_pos == Vector2i(Vector2.INF):
+			return
+	draw_tool(draw_pos)
 
 
 func _draw_filling() -> void:
