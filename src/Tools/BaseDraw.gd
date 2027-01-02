@@ -704,8 +704,12 @@ func update_materials(images: Dictionary[Image, Variant]) -> void:
 ## Calls [method Geometry2D.bresenham_line] and takes [param thickness] into account.
 ## Used by tools such as the line and the curve tool.
 func bresenham_line_thickness(from: Vector2i, to: Vector2i, thickness: int) -> Array[Vector2i]:
+	return _add_thickness(Geometry2D.bresenham_line(from, to), thickness)
+
+
+func _add_thickness(pixels: Array[Vector2i], thickness: int) -> Array[Vector2i]:
 	var array: Array[Vector2i] = []
-	for pixel in Geometry2D.bresenham_line(from, to):
+	for pixel in pixels:
 		var start := pixel - Vector2i.ONE * (thickness >> 1)
 		var end := start + Vector2i.ONE * thickness
 		for yy in range(start.y, end.y):
