@@ -6,7 +6,7 @@
 ; Helper variables so that we don't change 20 instances of the version for every update
 
   !define APPNAME "Pixelodge"
-  !define APPVERSION "v1.2.5"
+  !define APPVERSION "v0.1.0"
   !define COMPANYNAME "Orama Interactive"
 
 

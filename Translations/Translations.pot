@@ -1486,6 +1486,10 @@ msgstr ""
 msgid "About Pixelodge"
 msgstr ""
 
+#. Found in the About Pixelodge dialog. %s is the version of Pixelorama.
+msgid "Based on Pixelorama %s"
+msgstr ""
+
 #. Found under the Help menu. When clicked, it opens the URL of Orama Interactive's patreon page.
 msgid "Support Pixelorama's Development"
 msgstr ""

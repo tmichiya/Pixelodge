@@ -341,6 +341,10 @@ func _notification(what: int) -> void:
 
 func _on_about_to_popup() -> void:
 	title = tr("About Pixelodge") + " " + Global.current_version
+	%BaseVersionLabel.text = (
+		tr("Based on Pixelorama %s")
+		% ProjectSettings.get_setting("application/config/Pixelorama_Version")
+	)
 
 	var groups_root := groups.create_item()
 	#var developers_button := groups.create_item(groups_root)
