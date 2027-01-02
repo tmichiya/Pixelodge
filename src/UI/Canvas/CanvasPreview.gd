@@ -76,18 +76,23 @@ func _draw_layers() -> void:
 	# the second are the opacities, the third are the clipping mask booleans and the
 	# fourth are the mask modes.
 	var metadata_image := Image.create(project.layers.size(), 4, false, Image.FORMAT_R8)
-	# Draw current frame layers
+	# The layers can be in another order than in the frame of the canvas.
+	var previous_ordered_layers := project.ordered_layers
+	project.order_layers(frame_index)
 	for i in project.ordered_layers:
 		var cel := current_cels[i]
 		var layer := project.layers[i]
 		var cel_image := Image.new()
 		Canvas.get_canvas_cel_image(cel, layer, cel_image)
 		textures.append(cel_image)
-		DrawingAlgos.set_layer_metadata_image(layer, cel, metadata_image, textures.size() - 1)
+		DrawingAlgos.set_layer_metadata_image(
+			layer, cel, metadata_image, textures.size() - 1, not layer.is_blended_by_ancestor()
+		)
 	metadata_image = FolderOpacity.add_to_metadata(
 		metadata_image,
 		FolderOpacity.get_sections(project.get_ordered_layers(), project.layers, current_frame)
 	)
+	project.ordered_layers = previous_ordered_layers
 	var texture_array := Texture2DArray.new()
 	texture_array.create_from_images(textures)
 	material.set_shader_parameter("layers", texture_array)

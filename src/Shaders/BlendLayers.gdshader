@@ -8,7 +8,8 @@ uniform sampler2DArray layers : filter_nearest;
 // Nx4 texture, where N is the number of layers and the first row are the blend modes,
 // the second are the opacities, the third are the clipping mask booleans, and the fourth are
 // the mask modes. 0 means it's not a mask, ~0.4 only shows the layer below where the mask has been
-// drawn, and ~0.8 hides the layer below where the mask has been drawn.
+// drawn, and ~0.8 hides the layer below where the mask has been drawn. ~0.1 is a mask that is hidden.
+// All masks that lie directly on top of each other affect the layer below the lowest one.
 // If the third row is ~0.2, the layer has already been blended by its group and has to be skipped.
 // If there are pass through groups with an opacity, there are two more rows for each level of them:
 // the opacity, and where the layers of a group start (0.25), end (0.5), or both (0.75).
@@ -211,11 +212,17 @@ bool is_mask(int index) {
 }
 
 
+// Hidden masks have no effect, but they do not separate the layers around them either.
+bool is_hidden_mask(int index) {
+	return abs(texelFetch(metadata, ivec2(index, 3), 0).r - 0.1) < 0.05;
+}
+
+
 // Returns the closest lower layer that is not clipped and is not a mask.
 int find_clipping_base(int index) {
 	for (int i = index - 1; i > 0; i--) {
 		float clipping_mask = texelFetch(metadata, ivec2(i, 2), 0).r;
-		if (clipping_mask < 0.15 && !is_mask(i)) {
+		if (clipping_mask < 0.15 && !is_mask(i) && !is_hidden_mask(i)) {
 			return i;
 		}
 	}
@@ -223,19 +230,22 @@ int find_clipping_base(int index) {
 }
 
 
-// Returns how visible a layer is because of the mask that is directly above it.
+// Returns how visible a layer is because of all of the masks that are directly above it.
 float get_mask_alpha(int index, int layer_count, vec2 uv) {
-	int mask_index = index + 1;
-	while (mask_index < layer_count && is_blended_by_group(mask_index)) {
-		mask_index++;
+	float visibility = 1.0;
+	for (int i = index + 1; i < layer_count; i++) {
+		if (is_blended_by_group(i) || is_hidden_mask(i)) {
+			continue;
+		}
+		if (!is_mask(i)) {
+			break;
+		}
+		float alpha = border_trim(texture(layers, vec3(uv, float(i))), uv);
+		alpha *= texelFetch(metadata, ivec2(i, 1), 0).r;
+		float mask_mode = texelFetch(metadata, ivec2(i, 3), 0).r;
+		visibility *= mask_mode < 0.6 ? alpha : 1.0 - alpha;
 	}
-	if (mask_index >= layer_count || !is_mask(mask_index)) {
-		return 1.0;
-	}
-	float alpha = border_trim(texture(layers, vec3(uv, float(mask_index))), uv);
-	alpha *= texelFetch(metadata, ivec2(mask_index, 1), 0).r;
-	float mask_mode = texelFetch(metadata, ivec2(mask_index, 3), 0).r;
-	return mask_mode < 0.6 ? alpha : 1.0 - alpha;
+	return visibility;
 }
 
 

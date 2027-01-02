@@ -210,19 +210,37 @@ func get_clipping_base() -> BaseLayer:
 	return layer
 
 
-## Returns [code]true[/code] if this layer hides parts of the layer below it.
+## Returns [code]true[/code] if this layer hides parts of another layer.
 func is_active_mask() -> bool:
-	return mask_mode != MaskModes.NONE and visible and get_sibling(-1) != null
+	return visible and get_masked_layer() != null
+
+
+## Returns the layer that this mask belongs to, even if the mask is hidden. Masks that lie directly
+## on top of each other all belong to the layer below the lowest one. Returns [code]null[/code] if
+## this layer is not a mask, or if there is no layer below it.
+func get_masked_layer() -> BaseLayer:
+	if mask_mode == MaskModes.NONE:
+		return null
+	var layer := get_sibling(-1)
+	while layer and layer.mask_mode != MaskModes.NONE:
+		var lower_layer := layer.get_sibling(-1)
+		if lower_layer == null:
+			break  # The lowest layer can not be a mask, so it is displayed like any other one.
+		layer = lower_layer
+	return layer
 
 
 ## Returns [code]true[/code] if the alpha of this layer affects the layers around it,
 ## or if theirs affects this one.
 func is_part_of_mask() -> bool:
-	if is_active_mask() or get_clipping_base():
+	if get_masked_layer() or get_clipping_base():
 		return true
+	var mask := get_sibling(1)
+	while mask and mask.mask_mode != MaskModes.NONE:
+		if mask.visible:
+			return true
+		mask = mask.get_sibling(1)
 	var layer := get_sibling(1)
-	if layer and layer.is_active_mask():
-		return true
 	while layer and (layer.clipping_mask or layer.mask_mode != MaskModes.NONE):
 		if layer.get_clipping_base() == self:
 			return true

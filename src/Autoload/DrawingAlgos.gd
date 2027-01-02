@@ -168,9 +168,11 @@ func set_layer_metadata_image(
 		image.set_pixel(index, 2, Color.RED)
 	else:
 		image.set_pixel(index, 2, Color.BLACK)
-	# Store the mask mode.
-	var mask_mode := layer.mask_mode if include and layer.is_active_mask() else 0
-	image.set_pixel(index, 3, Color(mask_mode * 0.4, 0.0, 0.0, 0.0))
+	# Store the mask mode. Masks without an effect still do not separate the masks around them.
+	var mask_value := 0.0
+	if layer.get_masked_layer():
+		mask_value = layer.mask_mode * 0.4 if include and layer.visible else 0.1
+	image.set_pixel(index, 3, Color(mask_value, 0.0, 0.0, 0.0))
 	if layer.is_blended_by_ancestor() and not inside_group:
 		# Store a small red value as a way to indicate that this layer should be skipped
 		# Used for layers such as child layers of a group, so that the group layer itself can
@@ -190,7 +192,7 @@ func flatten_layers(
 			var hierarchy: Array[BaseLayer] = [project.layers[i]]
 			hierarchy.append_array(project.layers[i].get_ancestors())
 			for layer in hierarchy:
-				var is_mask := layer.mask_mode != BaseLayer.MaskModes.NONE and layer.get_sibling(-1)
+				var is_mask := layer.get_masked_layer() != null
 				if not layer.visible and not is_mask:
 					_set_visible_silently(layer, true)
 					shown_layers.append(layer)
@@ -212,7 +214,7 @@ func flatten_layers(
 			metadata_image.set_pixel(i, 2, Color(0.2, 0.0, 0.0, 0.0))
 			continue
 		# Masks do not have an effect without the layer that they belong to.
-		var masked_layer := layer.get_sibling(-1) if layer.is_active_mask() else null
+		var masked_layer := layer.get_masked_layer() if layer.visible else null
 		if masked_layer and not indices.has(masked_layer.index):
 			metadata_image.set_pixel(i, 3, Color.BLACK)
 			if not masked_layer.visible:

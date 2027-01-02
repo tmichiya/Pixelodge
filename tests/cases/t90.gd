@@ -36,7 +36,7 @@ func pix(fr, l):
 	return out
 func ismask(s, i): return s[i].mask_mode != 0 and s[i].visible and i > 0
 func involved(s, i):
-	if ismask(s, i) or base(s, i) >= 0 or (i + 1 < s.size() and ismask(s, i + 1)): return true
+	if ismask(s, i) or base(s, i) >= 0 or stacked(s, i).any(func(j): return s[j].visible): return true
 	for j in s.size(): if base(s, j) == i: return true
 	return false
 func base(s, i):
@@ -44,12 +44,19 @@ func base(s, i):
 	for j in range(i - 1, -1, -1): if not s[j].clipping_mask and s[j].mask_mode == 0: return j
 	return -1
 func opa(fr, l): return l.opacity * fr.cels[l.index].opacity
+func stacked(s, i): # the masks that lie directly on top of each other above a layer, also the hidden ones
+	var r = []
+	for j in range(i + 1, s.size()):
+		if s[j].mask_mode == 0: break
+		r.append(j)
+	return r
 func factor(fr, s, i):
 	var f = []; f.resize(SZ.x * SZ.y); f.fill(1.0)
-	if i + 1 < s.size() and ismask(s, i + 1):
-		var m = pix(fr, s[i + 1])
+	for j in stacked(s, i):
+		if not s[j].visible: continue
+		var m = pix(fr, s[j])
 		for k in f.size():
-			var a = m[k].a * opa(fr, s[i + 1]); f[k] = a if s[i + 1].mask_mode == BaseLayer.MaskModes.SHOW else 1 - a
+			var a = m[k].a * opa(fr, s[j]); f[k] *= a if s[j].mask_mode == BaseLayer.MaskModes.SHOW else 1 - a
 	return f
 func fade(old, new, o): # a folder that passes through is faded as a whole
 	for k in old.size():
