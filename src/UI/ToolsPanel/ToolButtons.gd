@@ -9,6 +9,8 @@ const FILLED_SHAPE_TOOLS: Dictionary[StringName, String] = {
 const BUTTON_SIZE := Vector2(32, 31)
 ## The size of the buttons if they do not fit in one column with [constant BUTTON_SIZE].
 const COMPACT_BUTTON_SIZE := Vector2(28, 28)
+## The buttons get lower one pixel at a time to fit in one column, but not lower than this.
+const MIN_BUTTON_HEIGHT := 27
 ## Leaves space for the scroll bar.
 const SCROLLED_BUTTON_SIZE := Vector2(24, 28)
 const BIG_BUTTON_SIZE := Vector2(36, 36)
@@ -100,10 +102,15 @@ func update_button_size() -> void:
 	var new_size := BUTTON_SIZE
 	if Global.tool_button_size == Global.ButtonSize.BIG:
 		new_size = BIG_BUTTON_SIZE
-	elif not _fits_in_column(tool_count, COMPACT_BUTTON_SIZE):
-		new_size = SCROLLED_BUTTON_SIZE
-	elif not _fits_in_column(tool_count, BUTTON_SIZE):
-		new_size = COMPACT_BUTTON_SIZE
+	else:
+		var available_height := scroll_container.size.y - ThemeShapes.TOOLS_MARGIN.y * 2
+		var height := floorf(available_height / tool_count)
+		if height < MIN_BUTTON_HEIGHT:
+			new_size = SCROLLED_BUTTON_SIZE
+		else:
+			if height <= COMPACT_BUTTON_SIZE.y:
+				new_size = COMPACT_BUTTON_SIZE
+			new_size.y = minf(height, new_size.y)
 	for button: Control in get_children():
 		button.custom_minimum_size = new_size
 	scroll_container.custom_minimum_size.x = (
@@ -114,10 +121,6 @@ func update_button_size() -> void:
 func update_hidden_tools_button() -> void:
 	if is_node_ready():
 		hidden_tools_button.visible = Tools.has_unlisted_tools()
-
-
-func _fits_in_column(tool_count: int, button_size: Vector2) -> bool:
-	return scroll_container.size.y >= tool_count * button_size.y + ThemeShapes.TOOLS_MARGIN.y * 2
 
 
 func _assign_shape_tool(tool_name: String, is_filled: bool) -> void:

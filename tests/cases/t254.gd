@@ -25,6 +25,7 @@ func _ready():
 		for down in [true, false]: var e = InputEventMouseButton.new(); e.button_index = b; e.pressed = down; e.position = place + Vector2(q.position); e.global_position = e.position; get_viewport().push_input(e, true); await w(1)
 	ok("nothing happens", nm(L) == "Pencil" and nm(R) == "Eraser"); await close()
 	# the texts
+	Tools.update_hint_tooltips()
 	for t in Tools.tools.values():
 		var hint = ToolHints.get_layer_hint(t); var tip = ToolTooltip.new(t, t.icon, Color.BLACK); var in_tip = texts(tip).any(func(x): return "でのみ使用できます" in x); tip.free()
 		var expected = {"TilesPropertyPainter": TILES, "3DShapeEdit": SOLID}.get(t.name, ""); if hint != expected or in_tip != (expected != "") or t.button_node.tooltip_text.ends_with("でのみ使用できます") != in_tip: ok("text of %s: %s" % [t.name, hint], false)

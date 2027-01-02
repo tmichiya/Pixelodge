@@ -41,11 +41,11 @@ func _ready():
 	ok("timeline is active", frame._panel.get_full_rect().has_point(tl.get_global_rect().get_center())); ok("frame lets the mouse through", frame.mouse_filter == Control.MOUSE_FILTER_IGNORE)
 	# tool buttons
 	get_window().size = Vector2i(1400, 920); await w(10) # 900 is too low for all tools
-	var tb = Tools._tool_buttons; for b in tb.get_children(): if b.visible: ok("tool hit area %s %s" % [b.name, b.size], b.size.x >= 28 and b.size.y >= 28)
-	get_window().size = Vector2i(1400, 1000); await w(10); ok("large %s" % tb.get_child(3).size, tb.get_child(3).size == Vector2(32, 31))
+	var tb = Tools._tool_buttons; for b in tb.get_children(): if b.visible: ok("tool hit area %s %s" % [b.name, b.size], b.size.x >= 28 and b.size.y >= 27)
+	get_window().size = Vector2i(1400, 1000); await w(10); ok("large %s" % tb.get_child(3).size, tb.get_child(3).size == Vector2(32, 30))
 	get_window().size = Vector2i(1000, 600); await w(10); ok("scrolled %s" % tb.get_child(3).size, tb.get_child(3).size.x >= 24 and tb.get_child(3).size.y >= 24); ok("no sideways scrolling", not tb.scroll_container.get_h_scroll_bar().visible)
 	get_window().size = Vector2i(1400, 900); await w(10)
-	Global.tool_button_size = Global.ButtonSize.BIG; await w(5); ok("big", tb.get_child(3).size == Vector2(36, 36)); Global.tool_button_size = Global.ButtonSize.SMALL; await w(5); ok("small", tb.get_child(3).size == Vector2(28, 28))
+	Global.tool_button_size = Global.ButtonSize.BIG; await w(5); ok("big", tb.get_child(3).size == Vector2(36, 36)); Global.tool_button_size = Global.ButtonSize.SMALL; await w(5); ok("small", tb.get_child(3).size == Vector2(28, 27))
 	# buttons without borders if they have no text
 	var gto = Global.control.global_tool_options; ok("icon button", gto.pixel_perfect.theme_type_variation == &"IconButton" and gto.horizontal_mirror.theme_type_variation == SplitButton.MAIN_TYPE); ok("one row", gto.buttons.values().all(func(b): return b.global_position.y == gto.horizontal_mirror.global_position.y))
 	# dialogs
