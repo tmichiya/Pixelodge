@@ -53,6 +53,48 @@ static func find_ends(
 	return edit_unit.expand(origin, dest, true)
 
 
+## Like [method find_ends], but returns only the second end, and only one that [param is_allowed]
+## returns [code]true[/code] for. If there is none, the line is just the pixel at [param origin].
+static func find_allowed_end(
+	origin: Vector2i, dest: Vector2i, angle_step: float, is_allowed: Callable
+) -> Vector2i:
+	var best := find_ends(origin, dest, angle_step)[1]
+	if is_allowed.call(best):
+		return best
+	best = origin
+	var target := (dest - origin).abs() + Vector2i.ONE
+	var direction := Vector2i(1 if dest.x >= origin.x else -1, 1 if dest.y >= origin.y else -1)
+	var best_distance := Vector2(dest - origin).length()
+	for axis in 2:  # The axis of the longer side.
+		var other := 1 - axis
+		for i in ceili(best_distance) * 2 + 1:
+			# The numbers of the shorter side, starting with the nearest ones.
+			@warning_ignore("integer_division")
+			var change := (i + 1) / 2 * (1 if i % 2 else -1)
+			if absi(change) >= best_distance:
+				break
+			var short_count := target[other] + change
+			if short_count < 1:
+				continue
+			for run_change: int in [-1, 1]:
+				# The length of the steps, which gets further away from the target.
+				@warning_ignore("integer_division")
+				var run := target[axis] / short_count + maxi(run_change, 0)
+				while run >= 1:
+					var count := Vector2i.ONE * short_count
+					count[axis] = run * short_count
+					var distance := Vector2(count - target).length()
+					if distance >= best_distance:
+						break
+					var end := origin + (count - Vector2i.ONE) * direction
+					if (short_count == 1 or _has_angle(run, angle_step)) and is_allowed.call(end):
+						best_distance = distance
+						best = end
+						break
+					run += run_change
+	return best
+
+
 ## Returns the pixels of the line between the ends that [method find_ends] has returned.
 static func get_points(start: Vector2i, end: Vector2i) -> Array[Vector2i]:
 	var size := (end - start).abs() + Vector2i.ONE
@@ -82,6 +124,14 @@ static func _find_slope(direction: Vector2) -> Vector2i:
 	if is_zero_approx(direction.y):
 		return Vector2i(1, 0)
 	return Vector2i(roundi(direction.x / direction.y), 1)
+
+
+## Returns whether steps with this length are the ones of a multiple of [param angle_step].
+static func _has_angle(run: int, angle_step: float) -> bool:
+	if angle_step <= 0.0:
+		return true
+	var angle := snappedf(rad_to_deg(Vector2(run, 1).angle()), angle_step)
+	return _find_slope(Vector2.RIGHT.rotated(deg_to_rad(angle))) == Vector2i(run, 1)
 
 
 ## Returns the number of blocks that is the nearest to [param target] and makes the line even.

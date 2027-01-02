@@ -14,11 +14,17 @@ var _current_state: int = BoxState.SIDE_A  ## Current state of the bezier curve 
 var _last_pixel: Vector2i
 var _control_pts: Array[Vector2i]
 var _origin: Vector2i
+var _even_sides: Array[bool]  ## Whether each of [member _control_pts] is from [EvenLine].
+var _mouse: Vector2i  ## The last position of the mouse. [member _last_pixel] can be beside it.
+var _target: Vector2i  ## The last position of the mouse that [method box_constraint] allows.
+var _clicked := Vector2i.MAX  ## Where the mouse was when the last point was added.
+var _end_options := [false, false]  ## What [member _last_pixel] depends on, except for the mouse.
 var _left_shade_value := 0.5
 var _right_shade_value := 0.5
 
 
 func _init() -> void:
+	_supports_even_lines = true
 	# To prevent tool from remaining active when switching projects
 	Global.project_about_to_switch.connect(_clear)
 	_drawer.color_op = Drawer.ColorOp.new()
@@ -150,6 +156,7 @@ func _input(event: InputEvent) -> void:
 			if _control_pts.size() > 0:
 				_current_state -= 1
 				_control_pts.resize(_control_pts.size() - 1)
+				_update_after_removal()
 			else:
 				_drawing = false
 				_clear()
@@ -164,6 +171,17 @@ func _input(event: InputEvent) -> void:
 
 func cursor_move(pos: Vector2i) -> void:
 	super.cursor_move(pos)
+	_end_options = _get_end_options()
+	if _drawing and Tools.straight_line_mode:
+		pos = snap_position(pos)
+		if Input.is_action_pressed("shape_displace"):
+			get_viewport().set_input_as_handled()
+			_displace(pos - _mouse)
+		_mouse = pos
+		_update_even_end()
+		return
+	_is_line_even = false
+	_mouse = pos
 	if _drawing:
 		if Input.is_action_pressed("shape_displace"):
 			get_viewport().set_input_as_handled()
@@ -172,25 +190,76 @@ func cursor_move(pos: Vector2i) -> void:
 				_control_pts[i] = _control_pts[i] + pos - _last_pixel
 		# This is used for preview
 		pos = box_constraint(_last_pixel, pos, _current_state)
+	_target = pos
 	_last_pixel = angle_constraint(Vector2(pos))
+
+
+func _displace(offset: Vector2i) -> void:
+	_origin += offset
+	for i in _control_pts.size():
+		_control_pts[i] += offset
+	_last_pixel += offset
+	_target += offset
+	if _clicked != Vector2i.MAX:
+		_clicked += offset
+
+
+## Moves the end of the current side to the mouse, or to the nearest place where the side is even
+## and where it is still allowed by [method box_constraint].
+func _update_even_end() -> void:
+	_is_line_even = _current_state < BoxState.H
+	# The last point can be beside the mouse. A click at the same place has to leave out the side.
+	if not _is_line_even or _mouse != _clicked:
+		_target = box_constraint(_target, _mouse, _current_state)
+	_last_pixel = _target
+	if _is_line_even:
+		var start := _control_pts[-1] if _control_pts else _origin
+		var step := 22.5 if Input.is_action_pressed("shape_perfect") else 0.0
+		_last_pixel = EvenLine.find_allowed_end(start, _target, step, _is_end_allowed)
+
+
+func _is_end_allowed(end: Vector2i) -> bool:
+	return box_constraint(Vector2i.MAX, end, _current_state) == end
+
+
+## The end of the side that is being drawn again has to fit to the previous point.
+func _update_after_removal() -> void:
+	_even_sides.resize(_control_pts.size())
+	_clicked = Vector2i.MAX
+	if Tools.straight_line_mode:
+		_update_even_end()
+
+
+func _get_end_options() -> Array:
+	# Without the straight line mode, the key has no effect until the mouse is moved.
+	var is_even := Tools.straight_line_mode
+	return [is_even, is_even and Input.is_action_pressed("shape_perfect")]
 
 
 func draw_start(pos: Vector2i) -> void:
 	pos = snap_position(pos)
 	super.draw_start(pos)
 	cursor_move(pos)
-	pos = angle_constraint(Vector2(pos))
+	if not Tools.straight_line_mode:
+		pos = angle_constraint(Vector2(pos))
+	elif _drawing:
+		pos = _last_pixel
 	Global.transform_content_confirmed.emit()
 	update_mask()
 	if !_drawing:
 		_drawing = true
 		_origin = pos
+		if Tools.straight_line_mode:
+			_last_pixel = pos
 		Tools.active_multi_state_tools += 1
 	else:
 		pos = box_constraint(_last_pixel, pos, _current_state)
 		if _current_state < BoxState.READY:
 			_control_pts.append(pos)
+			_even_sides.append(_is_line_even)
 		_current_state += 1
+	_clicked = _mouse
+	_target = pos
 	_fill_inside_rect = Rect2i(pos, Vector2i.ZERO)
 
 
@@ -217,12 +286,15 @@ func cancel_tool() -> void:
 		return
 	_current_state -= 1
 	_control_pts.resize(_current_state)
+	_update_after_removal()
 	Global.canvas.measurements.queue_redraw()
 
 
 func draw_preview() -> void:
 	if not _drawing:
 		return
+	if _end_options != _get_end_options():
+		cursor_move(_mouse)
 	var box_points := _control_pts.duplicate()
 	box_points.push_front(_origin)
 	var canvas := Global.canvas.previews
@@ -239,6 +311,8 @@ func draw_preview() -> void:
 	if box_points.size() in [2, 4]:
 		var current_pixel := Global.canvas.current_pixel.floor()
 		current_pixel = box_constraint(_last_pixel, current_pixel, _current_state)
+		if Tools.straight_line_mode:
+			current_pixel = _last_pixel
 		var length := int(current_pixel.distance_to(box_points[-1]))
 		var str_val := (
 			tr("Corner: %s px") % (length + 1)
@@ -252,7 +326,9 @@ func draw_preview() -> void:
 		)
 		Global.canvas.measurements.queue_redraw()
 
-	if not _is_preview_outdated([box_points, _last_pixel, _current_state]):
+	var even_sides := _even_sides.duplicate()
+	even_sides.append(_is_line_even)
+	if not _is_preview_outdated([box_points, _last_pixel, _current_state, even_sides]):
 		return
 	var pixels: Array[Vector2i] = []
 	for points: Array[Vector2i] in _iso_box_outline(box_points.duplicate()).values():
@@ -388,6 +464,9 @@ func _draw_pixel(point: Vector2i, images: Dictionary[Image, Variant]) -> void:
 
 func _clear() -> void:
 	_control_pts.clear()
+	_even_sides.clear()
+	_is_line_even = false
+	_clicked = Vector2i.MAX
 	_fill_inside_rect = Rect2i()
 	if _drawing:
 		Tools.active_multi_state_tools -= 1
@@ -399,7 +478,7 @@ func _clear() -> void:
 
 
 ## Get the [member _curve]'s baked points, and draw lines between them
-## using [method Geometry2D.bresenham_line]. [param box_points] contains the minimum number of
+## using [method _get_side_pixels]. [param box_points] contains the minimum number of
 ## points required to construct a box.
 ## namely origin, first edge end, gap end, second edge end, height end
 func _iso_box_outline(box_points: Array[Vector2i]) -> Dictionary:
@@ -416,34 +495,26 @@ func _iso_box_outline(box_points: Array[Vector2i]) -> Dictionary:
 	var edge_1_2: Array[Vector2i]
 	if box_points.size() >= 1:  # Line
 		# (origin --> point A)
-		edge_0_1.append_array(bresenham_line_thickness(origin, box_points[0], _thickness))
+		edge_0_1.append_array(_get_side_pixels(origin, box_points[0], 0))
 		if box_points.size() >= 2:  # Isometric box
 			# (point A --> point A + gap)
 			var gap := box_points[1] - box_points[0]
 			var point_b := box_points[1]  # Assume it's the same as gap point for now
-			var gap_points := bresenham_line_thickness(
-				box_points[0], box_points[0] + gap, _thickness
-			)
+			var gap_points := _get_side_pixels(box_points[0], box_points[0] + gap, 1)
 			if box_points.size() < 4:  # Optimization
 				edge_1_2.append_array(gap_points)
 			if box_points.size() >= 3:
 				# (point A + gap --> point B)
 				point_b = box_points[2]
-				edge_0_2.append_array(
-					bresenham_line_thickness(box_points[0] + gap, point_b, _thickness)
-				)
+				edge_0_2.append_array(_get_side_pixels(box_points[0] + gap, point_b, 2))
 			# draw the other sides of isometric polygon (we also add a 1px vertical offset)
 			var upper_a := point_b - box_points[1] + origin + Vector2i.UP  # origin + point A basis
 			# (point B --> upper_a + gap)
-			edge_up.append_array(
-				bresenham_line_thickness(point_b + Vector2i.UP, upper_a + gap, _thickness)
-			)
+			edge_up.append_array(_get_side_pixels(point_b + Vector2i.UP, upper_a + gap, 0))
 			# (upper_a + gap --> upper_a)
-			edge_up.append_array(bresenham_line_thickness(upper_a + gap, upper_a, _thickness))
+			edge_up.append_array(_get_side_pixels(upper_a + gap, upper_a, 1))
 			# (upper_a --> origin)
-			edge_up.append_array(
-				bresenham_line_thickness(upper_a, origin + Vector2i.UP, _thickness)
-			)
+			edge_up.append_array(_get_side_pixels(upper_a, origin + Vector2i.UP, 2))
 			if box_points.size() == 4:
 				# move the polygon up a height
 				var height := Vector2i(0, -abs(box_points[3].y - box_points[2].y))
@@ -454,12 +525,8 @@ func _iso_box_outline(box_points: Array[Vector2i]) -> Dictionary:
 						edge_0_2[i] += height
 					edge_up[i] += height
 				## Add new foundation lines
-				edge_down_left.append_array(
-					bresenham_line_thickness(origin, box_points[0], _thickness)
-				)
-				edge_down_right.append_array(
-					bresenham_line_thickness(box_points[0] + gap, point_b, _thickness)
-				)
+				edge_down_left.append_array(_get_side_pixels(origin, box_points[0], 0))
+				edge_down_right.append_array(_get_side_pixels(box_points[0] + gap, point_b, 2))
 				# Draw left/right vertical boundaries
 				edge_left.append_array(
 					bresenham_line_thickness(origin, origin + height, _thickness)
@@ -485,6 +552,13 @@ func _iso_box_outline(box_points: Array[Vector2i]) -> Dictionary:
 		"edge_0_2": edge_0_2,
 		"edge_1_2": edge_1_2,
 	}
+
+
+## Returns the pixels of a line that is parallel to the side with the index [param side].
+func _get_side_pixels(from: Vector2i, to: Vector2i, side: int) -> Array[Vector2i]:
+	if _even_sides[side] if side < _even_sides.size() else _is_line_even:
+		return _add_thickness(EvenLine.get_points(from, to), _thickness)
+	return bresenham_line_thickness(from, to, _thickness)
 
 
 func generate_isometric_box(
