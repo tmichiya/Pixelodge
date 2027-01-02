@@ -29,8 +29,10 @@ var _drawing := false
 var _has_area := false
 var _displace_origin := false
 var _selection_tex: ImageTexture
+var _palette: Palette
 
 @onready var gradient_edit: GradientEditNode = $GradientEdit
+@onready var palette_colors_button: Button = %PaletteColorsButton
 @onready var shape_option_button: OptionButton = %ShapeOptionButton
 @onready var dithering_option_button: OptionButton = %DitheringOptionButton
 @onready var repeat_option_button: OptionButton = %RepeatOptionButton
@@ -45,6 +47,8 @@ func _ready() -> void:
 	for matrix in ShaderLoader.dither_matrices:
 		dithering_option_button.add_item(matrix.name)
 	super()
+	palette_colors_button.pressed.connect(_on_palette_colors_button_pressed)
+	_connect_palette.call_deferred()
 
 
 func _input(event: InputEvent) -> void:
@@ -338,3 +342,52 @@ func _on_tolerance_slider_value_changed(value: float) -> void:
 	_tolerance = value / 255.0
 	update_config()
 	save_config()
+
+
+## The panel of the palettes may not exist yet when the tool gets created.
+func _connect_palette() -> void:
+	_get_palette_grid().selection_changed.connect(_update_palette_colors_button)
+	Palettes.palette_selected.connect(_on_palette_selected)
+	_on_palette_selected()
+
+
+func _get_palette_grid() -> PaletteGrid:
+	return Global.top_menu_container.palette_panel.palette_grid
+
+
+func _on_palette_selected(_palette_name := "") -> void:
+	if is_instance_valid(_palette):
+		_palette.data_changed.disconnect(_update_palette_colors_button)
+	_palette = Palettes.current_palette
+	if is_instance_valid(_palette):
+		_palette.data_changed.connect(_update_palette_colors_button)
+	_update_palette_colors_button()
+
+
+## Returns the colors in the order in which they have been selected.
+func _get_palette_colors() -> PackedColorArray:
+	var colors := PackedColorArray()
+	var palette_grid := _get_palette_grid()
+	if not is_instance_valid(_palette) or palette_grid.current_palette != _palette:
+		return colors
+	for index in palette_grid.selected_indices:
+		var color = _palette.get_color(index)
+		if color != null:
+			colors.append(color)
+	return colors
+
+
+func _update_palette_colors_button() -> void:
+	var is_disabled := _get_palette_colors().size() < 2
+	Global.disable_button(palette_colors_button, is_disabled)
+	palette_colors_button.tooltip_text = (
+		"Select at least two colors in the palette first."
+		if is_disabled
+		else palette_colors_button.text
+	)
+
+
+func _on_palette_colors_button_pressed() -> void:
+	var colors := _get_palette_colors()
+	if colors.size() >= 2:
+		gradient_edit.set_colors(colors)
