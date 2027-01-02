@@ -185,6 +185,17 @@ func set_gradient(new_gradient: Gradient) -> void:
 	updated.emit(gradient, continuous_change)
 
 
+## Places [param colors] at equal distances, and keeps how the gradient is interpolated.
+func set_colors(colors: PackedColorArray) -> void:
+	var offsets := PackedFloat32Array()
+	for i in colors.size():
+		offsets.append(i / float(colors.size() - 1))
+	var new_gradient: Gradient = gradient.duplicate()
+	new_gradient.offsets = offsets
+	new_gradient.colors = colors
+	set_gradient(new_gradient)
+
+
 func update_from_value() -> void:
 	gradient.offsets = []
 	for c in texture_rect.get_children():

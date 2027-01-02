@@ -38,14 +38,7 @@ func _get_palette_colors() -> PackedColorArray:
 
 
 func _use_palette_colors() -> void:
-	var colors := _get_palette_colors()
-	var offsets := PackedFloat32Array()
-	for i in colors.size():
-		offsets.append(i / float(colors.size() - 1))
-	var gradient: Gradient = gradient_edit.gradient.duplicate()
-	gradient.offsets = offsets
-	gradient.colors = colors
-	gradient_edit.set_gradient(gradient)
+	gradient_edit.set_colors(_get_palette_colors())
 
 
 func _update_palette_button() -> void:

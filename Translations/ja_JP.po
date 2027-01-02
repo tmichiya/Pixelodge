@@ -7144,6 +7144,10 @@ msgstr "影は青、光は黄へ。0で色相そのまま"
 msgid "Choose how to create colors"
 msgstr "色の作り方を選択"
 
+#. Button of the options of the gradient tool
+msgid "Set the gradient from the selected colors of the palette"
+msgstr "パレットで選択中の色からグラデーションを設定"
+
 #. Palette gradients
 msgid "Use the selected colors of the palette"
 msgstr "パレットの選択色を使用"

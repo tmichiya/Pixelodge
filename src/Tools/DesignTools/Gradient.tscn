@@ -13,7 +13,15 @@ script = ExtResource("2_ie0t5")
 [node name="GradientEdit" parent="." index="2" unique_id=308571157 instance=ExtResource("3_ed0sv")]
 layout_mode = 2
 
-[node name="GradientOptions" type="GridContainer" parent="." index="3" unique_id=244793747]
+[node name="PaletteColorsButton" type="Button" parent="." index="3"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "Set the gradient from the selected colors of the palette"
+text_overrun_behavior = 3
+
+[node name="GradientOptions" type="GridContainer" parent="." index="4" unique_id=244793747]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

@@ -7132,6 +7132,10 @@ msgstr ""
 msgid "Choose how to create colors"
 msgstr ""
 
+#. Button of the options of the gradient tool
+msgid "Set the gradient from the selected colors of the palette"
+msgstr ""
+
 #. Palette gradients
 msgid "Use the selected colors of the palette"
 msgstr ""

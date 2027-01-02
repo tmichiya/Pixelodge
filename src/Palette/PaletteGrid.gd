@@ -3,6 +3,7 @@ extends GridContainer
 
 signal swatch_pressed(mouse_button: int, index: int)
 signal swatch_double_clicked(mouse_button: int, index: int, position: Vector2)
+signal selection_changed
 signal swatch_dropped(source_index: int, target_index: int, mode: PaletteArrangement.Mode)
 
 const DEFAULT_SWATCH_SIZE := Vector2(26, 26)
@@ -21,6 +22,7 @@ var selected_indices := PackedInt32Array():
 		selected_indices = value
 		for swatch in swatches:
 			swatch.is_selected = swatch.index in selected_indices
+		selection_changed.emit()
 var _dragged_index := -1
 ## The buttons whose swatch was not chosen by the user, but has the same color as the button.
 var _matched_buttons: Dictionary[int, bool] = {}
