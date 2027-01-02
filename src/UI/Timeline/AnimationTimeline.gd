@@ -1277,6 +1277,12 @@ func flatten_layers(
 		new_layer = PixelLayer.new(project)
 	new_layer.name = flattened_name
 	new_layer.index = indices[0]
+	# The new layer has the same effect on the layers that are not merged.
+	var merged_masks := MaskMerger.get_masks(project, indices)
+	if not merged_masks.is_empty():
+		new_layer.mask_mode = MaskMerger.get_mode(merged_masks)
+		new_layer.visible = merged_masks[0].visible
+	new_layer.clipping_mask = MaskMerger.are_clipped(project, indices)
 	var prev_layers := []
 	var prev_cels := []
 	var new_cels := []

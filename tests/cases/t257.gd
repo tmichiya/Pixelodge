@@ -142,11 +142,11 @@ func _ready():
 		for modes in [[M.HIDE, M.HIDE], [M.SHOW, M.HIDE], [M.SHOW, M.SHOW]]:
 			pr = await simple([[0, red], [modes[0], box(left, .6)], [modes[1], box(top)]]); var idx = PackedInt32Array(part); var img = DrawingAlgos.flatten_layers(pr, pr.frames[0], idx, true)
 			var r0 = comp(pr.frames[0], pr, null, blank())
-			if part == [1, 2]: r0 = blank(); for m in [1, 2]: var mp = pix(pr.frames[0], pr.layers[m]); for k in r0.size(): r0[k] = over(r0[k], mp[k])
-			elif part != [0, 1, 2]:
+			if part == [1, 2]: continue # see the test of merging masks
+			if part != [0, 1, 2]:
 				var old = pr.layers[3 - part[1]].visible; pr.layers[3 - part[1]].visible = false; r0 = comp(pr.frames[0], pr, null, blank()); pr.layers[3 - part[1]].visible = old
 			ok("merging %s %s %s" % [part, modes, snappedf(diff(img, r0), .1)], diff(img, r0) < 3)
-			if part != [1, 2]: var r1 = comp(pr.frames[0], pr, null, blank()); Global.animation_timeline.flatten_layers(idx); await w(3); ok("picture after merging %s %s" % [part, modes], diff(export_img(pr), r1) < 3)
+			var r1 = comp(pr.frames[0], pr, null, blank()); Global.animation_timeline.flatten_layers(idx); await w(3); ok("picture after merging %s %s" % [part, modes], diff(export_img(pr), r1) < 3)
 	# Layer effects change the area of a mask
 	pr = await simple([[0, red], [M.HIDE, box(Rect2i(4, 4, 1, 1))], [M.HIDE, box(top)]]); var fx = LayerEffect.new("Outline", load("res://src/Shaders/Effects/OutlineInline.gdshaderinc"), "Procedural", {"color": Color.BLACK, "width": 1.0, "brush": 0}); pr.layers[1].effects.append(fx); pr.layers[1].effects_enabled = true
 	await both("effect", pr, [Vector2i(9, 7), Vector2i(4, 4), Vector2i(4, 5), Vector2i(2, 1)], [1, 0, 0, 0])
