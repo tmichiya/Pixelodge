@@ -10258,7 +10258,23 @@ msgid "Restore the defaults"
 msgstr ""
 
 #. The tooltip of the last button of the tools panel, which opens a list of the tools that have no button.
-msgid "Hidden tools"
+msgid "Other tools\nHidden tools, and tools that can not be used on the current layer"
+msgstr ""
+
+#. The names of layers in "Can only be used on %s".
+msgid "folders"
+msgstr ""
+
+#. The names of layers in "Can only be used on %s".
+msgid "tilemap layers"
+msgstr ""
+
+#. The names of layers in "Can only be used on %s".
+msgid "audio layers"
+msgstr ""
+
+#. The tooltip of a tool. %s are the names of layers, for example "tilemap layers".
+msgid "Can only be used on %s"
 msgstr ""
 
 #. Registering the used colors in the palette.

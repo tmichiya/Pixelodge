@@ -59,6 +59,12 @@ const HINTS: Dictionary[String, Array] = {
 		["change_tool_mode", "Remove the last point"],
 	],
 }
+const LAYER_NAMES: Dictionary[Global.LayerTypes, String] = {
+	Global.LayerTypes.GROUP: "folders",
+	Global.LayerTypes.THREE_D: "3D layers",
+	Global.LayerTypes.TILEMAP: "tilemap layers",
+	Global.LayerTypes.AUDIO: "audio layers",
+}
 
 
 ## A line of a tooltip.
@@ -98,7 +104,20 @@ static func get_lines(tool: Tools.Tool) -> Array[Line]:
 		if not key_texts.is_empty():
 			text = text % key_texts
 		lines.append(Line.new("", PackedStringArray(), text))
+	var layer_hint := get_layer_hint(tool)
+	if not layer_hint.is_empty():
+		lines.append(Line.new("", PackedStringArray(), layer_hint))
 	return lines
+
+
+## Returns on which layers [param tool] can be used, if it can not be used on normal ones.
+static func get_layer_hint(tool: Tools.Tool) -> String:
+	if Tools.is_tool_available(Global.LayerTypes.PIXEL, tool):
+		return ""
+	var names := PackedStringArray()
+	for layer_type in tool.layer_types:
+		names.append(_translate(LAYER_NAMES[layer_type]))
+	return _translate("Can only be used on %s") % " / ".join(names)
 
 
 ## Returns what a left click with Ctrl does, which can be changed in [MouseControls] for the pencil.

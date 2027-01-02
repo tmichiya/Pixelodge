@@ -94,9 +94,9 @@ func update_button_size() -> void:
 			else:
 				tool_count += 1
 	tool_count += mini(hidden_count, 1 if Global.single_tool_mode else 2)
-	hidden_tools_button.visible = Tools.has_hidden_tools()
-	if hidden_tools_button.visible:
+	if Tools.has_unlisted_tools(Global.LayerTypes.PIXEL):
 		tool_count += 1
+	update_hidden_tools_button()
 	var new_size := BUTTON_SIZE
 	if Global.tool_button_size == Global.ButtonSize.BIG:
 		new_size = BIG_BUTTON_SIZE
@@ -109,6 +109,11 @@ func update_button_size() -> void:
 	scroll_container.custom_minimum_size.x = (
 		maxf(new_size.x, COMPACT_BUTTON_SIZE.x) + ThemeShapes.TOOLS_MARGIN.x * 2
 	)
+
+
+func update_hidden_tools_button() -> void:
+	if is_node_ready():
+		hidden_tools_button.visible = Tools.has_unlisted_tools()
 
 
 func _fits_in_column(tool_count: int, button_size: Vector2) -> bool:
