@@ -37,6 +37,7 @@ static func _fill(menu: PopupMenu) -> void:
 		menu.add_icon_check_item(tool.icon, tool.get_text())
 		menu.set_item_icon_modulate(-1, Global.modulate_icon_color)
 		menu.set_item_metadata(-1, tool_name)
+		menu.set_item_tooltip(-1, ToolHints.get_layer_hint(tool))
 	_update_items(menu)
 
 

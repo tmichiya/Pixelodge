@@ -1,7 +1,8 @@
 class_name HiddenToolsPopup
 extends PopupPanel
 ## A list of the hidden tools, that are chosen with the left and the right mouse button
-## like the ones of the tools panel.
+## like the ones of the tools panel. Below them are the other tools that have no button, because
+## they can not be used on the current layer.
 
 ## The name of the button is the name of the tool.
 signal tool_pressed(button: BaseButton)
@@ -12,6 +13,15 @@ const MARGIN := 4  ## The distance to the button, and to the borders of the wind
 
 var _scroll := ScrollContainer.new()
 var _rows := VBoxContainer.new()
+
+
+## A tool of the list.
+class Row:
+	extends Button
+	var tool: Tools.Tool
+
+	func _make_custom_tooltip(_for_text: String) -> Object:
+		return ToolTooltip.new(tool, tool.icon, ButtonTooltip.get_background(self))
 
 
 func _init() -> void:
@@ -50,8 +60,8 @@ func open(button: Control) -> void:
 		pos.x = rect.position.x - margin - size.x
 	pos = pos.clamp(area.position, (area.end - Vector2(size)).max(area.position))
 	popup(Rect2i(pos, size))
-	for row: Button in _rows.get_children():
-		if not row.disabled:
+	for row in _rows.get_children():
+		if row is Row and not row.disabled:
 			row.grab_focus(true)
 			break
 
@@ -60,14 +70,26 @@ func _fill() -> void:
 	for row in _rows.get_children():
 		_rows.remove_child(row)
 		row.queue_free()
+	var unavailable_tools: Array[Tools.Tool] = []
 	for tool_name in Tools.get_tool_order():
-		if Tools.tools[tool_name].is_hidden:
-			_rows.add_child(_create_row(Tools.tools[tool_name]))
+		var tool := Tools.tools[tool_name]
+		if tool.is_hidden:
+			_rows.add_child(_create_row(tool))
+		elif not Tools.can_use_tool(tool):
+			unavailable_tools.append(tool)
+	if _rows.get_child_count() > 0 and not unavailable_tools.is_empty():
+		_rows.add_child(HSeparator.new())
+	for tool in unavailable_tools:
+		_rows.add_child(_create_row(tool))
 
 
 func _create_row(tool: Tools.Tool) -> Button:
-	var row := Button.new()
+	var row := Row.new()
+	row.tool = tool
 	row.name = tool.name
+	# The list already has the name and the keys.
+	if not ToolHints.get_layer_hint(tool).is_empty():
+		row.tooltip_text = tool.generate_hint_tooltip()
 	row.accessibility_name = tool.get_text()
 	row.theme_type_variation = &"IconButton"
 	row.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT

@@ -577,8 +577,12 @@ func is_last_shown_tool(tool_name: String) -> bool:
 	return not tools.values().any(func(t: Tool): return not t.is_hidden and t.name != tool_name)
 
 
-func has_hidden_tools() -> bool:
-	return tools.values().any(func(t: Tool): return t.is_hidden)
+## Returns [code]true[/code] if there are tools without a button while a layer of this type is
+## selected, because they are hidden or can not be used on it. [HiddenToolsPopup] lists them.
+func has_unlisted_tools(layer_type: int = _curr_layer_type) -> bool:
+	return tools.values().any(
+		func(t: Tool): return t.is_hidden or not is_tool_available(layer_type, t)
+	)
 
 
 ## Moves the tools in [param order] to the start. Other tools come after them.
@@ -934,6 +938,7 @@ func update_tool_buttons() -> void:
 			left_background.anchor_right = 0.5
 		child.visible = can_use_tool(t) and (not t.is_hidden or is_left_tool or is_right_tool)
 		child.queue_redraw()
+	_tool_buttons.update_hidden_tools_button()
 
 
 func update_hint_tooltips() -> void:
@@ -1180,6 +1185,7 @@ func show_relevant_tools(layer_type: Global.LayerTypes) -> void:
 			continue
 		assign_tool(tools_per_layer_type[button].get(layer_type, fallback_available_tool), button)
 	update_tool_buttons()
+	_tool_buttons.hidden_tools_button.refresh_popup()
 
 
 ## These tools are kept when a folder gets selected, because they move the layers inside of it.

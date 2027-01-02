@@ -10281,8 +10281,24 @@ msgid "Restore the defaults"
 msgstr "初期設定に戻す"
 
 #. The tooltip of the last button of the tools panel, which opens a list of the tools that have no button.
-msgid "Hidden tools"
-msgstr "非表示のツール"
+msgid "Other tools\nHidden tools, and tools that can not be used on the current layer"
+msgstr "ほかのツール\n非表示のツールと、今のレイヤーでは使用できないツール"
+
+#. The names of layers in "Can only be used on %s".
+msgid "folders"
+msgstr "フォルダー"
+
+#. The names of layers in "Can only be used on %s".
+msgid "tilemap layers"
+msgstr "タイルマップレイヤー"
+
+#. The names of layers in "Can only be used on %s".
+msgid "audio layers"
+msgstr "オーディオレイヤー"
+
+#. The tooltip of a tool. %s are the names of layers, for example "tilemap layers".
+msgid "Can only be used on %s"
+msgstr "%sでのみ使用できます"
 
 #. Registering the used colors in the palette.
 msgid "Create a new palette with the canvas colors"

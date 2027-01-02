@@ -11,7 +11,7 @@ func _ready():
 	for n in Tools.tools:
 		var c = tip(n); add_child(c); await w(1); var tt = Tools.tools[n]; var ls = ToolHints.get_lines(tt)
 		print("DBG ", n, " | ", texts(c)); ok(n + " lines", ls.size() <= 3 and texts(c)[0] == tt.get_text() and (c.get_child_count() == (1 if ls.is_empty() else 2)))
-		for l in ls: ok(n + " short", l.text.length() <= 15 and not l.text.ends_with("ます") and l.text != "" and l.input != "None")
+		for l in ls: ok(n + " short", (l.text.length() <= 15 and not l.text.ends_with("ます") or l.text.length() <= 20 and l.text == ToolHints.get_layer_hint(tt)) and l.text != "" and l.input != "None")
 		ok(n + " plain", not tt.button_node.tooltip_text.contains("%s") and not tt.button_node.tooltip_text.contains("変更") or n == "Crop"); c.free()
 	for n in ToolHints.HINTS: ok("known " + n, n in Tools.tools and ToolHints.HINTS[n].size() <= 3)
 	for n in ToolHints.HINTS: for h in ToolHints.HINTS[n]: ok("action", h[0] in ["", "Click", "Drag", "Double-click", "Other button"] or InputMap.has_action(h[0]))

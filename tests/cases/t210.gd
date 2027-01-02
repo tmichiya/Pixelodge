@@ -16,7 +16,7 @@ func _ready():
 	for k in 3:
 		var lay = Global.layouts[k]; lay.reset(); top.set_layout(k); await w(10); ok("layout %s" % k, ["Reference Images", "Layer FX"].all(func(x): return ui.is_control_hidden(ui.get_node(x))) and ui.get_node("Color Picker").is_visible_in_tree() and ui.get_node("Palettes").is_visible_in_tree()); await shot("ht_layout%s" % k)
 	top.set_layout(first); await w(10); Tools.assign_tool("Pencil", L); Tools.assign_tool("Eraser", R); await w(3)
-	var order = Tools.get_tool_order(); ok("no hidden tools", not dots.visible and not Tools.has_hidden_tools() and tb.get_child(-1) == dots); var all = shown()
+	var order = Tools.get_tool_order(); ok("no hidden tools", dots.visible and tb.get_child(-1) == dots); var all = shown()
 	# the menu
 	var panel: Array[Control] = [ui.get_node("Tools")]; ui.open_menu(panel, Vector2(60, 60)); await w(4); var menu = ui._menu; var sub = menu.get_node("VisibleTools"); var at = range(menu.item_count).filter(func(i): return menu.get_item_submenu_node(i) == sub)[0]
 	ok("in the menu", menu.get_item_text(at) == "Visible tools" and tr(menu.get_item_text(at)) == "表示するツール"); sub.popup(Rect2i(menu.position + Vector2i(menu.size.x, 0), Vector2i.ONE)); await w(4); await shot("ht_menu")
@@ -25,13 +25,13 @@ func _ready():
 	for n in ["Blur", "Eraser", "Spray", "3DShapeEdit"]: sub.index_pressed.emit(item.call(n)); await w(1)
 	ok("unchecked", sub.visible and not sub.is_item_checked(item.call("Blur")) and Global.config_cache.get_value("tools", "Blur_hidden")); sub.hide(); menu.hide(); await w(2)
 	ok("order kept", Tools.get_tool_order() == order); ok("dots, with the eraser above %s" % [shown().slice(-3)], shown().slice(-2) == ["Eraser", "HiddenTools"] and not "Blur" in shown() and not "Spray" in shown() and dots.is_visible_in_tree()); await shot("ht_dots")
-	ok("sizes", dots.size == tb.get_child(0).size and dots.tooltip_text == "Hidden tools" and dots.get_node("Icon").modulate == Global.modulate_icon_color)
+	ok("sizes", dots.size == tb.get_child(0).size and dots.tooltip_text.begins_with("Other tools\n") and dots.get_node("Icon").modulate == Global.modulate_icon_color)
 	# a low window, opened and pressed with the mouse
 	get_window().size = Vector2i(1000, 560); await w(8); ui.open_menu(panel, Vector2(60, 60)); await w(4); await mouse(get_viewport(), Vector2(menu.position) + Vector2(menu.size.x / 2, menu.size.y - 16), L); await get_tree().create_timer(.5).timeout; await w(4); await shot("ht_low")
 	ok("scrolls %s %s" % [sub.position, sub.size], sub.visible and sub.position.y >= -4 and sub.position.y + sub.size.y <= 566); await mouse(get_viewport(), Vector2(sub.position) + Vector2(60, 20), L); await w(2); ok("pressed, stays open", sub.visible and menu.visible and Tools.tools[order[0]].is_hidden)
 	await mouse(get_viewport(), Vector2(sub.position) + Vector2(60, 20), L); await w(2); ok("pressed again", sub.visible and not Tools.tools[order[0]].is_hidden); sub.hide(); menu.hide(); get_window().size = Vector2i(1400, 900); await w(8)
 	# the list
-	dots.pressed.emit(); await w(4); var q = dots.popup; var rows = q._rows.get_children(); await shot("ht_list"); ok("list %s" % [rows.map(func(r): return r.name)], rows.map(func(r): return String(r.name)) == Array(order).filter(func(n): return Tools.tools[n].is_hidden) and rows.size() == 4)
+	dots.pressed.emit(); await w(4); var q = dots.popup; var rows = q._rows.get_children(); await shot("ht_list"); ok("list %s" % [rows.map(func(r): return r.name)], rows.map(func(r): return String(r.name)) == Array(order).filter(func(n): return Tools.tools[n].is_hidden) + [String(rows[4].name), "TilesPropertyPainter"] and rows[4] is HSeparator and rows.size() == 6)
 	ok("other layers", q._rows.get_node("3DShapeEdit").disabled and not q._rows.get_node("Blur").disabled); var keys = q._rows.get_node("Eraser").find_children("*", "Label", true, false).map(func(l): return l.text); ok("keys %s" % [keys], keys == [Tools.tools["Eraser"].get_text()] + Array(ToolHints.get_shortcuts(Tools.tools["Eraser"])) and keys.size() > 1)
 	ok("place %s %s" % [q.position, q.size], Rect2(get_viewport().get_visible_rect()).encloses(Rect2(q.position, q.size)) and q.position.x >= dots.get_global_rect().end.x); ok("keyboard", q.gui_get_focus_owner() != null and q._rows.is_ancestor_of(q.gui_get_focus_owner())); q.hide(); await w(2)
 	await row_click("Blur", L); ok("left click %s" % nm(L), nm(L) == "Blur" and nm(R) == "Eraser" and not q.visible); ok("both above", shown().slice(-3) == Array(order).filter(func(n): return n in ["Blur", "Eraser"]) + ["HiddenTools"])
@@ -65,6 +65,6 @@ func _ready():
 	for n in back: Tools.set_tool_shown(n, false)
 	await w(2); var left = Array(order).filter(func(n): return not Tools.tools[n].is_hidden); ok("one stays %s" % [left], left.size() == 1 and Tools.is_last_shown_tool(left[0]) and shown() == [left[0]] + Array(order).filter(func(n): return n in [nm(L), nm(R)] and n != left[0]) + ["HiddenTools"])
 	sub.about_to_popup.emit(); ok("the last one is disabled", sub.is_item_disabled(item.call(left[0])) and not sub.is_item_disabled(item.call("Blur")))
-	dots.pressed.emit(); await w(4); await shot("ht_long"); ok("long list %s" % [q.size], Rect2(get_viewport().get_visible_rect()).encloses(Rect2(q.position, q.size)) and q._rows.get_child_count() == order.size() - 1); q.hide()
+	dots.pressed.emit(); await w(4); await shot("ht_long"); ok("long list %s" % [q.size], Rect2(get_viewport().get_visible_rect()).encloses(Rect2(q.position, q.size)) and q._rows.get_child_count() == order.size() - 1 + 2 * int(left[0] in ["3DShapeEdit", "TilesPropertyPainter"])); q.hide()
 	for n in order: Tools.set_tool_shown(n, true)
-	await w(3); ok("all again", shown() == all and not dots.visible and Tools.get_tool_order() == order); done()
+	await w(3); ok("all again", shown() == all and dots.visible and Tools.get_tool_order() == order); done()
