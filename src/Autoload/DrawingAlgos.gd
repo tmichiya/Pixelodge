@@ -183,19 +183,27 @@ func set_layer_metadata_image(
 ## Blends the layers with the given [param indices] into a single image. Groups need to be there
 ## together with all of their children. If [param include_hidden] is [code]true[/code],
 ## hidden layers are blended as if they were visible, except for hidden masks, which have no effect.
+## Masks without the layer that they belong to are combined into a single mask, see [MaskMerger].
 func flatten_layers(
 	project: Project, frame: Frame, indices: PackedInt32Array, include_hidden: bool
 ) -> ImageExtended:
 	var shown_layers: Array[BaseLayer] = []
+	var merged_masks := MaskMerger.get_masks(project, indices)
+	var are_clipped := MaskMerger.are_clipped(project, indices)
 	if include_hidden:
 		for i in indices:
 			var hierarchy: Array[BaseLayer] = [project.layers[i]]
 			hierarchy.append_array(project.layers[i].get_ancestors())
 			for layer in hierarchy:
-				var is_mask := layer.get_masked_layer() != null
+				var is_mask := layer.get_masked_layer() != null and layer not in merged_masks
 				if not layer.visible and not is_mask:
 					_set_visible_silently(layer, true)
 					shown_layers.append(layer)
+	if not merged_masks.is_empty():
+		var merged_image := MaskMerger.merge(project, frame, merged_masks)
+		for layer in shown_layers:
+			_set_visible_silently(layer, false)
+		return merged_image
 	var textures: Array[Image] = []
 	var metadata_image := Image.create(indices.size(), 4, false, Image.FORMAT_R8)
 	for i in indices.size():
@@ -220,7 +228,11 @@ func flatten_layers(
 			if not masked_layer.visible:
 				metadata_image.set_pixel(i, 1, Color.BLACK)
 		var clipping_base := layer.get_clipping_base()
-		if clipping_base and clipping_base.visible and not indices.has(clipping_base.index):
+		if (
+			clipping_base
+			and (clipping_base.visible or are_clipped)
+			and not indices.has(clipping_base.index)
+		):
 			metadata_image.set_pixel(i, 1, Color(cel.get_final_opacity(layer), 0.0, 0.0, 0.0))
 			metadata_image.set_pixel(i, 2, Color.BLACK)
 	for layer in shown_layers:
