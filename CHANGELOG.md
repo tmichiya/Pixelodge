@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). All the dates are in YYYY-MM-DD format.
 <br><br>
 
+## [Pixelodge v0.1.0] - 2027-01-02
+Pixelodgeとして番号を付けた最初の版です。Pixelorama v1.2.6-devをもとにしています。下の[v1.2.5]から先は、土台のPixeloramaの履歴です。
+
+Godot 4.8を使用しています。
+
+### 追加
+- パネルを好きな場所に置ける配置、ツールバーのカスタマイズ、レイアウトごとに覚えるツールの表示と並び順。
+- 多角形、スプライン、スプレー、ぼかしのツールと、編集単位、マスクなどの機能。
+- 直線ツール、Shiftの直線、アイソメトリックボックスに効く「直線モード」と、「中心から描画」。
+- レイヤープロパティのパネルと、レイヤーの右クリックからの複製と統合。
+- スプライトの部品とモーション、アニメーションのタグの書き出し。
+- EDGE3のファイル(.edg3、パレット、ショートカット)の読み込み。
+- パレットのグラデーション、使用した色の登録、キャンバス内の色からのパレットの作成。
+- iPadなどでのタッチ操作と、ブラウザーで動くWeb版。
+
+### 変更
+- 画面全体の見た目、アイコン、文字を新しくし、日本語の用語をCLIP STUDIO PAINTに合わせました。
+- 「色を置き換える」と色調補正の結果を、キャンバスに直接表示します。
+- 選択範囲は、反転や回転をしても確定せず、そのまま動かせます。
+- 大きなキャンバスでの描画、投げ縄選択、起動を速くしました。
+
+### 修正
+- 対称描画、フォルダーの不透明度、フォルダーの移動などの不具合を直しました。
+
 ## [v1.2.5] - 2026-12-22
 This update has been brought to you by the contributions of:
 Fayez Akhtar ([@Variable-ind](https://github.com/Variable-ind)), [@zibetnu](https://github.com/zibetnu), [@vibrant-reindeer](https://github.com/vibrant-reindeer), [@Fran02X](https://github.com/Fran02X), [@KyleVilme](https://github.com/KyleVilme).

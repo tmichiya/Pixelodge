@@ -8,7 +8,7 @@ env:
   GODOT_VERSION: 4.8
   # The same as the name in project.godot, which is the name of the app on macOS
   EXPORT_NAME: Pixelodge
-  TAG: v1.2.5
+  TAG: v0.1.0
   BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
 
 jobs:

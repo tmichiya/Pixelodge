@@ -2,6 +2,14 @@
 
 画面を足す、または変えるときは、先に[DESIGN.md](DESIGN.md)を読み、その決まりと最後の確認項目に合わせる。新しい部品を作ったらDESIGN.mdにも追記する。
 
+## バージョン
+
+- Pixelodgeの番号は[project.godot](project.godot)の `config/version`。手で書き換えず、`python Misc/set_version.py` で変える。書き出しの設定、インストーラー、リリースの番号も一緒に変わる。
+- 土台のPixeloramaの番号は `config/Pixelorama_Version`。.pxoの `pixelorama_version` と拡張機能にはこちらを使用する。Pixeloramaの変更を取り込んだときだけ変える。
+- exeを書き出すたびに番号を上げる。修正だけなら `patch`(最後の数字)、機能が増えたら `minor`(真ん中の数字)。まだ一度も書き出していない番号なら、そのまま使用する。
+- 番号を上げるときは、[CHANGELOG.md](CHANGELOG.md)の先頭にその版の項目を足し、masterにマージしてから書き出す。
+- exeのフォルダー名は `Pixelodge-v0.1.0-Windows-64bit-年-月-日-時分` のように番号を入れる。
+
 ## テスト
 
 テストと走らせ方は[tests](tests/README.md)にある。

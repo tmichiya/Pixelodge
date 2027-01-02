@@ -801,7 +801,7 @@ var onion_skinning_past_rate := 1  ## Number of past frames shown when onion ski
 var onion_skinning_future_rate := 1
 var onion_skinning_blue_red := false  ## If [code]true[/code], then blue-red mode is enabled.
 
-## The current version of pixelorama
+## The version of Pixelodge. The one it is based on is the setting Pixelorama_Version.
 var current_version: String = ProjectSettings.get_setting("application/config/version")
 
 # Nodes

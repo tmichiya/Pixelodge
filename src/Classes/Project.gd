@@ -370,7 +370,8 @@ func serialize() -> Dictionary:
 
 	var metadata := _serialize_metadata(self)
 	var project_data := {
-		"pixelorama_version": Global.current_version,
+		"pixelorama_version": ProjectSettings.get_setting("application/config/Pixelorama_Version"),
+		"pixelodge_version": Global.current_version,
 		"pxo_version": ProjectSettings.get_setting("application/config/Pxo_Version"),
 		"size_x": size.x,
 		"size_y": size.y,

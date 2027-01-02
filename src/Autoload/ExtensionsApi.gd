@@ -123,9 +123,9 @@ func get_main_nodes(extension_name: StringName) -> Array[Node]:
 ## This part of Api provides stuff like commonly used Autoloads, App's version info etc
 ## the most basic (but important) stuff.
 class GeneralAPI:
-	## Returns the current version of pixelorama.
+	## Returns the version of Pixelorama that Pixelodge is based on.
 	func get_pixelorama_version() -> String:
-		return ProjectSettings.get_setting("application/config/version")
+		return ProjectSettings.get_setting("application/config/Pixelorama_Version")
 
 	## Returns the [ConfigFile] contains all the settings (Brushes, sizes, preferences, etc...).
 	func get_config_file() -> ConfigFile:
