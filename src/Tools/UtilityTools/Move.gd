@@ -75,6 +75,8 @@ func draw_start(pos: Vector2i) -> void:
 func draw_move(pos: Vector2i) -> void:
 	super(pos)
 	var project := Global.current_project
+	if _start_pos == Vector2i(Vector2.INF):  # The layer could not be moved when the drag started.
+		return
 	if not project.layers[project.current_layer].can_layer_be_moved():
 		return
 	pos = _snap_position(pos)

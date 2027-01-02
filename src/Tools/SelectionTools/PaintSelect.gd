@@ -46,13 +46,13 @@ func draw_start(pos: Vector2i) -> void:
 	_cache_grid_points.clear()
 	pos = snap_position(pos)
 	super.draw_start(pos)
-	if !_move:
+	if !_move and not _is_drag_ignored:
 		_draw_points.append_array(draw_tool(pos))
 		_last_position = pos
 
 
 func draw_move(pos_i: Vector2i) -> void:
-	if transformation_handles.arrow_key_move:
+	if _should_ignore_drag():
 		return
 	var pos := _get_stabilized_position(pos_i)
 	pos = snap_position(pos)
@@ -66,7 +66,7 @@ func draw_move(pos_i: Vector2i) -> void:
 
 
 func draw_end(pos: Vector2i) -> void:
-	if transformation_handles.arrow_key_move:
+	if _end_ignored_drag():
 		return
 	pos = snap_position(pos)
 	super.draw_end(pos)

@@ -190,18 +190,6 @@ func draw_start(pos: Vector2i) -> void:
 		return
 	if not Global.current_project.can_pixel_get_drawn(pos):
 		return
-	if _fill_merged_area and _fill_area == FillArea.AREA:
-		var project := Global.current_project
-		for frame_layer: Array in project.selected_cels:
-			if project.frames[frame_layer[0]].cels[frame_layer[1]] is PixelCel:
-				var frame := project.frames[frame_layer[0]]
-				if not _sample_masks.has(frame):
-					var mask := Image.create(
-						project.size.x, project.size.y, false, Image.FORMAT_RGBA8
-					)
-					mask.fill(Color(0, 0, 0, 0))
-					DrawingAlgos.blend_layers(mask, frame)
-					_sample_masks[frame] = mask
 	fill(pos)
 
 
@@ -228,7 +216,24 @@ func cancel_tool() -> void:
 	_sample_masks.clear()
 
 
+## Keeps how the merged layers look before they get filled for the first time. The drag may have
+## started where nothing can be drawn.
+func _prepare_sample_masks() -> void:
+	if not _fill_merged_area or _fill_area != FillArea.AREA:
+		return
+	var project := Global.current_project
+	for frame_layer: Array in project.selected_cels:
+		if project.frames[frame_layer[0]].cels[frame_layer[1]] is PixelCel:
+			var frame := project.frames[frame_layer[0]]
+			if not _sample_masks.has(frame):
+				var mask := Image.create(project.size.x, project.size.y, false, Image.FORMAT_RGBA8)
+				mask.fill(Color(0, 0, 0, 0))
+				DrawingAlgos.blend_layers(mask, frame)
+				_sample_masks[frame] = mask
+
+
 func fill(pos: Vector2i) -> void:
+	_prepare_sample_masks()
 	match _fill_area:
 		FillArea.AREA:
 			fill_in_area(pos)

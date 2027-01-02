@@ -535,19 +535,21 @@ func _draw_tool(pos: Vector2, draw_brush := true) -> PackedVector2Array:
 
 func draw_fill_gap(start: Vector2i, end: Vector2i) -> void:
 	var project := Global.current_project
-	_prepare_tool()
 	var pixel_coords := Geometry2D.bresenham_line(start, end)
 	if _draw_line:
 		pixel_coords = _get_line_points(start, end)
 	pixel_coords.pop_front()
 	if project.get_current_cel() is Cel3D:
 		var layer := project.layers[project.current_layer] as Layer3D
-		for i in pixel_coords.size():
-			var pos := pixel_coords[i]
+		var object_coords: Array[Vector2i] = []
+		for pos in pixel_coords:
 			var draw_pos := draw_on_3d_object(pos, layer, false)
-			if draw_pos == Vector2.INF:
-				return
-			pixel_coords[i] = Vector2i(draw_pos)
+			if draw_pos != Vector2.INF:
+				object_coords.append(Vector2i(draw_pos))
+		if object_coords.is_empty():
+			return
+		pixel_coords = object_coords
+	_prepare_tool()
 	if not _painter.draw_points(pixel_coords):
 		_lock_selection(true)
 		_is_drawing_points = true

@@ -25,6 +25,8 @@ var _click_pos: Vector2
 var _click_color: Color
 var _offset := Vector2i.ZERO
 var _drawing := false
+## The area that gets filled is known, once the drag has been where it can be drawn.
+var _has_area := false
 var _displace_origin := false
 var _selection_tex: ImageTexture
 
@@ -92,16 +94,26 @@ func draw_start(pos: Vector2i) -> void:
 	Global.transform_content_confirmed.emit()
 	_undo_data = _get_undo_data()
 	var project := Global.current_project
-	if not project.layers[project.current_layer].can_layer_get_drawn():
-		return
-	if not project.can_pixel_get_drawn(pos):
+	_has_area = false
+	_drawing = project.layers[project.current_layer].can_layer_get_drawn()
+	if not _drawing:
 		return
 	_click_pos = pos
+	_offset = pos
+	if project.can_pixel_get_drawn(pos):
+		_set_area(pos)
+		apply_gradient(pos)
+		Global.canvas.sprite_changed_this_frame = true
+
+
+## Prepares the area that gets filled, using the color at [param pos].
+func _set_area(pos: Vector2i) -> void:
+	var project := Global.current_project
+	_has_area = true
 	var cel := project.get_current_cel()
 	var source_image := project.crop_image_to_project_size(cel.get_image(), cel.offset)
-	_click_color = source_image.get_pixelv(pos)
-	_offset = pos
-	_drawing = true
+	if Rect2i(Vector2i.ZERO, project.size).has_point(pos):
+		_click_color = source_image.get_pixelv(pos)
 	_selection_tex = ImageTexture.new()
 	if project.has_selection:
 		var selection := project.selection_map.return_cropped_copy(project, project.size)
@@ -116,26 +128,44 @@ func draw_start(pos: Vector2i) -> void:
 			pos, source_image, draw_mask, project, _select_segments.bind(project.selection_map)
 		)
 		_selection_tex = ImageTexture.create_from_image(draw_mask)
-	apply_gradient(pos)
-	Global.canvas.sprite_changed_this_frame = true
+
+
+## If the drag has started where it can not be drawn, the color of the first pixel that can be drawn
+## between the last position and [param pos] is used. Filling the whole selection needs no color.
+func _find_area(pos: Vector2i) -> void:
+	if _has_area or pos == _offset:
+		return
+	if _fill_area == FillArea.SELECTION:
+		_set_area(pos)
+		return
+	for point in Geometry2D.bresenham_line(_offset, pos):
+		if Global.current_project.can_pixel_get_drawn(point):
+			_set_area(point)
+			return
 
 
 func draw_move(pos: Vector2i) -> void:
 	pos = snap_position(pos)
 	super(pos)
 	if _drawing:
+		_find_area(pos)
 		if _displace_origin:
 			_click_pos += Vector2(pos - _offset)
-		apply_gradient(pos)
 		_offset = pos
-		Global.canvas.sprite_changed_this_frame = true
+		if _has_area:
+			apply_gradient(pos)
+			Global.canvas.sprite_changed_this_frame = true
 
 
 func draw_end(pos: Vector2i) -> void:
 	pos = snap_position(pos)
 	super(pos)
-	apply_gradient(pos)
-	commit_undo()
+	if _drawing:
+		_find_area(pos)
+	if _has_area:
+		apply_gradient(pos)
+		commit_undo()
+	_undo_data.clear()
 	_reset_tool()
 
 
@@ -163,6 +193,7 @@ func _restore_image_data() -> void:
 func _reset_tool() -> void:
 	_click_pos = Vector2.ZERO
 	_drawing = false
+	_has_area = false
 	_displace_origin = false
 
 

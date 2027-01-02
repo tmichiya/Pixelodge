@@ -117,6 +117,7 @@ func _input(event: InputEvent) -> void:
 
 func draw_start(pos: Vector2i) -> void:
 	if !$DoubleClickTimer.is_stopped():
+		_is_drag_ignored = true
 		return
 	pos = snap_position(pos)
 	super.draw_start(pos)
@@ -149,6 +150,10 @@ func draw_move(pos: Vector2i) -> void:
 
 
 func draw_end(pos: Vector2i) -> void:
+	if _is_drag_ignored:
+		_editing_bezier = false
+		super.draw_end(pos)
+		return
 	# we still need bezier preview when curve is in SINGLE mode.
 	if _current_state == SingleState.MIDDLE_A or _current_state == SingleState.MIDDLE_B:
 		_editing_bezier = true

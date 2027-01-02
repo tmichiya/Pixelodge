@@ -11,6 +11,8 @@ var drawing_on_3d_node: MeshInstance3D
 ## Used for drawing on 3D models. The Array contains an Image and the index of the surface.
 var materials_3d: Dictionary[BaseMaterial3D, Array]
 
+## The current drag has to do nothing, because of what was happening when it started.
+var _is_drag_ignored := false
 var _cursor := Vector2i(Vector2.INF)
 var _stabilizer_center := Vector2.ZERO
 var _draw_cache: Array[Vector2i] = []  ## For storing already drawn pixels
@@ -70,6 +72,7 @@ func update_config() -> void:
 func draw_start(pos: Vector2i) -> void:
 	_stabilizer_center = pos
 	_draw_cache = []
+	_is_drag_ignored = false
 	is_moving = true
 	Global.current_project.can_undo = false
 	_spacing_offset = _get_spacing_offset(pos)
@@ -78,12 +81,13 @@ func draw_start(pos: Vector2i) -> void:
 func draw_move(pos: Vector2i) -> void:
 	# This can happen if the user switches between tools with a shortcut
 	# while using another tool
-	if !is_moving:
+	if !is_moving and not _is_drag_ignored:
 		draw_start(pos)
 
 
 func draw_end(_pos: Vector2i) -> void:
 	is_moving = false
+	_is_drag_ignored = false
 	_draw_cache = []
 	var project := Global.current_project
 	project.can_undo = true
@@ -113,6 +117,7 @@ func handle_opposite_click() -> bool:
 
 func cancel_tool() -> void:
 	is_moving = false
+	_is_drag_ignored = false
 	_draw_cache = []
 	Global.current_project.can_undo = true
 
